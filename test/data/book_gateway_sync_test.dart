@@ -3417,7 +3417,6 @@ void main() {
         expect(t.isOutside, isTrue);
         expect(t.isFamily, isFalse);
         expect(t.memberCount, 3);
-        expect(t.canManage, isTrue, reason: 'ich bin Ersteller (100)');
         expect(t.sendLock, GroupSendLock.keiner);
         expect(g.threads.where((x) => x.kind == ThreadKind.contact), isEmpty);
         expect(g.debugGroups, <String, String>{gr: 'Skatrunde'});

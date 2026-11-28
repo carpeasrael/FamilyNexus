@@ -269,7 +269,6 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
         unread: unreadIn(e.key),
         memberCount: _groupSizeOf(r) ?? 0,
         unreachableCount: unreachable,
-        canManage: GroupRights(myUserId: me, myLevel: r.ownPowerLevel.level).isAdmin,
         identityChangedCount: changed,
         sendLock: _groupLockOf(r),
       ));

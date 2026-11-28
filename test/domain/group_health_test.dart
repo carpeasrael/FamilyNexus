@@ -165,7 +165,7 @@ void main() {
       expect(g.isOutside, isTrue);
       expect(g.isFamily, isFalse);
       expect(g.peerId, isNull);
-      expect((g.memberCount, g.unreachableCount, g.identityChangedCount, g.canManage, g.sendLock), (0, 0, 0, false, GroupSendLock.keiner));
+      expect((g.memberCount, g.unreachableCount, g.identityChangedCount, g.sendLock), (0, 0, 0, GroupSendLock.keiner));
       expect(const ChatThread(id: 'x', kind: ThreadKind.contact, title: 'C').isOutside, isTrue);
       expect(const ChatThread(id: 'x', kind: ThreadKind.direct, title: 'D').isOutside, isFalse);
       expect(const ChatThread(id: ChatThread.familyId, kind: ThreadKind.family, title: 'F').isOutside, isFalse);

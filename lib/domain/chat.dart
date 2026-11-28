@@ -146,7 +146,6 @@ class ChatThread {
     this.identity = IdentityStatus.unknown,
     this.memberCount = 0,
     this.unreachableCount = 0,
-    this.canManage = false,
     this.identityChangedCount = 0,
     this.sendLock = GroupSendLock.keiner,
   });
@@ -183,9 +182,6 @@ class ChatThread {
 
   /// Nur [ThreadKind.group]: Mitglieder, die nach bekannten Schlüsseln nicht mitlesen können; sonst 0.
   final int unreachableCount;
-
-  /// Nur [ThreadKind.group]: Ich darf die Gruppe verwalten (Stufe laut Raumzustand).
-  final bool canManage;
 
   /// Nur [ThreadKind.group]: Mitglieder mit ungeklärtem Schlüsselwechsel; sonst 0.
   final int identityChangedCount;

@@ -2324,7 +2324,6 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
             title: ContactNames.groupTitle(r.name),
             unread: unreadIn(r.id),
             memberCount: _visibleMembers(r).length,
-            canManage: (r.power[_userId] ?? 0) >= PowerLevels.moderator,
             sendLock: _groupLock(r),
           ),
     ];

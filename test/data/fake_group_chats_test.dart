@@ -105,7 +105,7 @@ void main() {
     expect(app.server.groupRooms[id]!.name, 'Neue Runde');
     expect(groups(), isEmpty, reason: 'ohne Datensatz keine Gruppe');
     gw.setContactPolicy(policy(groups: <String>{id}));
-    expect(groups().single.canManage, isTrue);
+    expect(groups().single.id, id);
     await gw.leaveConversation(id);
     expect(groups(), isEmpty);
     gw.setContactPolicy(policy(groups: <String>{for (var i = 0; i < ContactLimits.maxGroups; i++) '!x$i:fake.test'}));
