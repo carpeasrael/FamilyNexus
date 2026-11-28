@@ -2424,5 +2424,143 @@
   "cashLeaveConfirm": "Möchtest du dieses Buch verlassen? Ungesendete Einträge gehen verloren. Du kannst nur mit einer neuen Einladung wieder beitreten.",
   "cashCreatorCannotLeave": "Als Ersteller kannst du das Buch nicht verlassen. Du kannst aber Mitglieder entfernen.",
   "cashBookGone": "Das Kassenbuch ist nicht mehr verfügbar.",
-  "cashLoading": "Wird geladen …"
+  "cashLoading": "Wird geladen …",
+  "contactsGroupRequestTitle": "Gruppe: {name}",
+  "@contactsGroupRequestTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupRequestFrom": "Eingeladen von {name}",
+  "@contactsGroupRequestFrom": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupInviterFamily": "Familie",
+  "contactsGroupInviterFamilyHint": "Ein Familienmitglied lädt dich in eine Gruppe außerhalb der Familie ein. Die Gruppe ist nicht Teil deiner Familie.",
+  "contactsGroupInviterKnown": "Dein Kontakt",
+  "contactsGroupInviterPending": "Dieser Kontakt ist noch nicht bestätigt.",
+  "contactsGroupInviterUnknown": "Du hast mit dieser Person noch keinen Kontakt.",
+  "contactsGroupAcceptTitle": "Der Gruppe beitreten?",
+  "contactsGroupAcceptBody": "Du trittst der Gruppe {name} bei, eingeladen von {id}. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Kennung. Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt, frühere Nachrichten kannst du nicht lesen.",
+  "@contactsGroupAcceptBody": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "id": {"type": "String"}
+    }
+  },
+  "contactsGroupsTitle": "Gruppen",
+  "contactsGroupsEmpty": "Du bist in keiner Gruppe.",
+  "contactsGroupNew": "Neue Gruppe",
+  "contactsGroupName": "Name der Gruppe",
+  "contactsGroupNameHint": "Der Name ist für die Server sichtbar.",
+  "contactsGroupNameCounter": "{count} von 60 Zeichen",
+  "@contactsGroupNameCounter": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "contactsGroupPick": "Wen möchtest du einladen?",
+  "contactsGroupPickNone": "Es gibt noch niemanden zum Einladen: nur bestätigte Kontakte und Familienmitglieder sind möglich. Die Gruppe kannst du trotzdem anlegen.",
+  "contactsGroupPickLimit": "Mehr als 49 Einladungen sind nicht möglich.",
+  "contactsGroupLimitReached": "Du hast die Höchstzahl von 50 Gruppen erreicht.",
+  "contactsGroupCreate": "Gruppe anlegen",
+  "contactsGroupCreated": "Gruppe angelegt.",
+  "contactsGroupInvitePartial": "{ok} von {total} eingeladen",
+  "@contactsGroupInvitePartial": {
+    "placeholders": {
+      "ok": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "contactsGroupInviteFailedFor": "{name}: {error}",
+  "@contactsGroupInviteFailedFor": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "error": {"type": "String"}
+    }
+  },
+  "contactsGroupPrivacy": "Alle Mitglieder sehen gegenseitig Anzeigenamen und Kennung, auch Familienmitglieder und Personen außerhalb der Familie voneinander.",
+  "contactsGroupInviteWarnFamily": "{name} gehört zu deiner Familie; die anderen Mitglieder sehen ihren Namen und ihre Kennung.",
+  "@contactsGroupInviteWarnFamily": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupUnread": "{count, plural, =1{1 ungelesen} other{{count} ungelesen}}",
+  "@contactsGroupUnread": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "contactsGroupInfoTitle": "Gruppeninfo",
+  "contactsGroupMembers": "Mitglieder",
+  "contactsGroupMembersIncomplete": "Liste möglicherweise unvollständig",
+  "contactsGroupJoined": "Beigetreten",
+  "contactsGroupInvited": "Eingeladen",
+  "contactsGroupAdmin": "Admin",
+  "contactsGroupMe": "Ich",
+  "contactsGroupFamily": "Familie",
+  "contactsGroupInvite": "Person einladen",
+  "contactsGroupInviteConfirm": "Einladen",
+  "contactsGroupRemove": "Entfernen",
+  "contactsGroupRemoveTitle": "Mitglied entfernen?",
+  "contactsGroupRemoveBody": "{name} liest danach keine neuen Nachrichten der Gruppe mehr. Ältere Nachrichten bleiben für die Person lesbar. Die Person wird nicht blockiert.",
+  "@contactsGroupRemoveBody": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupRemoved": "Mitglied entfernt.",
+  "contactsGroupMakeAdmin": "Zum Admin machen",
+  "contactsGroupRevokeAdmin": "Admin entziehen",
+  "contactsGroupAdminTitle": "Admin-Rolle ändern?",
+  "contactsGroupAdminBody": "Admins können Mitglieder einladen und entfernen. Die Rolle von {name} ändern?",
+  "@contactsGroupAdminBody": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupLeave": "Gruppe verlassen",
+  "contactsGroupLeaveTitle": "Gruppe verlassen?",
+  "contactsGroupLeaveBody": "Du liest danach keine neuen Nachrichten dieser Gruppe mehr. Zurück kommst du nur mit einer neuen Einladung.",
+  "contactsGroupLeaveLastAdmin": "Du bist der letzte Admin. Danach hat die Gruppe keinen Admin mehr, und niemand kann Mitglieder einladen oder entfernen.",
+  "contactsGroupMemberUnreachable": "Nicht erreichbar: liest neue Nachrichten nicht mit",
+  "contactsGroupMemberIdentityChanged": "Der Sicherheitsschlüssel von {name} hat sich geändert.",
+  "@contactsGroupMemberIdentityChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupGone": "Gruppe nicht mehr verfügbar",
+  "contactsGroupAcceptChangeFamilyNote": "Für Familienmitglieder gilt deine Bestätigung auf allen deinen Geräten.",
+  "contactsGroupLoadFailed": "Die Mitglieder konnten nicht geladen werden.",
+  "chatGroupInfo": "Gruppeninfo",
+  "chatGroupMembers": "{count, plural, =1{1 Mitglied} other{{count} Mitglieder}}",
+  "@chatGroupMembers": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "chatGroupLockTooBig": "Senden gesperrt: Die Gruppe hat mehr als 50 Mitglieder.",
+  "chatGroupLockSizeUnknown": "Senden gesperrt: Die Größe der Gruppe ist noch nicht bekannt.",
+  "chatGroupLockUnencrypted": "Senden gesperrt: Die Gruppe ist nicht verschlüsselt.",
+  "chatGroupLockRule": "Senden gesperrt: Die Beitrittsregel der Gruppe wurde geändert.",
+  "chatGroupLockHistory": "Senden gesperrt: Neue Mitglieder sehen ältere Nachrichten der Gruppe.",
+  "chatGroupLockNoMembers": "Senden gesperrt: In der Gruppe ist noch niemand. Lade zuerst jemanden ein.",
+  "chatGroupLockBusy": "Senden gesperrt: Die Gruppe wird gerade aktualisiert.",
+  "groupBlockHint": "Du bleibst in der Gruppe. Nachrichten von {name} werden bei dir ausgeblendet; die Person erfährt nichts davon.",
+  "@groupBlockHint": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "groupBlockFamilyHint": "{name} gehört zu deiner Familie. Die Blockierung gilt in der ganzen App, auch im Familienchat, und wird unter Einstellungen → Blockierte Personen aufgehoben.",
+  "@groupBlockFamilyHint": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupOpenChat": "Gespräch öffnen"
 }

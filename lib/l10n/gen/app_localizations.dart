@@ -7351,6 +7351,396 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Wird geladen …'**
   String get cashLoading;
+
+  /// No description provided for @contactsGroupRequestTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe: {name}'**
+  String contactsGroupRequestTitle(String name);
+
+  /// No description provided for @contactsGroupRequestFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingeladen von {name}'**
+  String contactsGroupRequestFrom(String name);
+
+  /// No description provided for @contactsGroupInviterFamily.
+  ///
+  /// In de, this message translates to:
+  /// **'Familie'**
+  String get contactsGroupInviterFamily;
+
+  /// No description provided for @contactsGroupInviterFamilyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Familienmitglied lädt dich in eine Gruppe außerhalb der Familie ein. Die Gruppe ist nicht Teil deiner Familie.'**
+  String get contactsGroupInviterFamilyHint;
+
+  /// No description provided for @contactsGroupInviterKnown.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Kontakt'**
+  String get contactsGroupInviterKnown;
+
+  /// No description provided for @contactsGroupInviterPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieser Kontakt ist noch nicht bestätigt.'**
+  String get contactsGroupInviterPending;
+
+  /// No description provided for @contactsGroupInviterUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast mit dieser Person noch keinen Kontakt.'**
+  String get contactsGroupInviterUnknown;
+
+  /// No description provided for @contactsGroupAcceptTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Gruppe beitreten?'**
+  String get contactsGroupAcceptTitle;
+
+  /// No description provided for @contactsGroupAcceptBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Du trittst der Gruppe {name} bei, eingeladen von {id}. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Kennung. Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt, frühere Nachrichten kannst du nicht lesen.'**
+  String contactsGroupAcceptBody(String name, String id);
+
+  /// No description provided for @contactsGroupsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppen'**
+  String get contactsGroupsTitle;
+
+  /// No description provided for @contactsGroupsEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Du bist in keiner Gruppe.'**
+  String get contactsGroupsEmpty;
+
+  /// No description provided for @contactsGroupNew.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Gruppe'**
+  String get contactsGroupNew;
+
+  /// No description provided for @contactsGroupName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Gruppe'**
+  String get contactsGroupName;
+
+  /// No description provided for @contactsGroupNameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Name ist für die Server sichtbar.'**
+  String get contactsGroupNameHint;
+
+  /// No description provided for @contactsGroupNameCounter.
+  ///
+  /// In de, this message translates to:
+  /// **'{count} von 60 Zeichen'**
+  String contactsGroupNameCounter(int count);
+
+  /// No description provided for @contactsGroupPick.
+  ///
+  /// In de, this message translates to:
+  /// **'Wen möchtest du einladen?'**
+  String get contactsGroupPick;
+
+  /// No description provided for @contactsGroupPickNone.
+  ///
+  /// In de, this message translates to:
+  /// **'Es gibt noch niemanden zum Einladen: nur bestätigte Kontakte und Familienmitglieder sind möglich. Die Gruppe kannst du trotzdem anlegen.'**
+  String get contactsGroupPickNone;
+
+  /// No description provided for @contactsGroupPickLimit.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr als 49 Einladungen sind nicht möglich.'**
+  String get contactsGroupPickLimit;
+
+  /// No description provided for @contactsGroupLimitReached.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast die Höchstzahl von 50 Gruppen erreicht.'**
+  String get contactsGroupLimitReached;
+
+  /// No description provided for @contactsGroupCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe anlegen'**
+  String get contactsGroupCreate;
+
+  /// No description provided for @contactsGroupCreated.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe angelegt.'**
+  String get contactsGroupCreated;
+
+  /// No description provided for @contactsGroupInvitePartial.
+  ///
+  /// In de, this message translates to:
+  /// **'{ok} von {total} eingeladen'**
+  String contactsGroupInvitePartial(int ok, int total);
+
+  /// No description provided for @contactsGroupInviteFailedFor.
+  ///
+  /// In de, this message translates to:
+  /// **'{name}: {error}'**
+  String contactsGroupInviteFailedFor(String name, String error);
+
+  /// No description provided for @contactsGroupPrivacy.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Mitglieder sehen gegenseitig Anzeigenamen und Kennung, auch Familienmitglieder und Personen außerhalb der Familie voneinander.'**
+  String get contactsGroupPrivacy;
+
+  /// No description provided for @contactsGroupInviteWarnFamily.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} gehört zu deiner Familie; die anderen Mitglieder sehen ihren Namen und ihre Kennung.'**
+  String contactsGroupInviteWarnFamily(String name);
+
+  /// No description provided for @contactsGroupUnread.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 ungelesen} other{{count} ungelesen}}'**
+  String contactsGroupUnread(int count);
+
+  /// No description provided for @contactsGroupInfoTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppeninfo'**
+  String get contactsGroupInfoTitle;
+
+  /// No description provided for @contactsGroupMembers.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitglieder'**
+  String get contactsGroupMembers;
+
+  /// No description provided for @contactsGroupMembersIncomplete.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste möglicherweise unvollständig'**
+  String get contactsGroupMembersIncomplete;
+
+  /// No description provided for @contactsGroupJoined.
+  ///
+  /// In de, this message translates to:
+  /// **'Beigetreten'**
+  String get contactsGroupJoined;
+
+  /// No description provided for @contactsGroupInvited.
+  ///
+  /// In de, this message translates to:
+  /// **'Eingeladen'**
+  String get contactsGroupInvited;
+
+  /// No description provided for @contactsGroupAdmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Admin'**
+  String get contactsGroupAdmin;
+
+  /// No description provided for @contactsGroupMe.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich'**
+  String get contactsGroupMe;
+
+  /// No description provided for @contactsGroupFamily.
+  ///
+  /// In de, this message translates to:
+  /// **'Familie'**
+  String get contactsGroupFamily;
+
+  /// No description provided for @contactsGroupInvite.
+  ///
+  /// In de, this message translates to:
+  /// **'Person einladen'**
+  String get contactsGroupInvite;
+
+  /// No description provided for @contactsGroupInviteConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Einladen'**
+  String get contactsGroupInviteConfirm;
+
+  /// No description provided for @contactsGroupRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get contactsGroupRemove;
+
+  /// No description provided for @contactsGroupRemoveTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitglied entfernen?'**
+  String get contactsGroupRemoveTitle;
+
+  /// No description provided for @contactsGroupRemoveBody.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} liest danach keine neuen Nachrichten der Gruppe mehr. Ältere Nachrichten bleiben für die Person lesbar. Die Person wird nicht blockiert.'**
+  String contactsGroupRemoveBody(String name);
+
+  /// No description provided for @contactsGroupRemoved.
+  ///
+  /// In de, this message translates to:
+  /// **'Mitglied entfernt.'**
+  String get contactsGroupRemoved;
+
+  /// No description provided for @contactsGroupMakeAdmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Zum Admin machen'**
+  String get contactsGroupMakeAdmin;
+
+  /// No description provided for @contactsGroupRevokeAdmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Admin entziehen'**
+  String get contactsGroupRevokeAdmin;
+
+  /// No description provided for @contactsGroupAdminTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Admin-Rolle ändern?'**
+  String get contactsGroupAdminTitle;
+
+  /// No description provided for @contactsGroupAdminBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Admins können Mitglieder einladen und entfernen. Die Rolle von {name} ändern?'**
+  String contactsGroupAdminBody(String name);
+
+  /// No description provided for @contactsGroupLeave.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe verlassen'**
+  String get contactsGroupLeave;
+
+  /// No description provided for @contactsGroupLeaveTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe verlassen?'**
+  String get contactsGroupLeaveTitle;
+
+  /// No description provided for @contactsGroupLeaveBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Du liest danach keine neuen Nachrichten dieser Gruppe mehr. Zurück kommst du nur mit einer neuen Einladung.'**
+  String get contactsGroupLeaveBody;
+
+  /// No description provided for @contactsGroupLeaveLastAdmin.
+  ///
+  /// In de, this message translates to:
+  /// **'Du bist der letzte Admin. Danach hat die Gruppe keinen Admin mehr, und niemand kann Mitglieder einladen oder entfernen.'**
+  String get contactsGroupLeaveLastAdmin;
+
+  /// No description provided for @contactsGroupMemberUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht erreichbar: liest neue Nachrichten nicht mit'**
+  String get contactsGroupMemberUnreachable;
+
+  /// No description provided for @contactsGroupMemberIdentityChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Sicherheitsschlüssel von {name} hat sich geändert.'**
+  String contactsGroupMemberIdentityChanged(String name);
+
+  /// No description provided for @contactsGroupGone.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe nicht mehr verfügbar'**
+  String get contactsGroupGone;
+
+  /// No description provided for @contactsGroupAcceptChangeFamilyNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Für Familienmitglieder gilt deine Bestätigung auf allen deinen Geräten.'**
+  String get contactsGroupAcceptChangeFamilyNote;
+
+  /// No description provided for @contactsGroupLoadFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Mitglieder konnten nicht geladen werden.'**
+  String get contactsGroupLoadFailed;
+
+  /// No description provided for @chatGroupInfo.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppeninfo'**
+  String get chatGroupInfo;
+
+  /// No description provided for @chatGroupMembers.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Mitglied} other{{count} Mitglieder}}'**
+  String chatGroupMembers(int count);
+
+  /// No description provided for @chatGroupLockTooBig.
+  ///
+  /// In de, this message translates to:
+  /// **'Senden gesperrt: Die Gruppe hat mehr als 50 Mitglieder.'**
+  String get chatGroupLockTooBig;
+
+  /// No description provided for @chatGroupLockSizeUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Senden gesperrt: Die Größe der Gruppe ist noch nicht bekannt.'**
+  String get chatGroupLockSizeUnknown;
+
+  /// No description provided for @chatGroupLockUnencrypted.
+  ///
+  /// In de, this message translates to:
+  /// **'Senden gesperrt: Die Gruppe ist nicht verschlüsselt.'**
+  String get chatGroupLockUnencrypted;
+
+  /// No description provided for @chatGroupLockRule.
+  ///
+  /// In de, this message translates to:
+  /// **'Senden gesperrt: Die Beitrittsregel der Gruppe wurde geändert.'**
+  String get chatGroupLockRule;
+
+  /// No description provided for @chatGroupLockHistory.
+  ///
+  /// In de, this message translates to:
+  /// **'Senden gesperrt: Neue Mitglieder sehen ältere Nachrichten der Gruppe.'**
+  String get chatGroupLockHistory;
+
+  /// No description provided for @chatGroupLockNoMembers.
+  ///
+  /// In de, this message translates to:
+  /// **'Senden gesperrt: In der Gruppe ist noch niemand. Lade zuerst jemanden ein.'**
+  String get chatGroupLockNoMembers;
+
+  /// No description provided for @chatGroupLockBusy.
+  ///
+  /// In de, this message translates to:
+  /// **'Senden gesperrt: Die Gruppe wird gerade aktualisiert.'**
+  String get chatGroupLockBusy;
+
+  /// No description provided for @groupBlockHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Du bleibst in der Gruppe. Nachrichten von {name} werden bei dir ausgeblendet; die Person erfährt nichts davon.'**
+  String groupBlockHint(String name);
+
+  /// No description provided for @groupBlockFamilyHint.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} gehört zu deiner Familie. Die Blockierung gilt in der ganzen App, auch im Familienchat, und wird unter Einstellungen → Blockierte Personen aufgehoben.'**
+  String groupBlockFamilyHint(String name);
+
+  /// No description provided for @contactsGroupOpenChat.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespräch öffnen'**
+  String get contactsGroupOpenChat;
 }
 
 class _AppLocalizationsDelegate

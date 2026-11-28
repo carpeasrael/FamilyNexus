@@ -15,8 +15,11 @@ import '../settings/settings_screen.dart';
 import 'add_contact_screen.dart';
 import 'contact_controller.dart';
 import 'contact_text.dart';
+import 'create_group_screen.dart';
+import 'group_info_screen.dart';
 import 'not_your_family_warning.dart';
 
+part 'contacts_groups.dart';
 part 'contacts_home.dart';
 
 /// Kontakte (#119, K3b-1, §8.1, §8.4): ausgeschaltet eine Erklärseite mit Einwilligung, eingeschaltet Anfragen, Liste,
@@ -76,10 +79,36 @@ class _ContactsScreenState extends State<ContactsScreen> {
 
   Future<void> _blockRequest(ContactRequest r) async {
     final l = AppLocalizations.of(context);
-    if (await _confirm(title: l.contactsBlockTitle, body: l.contactsBlockBody(isolateText(r.fromName), isolateText(r.fromUserId)), action: l.contactsBlock)) {
+    var body = l.contactsBlockBody(isolateText(r.fromName), isolateText(r.fromUserId));
+    // Ein Familienmitglied blockiert nur die lokale Liste, und die gilt in der ganzen App: der Dialog sagt es (K4-4).
+    if (r.isGroup && c.inviterKind(r.roomId) == InviterKind.family) body = '$body\n\n${l.groupBlockFamilyHint(isolateText(r.fromName))}';
+    if (await _confirm(title: l.contactsBlockTitle, body: body, action: l.contactsBlock)) {
       await _run(() => c.blockRequest(r.roomId));
     }
   }
+
+  Future<void> _acceptGroup(ContactRequest r) async {
+    final l = AppLocalizations.of(context);
+    if (await _confirm(
+      title: l.contactsGroupAcceptTitle,
+      body: l.contactsGroupAcceptBody(isolateText(r.groupName ?? ''), isolateText(r.fromUserId)),
+      action: l.contactsAccept,
+    )) {
+      await _run(() => c.acceptGroup(r.roomId));
+    }
+  }
+
+  /// Öffnet das Gruppengespräch: erst die Anfrage setzen, dann alle Routen über der ersten schließen. `ChatScreen` ist nie eine
+  /// gepushte Route (Tab der Shell oder eingebettet in `ContactsHome`); die erste Route ist `HomeShell`/`ContactsHome`.
+  void _openGroup(String roomId) {
+    AppScope.of(context).chatRequest.value = roomId;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+  }
+
+  void _groupInfo(String roomId) =>
+      Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GroupInfoScreen(controller: c, roomId: roomId)));
+
+  void _newGroup() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CreateGroupScreen(controller: c)));
 
   Future<void> _remove(ContactEntry e) async {
     final l = AppLocalizations.of(context);
@@ -143,26 +172,35 @@ class _ContactsScreenState extends State<ContactsScreen> {
                     for (final r in c.requests)
                       Padding(
                         padding: const EdgeInsets.only(top: 8),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                          MergeSemantics(
-                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                              Text(l.contactsRequestFrom(isolateText(r.fromName))),
-                              Text(isolateText(r.fromUserId), style: Theme.of(context).textTheme.bodySmall),
-                              if (c.requestCollides(r.roomId)) NotYourFamilyWarning(userId: r.fromUserId),
+                        child: r.isGroup
+                            ? _GroupRequestTile(
+                                controller: c,
+                                request: r,
+                                onAccept: () => _acceptGroup(r),
+                                onDecline: () => _run(() => c.declineGroup(r.roomId)),
+                                onBlock: () => _blockRequest(r),
+                              )
+                            : Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                              MergeSemantics(
+                                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                                  Text(l.contactsRequestFrom(isolateText(r.fromName))),
+                                  Text(isolateText(r.fromUserId), style: Theme.of(context).textTheme.bodySmall),
+                                  if (c.requestCollides(r.roomId)) NotYourFamilyWarning(userId: r.fromUserId),
+                                ]),
+                              ),
+                              Wrap(spacing: 8, children: <Widget>[
+                                TextButton(onPressed: () => _run(() => c.decline(r.roomId)), child: Text(l.contactsDecline)),
+                                TextButton(onPressed: () => _blockRequest(r), child: Text(l.contactsBlock)),
+                                FilledButton(onPressed: () => _accept(r), child: Text(l.contactsAccept)),
+                              ]),
                             ]),
-                          ),
-                          Wrap(spacing: 8, children: <Widget>[
-                            TextButton(onPressed: () => _run(() => c.decline(r.roomId)), child: Text(l.contactsDecline)),
-                            TextButton(onPressed: () => _blockRequest(r), child: Text(l.contactsBlock)),
-                            FilledButton(onPressed: () => _accept(r), child: Text(l.contactsAccept)),
-                          ]),
-                        ]),
                       ),
                     if (c.requestsHidden > 0)
                       Padding(padding: const EdgeInsets.only(top: 8), child: Text(l.contactsRequestsMore(c.requestsHidden), style: Theme.of(context).textTheme.bodySmall)),
                   ]),
                 ),
               ),
+            _GroupsSection(controller: c, onOpen: _openGroup, onInfo: _groupInfo, onNew: _newGroup),
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: GlassCard(

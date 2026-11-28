@@ -17,6 +17,7 @@ void main() {
     'contactAcceptChangeConfirm',
     'contactSendBlockedChanged',
     'contactAcceptChangeFailed',
+    'contactsGroupMemberIdentityChanged', // K4-4
   ];
   Map<String, Object?> arb(String l) => json.decode(File('lib/l10n/app_$l.arb').readAsStringSync()) as Map<String, Object?>;
 

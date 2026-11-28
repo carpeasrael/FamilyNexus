@@ -120,12 +120,21 @@ void main() {
     }
     expect(offenders, isEmpty);
     // Bildschirme: weder Dienst noch Speicher noch Gateway-Methoden noch ContactSync.
-    for (final name in <String>['contacts_screen.dart', 'add_contact_screen.dart', 'contact_entry_points.dart']) {
+    // K4-4: auch die Gruppen-Bildschirme; die Verwaltungsmethoden nur über den Controller (`c.` oder `controller.`).
+    final gateways = RegExp(r'(?<!\bc\??\.)(?<!controller\??\.)\b(groupMembers|inviteToGroup|removeFromGroup|setGroupAdmin|acceptMemberChange)\(');
+    for (final name in <String>['contacts_screen.dart', 'add_contact_screen.dart', 'contact_entry_points.dart', 'contacts_groups.dart', 'create_group_screen.dart', 'group_info_screen.dart']) {
       final t = code(File('lib/features/contacts/$name').readAsStringSync());
       for (final banned in <String>['ContactService', 'ContactStore', 'ContactSync', 'probeContact', 'startContactChat', 'declineContactRequest', 'leaveConversation', 'MatrixGateway']) {
         expect(t.contains(banned), isFalse, reason: '$name nennt $banned');
       }
+      expect(gateways.hasMatch(t), isFalse, reason: '$name ruft eine Verwaltungsmethode am Gateway statt am Controller');
     }
+    // Der Wächter erkennt Verstöße und lässt den Controller zu.
+    expect(gateways.hasMatch('await gateway.inviteToGroup(a, b);'), isTrue);
+    expect(gateways.hasMatch('await g.groupMembers(a);'), isTrue);
+    expect(gateways.hasMatch('await c.inviteToGroup(a, b);'), isFalse);
+    expect(gateways.hasMatch('await controller.groupMembers(a);'), isFalse);
+    expect(gateways.hasMatch('await widget.controller.setGroupAdmin(a, b);'), isFalse);
     // `ContactSync.service`/`.store` liest in lib/features nur der Controller.
     for (final f in libFiles().where((f) => f.path.startsWith('lib/features/') && f.path != 'lib/features/contacts/contact_controller.dart')) {
       final t = code(f.readAsStringSync());
@@ -597,7 +606,9 @@ void main() {
     final blockLocal = sync.substring(a, sync.indexOf('bool get _canPublish'));
     expect(blockLocal, contains('AppLog.e('), reason: 'der Wächter prüft etwas');
     expect(badLogCalls(blockLocal), isEmpty);
-    expect(badLogCalls(code(File('lib/features/contacts/contact_controller_groups.dart').readAsStringSync())), isEmpty);
+    for (final name in <String>['contact_controller_groups.dart', 'contacts_groups.dart', 'create_group_screen.dart', 'group_info_screen.dart']) {
+      expect(badLogCalls(code(File('lib/features/contacts/$name').readAsStringSync())), isEmpty, reason: name);
+    }
     // Der Wächter erkennt Verstöße.
     expect(badLogCalls("AppLog.e('contacts', 'x \$id', e);"), isNotEmpty);
     expect(badLogCalls("AppLog.e('contacts', 'x \${e.runtimeType}', null);"), isEmpty);

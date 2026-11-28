@@ -2377,6 +2377,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
           power: r.power[m] ?? 0,
           reachability: m == me ? ContactReachability.unknown : _reachOf(m),
           isFamily: m != me && family?.member(m) != null,
+          identity: m != me && (fake.identityChangedUsers.contains(m) || family?.member(m)?.identity == IdentityStatus.changed) ? IdentityStatus.changed : IdentityStatus.unknown,
           isMe: m == me,
         ),
     ]..sort((a, b) => a.isMe != b.isMe ? (a.isMe ? -1 : 1) : a.userId.compareTo(b.userId));
