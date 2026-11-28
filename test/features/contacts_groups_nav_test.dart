@@ -66,6 +66,22 @@ void main() {
     await end(tester);
   });
 
+  testWidgets('aus der Kontaktliste unter weiteren Routen: alle Routen über der ersten sind zu (nicht nur die oberste)', (tester) async {
+    final (app, id) = await setup(tester);
+    final nav = Navigator.of(tester.element(find.byType(Scaffold).first));
+    nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Zwischenseite'))));
+    await tester.pumpAndSettle();
+    await pushContacts(tester, app);
+    expect(find.byType(ContactsScreen), findsOneWidget);
+    await tester.tap(find.byKey(ValueKey<String>('group-$id')));
+    await tester.pumpAndSettle();
+    expect(find.byType(ContactsScreen), findsNothing);
+    expect(find.text('Zwischenseite'), findsNothing, reason: 'popUntil schließt auch die Route unter der Kontaktliste');
+    expect(find.byType(HomeShell), findsOneWidget);
+    expect(find.byType(TextField), findsOneWidget, reason: 'das Gruppengespräch ist offen');
+    await end(tester);
+  });
+
   testWidgets('aus der Gruppeninfo: „Gespräch öffnen“ schließt Info und Kontaktliste', (tester) async {
     final (app, id) = await setup(tester);
     await pushContacts(tester, app);

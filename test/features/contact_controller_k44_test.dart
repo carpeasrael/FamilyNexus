@@ -1,9 +1,10 @@
 import 'package:family_nexus/data/matrix/matrix_gateway.dart' show GatewayError, GatewayException;
 import 'package:family_nexus/data/sync/contact_sync.dart' show ContactSync;
-import 'package:family_nexus/domain/chat.dart' show GroupMember, GroupMembership;
+import 'package:family_nexus/domain/chat.dart' show ContactRequest, GroupMember, GroupMembership;
 import 'package:family_nexus/domain/contact_service.dart';
 import 'package:family_nexus/domain/contacts.dart';
 import 'package:family_nexus/domain/family.dart' show MemberStatus;
+import 'package:family_nexus/domain/server.dart' show ServerUrl;
 import 'package:family_nexus/features/contacts/contact_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -75,6 +76,52 @@ void main() {
       expect(c.requests.single.inviterIsFamily, isTrue);
       expect(c.inviterKind(id), InviterKind.family);
       expect(notifications, greaterThan(before), reason: 'ohne den Vergleich von inviterIsFamily bliebe die Karte veraltet');
+    });
+  });
+
+  group('R1 (einzeln): jedes Merkmal der Anfrage löst für sich die Meldung aus', () {
+    /// Der Fake kann `isGroup` und `groupName` nicht getrennt ändern; ein Gateway mit vorgegebener Anfrageliste kann es.
+    Future<void> changes(ContactRequest first, ContactRequest second, String reason) async {
+      server.addAccount('gerda', 'pw-gerda', displayName: 'Gerda');
+      final gw = _RequestsGateway(server);
+      await gw.login(server: ServerUrl.tryParse(server.host)!, username: 'gerda', password: 'pw-gerda');
+      final p = await ContactPeer.create(server, 'gerda', 'pw-gerda', gateway: gw);
+      await gw.createFamily('Familie2');
+      final ctrl = ContactController(gateway: gw, sync: p.sync);
+      var n = 0;
+      try {
+        gw.forced = <ContactRequest>[first];
+        ctrl.start();
+        await ctrl.setEnabled(true);
+        await ctrl.idle();
+        expect(ctrl.requests.single.roomId, first.roomId);
+        ctrl.addListener(() => n++);
+        gw.forced = <ContactRequest>[second];
+        gw.poke();
+        await ctrl.idle();
+        expect(n, greaterThan(0), reason: reason);
+        expect(ctrl.requests.single.isGroup, second.isGroup);
+        expect(ctrl.requests.single.groupName, second.groupName);
+      } finally {
+        ctrl.dispose();
+        p.dispose();
+      }
+    }
+
+    test('nur der Gruppenname ändert sich (Raum, Absender, isGroup gleich)', () async {
+      await changes(
+        const ContactRequest(roomId: '!r:fake.test', fromUserId: fritz, fromName: 'fritz', isGroup: true, groupName: 'Skat'),
+        const ContactRequest(roomId: '!r:fake.test', fromUserId: fritz, fromName: 'fritz', isGroup: true, groupName: 'Doppelkopf'),
+        'ohne den Vergleich von groupName bliebe der alte Name auf der Karte',
+      );
+    });
+
+    test('nur isGroup ändert sich (Raum, Absender, groupName gleich)', () async {
+      await changes(
+        const ContactRequest(roomId: '!r:fake.test', fromUserId: fritz, fromName: 'fritz'),
+        const ContactRequest(roomId: '!r:fake.test', fromUserId: fritz, fromName: 'fritz', isGroup: true),
+        'ohne den Vergleich von isGroup bliebe die Einzelanfrage-Karte stehen',
+      );
     });
   });
 
@@ -203,6 +250,22 @@ void main() {
       expect(c.inviteCandidates(const <GroupMember>[]).map((x) => x.id), isNot(contains(emil)), reason: 'lokal blockierte Familie fehlt');
     });
 
+    test('block eines Familienmitglieds ohne Blockierliste ⇒ notAllowed, kein Datensatz (die Weiche greift, kein stilles Gelingen)', () async {
+      final bare = ContactSync(gateway: peer.gateway, service: peer.service, store: peer.store);
+      final ctrl = ContactController(gateway: peer.gateway, sync: bare);
+      try {
+        ctrl.start();
+        await ctrl.setEnabled(true);
+        await ctrl.idle();
+        expect(ctrl.isFamily(emil), isTrue);
+        await expectLater(ctrl.block(emil), fails(ContactError.notAllowed));
+        expect(await peer.service.contacts(), isEmpty, reason: 'ein Familienmitglied bekommt nie einen Datensatz');
+      } finally {
+        ctrl.dispose();
+        bare.dispose();
+      }
+    });
+
     test('inviterKind: je Zustand des Einladenden', () async {
       final unknown = await groupRequest(dora, 'A');
       expect(c.inviterKind(unknown), InviterKind.unknown);
@@ -228,4 +291,15 @@ void main() {
 class _FailingList extends MemoryBlockedList {
   @override
   Future<void> add(Iterable<String> ids) async => throw StateError('Speicher');
+}
+
+/// Gateway mit vorgegebener Anfrageliste (Test): lässt `isGroup` und `groupName` getrennt variieren.
+class _RequestsGateway extends FakeMatrixGateway {
+  _RequestsGateway(super.fake);
+  List<ContactRequest>? forced;
+
+  @override
+  List<ContactRequest> get contactRequests => forced ?? super.contactRequests;
+
+  void poke() => notifyListeners();
 }

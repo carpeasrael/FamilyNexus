@@ -1,7 +1,8 @@
 import 'package:family_nexus/data/matrix/matrix_gateway.dart' show GatewayError;
-import 'package:family_nexus/domain/chat.dart' show ThreadKind;
+import 'package:family_nexus/domain/chat.dart' show GroupMember, ThreadKind;
 import 'package:family_nexus/domain/contacts.dart';
 import 'package:family_nexus/domain/family.dart' show MemberStatus;
+import 'package:family_nexus/domain/server.dart' show ServerUrl;
 import 'package:family_nexus/features/contacts/contact_controller.dart';
 import 'package:family_nexus/features/contacts/contact_text.dart';
 import 'package:family_nexus/features/contacts/contacts_screen.dart';
@@ -45,7 +46,9 @@ void main() {
       server.addAccount(n, 'pw-$n', displayName: n[0].toUpperCase() + n.substring(1));
     }
     store = _Store();
-    peer = await ContactPeer.create(server, 'anna', 'pw-anna', store: store);
+    final gw = _MembersGateway(server);
+    await gw.login(server: ServerUrl.tryParse(server.host)!, username: 'anna', password: 'pw-anna');
+    peer = await ContactPeer.create(server, 'anna', 'pw-anna', store: store, gateway: gw);
     await peer.gateway.createFamily('Familie');
     server.rooms.values.first.membership[emil] = MemberStatus.joined;
     me = peer.gateway.userId!;
@@ -570,6 +573,41 @@ void main() {
       expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
     });
 
+    ctest('Einladen bei genau 49 Mitgliedern: die Taste ist noch aktiv, keine Voll-Begründung (Grenze 50)', (tester) async {
+      await open(tester, members: <String>[carla, ...<String>[for (var i = 0; i < 47; i++) '@u$i:fake.test']]);
+      expect(find.text('Die Gruppe ist voll: Sie hat höchstens 50 Mitglieder, eingeladene mitgezählt.'), findsNothing);
+      final button = find.widgetWithText(OutlinedButton, 'Person einladen');
+      await tester.ensureVisible(button);
+      expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
+    });
+
+    ctest('fehlt der Eintrag „Ich“ in der Liste, obwohl andere Mitglieder da sind: unvollständig, keine Verwaltung (keine Rechte aus fremder Stufe)', (tester) async {
+      final id = await open(tester);
+      expect(find.text('Person einladen'), findsOneWidget);
+      (peer.gateway as _MembersGateway).hideMe = true;
+      await tester.pumpWidget(host(GroupInfoScreen(key: UniqueKey(), controller: c, roomId: id)));
+      await tester.pumpAndSettle();
+      expect(find.text(isolateText('Carla · fake.test')), findsOneWidget, reason: 'andere Mitglieder werden gezeigt');
+      expect(find.text('Liste möglicherweise unvollständig'), findsOneWidget);
+      expect(find.text('Person einladen'), findsNothing);
+      expect(find.text('Entfernen'), findsNothing);
+      expect(find.text('Zum Admin machen'), findsNothing);
+      expect(find.text('Admin entziehen'), findsNothing);
+    });
+
+    ctest('Admin entziehen: der einzige beigetretene Admin darf einen eingeladenen Admin entziehen, sich selbst nicht', (tester) async {
+      final id = await open(tester, members: const <String>[carla]);
+      server.groupRooms[id]!.invitedUsers.add(dora);
+      server.groupRooms[id]!.dmMembers.add(dora);
+      server.groupRooms[id]!.power[dora] = 50;
+      server.notifyAll();
+      await tester.pumpWidget(host(GroupInfoScreen(key: UniqueKey(), controller: c, roomId: id)));
+      await tester.pumpAndSettle();
+      expect(find.text('Beigetreten · Admin · Ich'), findsOneWidget, reason: 'ich bin der einzige beigetretene Admin');
+      expect(find.text('Eingeladen · Admin'), findsOneWidget, reason: 'Dora: eingeladen, Stufe 50');
+      expect(find.text('Admin entziehen'), findsOneWidget, reason: 'nur für Dora; für mich selbst nicht');
+    });
+
     ctest('Verlassen: Warnung „letzter Admin“ nur bei weiteren Mitgliedern; danach genau ein Pop, Datensatz weg', (tester) async {
       final id = await open(tester);
       await tester.scrollUntilVisible(find.text('Gruppe verlassen'), 300, scrollable: find.byType(Scrollable).first);
@@ -712,4 +750,16 @@ void main() {
       expect(c.groups.single.kind, ThreadKind.group);
     });
   });
+}
+
+/// Gateway, das auf Wunsch den Eintrag „Ich“ aus der Mitgliederliste weglässt (Test).
+class _MembersGateway extends FakeMatrixGateway {
+  _MembersGateway(super.fake);
+  bool hideMe = false;
+
+  @override
+  Future<List<GroupMember>> groupMembers(String roomId) async {
+    final all = await super.groupMembers(roomId);
+    return hideMe ? <GroupMember>[for (final m in all) if (!m.isMe) m] : all;
+  }
 }
