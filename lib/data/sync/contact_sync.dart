@@ -9,6 +9,7 @@ import '../../domain/contact_service.dart';
 import '../../domain/contact_store.dart';
 import '../../domain/contacts.dart';
 import '../../domain/moderation.dart';
+import '../../domain/server.dart' show MatrixIds;
 import '../matrix/matrix_gateway.dart';
 import 'send_backoff.dart';
 
@@ -338,6 +339,28 @@ class ContactSync {
         _schedulePolicy();
         _bump();
         return true;
+      });
+
+  /// Blockiert eine Person **nur lokal** (#119, K4-4): Eintrag in der lokalen Blockierliste, **kein** Kontakt-Datensatz. Der Weg
+  /// für Familienmitglieder (die nie einen Kontakt-Datensatz bekommen) und gilt app-weit. Reihenfolge: ungültige Kennung ⇒
+  /// `invalid`; keine Liste ⇒ `notAllowed` (kein stilles Gelingen); schon enthalten ⇒ Erfolg ohne Wirkung; Liste voll ⇒ `limit`;
+  /// Eintragen (Fehler werden durchgereicht: es ist eine Nutzeraktion); danach Kontrolle, sonst `notAllowed`.
+  Future<void> blockLocal(String id) => _blockedSerial(() async {
+        if (!MatrixIds.isUserId(id)) throw const ContactException(ContactError.invalid);
+        final port = blockedList;
+        if (port == null) throw const ContactException(ContactError.notAllowed);
+        final current = port.blocked;
+        if (current.contains(id)) return;
+        if (current.length >= BlockedUsers.maxEntries) throw const ContactException(ContactError.limit);
+        try {
+          await port.add(<String>[id]);
+        } catch (e) {
+          AppLog.e('contacts', 'Blockierliste konnte nicht erweitert werden (${e.runtimeType})', null);
+          rethrow;
+        }
+        if (!port.blocked.contains(id)) throw const ContactException(ContactError.notAllowed);
+        _schedulePolicy();
+        _bump();
       });
 
   bool get _canPublish => gateway.session == SessionState.ready && gateway.initialSyncDone;

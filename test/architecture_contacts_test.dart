@@ -574,4 +574,41 @@ void main() {
     expect(g, isNot(contains('_contactSessionPins.remove')));
     expect(g, isNot(contains('_localPins.forget')));
   });
+
+  // ---- K4-4: Gruppen-Oberfläche ----
+
+  /// Alle `AppLog.*(`-Aufrufe in [t]: Interpolation nur als `${x.runtimeType}`, ein drittes Argument nur `null` (K4-3-Stil).
+  List<String> badLogCalls(String t) {
+    final bad = <String>[];
+    for (final m in RegExp(r'AppLog\.[dwei]\(').allMatches(t)) {
+      final end = t.indexOf(';', m.start);
+      final call = t.substring(m.start, end + 1);
+      final stripped = call.replaceAll(RegExp(r'\$\{\w+\.runtimeType\}'), '');
+      final okShape = RegExp(r"^AppLog\.[dwei]\('[^']*',\s*'[^']*'(,\s*null)?\);$").hasMatch(stripped.replaceAll('\n', ' ').replaceAll(RegExp(r'\s+'), ' '));
+      if (stripped.contains(r'$') || !okShape) bad.add(call);
+    }
+    return bad;
+  }
+
+  test('K4-4 (Log-Wächter): blockLocal und der Gruppenteil des Controllers loggen nur die Fehlerart (runtimeType), nie Kennung, Name oder Ausnahme', () {
+    final sync = code(File('lib/data/sync/contact_sync.dart').readAsStringSync());
+    final a = sync.indexOf('Future<void> blockLocal(');
+    expect(a, greaterThan(0));
+    final blockLocal = sync.substring(a, sync.indexOf('bool get _canPublish'));
+    expect(blockLocal, contains('AppLog.e('), reason: 'der Wächter prüft etwas');
+    expect(badLogCalls(blockLocal), isEmpty);
+    expect(badLogCalls(code(File('lib/features/contacts/contact_controller_groups.dart').readAsStringSync())), isEmpty);
+    // Der Wächter erkennt Verstöße.
+    expect(badLogCalls("AppLog.e('contacts', 'x \$id', e);"), isNotEmpty);
+    expect(badLogCalls("AppLog.e('contacts', 'x \${e.runtimeType}', null);"), isEmpty);
+  });
+
+  test('K4-4 (Part-Wächter): der Gruppenteil des Controllers nennt weder Dienst noch Speicher noch Erzeugung noch die Allowlist-Begriffe', () {
+    final t = code(File('lib/features/contacts/contact_controller_groups.dart').readAsStringSync());
+    for (final banned in <String>['ContactService', 'ContactStore', 'ContactController(', 'ContactSync.service', 'ContactSync.store', 'probeContact', 'startContactChat', '_identityChecked', 'leaveConversation']) {
+      expect(t.contains(banned), isFalse, reason: 'contact_controller_groups.dart nennt $banned');
+    }
+    expect(t, startsWith("part of 'contact_controller.dart';"));
+    expect(t, contains('extension ContactControllerGroups on ContactController'));
+  });
 }

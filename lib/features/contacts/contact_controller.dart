@@ -8,7 +8,9 @@ import '../../data/sync/contact_sync.dart';
 import '../../domain/chat.dart';
 import '../../domain/contact_service.dart';
 import '../../domain/contacts.dart';
-import '../../domain/family.dart' show FamilyMember;
+import '../../domain/family.dart' show FamilyMember, MemberStatus;
+
+part 'contact_controller_groups.dart';
 
 /// Zustand eines Kontakts in der Liste (Text, nie nur Farbe).
 enum ContactStateView {
@@ -138,6 +140,10 @@ class ContactController extends ChangeNotifier {
   final Set<String> _busy = <String>{};
   bool _checking = false;
 
+  /// Merkmale der Gruppen, die die Oberfläche zeigt (Name, Zahl, Sperre, Ungelesenes, Ausgelassene, Schlüsselwechsel): ändert sich
+  /// eines, meldet [_reload] (die Kontaktansicht hört nur auf den Controller, #119, K4-4).
+  List<Object> _groupSig = const <Object>[];
+
   /// Gruppen-Datensätze, deren Raum in `leftGroupRooms` steht: erste Sichtung und Zahl der Läufe (Entprellung). Nur Speicher.
   final Map<String, ({DateTime since, int seen})> _pruneSeen = <String, ({DateTime since, int seen})>{};
 
@@ -214,19 +220,29 @@ class ContactController extends ChangeNotifier {
         final requests = enabled ? gateway.contactRequests : const <ContactRequest>[];
         final hidden = enabled ? gateway.contactRequestsHidden : 0;
         final colliding = <String>{for (final r in requests) if (collides(r.name)) r.roomId};
+        final groupSig = enabled ? _groupSignature() : const <Object>[];
         final changed = !_loaded ||
             !setEquals(colliding, _collidingRequests) ||
             enabled != _enabled ||
             hidden != _hidden ||
             !listEquals(entries, _contacts) ||
             requests.length != _requests.length ||
-            <bool>[for (var i = 0; i < requests.length; i++) requests[i].roomId != _requests[i].roomId || requests[i].fromName != _requests[i].fromName].any((b) => b);
+            <bool>[
+              for (var i = 0; i < requests.length; i++)
+                requests[i].roomId != _requests[i].roomId ||
+                    requests[i].fromName != _requests[i].fromName ||
+                    requests[i].isGroup != _requests[i].isGroup ||
+                    requests[i].groupName != _requests[i].groupName ||
+                    requests[i].inviterIsFamily != _requests[i].inviterIsFamily,
+            ].any((b) => b) ||
+            !listEquals(groupSig, _groupSig);
         _loaded = true;
         _enabled = enabled;
         _contacts = entries;
         _requests = List<ContactRequest>.unmodifiable(requests);
         _collidingRequests = colliding;
         _hidden = hidden;
+        _groupSig = groupSig;
         if (changed) notifyListeners();
       } while (_again && !_disposed);
     } catch (e) {
@@ -292,6 +308,11 @@ class ContactController extends ChangeNotifier {
 
   Future<void> _pushPolicy() => _sync.pushPolicyNow();
 
+  List<Object> _groupSignature() => <Object>[
+        for (final t in gateway.threads)
+          if (t.kind == ThreadKind.group) (t.id, t.title, t.memberCount, t.sendLock, t.unread, t.unreachableCount, t.identityChangedCount),
+      ];
+
   // ------------------------------------------------------------------ Einstellung
 
   /// Schaltet den Bereich ein oder aus. Ausschalten verbirgt Bereich und Anfragen, **löscht nichts**.
@@ -303,7 +324,8 @@ class ContactController extends ChangeNotifier {
 
   // ---------------------------------------------------------------------- Prüfen
 
-  bool _isFamily(String id) => gateway.family?.member(id) != null;
+  /// Ist [id] ein Familienmitglied? Live aus der Familie des Gateways.
+  bool isFamily(String id) => gateway.family?.member(id) != null;
 
   /// Prüft eine Eingabe. **Nur auf ausdrücklichen Tipp aufrufen** (nie je Tastendruck): Vor der Netzabfrage laufen die lokalen
   /// Prüfungen (ungültig, eigene Kennung, schon Kontakt, blockiert); erst dann fragt das Gateway den eigenen und den
@@ -317,7 +339,7 @@ class ContactController extends ChangeNotifier {
     if (existing != null && !existing.deleted) {
       return ContactCheck(existing.state == ContactState.blocked ? ContactCheckOutcome.blockedRecord : ContactCheckOutcome.duplicate, userId: id);
     }
-    final family = _isFamily(id);
+    final family = isFamily(id);
     if (!family && _sync.isLocallyBlocked(id)) return ContactCheck(ContactCheckOutcome.blockedLocal, userId: id);
     final until = _checkBlockedUntil;
     if (until != null && _clock().isBefore(until)) return ContactCheck(ContactCheckOutcome.rateLimited, userId: id);
@@ -362,7 +384,7 @@ class ContactController extends ChangeNotifier {
 
   /// Verweigert vor jedem Datensatz: Bereich aus, eigene Kennung, Familienmitglied, blockiert.
   void _requireAddable(String id) {
-    if (!_enabled || id == myContactId || _isFamily(id) || _sync.isLocallyBlocked(id)) {
+    if (!_enabled || id == myContactId || isFamily(id) || _sync.isLocallyBlocked(id)) {
       throw const ContactException(ContactError.notAllowed);
     }
   }
@@ -557,10 +579,7 @@ class ContactController extends ChangeNotifier {
   Future<void> blockRequest(String roomId) async {
     final r = _request(roomId);
     if (r == null) throw const ContactException(ContactError.notFound);
-    await _service.block(r.fromUserId);
-    await _sync.reconcileBlocked();
-    await _pushPolicy();
-    _onChanged();
+    await _blockPerson(r.fromUserId);
   }
 
   // ------------------------------------------------------------- Kontakt verwalten
@@ -586,9 +605,18 @@ class ContactController extends ChangeNotifier {
   }
 
   /// Blockiert einen Kontakt: **nur** der Datensatz (der Einzelchat wird ausgeblendet, der Raum bleibt bestehen).
-  Future<void> block(String id) async {
-    await _service.block(id);
-    await _sync.reconcileBlocked();
+  Future<void> block(String id) => _blockPerson(id);
+
+  /// Die **eine** Weiche fürs Blockieren (#119, K4-4): ein Familienmitglied bekommt nie einen Kontakt-Datensatz, es steht nur in
+  /// der lokalen Blockierliste (gilt app-weit, auch im Familienchat; aufgehoben unter Einstellungen → Blockierte Personen);
+  /// alle anderen wie bisher mit Datensatz.
+  Future<void> _blockPerson(String id) async {
+    if (isFamily(id)) {
+      await _sync.blockLocal(id);
+    } else {
+      await _service.block(id);
+      await _sync.reconcileBlocked();
+    }
     await _pushPolicy();
     _onChanged();
   }
@@ -606,7 +634,7 @@ class ContactController extends ChangeNotifier {
   Future<void> unblockLocal(String rawId) async {
     final id = ContactId.parse(rawId);
     if (id == null) throw const ContactException(ContactError.invalid);
-    if (_isFamily(id)) throw const ContactException(ContactError.notAllowed);
+    if (isFamily(id)) throw const ContactException(ContactError.notAllowed);
     await _sync.forgetBlocked(id);
     await _pushPolicy();
     _onChanged();
