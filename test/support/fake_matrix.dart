@@ -2318,16 +2318,21 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     return <ChatThread>[
       for (final r in fake.groupRooms.values)
         if (_groupClass(r) == RoomClass.contactGroup)
-          ChatThread(
-            id: r.id,
-            kind: ThreadKind.group,
-            title: ContactNames.groupTitle(r.name),
-            unread: unreadIn(r.id),
-            memberCount: _visibleMembers(r).length,
-            sendLock: _groupLock(r),
+          groupThreadTweak(
+            ChatThread(
+              id: r.id,
+              kind: ThreadKind.group,
+              title: ContactNames.groupTitle(r.name),
+              unread: unreadIn(r.id),
+              memberCount: _visibleMembers(r).length,
+              sendLock: _groupLock(r),
+            ),
           ),
     ];
   }
+
+  /// Test (K4-4): verändert den Gruppen-Thread (z. B. unbekannte Zahl `memberCount: 0`, Ausgelassene, Schlüsselwechsel).
+  ChatThread Function(ChatThread t) groupThreadTweak = (t) => t;
 
   // ---- Gruppen: Verwaltung (K4-3)
 

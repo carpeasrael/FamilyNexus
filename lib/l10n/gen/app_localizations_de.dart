@@ -4687,4 +4687,37 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get contactsGroupOpenChat => 'Gespräch öffnen';
+
+  @override
+  String chatThreadGroup(String title) {
+    return 'Gruppe außerhalb der Familie: $title';
+  }
+
+  @override
+  String chatGroupBanner(String name) {
+    return 'Gruppe außerhalb der Familie: $name. Termine, Listen und Online-Status werden hier nicht geteilt.';
+  }
+
+  @override
+  String chatGroupUnreachable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mitglieder lesen neue Nachrichten nicht mit',
+      one: '1 Mitglied liest neue Nachrichten nicht mit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatGroupIdentityChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bei $count Mitgliedern hat sich der Sicherheitsschlüssel geändert',
+      one: 'Bei 1 Mitglied hat sich der Sicherheitsschlüssel geändert',
+    );
+    return '$_temp0';
+  }
 }

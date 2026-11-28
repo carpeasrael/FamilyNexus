@@ -2562,5 +2562,29 @@
       "name": {"type": "String"}
     }
   },
-  "contactsGroupOpenChat": "Gespräch öffnen"
+  "contactsGroupOpenChat": "Gespräch öffnen",
+  "chatThreadGroup": "Gruppe außerhalb der Familie: {title}",
+  "@chatThreadGroup": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "chatGroupBanner": "Gruppe außerhalb der Familie: {name}. Termine, Listen und Online-Status werden hier nicht geteilt.",
+  "@chatGroupBanner": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "chatGroupUnreachable": "{count, plural, =1{1 Mitglied liest neue Nachrichten nicht mit} other{{count} Mitglieder lesen neue Nachrichten nicht mit}}",
+  "@chatGroupUnreachable": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "chatGroupIdentityChanged": "{count, plural, =1{Bei 1 Mitglied hat sich der Sicherheitsschlüssel geändert} other{Bei {count} Mitgliedern hat sich der Sicherheitsschlüssel geändert}}",
+  "@chatGroupIdentityChanged": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
 }

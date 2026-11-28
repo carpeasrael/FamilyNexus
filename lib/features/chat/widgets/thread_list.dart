@@ -66,14 +66,18 @@ class _ThreadRowTile extends StatelessWidget {
     // Außerhalb der Familie gibt es nie einen Online-Status (Konzept §1) und keinen Mitglieder-Avatar.
     final presence = peer == null || thread.isOutside ? null : presenceOf(services, peer, now);
     final status = presence == null ? null : presenceLabel(l, presence, now);
-    final preview = last == null ? '' : threadPreviewText(l, last, mine: last.senderId == services.gateway.userId);
+    final isGroup = thread.kind == ThreadKind.group;
+    // Gruppen zeigen in der Liste keine Vorschau (Fremdtext) und keine Sperrangabe; die Sperre erklärt das Gespräch selbst.
+    final preview = isGroup || last == null ? '' : threadPreviewText(l, last, mine: last.senderId == services.gateway.userId);
     final hasPreview = preview.isNotEmpty;
     // Ohne Nachricht: Online-Status (Einzelchat) bzw. „Noch keine Nachrichten“ (Familienchat).
-    final second = hasPreview ? preview : (status ?? l.emptyChat);
+    final second = isGroup ? (thread.memberCount > 0 ? l.chatGroupMembers(thread.memberCount) : l.emptyChat) : (hasPreview ? preview : (status ?? l.emptyChat));
     // Namensgleichheit mit einem Familienmitglied (§9.1): Warnung in der Zeile, live berechnet.
-    final collides = thread.isOutside && (services.contacts?.controller.collides(thread.peerName) ?? false);
+    final collides = thread.kind == ThreadKind.contact && (services.contacts?.controller.collides(thread.peerName) ?? false);
     final label = thread.isFamily
         ? l.chatThreadFamily(thread.title)
+        : isGroup
+        ? l.chatThreadGroup(thread.title)
         : thread.isOutside
         ? l.chatThreadContact(thread.title)
         : l.chatThreadDirect(thread.title);
@@ -102,7 +106,9 @@ class _ThreadRowTile extends StatelessWidget {
               SizedBox(
                 width: 40,
                 child: Center(
-                  child: thread.isOutside
+                  child: isGroup
+                      ? const Icon(Icons.groups_2_outlined, size: 28)
+                      : thread.isOutside
                       ? const Icon(Icons.public, size: 28)
                       : peer == null
                       ? const Icon(Icons.groups_outlined, size: 28)
@@ -169,7 +175,10 @@ class _ThreadHeader extends StatelessWidget {
       if (thread != null)
         Expanded(
           child: Row(children: <Widget>[
-            if (thread.isOutside) ...<Widget>[
+            if (thread.kind == ThreadKind.group) ...<Widget>[
+              const Icon(Icons.groups_2_outlined, size: 24),
+              const SizedBox(width: 8),
+            ] else if (thread.isOutside) ...<Widget>[
               const Icon(Icons.public, size: 24),
               const SizedBox(width: 8),
             ] else if (peer != null) ...<Widget>[

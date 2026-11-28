@@ -1,0 +1,225 @@
+import 'package:family_nexus/app/app.dart';
+import 'package:family_nexus/domain/chat.dart';
+import 'package:family_nexus/domain/family.dart' show MemberStatus;
+import 'package:family_nexus/features/chat/chat_view_model.dart' show ChatScope;
+import 'package:family_nexus/features/contacts/contact_text.dart' show isolateText;
+import 'package:family_nexus/features/contacts/group_info_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/shell_finders.dart';
+import '../support/fake_matrix.dart';
+import '../support/test_app.dart';
+
+/// #119, K4-4, N8: Gruppen in Chatliste und Chatansicht: Symbol, Beschriftung, Zahl (nur wenn bekannt), Banner ohne Blockieren der
+/// Gruppe, Sperrtexte im Composer, Familienbereich ohne Gruppen; Charakterisierung: Senden und Antworten ohne Sperre.
+void main() {
+  const carla = '@carla:fake.test';
+
+  late TestApp app;
+  late String id;
+  late FakeRoom room;
+
+  Future<void> setup(WidgetTester tester, {List<String> members = const <String>[]}) async {
+    tester.view.physicalSize = const Size(900, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    app = await buildTestApp(contactsEnabled: true);
+    addTearDown(() {
+      app.services.closeCalendar();
+      app.services.closeContacts();
+    });
+    app.server.addAccount('carla', 'pw-carla', displayName: 'Carla');
+    final me = app.gateway.userId!;
+    room = app.server.createGroupRoom(carla, 'Skat', joined: <String>[], invited: <String>[me], inviter: carla);
+    await tester.pumpWidget(FamilyNexusApp(services: app.services));
+    await tester.pumpAndSettle();
+    final c = app.services.contacts!.controller;
+    await c.setEnabled(true);
+    await tester.pumpAndSettle();
+    await c.acceptGroup(room.id);
+    id = room.id;
+    room.dmMembers.addAll(members);
+    app.server.notifyAll();
+    await tester.pumpAndSettle();
+    await tester.tap(navTab('Chat'));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> toContacts(WidgetTester tester) async {
+    await tester.tap(find.descendant(of: find.byType(SegmentedButton<ChatScope>), matching: find.textContaining('Kontakte')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> openGroup(WidgetTester tester) async {
+    await toContacts(tester);
+    await tester.tap(find.byKey(ValueKey<String>('thread-$id')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> end(WidgetTester tester) async {
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(seconds: 1));
+  }
+
+  Finder inTile(Finder f) => find.descendant(of: find.byKey(ValueKey<String>('thread-$id')), matching: f);
+
+  testWidgets('Chatliste: Gruppen-Symbol, Beschriftung, Zahl; keine Sperrangabe; der Familienbereich zeigt keine Gruppe', (tester) async {
+    await setup(tester);
+    final handle = tester.ensureSemantics();
+    app.gateway.groupThreadTweak = (t) => ChatThread(id: t.id, kind: t.kind, title: t.title, memberCount: 2, sendLock: GroupSendLock.zuGross);
+    app.server.notifyAll();
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey<String>('thread-$id')), findsNothing, reason: 'Familienbereich: keine Gruppe');
+    await toContacts(tester);
+    expect(inTile(find.byIcon(Icons.groups_2_outlined)), findsOneWidget);
+    expect(inTile(find.byIcon(Icons.public)), findsNothing);
+    expect(inTile(find.text('2 Mitglieder')), findsOneWidget);
+    expect(inTile(find.textContaining('Senden gesperrt')), findsNothing, reason: 'keine Sperrangabe in der Liste');
+    expect(find.bySemanticsLabel(RegExp('Gruppe außerhalb der Familie: Skat')), findsOneWidget);
+    handle.dispose();
+    await end(tester);
+  });
+
+  testWidgets('Chatliste: unbekannte Zahl (0) zeigt keinen Zähler', (tester) async {
+    await setup(tester);
+    app.gateway.groupThreadTweak = (t) => ChatThread(id: t.id, kind: t.kind, title: t.title, memberCount: 0);
+    app.server.notifyAll();
+    await tester.pumpAndSettle();
+    await toContacts(tester);
+    expect(inTile(find.textContaining('Mitglied')), findsNothing);
+    expect(inTile(find.text('Noch keine Nachrichten.')), findsOneWidget);
+    await end(tester);
+  });
+
+  testWidgets('Banner: Gruppe außerhalb der Familie, kein Blockieren der Gruppe, kein „Person prüfen“, keine leere Kennung; Gruppeninfo öffnet', (tester) async {
+    await setup(tester, members: <String>[carla]);
+    await openGroup(tester);
+    expect(find.textContaining('Gruppe außerhalb der Familie: ${isolateText('Skat')}'), findsOneWidget);
+    expect(find.byIcon(Icons.groups_2_outlined), findsWidgets);
+    expect(find.text('2 Mitglieder'), findsOneWidget);
+    await tester.tap(find.byTooltip('Gruppeninfo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Gruppeninfo'), findsOneWidget, reason: 'nur dieser Menüpunkt');
+    expect(find.text('Blockieren'), findsNothing);
+    expect(find.text('Person prüfen'), findsNothing);
+    expect(find.text('Kontakte verwalten'), findsNothing);
+    expect(find.textContaining('Noch keine Schlüssel bekannt'), findsNothing);
+    await tester.tap(find.text('Gruppeninfo'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GroupInfoScreen), findsOneWidget);
+    await end(tester);
+  });
+
+  testWidgets('Banner: Ausgelassene und Schlüsselwechsel mit Symbol und Text (Plural); unbekannte Zahl ⇒ Sperrzeile statt Zähler', (tester) async {
+    await setup(tester);
+    app.gateway.groupThreadTweak = (t) => ChatThread(
+          id: t.id,
+          kind: t.kind,
+          title: t.title,
+          memberCount: 0,
+          unreachableCount: 1,
+          identityChangedCount: 2,
+          sendLock: GroupSendLock.groesseUnbekannt,
+        );
+    app.server.notifyAll();
+    await tester.pumpAndSettle();
+    await openGroup(tester);
+    expect(find.text('1 Mitglied liest neue Nachrichten nicht mit'), findsOneWidget);
+    expect(find.text('Bei 2 Mitgliedern hat sich der Sicherheitsschlüssel geändert'), findsOneWidget);
+    expect(find.byIcon(Icons.gpp_maybe_outlined), findsOneWidget);
+    expect(find.textContaining('Mitglieder'), findsOneWidget, reason: 'kein Zähler, nur der Text zu den Schlüsseln');
+    expect(find.text('Senden gesperrt: Die Größe der Gruppe ist noch nicht bekannt.'), findsNWidgets(2), reason: 'Sperrzeile im Banner und Hinweis im Composer');
+    await end(tester);
+  });
+
+  testWidgets('Composer bei Sperre: Sperrtext statt Eingabe; kein Textfeld, kein Anhängen, kein Senden', (tester) async {
+    await setup(tester, members: <String>[for (var i = 0; i < 50; i++) '@u$i:fake.test']);
+    await openGroup(tester);
+    expect(find.text('Senden gesperrt: Die Gruppe hat mehr als 50 Mitglieder.'), findsOneWidget);
+    expect(find.byType(TextField), findsNothing);
+    expect(find.byTooltip('Datei anhängen'), findsNothing);
+    expect(find.byTooltip('Senden'), findsNothing);
+    await end(tester);
+  });
+
+  testWidgets('Charakterisierung: ohne Sperre gehen Text und Antwort über den vorhandenen Composer', (tester) async {
+    await setup(tester, members: <String>[carla]);
+    app.server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Hallo Gruppe'});
+    app.server.notifyAll();
+    await tester.pumpAndSettle();
+    await openGroup(tester);
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byTooltip('Datei anhängen'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Servus');
+    await tester.tap(find.byTooltip('Senden'));
+    await tester.pumpAndSettle();
+    final sent = room.events.where((e) => e.type == 'm.room.message' && e.content['body'] == 'Servus').single;
+    expect(sent.content['reply_to'], isNull);
+    await tester.longPress(find.textContaining('Hallo Gruppe'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Antworten'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Antwort');
+    await tester.tap(find.byTooltip('Senden'));
+    await tester.pumpAndSettle();
+    final reply = room.events.where((e) => e.type == 'm.room.message' && e.content['body'] == 'Antwort').single;
+    expect(reply.content['reply_to'], isNotNull);
+    await end(tester);
+  });
+
+  testWidgets('Melden und Blockieren je Nachricht bleiben in Gruppen verfügbar; der Dialog sagt, dass man in der Gruppe bleibt', (tester) async {
+    await setup(tester, members: <String>[carla]);
+    app.server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Hallo Gruppe'});
+    app.server.notifyAll();
+    await tester.pumpAndSettle();
+    await openGroup(tester);
+    await tester.longPress(find.textContaining('Hallo Gruppe'));
+    await tester.pumpAndSettle();
+    expect(find.text('Nachricht melden'), findsOneWidget);
+    await tester.tap(find.textContaining('blockieren'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Du bleibst in der Gruppe'), findsOneWidget);
+    expect(find.textContaining('Die Blockierung gilt in der ganzen App'), findsNothing, reason: 'Carla ist keine Familie');
+    await tester.tap(find.widgetWithText(FilledButton, 'Blockieren'));
+    await tester.pumpAndSettle();
+    expect(room.dmMembers, contains(app.gateway.userId), reason: 'die Gruppe wird nie verlassen');
+    await end(tester);
+  });
+
+  testWidgets('Offene Gruppe wird verlassen: Rückfall auf die Kontaktliste, Entwurf verworfen', (tester) async {
+    await setup(tester, members: <String>[carla]);
+    await openGroup(tester);
+    await tester.enterText(find.byType(TextField), 'Entwurf');
+    await tester.pump();
+    room.dmMembers.remove(app.gateway.userId);
+    app.server.notifyAll();
+    await tester.pumpAndSettle();
+    expect(find.byKey(ValueKey<String>('thread-$id')), findsNothing);
+    expect(find.byType(TextField), findsNothing);
+    await end(tester);
+  });
+
+  testWidgets('Blockieren eines Familienmitglieds in der Gruppe: der Dialog nennt die app-weite Wirkung; nur die lokale Liste, kein Datensatz', (tester) async {
+    await setup(tester, members: <String>[carla]);
+    const emil = '@emil:fake.test';
+    app.server.addAccount('emil', 'pw-emil', displayName: 'Emil');
+    app.server.rooms.values.first.membership[emil] = MemberStatus.joined;
+    room.dmMembers.add(emil);
+    app.server.post(room, emil, 'm.room.message', <String, Object?>{'body': 'Hallo von Emil'});
+    app.server.notifyAll();
+    await tester.pumpAndSettle();
+    await openGroup(tester);
+    await tester.longPress(find.textContaining('Hallo von Emil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('blockieren'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Du bleibst in der Gruppe'), findsOneWidget);
+    expect(find.textContaining('Die Blockierung gilt in der ganzen App'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Blockieren'));
+    await tester.pumpAndSettle();
+    expect(app.contactBlockedList!.list, contains(emil));
+    expect(await app.services.contacts!.sync.service.contact(emil), isNull, reason: 'Familie: nur die lokale Liste');
+    await end(tester);
+  });
+}

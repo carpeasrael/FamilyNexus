@@ -622,4 +622,26 @@ void main() {
     expect(t, startsWith("part of 'contact_controller.dart';"));
     expect(t, contains('extension ContactControllerGroups on ContactController'));
   });
+
+  test('K4-4 (Chat-Wächter): die Chat-Dateien öffnen nur die Gruppeninfo und rufen nie Verwaltung, Anlegen, Annehmen oder Verlassen von Gruppen', () {
+    final chatFiles = <File>[
+      File('lib/features/chat/chat_screen.dart'),
+      ...Directory('lib/features/chat/widgets').listSync().whereType<File>(),
+    ];
+    final banned = RegExp(r'\b(groupMembers|inviteToGroup|removeFromGroup|setGroupAdmin|acceptMemberChange|leaveGroup|createGroup|acceptGroup|declineGroup|acceptGroupInvite)\(');
+    for (final f in chatFiles) {
+      final t = code(f.readAsStringSync());
+      expect(banned.hasMatch(t), isFalse, reason: '${f.path} ruft eine Gruppen-Verwaltungsmethode');
+    }
+    final screen = code(File('lib/features/chat/chat_screen.dart').readAsStringSync());
+    expect(screen, contains('GroupInfoScreen(controller: cc, roomId: roomId)'));
+    // Die Stellen, die K4-4 im Chat-Bildschirm ändert, loggen nichts (K4-3-Stil bleibt gewahrt).
+    final a = screen.indexOf('Future<void> _blockContact(');
+    expect(badLogCalls(screen.substring(a, screen.indexOf('Future<void> _verifyContact('))), isEmpty);
+    final b = screen.indexOf('void _groupInfo(');
+    expect(screen.substring(b, screen.indexOf('void _manageContacts()')), isNot(contains('AppLog')));
+    // Gruppen werden im Chat nie wie Personen behandelt: kein _OutsideBanner für ThreadKind.group.
+    expect(screen, contains('if (current.kind == ThreadKind.group)'));
+    expect(screen, contains('_GroupBanner(thread: current'));
+  });
 }

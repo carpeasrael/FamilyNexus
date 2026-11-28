@@ -26,6 +26,7 @@ import '../calendar/formatting.dart';
 import '../common/error_text.dart';
 import '../contacts/contact_text.dart';
 import '../contacts/contacts_screen.dart';
+import '../contacts/group_info_screen.dart';
 import '../contacts/not_your_family_warning.dart';
 import '../family/member_avatar_view.dart';
 import '../moderation/moderation_actions.dart';
@@ -284,11 +285,21 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final cc = _services.contacts?.controller;
     if (cc == null) return;
     final l = AppLocalizations.of(context);
+    // In einer Gruppe blockiert man den Absender, nicht die Gruppe: der Dialog sagt, dass man bleibt. Ein Familienmitglied steht nur
+    // in der lokalen Liste, die in der ganzen App gilt (K4-4).
+    final shown = _shown;
+    final inGroup = _services.gateway.threads.any((t) => t.id == shown && t.kind == ThreadKind.group);
+    final family = cc.isFamily(userId);
+    final body = <String>[
+      l.contactsBlockBody(isolateText(name), isolateText(userId)),
+      if (inGroup) l.groupBlockHint(isolateText(name)),
+      if (family) l.groupBlockFamilyHint(isolateText(name)),
+    ].join('\n\n');
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         title: Text(l.contactsBlockTitle),
-        content: Text(l.contactsBlockBody(isolateText(name), isolateText(userId))),
+        content: SingleChildScrollView(child: Text(body)),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.contactsBlock)),
@@ -335,6 +346,13 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
       AppLog.w('chat', 'Schlüsseländerung eines Kontakts konnte nicht akzeptiert werden (${e.runtimeType})');
       if (mounted) _toast(l.contactAcceptChangeFailed);
     }
+  }
+
+  /// Öffnet die Gruppeninfo (Verwaltung läuft dort, nie hier).
+  void _groupInfo(String roomId) {
+    final cc = _services.contacts?.controller;
+    if (cc == null) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GroupInfoScreen(controller: cc, roomId: roomId)));
   }
 
   void _manageContacts() {
@@ -771,17 +789,20 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final contactOpen = !outside || g.isThreadOpen(view.shownId!);
     final cc = services.contacts?.controller;
     // Eingabe gesperrt, solange das Gespräch nicht benutzbar ist (wartend, nicht erreichbar, öffnet, fehlgeschlagen).
-    final String? composerNote = !outside || current == null
-        ? null
-        : current.identity == IdentityStatus.changed && !current.pending
-        ? l.contactIdentityChangedComposer
-        : current.pending
-        ? l.chatContactWaiting
-        : !current.reachable
-        ? l.errPeerNotReachable
-        : !contactOpen
-        ? (_contactFailed.contains(current.id) ? l.chatContactOpenFailed : l.chatContactOpening)
-        : null;
+    // Gruppen: zuerst der Sperrgrund aus dem Raumzustand in Worten (Text, Antwort und Anhang sind dann gesperrt).
+    final groupLock = outside && current != null && current.kind == ThreadKind.group ? groupLockText(l, current.sendLock) : null;
+    final String? composerNote = groupLock ??
+        (!outside || current == null
+            ? null
+            : current.identity == IdentityStatus.changed && !current.pending
+            ? l.contactIdentityChangedComposer
+            : current.pending
+            ? l.chatContactWaiting
+            : !current.reachable
+            ? l.errPeerNotReachable
+            : !contactOpen
+            ? (_contactFailed.contains(current.id) ? l.chatContactOpenFailed : l.chatContactOpening)
+            : null);
     final blocked = services.settings.settings.blockedUsers;
     final threadId = view.shownId!;
     final all = g.messagesIn(threadId);
@@ -807,20 +828,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   child: Column(
                     children: <Widget>[
                       if (view.showHeader && !tight) _ThreadHeader(thread: view.current, onBack: _backToContacts),
-                      _OutsideBanner(
-                        name: ContactNames.title(current.peerName, current.peerId ?? ''),
-                        userId: current.peerId ?? '',
-                        collides: cc?.collides(current.peerName) ?? false,
-                        onBlock: () => _blockContact(
-                          current.peerId ?? '',
-                          ContactNames.title(current.peerName, current.peerId ?? ''),
+                      if (current.kind == ThreadKind.group)
+                        _GroupBanner(thread: current, onInfo: () => _groupInfo(current.id))
+                      else
+                        _OutsideBanner(
+                          name: ContactNames.title(current.peerName, current.peerId ?? ''),
+                          userId: current.peerId ?? '',
+                          collides: cc?.collides(current.peerName) ?? false,
+                          onBlock: () => _blockContact(
+                            current.peerId ?? '',
+                            ContactNames.title(current.peerName, current.peerId ?? ''),
+                          ),
+                          onManage: _manageContacts,
+                          identity: current.identity,
+                          pending: current.pending,
+                          onVerify: () => _verifyContact(g, current.peerId ?? ''),
+                          onAccept: () => _acceptContactChange(g, current.peerId ?? ''),
                         ),
-                        onManage: _manageContacts,
-                        identity: current.identity,
-                        pending: current.pending,
-                        onVerify: () => _verifyContact(g, current.peerId ?? ''),
-                        onAccept: () => _acceptContactChange(g, current.peerId ?? ''),
-                      ),
                     ],
                   ),
                 ),

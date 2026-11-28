@@ -14,6 +14,12 @@ void main() {
     expect(l.chatGroupMembers(2), '2 Mitglieder');
     expect(l.contactsGroupUnread(1), '1 ungelesen');
     expect(l.contactsGroupUnread(2), '2 ungelesen');
+    expect(l.chatGroupUnreachable(0), '0 Mitglieder lesen neue Nachrichten nicht mit');
+    expect(l.chatGroupUnreachable(1), '1 Mitglied liest neue Nachrichten nicht mit');
+    expect(l.chatGroupUnreachable(2), '2 Mitglieder lesen neue Nachrichten nicht mit');
+    expect(l.chatGroupIdentityChanged(0), 'Bei 0 Mitgliedern hat sich der Sicherheitsschlüssel geändert');
+    expect(l.chatGroupIdentityChanged(1), 'Bei 1 Mitglied hat sich der Sicherheitsschlüssel geändert');
+    expect(l.chatGroupIdentityChanged(2), 'Bei 2 Mitgliedern hat sich der Sicherheitsschlüssel geändert');
   });
 
   test('en: members and unread in singular and plural', () {
@@ -23,6 +29,12 @@ void main() {
     expect(l.chatGroupMembers(2), '2 members');
     expect(l.contactsGroupUnread(1), '1 unread');
     expect(l.contactsGroupUnread(2), '2 unread');
+    expect(l.chatGroupUnreachable(0), '0 members cannot read new messages');
+    expect(l.chatGroupUnreachable(1), '1 member cannot read new messages');
+    expect(l.chatGroupUnreachable(2), '2 members cannot read new messages');
+    expect(l.chatGroupIdentityChanged(0), 'The security keys of 0 members have changed');
+    expect(l.chatGroupIdentityChanged(1), 'The security key of 1 member has changed');
+    expect(l.chatGroupIdentityChanged(2), 'The security keys of 2 members have changed');
   });
 
   test('jeder GatewayError hat in de und en einen nicht leeren Text (insbesondere groupFull und groupBusy)', () {

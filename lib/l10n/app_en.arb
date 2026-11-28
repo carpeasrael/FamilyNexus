@@ -2552,5 +2552,29 @@
       "name": {"type": "String"}
     }
   },
-  "contactsGroupOpenChat": "Open chat"
+  "contactsGroupOpenChat": "Open chat",
+  "chatThreadGroup": "Group outside the family: {title}",
+  "@chatThreadGroup": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "chatGroupBanner": "Group outside the family: {name}. Events, lists and online status are not shared here.",
+  "@chatGroupBanner": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "chatGroupUnreachable": "{count, plural, =1{1 member cannot read new messages} other{{count} members cannot read new messages}}",
+  "@chatGroupUnreachable": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "chatGroupIdentityChanged": "{count, plural, =1{The security key of 1 member has changed} other{The security keys of {count} members have changed}}",
+  "@chatGroupIdentityChanged": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
 }

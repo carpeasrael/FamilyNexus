@@ -7741,6 +7741,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Gespräch öffnen'**
   String get contactsGroupOpenChat;
+
+  /// No description provided for @chatThreadGroup.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe außerhalb der Familie: {title}'**
+  String chatThreadGroup(String title);
+
+  /// No description provided for @chatGroupBanner.
+  ///
+  /// In de, this message translates to:
+  /// **'Gruppe außerhalb der Familie: {name}. Termine, Listen und Online-Status werden hier nicht geteilt.'**
+  String chatGroupBanner(String name);
+
+  /// No description provided for @chatGroupUnreachable.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Mitglied liest neue Nachrichten nicht mit} other{{count} Mitglieder lesen neue Nachrichten nicht mit}}'**
+  String chatGroupUnreachable(int count);
+
+  /// No description provided for @chatGroupIdentityChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{Bei 1 Mitglied hat sich der Sicherheitsschlüssel geändert} other{Bei {count} Mitgliedern hat sich der Sicherheitsschlüssel geändert}}'**
+  String chatGroupIdentityChanged(int count);
 }
 
 class _AppLocalizationsDelegate
