@@ -285,6 +285,7 @@ void main() {
         '@ann\u202ea:example.org',
         '@ann\u0000a:example.org',
         '@anna:example.org/../x',
+        'https://matrix.to/#/@anna:example.org?via=${'x' * 1000}',
         '@${'a' * 300}:example.org',
         '@Anna:example.org',
         '!room:example.org',
