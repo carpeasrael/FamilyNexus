@@ -4191,6 +4191,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventTypeAvatarPhoto => 'Avatar-Fotos';
 
   @override
+  String get eventTypeContactRecord => 'Kontakte (Datensätze)';
+
+  @override
+  String get eventTypeMemberPolicy => 'Sperren der Kontakte durch Moderatoren';
+
+  @override
   String get cashTitle => 'Kassenbuch';
 
   @override

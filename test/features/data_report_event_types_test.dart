@@ -1,7 +1,9 @@
 import 'package:family_nexus/domain/anniversary_codec.dart';
+import 'package:family_nexus/domain/contacts.dart';
 import 'package:family_nexus/domain/data_inventory.dart';
 import 'package:family_nexus/domain/event_theme_codec.dart';
 import 'package:family_nexus/domain/member_avatars.dart';
+import 'package:family_nexus/domain/member_policy.dart';
 import 'package:family_nexus/domain/reaction_codec.dart';
 import 'package:family_nexus/features/settings/data_report.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
@@ -130,5 +132,42 @@ void main() {
     ]) {
       expect(online('de', server: server, homeserver: homeserver), isNot(contains('Homeserver')), reason: '$homeserver');
     }
+  });
+
+  test('#119 K5 (Abnahme 12): Kontaktdatensätze und Sperren der Moderatoren haben Namen (de und en), der Roh-Typ steht in Klammern', () {
+    String rep(String locale) => DataReport.online(
+      l: lookupAppLocalizations(Locale(locale)),
+      now: DateTime(2026, 11, 29),
+      version: '1.2.1',
+      inventory: const OnlineInventory(
+        server: 'https://fake.test',
+        userId: '@ida:fake.test',
+        deviceId: 'GERAET',
+        displayName: null,
+        hasAvatar: false,
+        devices: [],
+        crossSigning: false,
+        keyBackup: false,
+        accountDataTypes: <String>[],
+        rooms: <InventoryRoom>[
+          InventoryRoom(
+            id: '!raum:fake.test',
+            kind: InventoryRoomKind.private,
+            name: '',
+            encrypted: true,
+            membership: 'join',
+            joinedMembers: 1,
+            invitedMembers: 0,
+            cachedEvents: 5,
+            eventTypes: <String, int>{ContactCodec.type: 3, MemberPolicyCodec.type: 2},
+            attachments: 0,
+          ),
+        ],
+      ),
+    );
+    expect(rep('de'), contains('Kontakte (Datensätze) (${ContactCodec.type}): 3'));
+    expect(rep('de'), contains('Sperren der Kontakte durch Moderatoren (${MemberPolicyCodec.type}): 2'));
+    expect(rep('en'), contains('Contacts (records) (${ContactCodec.type}): 3'));
+    expect(rep('en'), contains('Contact blocks by moderators (${MemberPolicyCodec.type}): 2'));
   });
 }

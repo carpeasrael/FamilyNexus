@@ -2300,6 +2300,8 @@
   "familyResetPhotoDone": "Photo reset",
   "accountDeleteRemovePhoto": "Remove photo first",
   "eventTypeAvatarPhoto": "Avatar photos",
+  "eventTypeContactRecord": "Contacts (records)",
+  "eventTypeMemberPolicy": "Contact blocks by moderators",
   "cashTitle": "Cash book",
   "cashTodayTitle": "Cash book",
   "cashOpen": "Open",

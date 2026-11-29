@@ -3,11 +3,13 @@ import 'dart:convert';
 import '../../domain/anniversary_codec.dart';
 import '../../domain/avatar_photo.dart';
 import '../../domain/cash_book.dart';
+import '../../domain/contacts.dart' show ContactCodec;
 import '../../domain/data_inventory.dart';
 import '../../domain/event_codec.dart';
 import '../../domain/event_theme_codec.dart';
 import '../../domain/family.dart';
 import '../../domain/member_avatars.dart';
+import '../../domain/member_policy.dart' show MemberPolicyCodec;
 import '../../domain/reaction_codec.dart';
 import '../../domain/server.dart';
 import '../../domain/shopping.dart';
@@ -71,6 +73,8 @@ class DataReport {
       AvatarPresets.type => l.eventTypeAvatar,
       AvatarPhotoCodec.type => l.eventTypeAvatarPhoto,
       AvatarResetCodec.type => l.eventTypeAvatarPhoto,
+      ContactCodec.type => l.eventTypeContactRecord,
+      MemberPolicyCodec.type => l.eventTypeMemberPolicy,
       CashBookCodec.metaType => l.eventTypeBookMeta,
       CashBookCodec.entryType => l.eventTypeCashEntry,
       _ => null,

@@ -415,7 +415,7 @@ class ContactSync {
       gateway.setContactPolicy(ContactPolicy.off);
     } catch (e) {
       // Ein bereits zerstörtes Gateway nimmt nichts mehr an; das ist hier gewollt und ohne Folgen.
-      AppLog.w('contacts', 'Richtlinie beim Beenden nicht zurückgesetzt ($e)');
+      AppLog.w('contacts', 'Richtlinie beim Beenden nicht zurückgesetzt (${e.runtimeType})');
     }
     _sub?.cancel().ignore();
     _timer?.cancel();

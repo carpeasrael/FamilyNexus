@@ -746,4 +746,103 @@ void main() {
       expect(RegExp(r'MemberPolicy|member_policy').hasMatch(t), isFalse, reason: name);
     }
   });
+
+  // ---- K5, Abnahme 12: kein Log mit Kennung oder Inhalt auf allen Kontaktpfaden ----
+
+  /// Dateien der Kontaktpfade (Glob über die Verzeichnisse, nie eine feste Liste): `invitations.dart` ist ausgenommen, weil ihre
+  /// vier Aufrufe der Beitrittsanfrage der **Familie** feste Zustandsetiketten, Zahlen und Aufzählungsnamen einsetzen, keine Kennungen.
+  List<File> logFiles() {
+    final out = <File>[];
+    for (final f in libFiles()) {
+      final p = f.path;
+      final name = p.split('/').last;
+      final inScope = p.startsWith('lib/features/contacts/') ||
+          p.startsWith('lib/features/chat/') ||
+          p.startsWith('lib/features/family/') ||
+          (p.startsWith('lib/data/matrix/') && p != 'lib/data/matrix/gateway/invitations.dart') ||
+          (p.startsWith('lib/domain/') && (name.startsWith('contact') || name.startsWith('member_policy'))) ||
+          p == 'lib/data/sync/contact_sync.dart' ||
+          p == 'lib/app/contact_factory.dart' ||
+          p == 'lib/data/db/sql_contact_store.dart' ||
+          p == 'lib/data/db/sql_member_policy_store.dart';
+      if (inScope) out.add(f);
+    }
+    return out..sort((a, b) => a.path.compareTo(b.path));
+  }
+
+  /// Erlaubte Interpolationen: Fehlerart, Fehlername, Matrix-Fehlercode, Statuscode und Namen von Aufzählungen.
+  final allowedInterpolation = <RegExp>[
+    RegExp(r'\$\{[\w.?!]*\.runtimeType\}'),
+    RegExp(r'\$\{[\w.?!]*\.error\.name\}'),
+    RegExp(r'\$\{[\w.?!]*\.errcode\}'),
+    RegExp(r'\$\{[\w.?!]*\.statusCode\}'),
+    RegExp(r'\$\{[\w.?!]*\.name\}'),
+  ];
+
+  /// Alle `AppLog.*(`-Aufrufe in [t] mit dem **Klammerinhalt** (mehrzeilig, Zeichenketten beachtet); schlecht ist jeder Aufruf, in dem
+  /// nach dem Entfernen der erlaubten Interpolationen noch ein `$` steht (`$e`, `${e}`, `$id`, …). Der Fehler als drittes Argument
+  /// (`AppLog.e('…', 'Text', e)`) ist erlaubt: `AppLog.e` loggt nur den `runtimeType`.
+  List<String> badLogCallsAnywhere(String t) {
+    final bad = <String>[];
+    for (final m in RegExp(r'AppLog\.[dwei]\(').allMatches(t)) {
+      var i = m.end;
+      var depth = 1;
+      String? quote;
+      while (depth > 0 && i < t.length) {
+        final c = t[i];
+        if (quote != null) {
+          if (c == r'\') {
+            i++;
+          } else if (c == quote) {
+            quote = null;
+          }
+        } else if (c == "'" || c == '"') {
+          quote = c;
+        } else if (c == '(') {
+          depth++;
+        } else if (c == ')') {
+          depth--;
+        }
+        i++;
+      }
+      final call = t.substring(m.start, i);
+      var stripped = call.replaceAll(r'\$', '');
+      for (final a in allowedInterpolation) {
+        stripped = stripped.replaceAll(a, '');
+      }
+      if (stripped.contains(r'$')) bad.add(call.replaceAll(RegExp(r'\s+'), ' '));
+    }
+    return bad;
+  }
+
+  test('K5 (Log-Wächter, alle Kontaktpfade): kein AppLog-Aufruf interpoliert Kennung, Name oder Ausnahmetext; kein print, debugPrint, developer.log', () {
+    final files = logFiles();
+    expect(files.length, greaterThan(60), reason: 'der Glob erfasst die Kontaktpfade (Ist-Stand 89 Dateien)');
+    expect(files.map((f) => f.path), containsAll(<String>['lib/data/sync/contact_sync.dart', 'lib/data/matrix/sdk_matrix_gateway.dart', 'lib/data/matrix/gateway/contact_groups.dart', 'lib/domain/member_policy.dart']));
+    expect(files.map((f) => f.path), isNot(contains('lib/data/matrix/gateway/invitations.dart')));
+    var calls = 0;
+    final offenders = <String>[];
+    for (final f in files) {
+      final t = code(f.readAsStringSync());
+      calls += RegExp(r'AppLog\.[dwei]\(').allMatches(t).length;
+      for (final b in badLogCallsAnywhere(t)) {
+        offenders.add('${f.path}: $b');
+      }
+      for (final banned in <String>['print(', 'debugPrint(', 'developer.log(']) {
+        if (RegExp('(?<![\\w.])${RegExp.escape(banned)}').hasMatch(t)) offenders.add('${f.path}: $banned');
+      }
+    }
+    expect(calls, greaterThan(100), reason: 'der Wächter prüft etwas');
+    expect(offenders, isEmpty);
+  });
+
+  test('K5 (Log-Wächter): die Gegenprobe erkennt eigene Verstöße (Kennung, Ausnahme, mehrzeilig) und lässt erlaubte Formen durch', () {
+    expect(badLogCallsAnywhere("AppLog.e('c', 'x \$id', e);"), hasLength(1));
+    expect(badLogCallsAnywhere("AppLog.w('c', 'x (\$e)');"), hasLength(1));
+    expect(badLogCallsAnywhere("AppLog.w('c', 'x (\${e})');"), hasLength(1));
+    expect(badLogCallsAnywhere("AppLog.w(\n  'c',\n  'x \${room.id}',\n);"), hasLength(1), reason: 'mehrzeilig');
+    expect(badLogCallsAnywhere("AppLog.w('c', 'x \${e.runtimeType} \${err.error.name} \${r.statusCode} \${err.errcode}');"), isEmpty);
+    expect(badLogCallsAnywhere("AppLog.e('c', 'Text', e);"), isEmpty);
+    expect(badLogCallsAnywhere("AppLog.w('c', 'Kosten \\\$5 (\${e.runtimeType})');"), isEmpty);
+  });
 }

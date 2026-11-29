@@ -2310,6 +2310,8 @@
   "familyResetPhotoDone": "Foto zurückgesetzt",
   "accountDeleteRemovePhoto": "Foto zuerst entfernen",
   "eventTypeAvatarPhoto": "Avatar-Fotos",
+  "eventTypeContactRecord": "Kontakte (Datensätze)",
+  "eventTypeMemberPolicy": "Sperren der Kontakte durch Moderatoren",
   "cashTitle": "Kassenbuch",
   "cashTodayTitle": "Kassenbuch",
   "cashOpen": "Öffnen",

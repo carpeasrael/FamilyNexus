@@ -6926,6 +6926,18 @@ abstract class AppLocalizations {
   /// **'Avatar-Fotos'**
   String get eventTypeAvatarPhoto;
 
+  /// No description provided for @eventTypeContactRecord.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakte (Datensätze)'**
+  String get eventTypeContactRecord;
+
+  /// No description provided for @eventTypeMemberPolicy.
+  ///
+  /// In de, this message translates to:
+  /// **'Sperren der Kontakte durch Moderatoren'**
+  String get eventTypeMemberPolicy;
+
   /// No description provided for @cashTitle.
   ///
   /// In de, this message translates to:
