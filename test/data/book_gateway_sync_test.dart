@@ -4536,6 +4536,8 @@ void main() {
       });
     });
 
+    // Hinweis: Der Schutz ist, dass `_scanForSignals` nur auf Familien- und privater Zeitleiste läuft; dieser Test wacht
+    // darüber, dass Kontakt- und Gruppenraum kein Signal erzeugen, und wird rot, sobald dort gescannt wird.
     group('Pen-Test I4 (K6): Anwendungsereignisse von Kontakten', () {
       const ct = '!ct:hs.example';
       final appTypes = <String>[
