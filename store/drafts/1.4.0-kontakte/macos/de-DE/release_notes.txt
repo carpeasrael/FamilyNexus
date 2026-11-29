@@ -1,0 +1,19 @@
+Neu in 1.4.0:
+• Optional und standardmäßig aus: Chats und Gruppen mit Personen außerhalb deiner Familie (Einstellungen → Kontakte → Kontakte einschalten). Nachrichten sind Ende-zu-Ende-verschlüsselt; die beteiligten Server sehen aber, wer mit wem schreibt, und die Gruppennamen. Termine, Listen und Online-Status werden nie mit Kontakten geteilt.
+• Moderatoren können Kontakte außerhalb der Familie für ein Mitglied sperren. Die App prüft kein Alter; die Sperre wirkt nur in dieser App.
+• Blockierte Konten liegen jetzt auch verschlüsselt in deinem privaten Raum und gelten auf allen deinen Geräten.
+• Bitte aktualisiere alle Geräte deiner Familie: ältere App-Versionen ignorieren die Sperre durch Moderatoren.
+Neu in 1.2.3:
+• Sicherheit: Die Identitätsvermerke der Familienmitglieder liegen zusätzlich verschlüsselt auf dem Gerät; ändert der Server einen Schlüssel, fällt das auf.
+• Das Ladebild beim Start folgt der Darstellung des Geräts.
+• Kalender: Anzeige, wie weit das Jahr ist (Tag, verbleibende Tage, Prozent); der Kalender gleicht zusätzlich alle 15 Minuten mit dem Server ab.
+• Neue Nutzer bekommen eine kurze Einführung in Kalender, Chat und Einkauf; sie lässt sich in den Einstellungen erneut ansehen.
+• Einstellungen: „App teilen“ kopiert den Link zum Store-Eintrag, „App bewerten“ öffnet ihn (Android).
+• Kalender-Themen: Moderatoren legen Themen mit Name und Farbe an, jedes Mitglied wählt eines für den eigenen geteilten Termin.
+• Chat: Eine Gesprächsliste zeigt Familienchat und Einzelchats, sobald es Einzelchats gibt.
+• Zwölf eingebaute Avatare; in bestehenden Familien lassen sie sich wählen, sobald ein Moderator die App geöffnet hat.
+• Bitte alle Geräte der Familie aktualisieren: Wer einen Termin mit einer älteren App-Version bearbeitet, verliert dessen Thema.
+• Kalender: Geburts- und Gedenktage der Familie, mit Vorlaufzeit; alle Mitglieder sehen und ändern sie.
+• Chat: Unter eigenen Nachrichten steht „Gesendet“ oder „Gelesen“ (im Familienchat „Gelesen von n“). Die Lesebestätigung ist standardmäßig an und lässt sich unter Einstellungen → Datenschutz ausschalten. Sie ist nicht Ende-zu-Ende-verschlüsselt: Dein Server und die Server der Gesprächspartner sehen, wer wann gelesen hat; gesendete Bestätigungen lassen sich nicht zurücknehmen.
+• Chat: Gespräche mit ungelesenen Nachrichten stehen oben; „Letztes Gespräch wieder öffnen“ (Einstellungen → Darstellung) ist optional.
+• Einrichtung: Anbieter wählen als eigener Schritt.
