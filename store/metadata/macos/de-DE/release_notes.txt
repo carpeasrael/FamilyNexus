@@ -1,3 +1,8 @@
+Neu in 1.4.0:
+• Optional und standardmäßig aus: Chats und Gruppen mit Personen außerhalb deiner Familie (Einstellungen → Kontakte → Kontakte einschalten). Nachrichten sind Ende-zu-Ende-verschlüsselt; die beteiligten Server sehen aber, wer mit wem schreibt, und die Gruppennamen. Termine, Listen und Online-Status werden nie mit Kontakten geteilt.
+• Moderatoren können Kontakte außerhalb der Familie für ein Mitglied sperren. Die App prüft kein Alter; die Sperre wirkt nur in dieser App.
+• Blockierte Konten liegen jetzt auch verschlüsselt in deinem privaten Raum und gelten auf allen deinen Geräten.
+• Bitte aktualisiere alle Geräte deiner Familie: ältere App-Versionen ignorieren die Sperre durch Moderatoren.
 Neu in 1.2.3:
 • Sicherheit: Die Identitätsvermerke der Familienmitglieder liegen zusätzlich verschlüsselt auf dem Gerät; ändert der Server einen Schlüssel, fällt das auf.
 • Das Ladebild beim Start folgt der Darstellung des Geräts.
@@ -12,15 +17,3 @@ Neu in 1.2.3:
 • Chat: Unter eigenen Nachrichten steht „Gesendet“ oder „Gelesen“ (im Familienchat „Gelesen von n“). Die Lesebestätigung ist standardmäßig an und lässt sich unter Einstellungen → Datenschutz ausschalten. Sie ist nicht Ende-zu-Ende-verschlüsselt: Dein Server und die Server der Gesprächspartner sehen, wer wann gelesen hat; gesendete Bestätigungen lassen sich nicht zurücknehmen.
 • Chat: Gespräche mit ungelesenen Nachrichten stehen oben; „Letztes Gespräch wieder öffnen“ (Einstellungen → Darstellung) ist optional.
 • Einrichtung: Anbieter wählen als eigener Schritt.
-Neu in 1.2.2:
-• Bitte alle Geräte der Familie aktualisieren. Ältere App-Versionen zeigen Gruppen, Einträge mit zusammengesetzten Emojis und neue Reaktionen nicht; ändert oder hakt jemand dort einen Eintrag ab, geht dessen Gruppe für alle verloren.
-• Einkauf: Einträge lassen sich einer Gruppe zuordnen, zum Beispiel einem Geschäft. Die Liste zeigt die offenen Einträge nach Gruppen, „Ohne Gruppe“ am Ende.
-• Heute: höchstens drei Termine mit „Alle Termine“; die Karte „Erinnerungen“ öffnet eine Übersicht, in der sich fällige Erinnerungen bestätigen lassen.
-• Jeden Beitritt per Einladungslink bestätigt jetzt ein Moderator. Einladungslinks zeigen Namen und Server nicht mehr lesbar an und enthalten den Familiennamen nicht mehr; behandle den Link weiter wie einen Schlüssel. Ältere App-Versionen lesen neue Links nicht: Bitte alle Moderatoren aktualisieren.
-• Einstellungen → Konto → „Passwort ändern“. Neue Konten fragen das Passwort zur Kontrolle zweimal ab.
-• Sicherheit: Reaktionen werden verschlüsselt gesendet; unverschlüsselte Ereignisse im Familienraum gelten nicht mehr als echt; nach einem Familienwechsel gelangen keine Daten der alten Familie in die neue; Server im Heimnetz werden auch bei der Anmeldung im Browser nur nach Zustimmung genutzt.
-• Zuverlässigkeit: Ein Fehler beim Wiederherstellen der Anmeldung löscht keine Familiendaten mehr; gescheiterte Nachrichten werden mit Pause erneut gesendet; geladene Bilder bleiben an ihrer Nachricht; abgebrochenes Speichern meldet nicht mehr „Gespeichert“.
-• Uhrzeiten folgen überall der 12-/24-Stunden-Einstellung des Geräts. Zusammengesetzte Emojis wie 👨‍👩‍👧 sind in Einkauf und Aufgaben erlaubt, in Terminen weiterhin nicht; Eingabefelder und Chat zählen Emojis richtig.
-• Die Datenschutzerklärung in der App nennt Schlüsselablage, Berechtigungen und Sicherungen passend zur Plattform.
-• Weitere Korrekturen und Beschleunigungen, unter anderem beim Laden des Kalenders, beim Senden von Fotos und bei der Synchronisierung.
-• Mac: Die App nennt die AGPL-Lizenz statt „Alle Rechte vorbehalten“.
