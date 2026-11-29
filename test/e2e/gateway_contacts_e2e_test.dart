@@ -128,6 +128,13 @@ void main() {
       final idc = c.userId!;
       a.setContactPolicy(const ContactPolicy(enabled: true));
       final group = await a.createGroup('E2E-Gruppe');
+      // Wechsel, Wisch und Schlüsselerneuerung sperren das Senden kurz (`groupBusy`): die Oberfläche zeigt dafür `sendLock`,
+      // das als Momentaufnahme nachlaufen kann; der Test wartet auf den Zustand im Gateway selbst.
+      Future<void> idle() => E2e.until(
+            () => !a.debugGroupOps.contains(group) && !a.debugPendingWipe.contains(group) && a.threads.firstWhere((t) => t.id == group).sendLock == GroupSendLock.keiner,
+            what: 'Senden in der Gruppe frei',
+            timeout: const Duration(seconds: 60),
+          );
       a.setContactPolicy(ContactPolicy(
         enabled: true,
         contacts: <String, ContactState>{idb: ContactState.accepted, idc: ContactState.accepted},
@@ -152,13 +159,24 @@ void main() {
         await g.openThread(group);
       }
 
+      await idle();
       await a.sendMessage('Vor dem Entfernen', threadId: group);
       await E2e.until(() => b.messagesIn(group).any((m) => m.body == 'Vor dem Entfernen'), what: 'B liest');
       await E2e.until(() => c.messagesIn(group).any((m) => m.body == 'Vor dem Entfernen'), what: 'C liest');
 
       await a.removeFromGroup(group, idc);
       await E2e.until(() => a.threads.firstWhere((t) => t.id == group).sendLock == GroupSendLock.keiner, what: 'Weggang sichtbar, Senden frei', timeout: const Duration(seconds: 60));
-      await a.sendMessage('Nach dem Entfernen', threadId: group);
+      // Nach dem Entfernen hält das Gateway das Senden, bis der Weggang im Raum sichtbar ist (`groupBusy`, `removing`); die
+      // Momentaufnahme der Liste kann vorher schon „frei“ zeigen. Daher wiederholen, bis das Senden gelingt.
+      await E2e.untilAsync(() async {
+        try {
+          await a.sendMessage('Nach dem Entfernen', threadId: group);
+          return true;
+        } on GatewayException catch (e) {
+          if (e.error != GatewayError.groupBusy) rethrow;
+          return false;
+        }
+      }, what: 'Senden nach dem Entfernen', timeout: const Duration(seconds: 60));
       await E2e.until(() => b.messagesIn(group).any((m) => m.body == 'Nach dem Entfernen'), what: 'B liest die neue Nachricht');
       await Future<void>.delayed(const Duration(seconds: 3));
       expect(c.messagesIn(group).any((m) => m.body == 'Nach dem Entfernen'), isFalse, reason: 'C ist nicht mehr im Raum, die Sitzung wurde erneuert');

@@ -57,15 +57,17 @@ Jeder Test hat einen **Kontrollfall am echten Produktionscode** (dieselbe Eingab
 
 ## 4. E2E gegen lokalen Synapse (`test/e2e/gateway_contacts_e2e_test.dart`)
 
-Datei geschrieben und mit `flutter analyze` geprüft; Muster `FN_E2E` aus `e2e_support.dart` (ohne die Variable übersprungen, `flutter test` bleibt ohne Docker grün). Umfang: Kontakt ohne Familie; Einzelchat verschlüsselt (der Server liefert `m.room.encrypted`); Familiendaten erreichen Kontakte nie; Kontakt ohne Cross-Signing; Gruppe mit Einladungszustand und Entfernen; Sperre durch Moderatoren. Nicht abgedeckt: zwei föderierte Homeserver (F5), Geräte.
+Datei geschrieben, analysiert und gegen den lokalen Synapse ausgeführt (Stand unten); Muster `FN_E2E` aus `e2e_support.dart` (ohne die Variable übersprungen, `flutter test` bleibt ohne Docker grün). Umfang: Kontakt ohne Familie; Einzelchat verschlüsselt (der Server liefert `m.room.encrypted`); Familiendaten erreichen Kontakte nie; Kontakt ohne Cross-Signing; Gruppe mit Einladungszustand und Entfernen; Sperre durch Moderatoren. Nicht abgedeckt: zwei föderierte Homeserver (F5), Geräte.
 
 Ausführung: `tool/e2e.sh` (Docker Desktop, `cargo`, danach `FN_E2E=1 FN_VOD_LIB=/tmp/vod-target/release/ flutter test test/e2e/gateway_contacts_e2e_test.dart --concurrency=1`).
 
-**Stand: ⏳ nicht getestet.** Beim Schreiben von K6 wurde Docker Desktop gestartet und die vodozemac-Bibliothek gebaut (`/tmp/vod-target/release/libvodozemac_bindings_dart.dylib`), das Starten des Synapse (`tool/synapse/up.sh`) wurde in der Sitzung nicht freigegeben. Ein Lauf, der die Datei nicht erreicht oder überspringt, zählt nicht. Der Tester trägt Befehl und Ausgabe hier ein:
+**Stand: ✅ ausgeführt (2026-11-30, lokaler Synapse, echte vodozemac-Bibliothek).** Erster Lauf von `tool/e2e.sh` (ganze E2E-Suite): 124 bestanden, 1 fehlgeschlagen (Gruppen-Test dieser Datei: `GatewayException(groupBusy)` beim Senden nach `removeFromGroup`). Ursache im Test, nicht im Gateway: nach dem Entfernen hält das Gateway das Senden (`removing`), bis der Weggang im Raum sichtbar ist, die Momentaufnahme der Liste (`sendLock`) zeigte schon „frei“. Der Test wartet jetzt vor dem ersten Senden auf freie Gruppe und wiederholt das Senden nach dem Entfernen bei `groupBusy` (60 s Obergrenze); die Aussage (C liest die neue Nachricht nicht) bleibt unverändert. Danach `FN_E2E=1 FN_VOD_LIB=/tmp/vod-target/release/ flutter test test/e2e/gateway_contacts_e2e_test.dart --concurrency=1` dreimal hintereinander: je `+5: All tests passed!`.
 
 | Testfall | Befehl | Ausgabe | Ergebnis |
 |---|---|---|---|
-| (alle fünf) | siehe oben | | ⏳ |
+| alle fünf (Kontakt ohne Familie, ohne Cross-Signing, Familiendaten erreichen Kontakte nie, Gruppe, Sperre durch Moderatoren) | siehe oben | `00:18 +5: All tests passed!` (3 Läufe) | ✅ |
+
+Die Gateway-Lücken der Pen-Tests (Fälle 2, 3, 5, 7, 8) bleiben ➖; die E2E-Datei deckt sie nicht ab.
 
 ## 5. Interop (Release-Gate, nicht durch Agenten ausführbar)
 
