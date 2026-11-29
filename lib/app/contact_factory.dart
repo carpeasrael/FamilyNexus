@@ -3,6 +3,8 @@ import '../data/sync/contact_sync.dart';
 import '../domain/contact_service.dart';
 import '../domain/contact_store.dart';
 import '../domain/contacts.dart';
+import '../domain/member_policy_service.dart';
+import '../domain/member_policy_store.dart';
 import '../features/contacts/contact_controller.dart';
 
 /// Die Kontakt-Dienste eines Kontos (#119, E-114, K3c-2): Synchronisation und Oberfläche. Sie gehören zum Konto, nicht zur
@@ -35,6 +37,7 @@ ContactServices? buildContactServices({
   required MatrixGateway gateway,
   required String userId,
   ContactStore? contactStore,
+  MemberPolicyStore? memberPolicyStore,
   bool contactsEnabled = ContactFlags.enabled,
   BlockedListPort? blockedList,
   DateTime Function()? clock,
@@ -46,6 +49,7 @@ ContactServices? buildContactServices({
     service: ContactService(store: contactStore, myUserId: userId, clock: clock),
     store: contactStore,
     blockedList: blockedList,
+    memberPolicies: memberPolicyStore == null ? null : MemberPolicyService(store: memberPolicyStore, clock: clock),
     clock: clock,
     retryInterval: retryInterval,
   );

@@ -12,13 +12,14 @@ import 'package:family_nexus/data/matrix/server_probe.dart';
 import 'package:family_nexus/domain/book_policy.dart';
 import 'package:family_nexus/domain/book_room.dart';
 import 'package:family_nexus/domain/book_signal.dart';
-import 'package:family_nexus/domain/calendar_signal.dart' show CalendarSignal, ContactSignal, PrivateEventSignal;
+import 'package:family_nexus/domain/calendar_signal.dart' show CalendarSignal, ContactSignal, MemberPolicySignal, PrivateEventSignal;
 import 'package:family_nexus/domain/cash_book.dart';
 import 'package:family_nexus/domain/chat.dart' show ChatThread, GroupSendLock, ThreadKind;
 import 'package:family_nexus/domain/contacts.dart';
 import 'package:family_nexus/domain/conversation_policy.dart' show PeerMembership;
 import 'package:family_nexus/domain/data_inventory.dart' show InventoryRoomKind;
 import 'package:family_nexus/domain/family.dart' show IdentityStatus;
+import 'package:family_nexus/domain/member_policy.dart' show MemberPolicy, MemberPolicyLimits;
 import 'package:family_nexus/domain/moderation.dart' show ReportCategory, ReportRequest;
 import 'package:family_nexus/domain/server.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +38,7 @@ const String _ben = '@ben:hs.example';
 const String _fremd = '@fremd:hs.example';
 const String _dora = '@dora:hs.example';
 const String _familyRoom = '!familie:hs.example';
+final DateTime _t0 = DateTime.utc(2026, 11, 29);
 const String _book = '!buch:hs.example';
 const Duration _settle = Duration(milliseconds: 350);
 
@@ -649,6 +651,20 @@ void main() {
       expect(t.title, '$_fremd · hs.example');
     });
 
+    test('Sperre durch Moderatoren (K5, R1): Thread und Abzeichen verschwinden, Anlegen und Senden sind notAllowed, Aufheben stellt alles wieder her', () async {
+      final g = await signedIn();
+      expect(await contactThread(g, dmJoined(ct, _fremd)), isNotNull);
+      g.setContactPolicy(ContactPolicy.of(<ContactRecord>[ContactPrefs(enabled: true, version: 1, updatedAt: _t0)], moderatorLocked: true));
+      await Future<void>.delayed(_settle);
+      expect(g.threads.where((t) => t.kind == ThreadKind.contact), isEmpty);
+      expect(g.contactRequests, isEmpty);
+      await expectLater(g.startContactChat(_fremd), _notAllowed());
+      await expectLater(g.sendMessage('Hallo', threadId: ct), throwsA(isA<GatewayException>()));
+      g.setContactPolicy(policy);
+      await Future<void>.delayed(_settle);
+      expect(g.threads.where((t) => t.id == ct && t.kind == ThreadKind.contact), hasLength(1));
+    });
+
     test('Gegenproben je einzeln: kein Thread', () async {
       final cases = <String, (ContactPolicy, Map<String, Object?>)>{
         'ohne Datensatz': (const ContactPolicy(enabled: true), dmJoined(ct, _fremd)),
@@ -1092,6 +1108,24 @@ void main() {
         final (hs, g) = await joined(dmJoined(room, _fremd));
         expect(hs.where('POST', '$room/leave'), isEmpty);
         expect(g.threads.where((t) => t.id == room && t.kind == ThreadKind.contact), hasLength(1));
+      });
+
+      test('Sperre durch Moderatoren zwischen Beitritt und Nachprüfung (K5, F5): Raum bleibt (nie verlassen), Aufheben ⇒ Thread wieder da', () async {
+        const locked = ContactPolicy(moderatorLocked: true, contacts: <String, ContactState>{_fremd: ContactState.accepted});
+        final (hs, g) = await joined(dmJoined(room, _fremd), during: (g) => g.setContactPolicy(locked));
+        expect(hs.where('POST', '$room/leave'), isEmpty, reason: 'gesperrt ist kein Verstoß');
+        expect(g.threads.where((t) => t.kind == ThreadKind.contact), isEmpty, reason: 'unsichtbar');
+        g.setContactPolicy(policy);
+        await Future<void>.delayed(_settle);
+        await _sync(g, <String, Object?>{});
+        await Future<void>.delayed(_settle);
+        expect(g.threads.where((t) => t.id == room && t.kind == ThreadKind.contact), hasLength(1));
+        expect(hs.where('POST', '$room/leave'), isEmpty);
+      });
+
+      test('Bereich vom Nutzer ausgeschaltet zwischen Beitritt und Nachprüfung (Bestand, ohne Sperre): weiter verlassen', () async {
+        final (hs, _) = await joined(dmJoined(room, _fremd), during: (g) => g.setContactPolicy(ContactPolicy.off));
+        expect(hs.where('POST', '$room/leave'), isNotEmpty);
       });
 
       test('sicherer Verstoß (kein Megolm): sofort verlassen', () async {
@@ -4692,6 +4726,116 @@ void main() {
         expect(body.containsKey('m.read'), isFalse, reason: 'nie öffentlich');
         expect(body.containsKey('m.read.private'), isTrue);
       });
+    });
+  });
+
+  group('Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed', () {
+    MemberPolicySignal sig(String sender, String target, {int ver = 1, String room = _familyRoom, int ts = 1}) => MemberPolicySignal(
+          sender,
+          DateTime.utc(2026, 11, 29).add(Duration(seconds: ts)),
+          <String, Object?>{'v': 1, 'userId': target, 'contacts': 'blocked', 'ver': ver, 'ts': 1},
+          roomId: room,
+        );
+
+    Future<List<MemberPolicySignal>> listener(SdkMatrixGateway g) async {
+      final got = <CalendarSignal>[];
+      final sub = g.calendarSignals.listen(got.add);
+      addTearDown(sub.cancel);
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      return got.whereType<MemberPolicySignal>().toList();
+    }
+
+    test('nach 5000 und mehr anderen Signalen erhält ein neuer Zuhörer die Sperre noch (kein fail-open durch Verdrängung)', () async {
+      final (_, g) = await _signedIn(encryption: true);
+      g.debugEmit(sig(_cara, _ben));
+      for (var i = 0; i < 5001; i++) {
+        g.debugEmit(PrivateEventSignal(_me, DateTime.utc(2026), <String, Object?>{'i': i}));
+      }
+      final got = await listener(g);
+      expect(got.map((s) => s.content['userId']), <Object?>[_ben]);
+      expect(g.debugMemberPolicyHistoryLength, 1);
+    });
+
+    test('je (Raum, Absender, Ziel) nur die neueste Fassung; eine ältere ersetzt nichts', () async {
+      final (_, g) = await _signedIn(encryption: true);
+      g.debugEmit(sig(_cara, _ben, ver: 2));
+      g.debugEmit(sig(_cara, _ben, ver: 1));
+      g.debugEmit(sig(_cara, _ben, ver: 3));
+      g.debugEmit(sig(_dora, _ben, ver: 1));
+      expect(g.debugMemberPolicyHistoryLength, 2);
+      final got = await listener(g);
+      expect(got.where((s) => s.sender == _cara).single.content['ver'], 3);
+    }, );
+
+    test('R1: ein Moderator mit 30 gesperrten Mitgliedern verliert keine Sperre; die Absender-Grenze lässt fremde Einträge unberührt', () async {
+      final (_, g) = await _signedIn(encryption: true);
+      g.debugEmit(sig(_dora, _ben));
+      for (var i = 0; i < 30; i++) {
+        g.debugEmit(sig(_cara, '@u$i:hs.example'));
+      }
+      expect((await listener(g)).where((s) => s.sender == _cara), hasLength(30));
+      for (var i = 30; i < MemberPolicyLimits.maxHistoryPerSender + 5; i++) {
+        g.debugEmit(sig(_cara, '@u$i:hs.example'));
+      }
+      final got = await listener(g);
+      expect(got.where((s) => s.sender == _cara), hasLength(MemberPolicyLimits.maxHistoryPerSender));
+      expect(got.where((s) => s.sender == _dora), hasLength(1), reason: 'fremder Eintrag unberührt');
+      expect(got.any((s) => s.sender == _cara && s.content['userId'] == '@u0:hs.example'), isFalse, reason: 'beim Absender fiel der älteste');
+    });
+
+    test('Raumgrenze: es fällt nur beim Absender mit den meisten Einträgen, nie bei einem mit wenigen', () async {
+      final (_, g) = await _signedIn(encryption: true);
+      g.debugEmit(sig(_dora, _ben));
+      for (final sender in <String>[_cara, _fremd]) {
+        for (var i = 0; i < MemberPolicyLimits.maxHistoryPerSender; i++) {
+          g.debugEmit(sig(sender, '@${sender.substring(1, 3)}$i:hs.example'));
+        }
+      }
+      expect(g.debugMemberPolicyHistoryLength, 2 * MemberPolicyLimits.maxHistoryPerSender + 1);
+      // Auffüllen bis zur Raumgrenze mit weiteren Absendern, dann ein neuer Eintrag.
+      var n = 0;
+      while (g.debugMemberPolicyHistoryLength < MemberPolicyLimits.maxHistoryPerRoom) {
+        g.debugEmit(sig('@s${n ~/ 50}:hs.example', '@x$n:hs.example'));
+        n++;
+      }
+      g.debugEmit(sig(_dora, '@neu:hs.example'));
+      expect(g.debugMemberPolicyHistoryLength, MemberPolicyLimits.maxHistoryPerRoom);
+      final got = await listener(g);
+      expect(got.where((s) => s.sender == _dora), hasLength(2), reason: 'ein Absender mit wenigen Einträgen verliert nichts');
+    });
+
+    test('Leerung beim Familienwechsel und beim Abmelden', () async {
+      final (_, g) = await _signedIn(encryption: true);
+      g.debugEmit(sig(_cara, _ben));
+      expect(g.debugMemberPolicyHistoryLength, 1);
+      g.debugLeaveFamilyScope();
+      expect(g.debugMemberPolicyHistoryLength, 0);
+      g.debugEmit(sig(_cara, _ben));
+      await g.logout();
+      expect(g.debugMemberPolicyHistoryLength, 0);
+    });
+
+    test('noFamilyConfirmed = keine Familie gebaut und „keine Familie“ gesichert', () async {
+      final (_, g) = await _signedIn(encryption: true);
+      expect(g.family, isNotNull);
+      expect(g.noFamilyConfirmed, isFalse, reason: 'Familie gebaut');
+      final (_, g2) = await _signedIn(encryption: true, familySynced: false);
+      expect(g2.noFamilyConfirmed, g2.family == null && g2.debugContactFamilyResolved);
+      await _sync(g2, <String, Object?>{});
+      await Future<void>.delayed(_settle);
+      expect(g2.noFamilyConfirmed, g2.family == null && g2.debugContactFamilyResolved);
+      await g2.logout();
+      expect(g2.noFamilyConfirmed, isFalse, reason: 'ohne Sitzung nie gesichert');
+    });
+
+    test('publishMemberPolicy: ohne Verschlüsselung nie senden', () async {
+      final (hs, g) = await _signedIn();
+      final before = hs.sends.length;
+      await expectLater(
+        g.publishMemberPolicy(MemberPolicy(userId: _ben, blocked: true, version: 1, updatedAt: DateTime.utc(2026, 11, 29))),
+        throwsA(isA<GatewayException>()),
+      );
+      expect(hs.sends.length, before);
     });
   });
 }

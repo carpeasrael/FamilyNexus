@@ -59,12 +59,36 @@ class MemberPolicyService {
       });
 
   /// Schreibt eine selbst gesendete Fassung; `false`, wenn inzwischen eine neuere gespeichert ist (kein Überschreiben).
+  /// Ist genau diese Fassung schon gespeichert (das Echo des Gateways war schneller), gilt das als Erfolg.
   Future<bool> applyLocal(String roomId, MemberPolicy record) => _serial(() async {
     final cur = await store.get(roomId, record.userId);
-    if (cur != null && MemberPolicy.compare(record, cur) <= 0) return false;
+    if (cur != null) {
+      final c = MemberPolicy.compare(record, cur);
+      if (c < 0) return false;
+      if (c == 0) return true;
+    }
     await store.put(roomId, record);
     return true;
   });
+
+  /// Dieselbe Fassung mit frischem `ts = max(jetzt, ts + 1)` (Wiederholung, D10): sonst verwürfe `decode` eine alte Kopie.
+  MemberPolicy restamp(MemberPolicy cur) {
+    final now = _now.millisecondsSinceEpoch;
+    final ts = now > cur.tsMs ? now : cur.tsMs + 1;
+    return MemberPolicy(
+      userId: cur.userId,
+      blocked: cur.blocked,
+      version: cur.version,
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(ts, isUtc: true),
+      sender: cur.sender,
+    );
+  }
+
+  /// Ziele mit `blocked` im Raum (für die Anzeige der Moderatoren).
+  Future<Set<String>> blockedTargets(String roomId) async => <String>{
+    for (final p in await store.all(roomId))
+      if (p.blocked) p.userId,
+  };
 
   /// Gespeicherter Stand für [target] im Raum.
   Future<MemberPolicy?> stored(String roomId, String target) => store.get(roomId, target);

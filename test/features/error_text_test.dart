@@ -76,6 +76,7 @@ void main() {
       ContactError.notFound: 'Der Kontakt wurde nicht gefunden.',
       ContactError.limit: 'Die Grenze für Kontakte ist erreicht.',
       ContactError.duplicate: 'Diese Person ist schon in deiner Liste.',
+      ContactError.stale: 'Ein anderer Moderator hat diese Einstellung inzwischen geändert. Bitte versuche es noch einmal.',
     };
     final expectedEn = <ContactError, String>{
       ContactError.invalid: 'The entry is invalid.',
@@ -83,6 +84,7 @@ void main() {
       ContactError.notFound: 'The contact was not found.',
       ContactError.limit: 'The limit for contacts has been reached.',
       ContactError.duplicate: 'This person is already in your list.',
+      ContactError.stale: 'Another moderator has changed this setting in the meantime. Please try again.',
     };
     for (final e in ContactError.values) {
       expect(errorText(de, ContactException(e)), expectedDe[e], reason: 'de ${e.name}');

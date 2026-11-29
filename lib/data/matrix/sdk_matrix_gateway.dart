@@ -44,6 +44,7 @@ import '../../domain/invite_link.dart';
 import '../../domain/invite_ticket.dart';
 import '../../domain/key_value_store.dart';
 import '../../domain/member_avatars.dart';
+import '../../domain/member_policy.dart';
 import '../../domain/moderation.dart';
 import '../../domain/password_change.dart';
 import '../../domain/permissions.dart';
@@ -356,6 +357,15 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   /// Verlauf der Kontaktsignale, getrennt vom übrigen: Ohne Familie füllt der Replay des privaten Raums (Termine, Jubiläen,
   /// Kassenbücher) sonst `_signalHistory` und verdrängte Kontaktdatensätze.
   final List<CalendarSignal> _contactSignalHistory = <CalendarSignal>[];
+
+  /// Verlauf der Sperren durch Moderatoren (#119, K5): getrennt, sonst verdrängen bis zu 5000 andere Signale eine Sperre
+  /// (fail-open). Je (Raum, Absender, Ziel) nur die neueste Fassung, Grenzen aus [MemberPolicyLimits]. Geleert beim
+  /// Abmelden und beim Familienwechsel.
+  final List<MemberPolicySignal> _memberPolicyHistory = <MemberPolicySignal>[];
+
+  /// Nur für Tests: Länge des Verlaufs der Sperren.
+  @visibleForTesting
+  int get debugMemberPolicyHistoryLength => _memberPolicyHistory.length;
 
   /// Nur für Tests: legt ein Signal in den Verlauf und an die Zuhörer (Verlauf und Kappung prüfen).
   @visibleForTesting
@@ -841,6 +851,9 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   Family? get family => _family;
 
   @override
+  bool get noFamilyConfirmed => _family == null && _contactFamilyResolved();
+
+  @override
   List<ChatMessage> get messages => _messages;
 
   @override
@@ -863,7 +876,9 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
 
   @override
   void _emit(CalendarSignal s) {
-    if (s is ContactSignal) {
+    if (s is MemberPolicySignal) {
+      _rememberMemberPolicy(s);
+    } else if (s is ContactSignal) {
       // Eigener Verlauf, Kappung zählt Ereignisse (nicht Datensätze), ältestes zuerst (K3c-1).
       if (_contactSignalHistory.length >= ContactLimits.maxRecords) _contactSignalHistory.removeAt(0);
       _contactSignalHistory.add(s);
@@ -874,12 +889,55 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     _signals.add(s);
   }
 
+  static String _policyTarget(MemberPolicySignal s) {
+    final t = s.content['userId'];
+    return t is String ? t : '';
+  }
+
+  static int _policyVer(MemberPolicySignal s) {
+    final v = s.content['ver'];
+    return v is int ? v : 0;
+  }
+
+  /// Legt eine Sperre im eigenen Verlauf ab: je (Raum, Absender, Ziel) die neueste Fassung (nach `ver`, dann Zeit); bei
+  /// Überlauf fällt der älteste Eintrag des Absenders mit den meisten Einträgen (nie der eines Absenders mit wenigen).
+  void _rememberMemberPolicy(MemberPolicySignal s) {
+    final target = _policyTarget(s);
+    final i = _memberPolicyHistory.indexWhere((o) => o.roomId == s.roomId && o.sender == s.sender && _policyTarget(o) == target);
+    if (i >= 0) {
+      final o = _memberPolicyHistory[i];
+      final newer = _policyVer(s) > _policyVer(o) || (_policyVer(s) == _policyVer(o) && !s.timestamp.isBefore(o.timestamp));
+      if (!newer) return;
+      _memberPolicyHistory.removeAt(i);
+    } else {
+      final mine = _memberPolicyHistory.where((o) => o.roomId == s.roomId && o.sender == s.sender).toList();
+      final inRoom = _memberPolicyHistory.where((o) => o.roomId == s.roomId).toList();
+      if (mine.length >= MemberPolicyLimits.maxHistoryPerSender) {
+        _memberPolicyHistory.remove(mine.first);
+      } else if (inRoom.length >= MemberPolicyLimits.maxHistoryPerRoom) {
+        final counts = <String, int>{};
+        for (final o in inRoom) {
+          counts[o.sender] = (counts[o.sender] ?? 0) + 1;
+        }
+        var best = inRoom.first.sender;
+        for (final o in inRoom) {
+          if (counts[o.sender]! > counts[best]!) best = o.sender;
+        }
+        _memberPolicyHistory.remove(inRoom.firstWhere((o) => o.sender == best));
+      }
+    }
+    _memberPolicyHistory.add(s);
+  }
+
   @override
   Stream<CalendarSignal> get calendarSignals => Stream<CalendarSignal>.multi((controller) {
         for (final s in List<CalendarSignal>.of(_signalHistory)) {
           controller.add(s);
         }
         for (final s in List<CalendarSignal>.of(_contactSignalHistory)) {
+          controller.add(s);
+        }
+        for (final s in List<CalendarSignal>.of(_memberPolicyHistory)) {
           controller.add(s);
         }
         final sub = _signals.stream.listen(controller.add);
@@ -1318,6 +1376,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     _signaled.clear();
     _signalHistory.clear();
     _contactSignalHistory.clear();
+    _memberPolicyHistory.clear();
     _roomTickets.clear();
     _usedTickets.clear();
     _privateRoomIdCache = null;
@@ -1361,6 +1420,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   void _leaveFamilyScope() {
     _avatarPauseUntil = null;
     _signalHistory.clear();
+    _memberPolicyHistory.clear();
     _signaled.clear();
     _roomTickets.clear();
     _usedTickets.clear();

@@ -16,6 +16,7 @@ import '../../domain/event_themes.dart';
 import '../../domain/family.dart';
 import '../../domain/invite_link.dart';
 import '../../domain/member_avatars.dart';
+import '../../domain/member_policy.dart';
 import '../../domain/moderation.dart';
 import '../../domain/password_change.dart';
 import '../../domain/presence.dart';
@@ -117,6 +118,10 @@ abstract class MatrixGateway implements Listenable {
 
   /// Die Familie des Nutzers oder `null`, solange keine gegründet/beigetreten ist.
   Family? get family;
+
+  /// Ist „keine Familie“ **gesichert** (keine Familie gebaut und der Zeiger auf den Familienraum bestätigt das)? Gegenstück
+  /// zu [family] == `null` im Kaltstart, wo die Familie nur noch nicht geladen sein kann (#119, K5, D10a).
+  bool get noFamilyConfirmed;
 
   /// Nachrichten des Familienchats, älteste zuerst (Kurzform für `messagesIn(ChatThread.familyId)`).
   List<ChatMessage> get messages;
@@ -506,6 +511,11 @@ abstract class MatrixGateway implements Listenable {
 
   /// Sendet das Zurücksetzen eines Avatar-Fotos (nur Moderatoren sind für Empfänger gültig) in den Familienraum.
   Future<void> publishAvatarReset(AvatarReset reset);
+
+  /// Sendet die Sperre der Kontakte außerhalb der Familie für ein Mitglied verschlüsselt in den Familienraum (#119, K5,
+  /// E-114). Es gibt keinen Weg, eine Raum-ID anzugeben; nur ein Moderator darf, nie für sich selbst oder einen
+  /// Moderator (`notAllowed`); ungültige Werte liefern `invalidInput`. Nur der `ContactSync` ruft das.
+  Future<void> publishMemberPolicy(MemberPolicy policy);
 
   /// Schwärzt ein **eigenes** Ereignis des Familienraums (Aufräumen nach bestem Bemühen, E-111). Der Server lehnt
   /// fremde Ereignisse ab, solange das Konto kein Moderator ist; die App ruft es nur mit eigenen Ereignis-IDs auf.

@@ -2,7 +2,7 @@ import 'contact_store.dart';
 import 'contacts.dart';
 import 'moderation.dart';
 
-enum ContactError { invalid, notAllowed, notFound, limit, duplicate }
+enum ContactError { invalid, notAllowed, notFound, limit, duplicate, stale }
 
 class ContactException implements Exception {
   const ContactException(this.error);

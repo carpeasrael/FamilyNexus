@@ -644,4 +644,106 @@ void main() {
     expect(screen, contains('if (current.kind == ThreadKind.group)'));
     expect(screen, contains('_GroupBanner(thread: current'));
   });
+
+  // ---- K5: Sperre durch Moderatoren (member_policy) ----
+
+  test('K5: publishMemberPolicy( wird nur von ContactSync gerufen, hat keinen Raum-ID-Parameter und liegt nur in calendar_data.dart', () {
+    const declared = <String>{'lib/data/matrix/matrix_gateway.dart', 'lib/data/matrix/gateway/calendar_data.dart'};
+    final callers = <String>[];
+    for (final f in libFiles()) {
+      final t = code(f.readAsStringSync());
+      if (!t.contains('publishMemberPolicy(') || declared.contains(f.path)) continue;
+      callers.add(f.path);
+    }
+    expect(callers, <String>['lib/data/sync/contact_sync.dart']);
+    final sigs = <String>[
+      for (final f in libFiles())
+        for (final m in RegExp(r'Future<void> publishMemberPolicy\(([^)]*)\)').allMatches(code(f.readAsStringSync()))) '${f.path}|${m.group(1)}',
+    ]..sort();
+    expect(sigs, <String>[
+      'lib/data/matrix/gateway/calendar_data.dart|MemberPolicy policy',
+      'lib/data/matrix/matrix_gateway.dart|MemberPolicy policy',
+    ]);
+  });
+
+  test('K5: MemberPolicyService( nur in der Factory, SqlMemberPolicyStore( nur in bootstrap und app_services; bootstrap ruft keine Methode auf', () {
+    final offenders = <String>[];
+    for (final f in libFiles()) {
+      final t = code(f.readAsStringSync());
+      final p = f.path;
+      if (RegExp(r'(?<![\w.])MemberPolicyService\(').hasMatch(t) && p != 'lib/domain/member_policy_service.dart' && p != 'lib/app/contact_factory.dart') offenders.add('$p MemberPolicyService(');
+      if (RegExp(r'(?<![\w.])SqlMemberPolicyStore\(').hasMatch(t) && p != 'lib/data/db/sql_member_policy_store.dart' && p != 'lib/app/bootstrap.dart' && p != 'lib/app/app_services.dart') {
+        offenders.add('$p SqlMemberPolicyStore(');
+      }
+    }
+    expect(offenders, isEmpty);
+    expect(RegExp(r'SqlMemberPolicyStore\(database\.db\)\.\w+').hasMatch(File('lib/app/bootstrap.dart').readAsStringSync()), isFalse);
+    final uses = RegExp(r'SqlMemberPolicyStore\(db\)\.(\w+)').allMatches(File('lib/app/app_services.dart').readAsStringSync()).map((m) => m.group(1)).toSet();
+    expect(uses, <String?>{'wipe', 'wipeExcept'});
+  });
+
+  test('K5: MemberPolicyService und -Store nennen nur Domäne, ContactSync, Factory und die Wipe-/Durchreich-Dateien', () {
+    const allowed = <String>{
+      'lib/domain/member_policy_service.dart',
+      'lib/domain/member_policy_store.dart',
+      'lib/data/db/sql_member_policy_store.dart',
+      'lib/data/sync/contact_sync.dart',
+      'lib/app/contact_factory.dart',
+      'lib/app/bootstrap.dart',
+      'lib/app/app_services.dart',
+    };
+    final offenders = <String>[
+      for (final f in libFiles())
+        if (!allowed.contains(f.path) && RegExp(r'MemberPolicyService|MemberPolicyStore').hasMatch(code(f.readAsStringSync()))) f.path,
+    ];
+    expect(offenders, isEmpty);
+  });
+
+  test('K5: moderatorLocked wird nur in ContactSync gesetzt (ContactPolicy.of bleibt die einzige Baustelle) und vom Gateway nur gelesen', () {
+    final setters = <String>[
+      for (final f in libFiles())
+        if (f.path != 'lib/domain/contacts.dart' && RegExp(r'moderatorLocked:').hasMatch(code(f.readAsStringSync()))) f.path,
+    ];
+    expect(setters, <String>['lib/data/sync/contact_sync.dart']);
+    for (final f in libFiles().where((f) => f.path.startsWith('lib/data/matrix/'))) {
+      expect(RegExp(r'moderatorLocked\s*=[^=]').hasMatch(code(f.readAsStringSync())), isFalse, reason: f.path);
+    }
+  });
+
+  test('K5: Controller-Teil der Sperre nennt weder Dienst noch Speicher noch Gateway, nur _sync', () {
+    final t = code(File('lib/features/contacts/contact_controller_members.dart').readAsStringSync());
+    for (final banned in <String>['MemberPolicyService', 'MemberPolicyStore', 'gateway.', 'ContactService', 'ContactStore', 'publishMemberPolicy']) {
+      expect(t.contains(banned), isFalse, reason: 'contact_controller_members.dart nennt $banned');
+    }
+    expect(t, startsWith("part of 'contact_controller.dart';"));
+    expect(t, contains('extension ContactControllerMembers on ContactController'));
+    expect(t, contains('_sync.setMemberContacts('));
+  });
+
+  test('K5: kein Bildschirm kennt publishMemberPolicy, MemberPolicyService oder ContactSync', () {
+    for (final f in libFiles().where((f) => f.path.startsWith('lib/features/'))) {
+      final t = code(f.readAsStringSync());
+      for (final banned in <String>['publishMemberPolicy', 'MemberPolicyService', 'MemberPolicyStore']) {
+        expect(t.contains(banned), isFalse, reason: '${f.path} nennt $banned');
+      }
+    }
+  });
+
+  test('K5: der Scan-Zweig der Sperre verlangt shared, nimmt die Raum-ID aus der gescannten Zeitleiste und es bleibt bei drei Aufrufen', () {
+    final t = code(File('lib/data/matrix/gateway/calendar_data.dart').readAsStringSync());
+    expect(t, contains('shared && e.type == MemberPolicyCodec.type'));
+    expect(t, contains('roomId: t.room.id'));
+    expect(t, isNot(contains('MemberPolicySignal(e.senderId, e.originServerTs, c, roomId: _familyRoom')));
+  });
+
+  test('K5: Gruppen- und Kontaktpfade des Gateways kennen member_policy nicht (die Sperre wirkt nur über ContactPolicy)', () {
+    for (final name in <String>['contact_groups.dart', 'contact_group_admin.dart', 'contact_add.dart', 'contact_chats.dart', 'direct_chats.dart']) {
+      final t = code(File('lib/data/matrix/gateway/$name').readAsStringSync());
+      expect(RegExp(r'MemberPolicy|member_policy').hasMatch(t), isFalse, reason: name);
+    }
+    for (final name in <String>['contact_controller.dart', 'contact_controller_groups.dart']) {
+      final t = code(File('lib/features/contacts/$name').readAsStringSync());
+      expect(RegExp(r'MemberPolicy|member_policy').hasMatch(t), isFalse, reason: name);
+    }
+  });
 }

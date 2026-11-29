@@ -11,6 +11,7 @@ import '../../domain/contacts.dart';
 import '../../domain/family.dart' show FamilyMember, MemberStatus;
 
 part 'contact_controller_groups.dart';
+part 'contact_controller_members.dart';
 
 /// Zustand eines Kontakts in der Liste (Text, nie nur Farbe).
 enum ContactStateView {
@@ -130,6 +131,7 @@ class ContactController extends ChangeNotifier {
 
   bool _loaded = false;
   bool _enabled = false;
+  bool _locked = false;
   bool _disposed = false;
   bool _started = false;
   List<ContactEntry> _contacts = const <ContactEntry>[];
@@ -162,6 +164,10 @@ class ContactController extends ChangeNotifier {
   /// Der Zustand ist gelesen (bis dahin zeigt die Oberfläche einen Ladeanzeiger).
   bool get loaded => _loaded;
   bool get enabled => _enabled;
+
+  /// Ein Moderator der Familie hat Kontakte außerhalb der Familie für dieses Konto gesperrt (#119, K5): [enabled] ist dann
+  /// `false`, die Einstellung der Person bleibt unberührt.
+  bool get moderatorLocked => _locked;
   List<ContactEntry> get contacts => _contacts;
   List<ContactRequest> get requests => _requests;
   int get requestsHidden => _hidden;
@@ -211,7 +217,8 @@ class ContactController extends ChangeNotifier {
     try {
       do {
         _again = false;
-        final enabled = await _service.isEnabled();
+        final locked = _sync.moderatorLocked;
+        final enabled = await _service.isEnabled() && !locked;
         final records = await _service.contacts();
         if (_disposed) return;
         await _pruneGroups(enabled);
@@ -224,6 +231,7 @@ class ContactController extends ChangeNotifier {
         final changed = !_loaded ||
             !setEquals(colliding, _collidingRequests) ||
             enabled != _enabled ||
+            locked != _locked ||
             hidden != _hidden ||
             !listEquals(entries, _contacts) ||
             requests.length != _requests.length ||
@@ -238,6 +246,7 @@ class ContactController extends ChangeNotifier {
             !listEquals(groupSig, _groupSig);
         _loaded = true;
         _enabled = enabled;
+        _locked = locked;
         _contacts = entries;
         _requests = List<ContactRequest>.unmodifiable(requests);
         _collidingRequests = colliding;
@@ -317,6 +326,7 @@ class ContactController extends ChangeNotifier {
 
   /// Schaltet den Bereich ein oder aus. Ausschalten verbirgt Bereich und Anfragen, **löscht nichts**.
   Future<void> setEnabled(bool value) async {
+    _requireUnlocked();
     await _service.setEnabled(value);
     await _pushPolicy();
     _onChanged();
@@ -331,6 +341,7 @@ class ContactController extends ChangeNotifier {
   /// Prüfungen (ungültig, eigene Kennung, schon Kontakt, blockiert); erst dann fragt das Gateway den eigenen und den
   /// Fremd-Homeserver.
   Future<ContactCheck> check(String raw) async {
+    _requireUnlocked();
     final id = ContactId.parse(raw);
     if (id == null) return const ContactCheck(ContactCheckOutcome.invalid);
     _identityChecked.remove(id);
@@ -384,6 +395,7 @@ class ContactController extends ChangeNotifier {
 
   /// Verweigert vor jedem Datensatz: Bereich aus, eigene Kennung, Familienmitglied, blockiert.
   void _requireAddable(String id) {
+    _requireUnlocked();
     if (!_enabled || id == myContactId || isFamily(id) || _sync.isLocallyBlocked(id)) {
       throw const ContactException(ContactError.notAllowed);
     }
@@ -469,6 +481,7 @@ class ContactController extends ChangeNotifier {
   /// Nimmt eine Anfrage an: Datensatz `accepted` → Richtlinie; die Auto-Annahme des Gateways tritt dann bei (mit allen
   /// Grenzen und Nachprüfung). Scheitert sie, bleibt ein Eintrag „Gespräch wird gesucht“, den man entfernen kann.
   Future<void> accept(String roomId) async {
+    _requireUnlocked();
     final r = _request(roomId);
     if (r == null) throw const ContactException(ContactError.notFound);
     // Eine Gruppenanfrage macht den Einladenden nie zum bestätigten Kontakt (I6): sie wird über [acceptGroup] angenommen.
@@ -494,6 +507,7 @@ class ContactController extends ChangeNotifier {
   /// Datensatzes, verlässt der Controller den Raum wieder (D3). Die Einladungen laufen erst **nach** dem Datensatz, einzeln; ein
   /// Fehler bei einer Person bricht nie ab, jede bekommt ein Ergebnis.
   Future<GroupCreation> createGroup(String name, {List<String> invite = const <String>[]}) async {
+    _requireUnlocked();
     if (!_enabled) throw const ContactException(ContactError.notAllowed);
     final roomId = await gateway.createGroup(name);
     try {
@@ -529,6 +543,7 @@ class ContactController extends ChangeNotifier {
   /// Annahme läuft weiter. Scheitert sie, wird der Datensatz **nur zurückgenommen, wenn dieser Aufruf ihn geschrieben hat** (und
   /// nur mit dessen Version); sonst bleibt er und die Anfrage sichtbar.
   Future<void> acceptGroup(String roomId) async {
+    _requireUnlocked();
     final r = _request(roomId);
     if (r == null) throw const ContactException(ContactError.notFound);
     if (!r.isGroup) throw const ContactException(ContactError.notAllowed);

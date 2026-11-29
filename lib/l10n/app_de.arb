@@ -235,6 +235,7 @@
   "contactErrNotFound": "Der Kontakt wurde nicht gefunden.",
   "contactErrLimit": "Die Grenze für Kontakte ist erreicht.",
   "contactErrDuplicate": "Diese Person ist schon in deiner Liste.",
+  "contactErrStale": "Ein anderer Moderator hat diese Einstellung inzwischen geändert. Bitte versuche es noch einmal.",
   "contactsNotYourFamily": "Nicht deine Familie: {id}",
   "@contactsNotYourFamily": {
     "placeholders": {

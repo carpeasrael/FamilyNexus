@@ -1106,6 +1106,12 @@ abstract class AppLocalizations {
   /// **'Diese Person ist schon in deiner Liste.'**
   String get contactErrDuplicate;
 
+  /// No description provided for @contactErrStale.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein anderer Moderator hat diese Einstellung inzwischen geändert. Bitte versuche es noch einmal.'**
+  String get contactErrStale;
+
   /// No description provided for @contactsNotYourFamily.
   ///
   /// In de, this message translates to:

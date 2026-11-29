@@ -466,7 +466,9 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
     if (joined == null || me == null || !_contactMembersComplete()) return _ContactVerdict.unknown;
     final p = _contactPolicy;
     final state = p.contacts[from];
-    if (!p.enabled || p.blocked.contains(from) || _isFamilyId(from) || from == me) return _ContactVerdict.violation;
+    // Sperre durch Moderatoren (K5, F5): nie verlassen; der Raum bleibt unsichtbar und kommt mit der Aufhebung zurück.
+    if (!p.enabled) return p.moderatorLocked ? _ContactVerdict.unknown : _ContactVerdict.violation;
+    if (p.blocked.contains(from) || _isFamilyId(from) || from == me) return _ContactVerdict.violation;
     if (state != ContactState.outgoing && state != ContactState.accepted) return _ContactVerdict.violation;
     if (!_canEncryptIn(joined)) return _ContactVerdict.violation;
     final count = joined.summary.mJoinedMemberCount;

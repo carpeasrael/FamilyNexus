@@ -26,6 +26,7 @@ import 'package:family_nexus/domain/family_code.dart';
 import 'package:family_nexus/domain/group_rights.dart';
 import 'package:family_nexus/domain/invite_link.dart';
 import 'package:family_nexus/domain/member_avatars.dart';
+import 'package:family_nexus/domain/member_policy.dart';
 import 'package:family_nexus/domain/moderation.dart';
 import 'package:family_nexus/domain/password_change.dart';
 import 'package:family_nexus/domain/permissions.dart';
@@ -303,6 +304,7 @@ class FakeMatrixServer {
           AnniversaryCodec.type => AnniversarySignal(e.sender, e.time, e.content),
           AvatarPhotoCodec.type => AvatarPhotoSignal(e.sender, e.time, e.content, eventId: e.id),
           AvatarResetCodec.type => AvatarResetSignal(e.sender, e.time, e.content),
+          MemberPolicyCodec.type => MemberPolicySignal(e.sender, e.time, e.content, roomId: room.id),
           _ => null,
         };
       }
@@ -2050,6 +2052,35 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     }
     fake.post(room, _userId!, AvatarResetCodec.type, content);
   }
+
+  /// Gesendete Sperren (Tests) und die Zahl der Aufrufe.
+  final List<MemberPolicy> publishedMemberPolicies = <MemberPolicy>[];
+  int memberPolicyAttempts = 0;
+
+  @override
+  Future<void> publishMemberPolicy(MemberPolicy policy) async {
+    _requireSession();
+    _require();
+    memberPolicyAttempts++;
+    if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
+    final room = familyRoom;
+    if (room == null) throw const GatewayException(GatewayError.notFound);
+    if (!MemberPolicyRules.canSet(family, policy.userId, _userId!)) throw const GatewayException(GatewayError.notAllowed);
+    final Map<String, Object?> content;
+    try {
+      content = MemberPolicyCodec.encode(policy);
+    } on StateError {
+      throw const GatewayException(GatewayError.invalidInput);
+    }
+    publishedMemberPolicies.add(policy);
+    fake.post(room, _userId!, MemberPolicyCodec.type, content);
+  }
+
+  /// „Keine Familie“ gesichert (Tests): standardmäßig, sobald angemeldet und ohne Familienraum; abschaltbar für den Kaltstart.
+  bool coldStartUnconfirmed = false;
+
+  @override
+  bool get noFamilyConfirmed => !coldStartUnconfirmed && _userId != null && family == null;
 
   @override
   Future<void> redactOwnEvent(String eventId) async {

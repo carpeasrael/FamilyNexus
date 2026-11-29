@@ -123,6 +123,10 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
         _emit(AvatarPhotoSignal(e.senderId, e.originServerTs, c, eventId: e.eventId));
       } else if (shared && e.type == AvatarResetCodec.type) {
         _emit(AvatarResetSignal(e.senderId, e.originServerTs, c));
+      } else if (shared && e.type == MemberPolicyCodec.type) {
+        // Sperre durch Moderatoren (#119, K5): nur im Familienraum; die Raum-ID kommt aus der **gescannten** Zeitleiste,
+        // nicht aus `_familyRoom()` (das zeigt beim Familienwechsel schon auf den neuen Raum, D8).
+        _emit(MemberPolicySignal(e.senderId, e.originServerTs, c, roomId: t.room.id));
       } else if (!shared && e.type == EventCodec.privateType) {
         _emit(PrivateEventSignal(e.senderId, e.originServerTs, c));
       } else if (e.type == ContactCodec.type) {
@@ -150,6 +154,7 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
     AnniversaryCodec.type,
     AvatarPhotoCodec.type,
     AvatarResetCodec.type,
+    MemberPolicyCodec.type,
     ContactCodec.type,
     InviteTicket.type,
   };
@@ -448,6 +453,27 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
       rethrow;
     } catch (e) {
       AppLog.e('gateway', 'Zurücksetzen eines Avatar-Fotos konnte nicht gesendet werden', e);
+      throw _map(e);
+    }
+  }
+
+  @override
+  Future<void> publishMemberPolicy(MemberPolicy policy) async {
+    final room = _requireEncryptedRoom();
+    final me = _client?.userID;
+    if (me == null || !MemberPolicyRules.canSet(family, policy.userId, me)) throw const GatewayException(GatewayError.notAllowed);
+    final Map<String, Object?> content;
+    try {
+      content = MemberPolicyCodec.encode(policy);
+    } on StateError {
+      throw const GatewayException(GatewayError.invalidInput);
+    }
+    try {
+      await _sendCalendar(room, MemberPolicyCodec.type, content);
+    } on GatewayException {
+      rethrow;
+    } catch (e) {
+      AppLog.e('gateway', 'Sperre konnte nicht gesendet werden', e);
       throw _map(e);
     }
   }

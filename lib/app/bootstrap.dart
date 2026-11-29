@@ -14,6 +14,7 @@ import '../data/db/sql_contact_store.dart';
 import '../data/db/sql_data_inventory.dart';
 import '../data/db/sql_event_store.dart';
 import '../data/db/sql_event_theme_store.dart';
+import '../data/db/sql_member_policy_store.dart';
 import '../data/db/sql_shopping_store.dart';
 import '../data/db/sql_task_store.dart';
 import '../data/matrix/matrix_gateway.dart';
@@ -246,6 +247,7 @@ Future<AppServices> bootstrap({
       gateway: gateway,
       userId: userId,
       contactStore: SqlContactStore(database.db),
+      memberPolicyStore: SqlMemberPolicyStore(database.db),
       blockedList: SettingsBlockedList(settings),
     ),
     shoppingBuilder: (userId, familyRoom) async {

@@ -583,6 +583,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get contactErrDuplicate => 'Diese Person ist schon in deiner Liste.';
 
   @override
+  String get contactErrStale =>
+      'Ein anderer Moderator hat diese Einstellung inzwischen geändert. Bitte versuche es noch einmal.';
+
+  @override
   String contactsNotYourFamily(String id) {
     return 'Nicht deine Familie: $id';
   }

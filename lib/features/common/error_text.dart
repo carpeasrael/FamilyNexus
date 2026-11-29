@@ -53,6 +53,7 @@ String errorText(AppLocalizations l, Object error) {
       ContactError.notFound => l.contactErrNotFound,
       ContactError.limit => l.contactErrLimit,
       ContactError.duplicate => l.contactErrDuplicate,
+      ContactError.stale => l.contactErrStale,
     };
   }
   if (error is AvatarPhotoProcessingException) {

@@ -65,7 +65,7 @@ void main() {
   test('applyLocal schreibt nur eine neuere Fassung', () async {
     expect(await svc.applyLocal(room, pol(me, ver: 2)), isTrue);
     expect(await svc.applyLocal(room, pol(me, ver: 1)), isFalse);
-    expect(await svc.applyLocal(room, pol(me, ver: 2)), isFalse);
+    expect(await svc.applyLocal(room, pol(me, ver: 2)), isTrue, reason: 'genau diese Fassung ist schon da (Echo)');
     expect((await store.get(room, me))!.version, 2);
   });
 
