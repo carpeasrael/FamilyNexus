@@ -10,6 +10,7 @@ import '../data/db/sql_cash_book_store.dart';
 import '../data/db/sql_contact_store.dart';
 import '../data/db/sql_event_store.dart';
 import '../data/db/sql_event_theme_store.dart';
+import '../data/db/sql_member_policy_store.dart';
 import '../data/db/sql_shopping_store.dart';
 import '../data/db/sql_task_store.dart';
 import '../data/matrix/matrix_gateway.dart';
@@ -467,6 +468,8 @@ class AppServices {
     // Kontakte gehören zum Konto (#119, E-114): Sie werden **immer** entfernt, auch ohne gesetzten Besitzer (der frühe
     // Rückgabepunkt unten gilt nur den Familiendaten).
     await SqlContactStore(db).wipe();
+    // Die Sperre durch Moderatoren gehört zur Familie und endet mit der Sitzung, ebenfalls ohne Besitzer (K5).
+    await SqlMemberPolicyStore(db).wipe();
     // Die Wahl „nur Kontakte“ (K3c-3) gehört zum Konto auf diesem Gerät und endet mit der Sitzung, auch ohne Besitzer.
     await kv.apply(deletes: <String>[AppSettings.contactsOnlyKey]);
     if ((await kv.readAll())[calendarOwnerKey] == null) return;
@@ -502,13 +505,23 @@ class AppServices {
       await SqlCashBookStore(db).wipe();
       // Kontakte gehören zum Konto, nicht zur Familie (#119, E-114): Ein Familienwechsel desselben Kontos lässt sie
       // stehen, ein Kontowechsel (auch ein unlesbarer alter Besitzer, fail-closed) entfernt sie.
-      if (!previous.contains('|') || accountOf(previous) != accountOf(owner)) await SqlContactStore(db).wipe();
+      final sameAccount = previous.contains('|') && accountOf(previous) == accountOf(owner);
+      if (!sameAccount) await SqlContactStore(db).wipe();
+      // Die Sperre gehört zur Familie (K5, D4): Zeilen der neuen Familie können schon vor dem Anspruch gespeichert sein
+      // (ContactSync ist an das Konto gebunden), nur fremde Räume entfallen; bei anderem Konto alles.
+      await SqlMemberPolicyStore(db).wipeExcept(sameAccount ? ownerRoom(owner) : null);
       await kv.apply(deletes: <String>[ReminderCoordinator.acknowledgedKey, AppSettings.blockedUsersKey, AppSettings.lastChatThreadKey]);
       await onWiped?.call();
       wiped = true;
     }
     await kv.write(calendarOwnerKey, owner);
     return wiped;
+  }
+
+  /// Raum im Besitzerschlüssel `'$uid|$room'` (Teil nach dem ersten `|`); leer, wenn keiner.
+  static String ownerRoom(String owner) {
+    final i = owner.indexOf('|');
+    return i < 0 ? '' : owner.substring(i + 1);
   }
 
   /// Konto im Besitzerschlüssel `'$uid|$room'` (Teil vor dem **ersten** `|`; ohne `|` der ganze Text, damit ein unlesbarer

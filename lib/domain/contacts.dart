@@ -368,6 +368,7 @@ class ContactPolicy {
     this.contacts = const <String, ContactState>{},
     this.blocked = const <String>{},
     this.groups = const <String>{},
+    this.moderatorLocked = false,
   });
 
   static const ContactPolicy off = ContactPolicy();
@@ -385,8 +386,17 @@ class ContactPolicy {
   /// nie ohne eigenen Datensatz). Löschmarken fehlen.
   final Set<String> groups;
 
-  /// Baut den Wert aus allen Datensätzen. [localBlocked]: die lokale Blockierliste.
-  factory ContactPolicy.of(Iterable<ContactRecord> records, {Iterable<String> localBlocked = const <String>[]}) {
+  /// Ein Moderator der Familie hat die Kontakte außerhalb der Familie für dieses Konto gesperrt (#119, K5, §9.4).
+  /// [enabled] ist dann `false`; die Einstellung der Person bleibt unberührt, das Aufheben stellt den Stand her.
+  final bool moderatorLocked;
+
+  /// Baut den Wert aus allen Datensätzen. [localBlocked]: die lokale Blockierliste. [moderatorLocked]: Sperre durch
+  /// Moderatoren (schaltet den Bereich ab, ohne die Einstellung zu ändern).
+  factory ContactPolicy.of(
+    Iterable<ContactRecord> records, {
+    Iterable<String> localBlocked = const <String>[],
+    bool moderatorLocked = false,
+  }) {
     var enabled = false;
     final contacts = <String, ContactState>{};
     final blocked = <String>{...localBlocked};
@@ -406,10 +416,11 @@ class ContactPolicy {
       }
     }
     return ContactPolicy(
-      enabled: enabled,
+      enabled: enabled && !moderatorLocked,
       contacts: Map<String, ContactState>.unmodifiable(contacts),
       blocked: Set<String>.unmodifiable(blocked),
       groups: Set<String>.unmodifiable(groups),
+      moderatorLocked: moderatorLocked,
     );
   }
 
@@ -417,12 +428,13 @@ class ContactPolicy {
   bool operator ==(Object other) =>
       other is ContactPolicy &&
       other.enabled == enabled &&
+      other.moderatorLocked == moderatorLocked &&
       _sameMap(other.contacts, contacts) &&
       _sameSet(other.blocked, blocked) &&
       _sameSet(other.groups, groups);
 
   @override
-  int get hashCode => Object.hash(enabled, contacts.length, blocked.length, groups.length);
+  int get hashCode => Object.hash(enabled, moderatorLocked, contacts.length, blocked.length, groups.length);
 
   static bool _sameMap(Map<String, ContactState> a, Map<String, ContactState> b) {
     if (a.length != b.length) return false;

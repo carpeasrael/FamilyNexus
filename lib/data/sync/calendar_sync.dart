@@ -194,6 +194,8 @@ class CalendarSync {
           break; // gehört AnniversarySync (E-104)
         case ContactSignal():
           break; // gehört ContactSync (#119, E-114)
+        case MemberPolicySignal():
+          break; // gehört ContactSync (#119, K5, E-114)
         case AvatarPhotoSignal():
         case AvatarResetSignal():
           break; // gehört AvatarPhotoSync (#434, E-111)

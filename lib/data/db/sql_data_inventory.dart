@@ -46,6 +46,7 @@ class SqlDataInventory implements LocalDataInventory {
     'cash_books',
     'cash_entries',
     'contact_records',
+    'member_policies',
   ];
 
   static KeyStoreKind get _keyStoreKind {

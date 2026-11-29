@@ -182,6 +182,7 @@ void main() {
       'task_log', // Protokoll der Aufgaben
       'event_themes', // Themen der Termine
       'avatar_resets', // Rücksetzungen der Avatar-Fotos
+      'member_policies', // Sperren der Moderatoren je Familie (Zubehör des Kontakt-Bereichs, kein eigenes Stichwort)
     };
     for (final t in SqlDataInventory.tables) {
       expect(named.containsKey(t) || accessory.contains(t), isTrue, reason: 'neue Tabelle „$t“: in logoutBody nennen oder als Zubehör begründen');
