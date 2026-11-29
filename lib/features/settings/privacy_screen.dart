@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/platform_info.dart';
+import '../../domain/contacts.dart' show ContactFlags;
 import '../../domain/data_inventory.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../ui/layout/adaptive.dart';
@@ -69,9 +70,14 @@ String privacyBackup(AppLocalizations l, PrivacyPlatform p) {
 /// Berechtigungen dafür (E-53, #145): Abschnitt 5 entfällt, Abschnitt 13 kommt hinzu. Schlüsselspeicher,
 /// Berechtigungen und Backup-Aussage folgen [platform] (#160). [platform] ist ein Parameter, weil `kIsWeb`
 /// im Test konstant false ist.
+///
+/// Kontakte (#119, K6, E-114): [contactsEnabled] (Standard [ContactFlags.enabled], aus) hängt die Sektion „Kontakte und Gruppen“
+/// an und ersetzt Abschnitt „Melden und Blockieren“ durch die Fassung, in der Blockierungen auch im privaten Raum liegen. Ohne
+/// den Bereich bleibt die Erklärung wortgleich wie vor K6 (`privacy11Body`: „nur auf diesem Gerät“ stimmt dann).
 List<(String, String)> privacySections(
   AppLocalizations l, {
   required PrivacyPlatform platform,
+  bool contactsEnabled = ContactFlags.enabled,
 }) => <(String, String)>[
   (l.privacy1Title, l.privacy1Body),
   (
@@ -86,8 +92,9 @@ List<(String, String)> privacySections(
   (l.privacy8Title, l.privacy8Body),
   (l.privacy9Title, l.privacy9Body),
   (l.privacy10Title, l.privacy10Body),
-  (l.privacy11Title, l.privacy11Body),
+  (l.privacy11Title, contactsEnabled ? l.privacy11BodyContacts : l.privacy11Body),
   (l.privacy12Title, l.privacy12Body),
+  if (contactsEnabled) (l.privacyContactsTitle, l.privacyContactsBody),
   if (platform.isWeb) (l.privacy13Title, l.privacy13Body),
 ];
 

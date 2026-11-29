@@ -2283,6 +2283,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'The app remembers blocked members only on this device (encrypted database); the list is not transmitted. If you report a message, the operator of your server receives the message ID, the chosen reason and your optional text. They cannot read the encrypted content.';
 
   @override
+  String get privacyContactsTitle => 'Contacts and groups';
+
+  @override
+  String get privacyContactsBody =>
+      'Contacts and groups are optional and off by default. If you turn them on, the app stores contact IDs, display names, nicknames, the state of each contact and your groups, encrypted, in the private room of your account and in the database on your devices. The content of messages is end-to-end encrypted. Your server and the servers of your contacts can still see who talks to whom, when and in which room; group names are visible to them in plain text. In a group, every member sees the display name and ID of all other members. Events, lists and online status are never sent to contacts. “Check” asks your server and the server of the person you look up, at most 20 times per hour. The app does not read your phone book and does not check age; moderators can block contacts outside the family for a member, and only this app enforces it.';
+
+  @override
+  String get privacy11BodyContacts =>
+      'The app remembers blocked accounts on this device (encrypted database). With contacts turned on, a record of each block is also stored, encrypted, in the private room of your account, so that it applies on all your devices. If you report a message, the operator of your server receives the message ID, the chosen reason and your optional text. They cannot read the encrypted content.';
+
+  @override
   String get familyInviteMail => 'Send by email';
 
   @override

@@ -1,3 +1,4 @@
+import 'package:family_nexus/domain/contacts.dart' show ContactFlags;
 import 'package:family_nexus/features/settings/privacy_screen.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -74,5 +75,59 @@ void main() {
         );
       },
     );
+
+    // #119, K6 (E-114): Kontakte in der In-App-Datenschutzerklärung. Aus: wortgleich wie vor K6; ein: neue Sektion und neue
+    // Fassung von „Melden und Blockieren“ (Blockierungen liegen dann auch im privaten Raum, nicht „nur auf diesem Gerät“).
+    group('$lang: Kontakte (K6)', () {
+      final stale = RegExp('nur auf diesem Gerät|only on this device', caseSensitive: false);
+
+      test('Standard folgt ContactFlags.enabled (aus bis zur Freigabe), aus: keine Kontakt-Sektion, privacy11 unverändert', () {
+        expect(ContactFlags.enabled, isFalse, reason: 'diese Erwartung fällt mit dem Freigabe-PR; dort die Tests dieser Gruppe bewusst anpassen');
+        for (final p in PrivacyPlatform.values) {
+          final byDefault = privacySections(l, platform: p);
+          final off = privacySections(l, platform: p, contactsEnabled: false);
+          expect(byDefault, off, reason: '$p');
+          expect(off.map((s) => s.$1), isNot(contains(l.privacyContactsTitle)), reason: '$p');
+          expect(off.singleWhere((s) => s.$1 == l.privacy11Title).$2, l.privacy11Body, reason: '$p');
+          expect(off.map((s) => s.$2).join(' '), isNot(contains(l.privacyContactsBody)), reason: '$p');
+        }
+        expect(stale.hasMatch(l.privacy11Body), isTrue, reason: 'ohne Kontakte stimmt die Altaussage');
+      });
+
+      test('ein: Sektion Kontakte nach „Aufgabenlisten“ (vor der Web-Sektion), privacy11 in der Fassung mit Datensatz, Altaussage weg', () {
+        for (final p in PrivacyPlatform.values) {
+          final on = privacySections(l, platform: p, contactsEnabled: true);
+          final titles = on.map((s) => s.$1).toList();
+          expect(titles.where((t) => t == l.privacyContactsTitle), hasLength(1), reason: '$p');
+          expect(on.singleWhere((s) => s.$1 == l.privacyContactsTitle).$2, l.privacyContactsBody, reason: '$p');
+          expect(titles.indexOf(l.privacyContactsTitle), titles.indexOf(l.privacy12Title) + 1, reason: '$p: Reihenfolge');
+          if (p.isWeb) expect(titles.last, l.privacy13Title, reason: '$p');
+          final blocking = on.singleWhere((s) => s.$1 == l.privacy11Title).$2;
+          expect(blocking, l.privacy11BodyContacts, reason: '$p');
+          expect(stale.hasMatch(blocking), isFalse, reason: '$p: Altaussage');
+          expect(blocking, contains(lang == 'de' ? 'privaten Raum' : 'private room'), reason: '$p');
+          expect(on.length, privacySections(l, platform: p, contactsEnabled: false).length + 1, reason: '$p: genau eine Sektion mehr');
+        }
+      });
+
+      test('Aussagen der Kontakt-Sektion decken sich mit der Einführung der App (Metadaten, nie geteilt, 20 je Stunde, kein Alter)', () {
+        final b = l.privacyContactsBody;
+        expect(b, contains(lang == 'de' ? 'Klartext' : 'plain text'));
+        expect(b, contains(lang == 'de' ? 'Ende-zu-Ende-verschlüsselt' : 'end-to-end encrypted'));
+        expect(b, contains(lang == 'de' ? 'nie an Kontakte gesendet' : 'never sent to contacts'));
+        expect(b, contains(lang == 'de' ? 'höchstens 20 Mal je Stunde' : 'at most 20 times per hour'));
+        expect(b, contains(lang == 'de' ? 'prüft kein Alter' : 'does not check age'));
+        expect(b, contains(lang == 'de' ? 'standardmäßig aus' : 'off by default'));
+      });
+
+      test('Semantik: jede Sektion hat Überschrift und Text, keine leer, auch mit Kontakten', () {
+        for (final p in PrivacyPlatform.values) {
+          for (final s in privacySections(l, platform: p, contactsEnabled: true)) {
+            expect(s.$1.trim(), isNotEmpty);
+            expect(s.$2.trim(), isNotEmpty);
+          }
+        }
+      });
+    });
   }
 }

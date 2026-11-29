@@ -3854,6 +3854,24 @@ abstract class AppLocalizations {
   /// **'Blockierte Mitglieder merkt sich die App nur auf diesem Gerät (verschlüsselte Datenbank); sie werden nicht übertragen. Meldest du eine Nachricht, erhält der Betreiber deines Servers die Kennung der Nachricht, den gewählten Grund und deinen optionalen Text. Den verschlüsselten Inhalt kann er nicht lesen.'**
   String get privacy11Body;
 
+  /// No description provided for @privacyContactsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakte und Gruppen'**
+  String get privacyContactsTitle;
+
+  /// No description provided for @privacyContactsBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakte und Gruppen sind optional und standardmäßig aus. Schaltest du sie ein, speichert die App Kontakt-IDs, Anzeigenamen, Spitznamen, den Zustand jedes Kontakts und deine Gruppen verschlüsselt im privaten Raum deines Kontos und in der Datenbank auf deinen Geräten. Der Inhalt von Nachrichten ist Ende-zu-Ende-verschlüsselt. Dein Server und die Server deiner Kontakte sehen aber, wer mit wem wann und in welchem Raum schreibt; Gruppennamen sind für sie im Klartext sichtbar. In einer Gruppe sieht jedes Mitglied Anzeigenamen und ID aller anderen. Termine, Listen und Online-Status werden nie an Kontakte gesendet. „Prüfen“ fragt deinen Server und den Server der gesuchten Person, höchstens 20 Mal je Stunde. Die App liest dein Adressbuch nicht und prüft kein Alter; Moderatoren können Kontakte außerhalb der Familie für ein Mitglied sperren, und nur diese App setzt das durch.'**
+  String get privacyContactsBody;
+
+  /// No description provided for @privacy11BodyContacts.
+  ///
+  /// In de, this message translates to:
+  /// **'Blockierte Konten merkt sich die App auf diesem Gerät (verschlüsselte Datenbank). Mit eingeschalteten Kontakten wird zusätzlich ein Vermerk jeder Blockierung verschlüsselt im privaten Raum deines Kontos gespeichert, damit sie auf allen deinen Geräten gilt. Meldest du eine Nachricht, erhält der Betreiber deines Servers die Kennung der Nachricht, den gewählten Grund und deinen optionalen Text. Den verschlüsselten Inhalt kann er nicht lesen.'**
+  String get privacy11BodyContacts;
+
   /// No description provided for @familyInviteMail.
   ///
   /// In de, this message translates to:
