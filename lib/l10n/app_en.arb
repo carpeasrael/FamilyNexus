@@ -235,6 +235,43 @@
   "contactErrNotFound": "The contact was not found.",
   "contactErrLimit": "The limit for contacts has been reached.",
   "contactErrDuplicate": "This person is already in your list.",
+  "familyContactsBlock": "Block contacts outside the family",
+  "familyContactsAllow": "Allow contacts outside the family",
+  "familyContactsBlockTitle": "Block contacts for {name}?",
+  "@familyContactsBlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsBlockBody": "{name} will see the reason: a moderator of the family has blocked contacts outside the family. Chats, groups and requests with other people then disappear in the app of {name}. Nothing is deleted, and lifting the block restores everything.\n\nThe block applies only in this app and only while {name} is in this family. The account can still be used with another Matrix app.\n\nThe app does not check age; moderators decide for each member.",
+  "@familyContactsBlockBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsAllowTitle": "Allow contacts for {name}?",
+  "@familyContactsAllowTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsAllowBody": "{name} can then turn contacts outside the family back on and use them. Existing chats and groups reappear.",
+  "@familyContactsAllowBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsBlockedBadge": "Contacts blocked",
+  "contactsLockedTitle": "Contacts are blocked",
+  "contactsLockedBody": "A moderator of your family has blocked contacts outside the family for you. Chats and groups with other people are hidden; nothing was deleted. Talk to a moderator.",
   "contactErrStale": "Another moderator has changed this setting in the meantime. Please try again.",
   "contactsNotYourFamily": "Not your family: {id}",
   "@contactsNotYourFamily": {

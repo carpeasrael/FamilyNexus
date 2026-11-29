@@ -2,11 +2,13 @@ import 'package:family_nexus/app/app.dart';
 import 'package:family_nexus/data/matrix/matrix_gateway.dart' show GatewayError;
 import 'package:family_nexus/domain/contacts.dart';
 import 'package:family_nexus/domain/family.dart';
+import 'package:family_nexus/domain/member_policy.dart';
 import 'package:family_nexus/features/contacts/contact_controller.dart';
 import 'package:family_nexus/features/contacts/contact_text.dart';
 import 'package:family_nexus/features/contacts/contacts_screen.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
+import 'package:family_nexus/ui/widgets/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -615,6 +617,138 @@ void main() {
       expect(find.text('Kontakte einschalten?'), findsOneWidget);
       expect(app.server.probeNetworkCalls, 0);
       expect(app.gateway.contactPolicy.enabled, isFalse);
+    });
+  });
+
+  group('#119 K5: Sperransicht', () {
+    late FakeMatrixServer server;
+    late ContactPeer mod;
+    late ContactPeer kid;
+    late ContactController c;
+
+    Future<void> init() async {
+      server = FakeMatrixServer();
+      for (final n in <String>['anna', 'dora']) {
+        server.addAccount(n, 'pw-$n', displayName: n[0].toUpperCase() + n.substring(1));
+      }
+      mod = await ContactPeer.create(server, 'anna', 'pw-anna', memberPolicies: true);
+      await mod.gateway.createFamily('Familie');
+      kid = await ContactPeer.create(server, 'dora', 'pw-dora', memberPolicies: true);
+      await mod.gateway.inviteUser(kid.gateway.userId!);
+      await kid.gateway.acceptInvitation(mod.gateway.familyRoom!.id);
+      c = ContactController(gateway: kid.gateway, sync: kid.sync);
+    }
+
+    void ctest(String name, Future<void> Function(WidgetTester tester) body) {
+      testWidgets(name, (tester) async {
+        await init();
+        try {
+          await body(tester);
+        } finally {
+          await tester.pumpWidget(const SizedBox());
+          c.dispose();
+          mod.dispose();
+          kid.dispose();
+          await tester.pump(const Duration(seconds: 1));
+        }
+      });
+    }
+
+    Widget host(Widget home, {String lang = 'de', double textScale = 1}) => MaterialApp(
+      locale: Locale(lang),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      theme: buildTheme(Brightness.light),
+      builder: (context, app) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)), child: app!),
+      home: home,
+    );
+
+    Future<void> lockAndShow(WidgetTester tester, {String lang = 'de', double textScale = 1}) async {
+      await kid.service.setEnabled(true);
+      await mod.sync.setMemberContacts(kid.gateway.userId!, blocked: true);
+      c.start();
+      await tester.pumpWidget(host(ContactsScreen(controller: c), lang: lang, textScale: textScale));
+      await tester.pumpAndSettle();
+    }
+
+    const titleDe = 'Kontakte sind gesperrt';
+    const bodyDe = 'Ein Moderator deiner Familie hat Kontakte außerhalb der Familie für dich gesperrt. Chats und Gruppen mit anderen Personen sind ausgeblendet; nichts wurde gelöscht. Sprich mit einem Moderator.';
+
+    ctest('de: Überschrift und Grund als Text, Symbol, keine Einschalten-Taste, kein Moderator-Name, keine Liste', (tester) async {
+      await lockAndShow(tester);
+      expect(find.text(titleDe), findsOneWidget);
+      expect(find.text(bodyDe), findsOneWidget);
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget, reason: 'Symbol und Text, nie nur Farbe');
+      expect(find.text('Kontakte einschalten'), findsNothing);
+      expect(find.text('Kontakte einschalten?'), findsNothing);
+      expect(find.textContaining('Anna'), findsNothing, reason: 'F4: kein Moderator-Name');
+      expect(find.textContaining('@anna'), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing, reason: 'kein Hinzufügen');
+      expect(find.text('Kontakt hinzufügen'), findsNothing);
+    });
+
+    ctest('en: Texte', (tester) async {
+      await lockAndShow(tester, lang: 'en');
+      expect(find.text('Contacts are blocked'), findsOneWidget);
+      expect(
+        find.text('A moderator of your family has blocked contacts outside the family for you. Chats and groups with other people are hidden; nothing was deleted. Talk to a moderator.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('turn on'), findsNothing);
+    });
+
+    ctest('Semantics: ein Container mit demselben Text wie sichtbar', (tester) async {
+      final handle = tester.ensureSemantics();
+      await lockAndShow(tester);
+      expect(find.bySemanticsLabel('$titleDe. $bodyDe'), findsOneWidget);
+      handle.dispose();
+    });
+
+    ctest('Mindesthöhe 48 und keine Überläufe bei Schrift 2,0, 320 dp Breite und im Querformat', (tester) async {
+      for (final size in <Size>[const Size(320, 640), const Size(800, 320)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await lockAndShow(tester, textScale: 2);
+        expect(tester.takeException(), isNull, reason: '$size');
+        expect(tester.getSize(find.byType(GlassCard).first).height, greaterThanOrEqualTo(48));
+        expect(find.text(titleDe), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        c.dispose();
+        c = ContactController(gateway: kid.gateway, sync: kid.sync);
+      }
+    });
+
+    ctest('Aufheben: die normale Ansicht kehrt zurück', (tester) async {
+      await lockAndShow(tester);
+      expect(find.text(titleDe), findsOneWidget);
+      await mod.sync.setMemberContacts(kid.gateway.userId!, blocked: false);
+      await tester.pumpAndSettle();
+      expect(find.text(titleDe), findsNothing);
+      expect(find.text('Kontakt hinzufügen'), findsWidgets);
+    });
+
+    testWidgets('ContactsHome (ohne Familie, Kaltstart, Datensatz gespeichert): zeigt die Sperransicht statt der Einführung', (tester) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await buildTestApp(contactsEnabled: true);
+      app.gateway.detachFamilyRoom();
+      app.gateway.coldStartUnconfirmed = true;
+      await app.memberPolicyStore!.put(
+        '!alt:fake.test',
+        MemberPolicy(userId: '@anna:fake.test', blocked: true, version: 1, updatedAt: DateTime.utc(2026, 10, 21, 12), sender: '@mod:fake.test'),
+      );
+      await app.services.settings.update((c) => c.copyWith(contactsOnly: true));
+      addTearDown(() {
+        app.services.closeCalendar();
+        app.services.closeContacts();
+      });
+      await tester.pumpWidget(FamilyNexusApp(services: app.services));
+      await tester.pumpAndSettle();
+      expect(find.byType(ContactsHome), findsOneWidget);
+      expect(find.text(titleDe), findsOneWidget);
+      expect(find.text('Kontakte einschalten'), findsNothing);
     });
   });
 }

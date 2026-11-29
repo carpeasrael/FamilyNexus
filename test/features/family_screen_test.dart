@@ -7,6 +7,7 @@ import 'package:family_nexus/data/platform/mail_launcher.dart';
 import 'package:family_nexus/domain/family.dart';
 import 'package:family_nexus/domain/invite_link.dart';
 import 'package:family_nexus/domain/server.dart';
+import 'package:family_nexus/features/contacts/contact_text.dart';
 import 'package:family_nexus/features/family/family_screen.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
@@ -541,6 +542,138 @@ void main() {
       await finish(tester, app);
       expect(find.text('Basis-Öffnen'), findsOneWidget, reason: 'die Basisroute blieb offen');
       expect(app.services.chatRequest.value, isNotNull);
+    });
+  });
+
+  group('#119 K5: Sperre der Kontakte durch Moderatoren (Familienkarte)', () {
+  const String blockMenu = 'Kontakte außerhalb der Familie sperren';
+  const String allowMenu = 'Kontakte außerhalb der Familie erlauben';
+  const String lockBadge = 'Kontakte gesperrt';
+    Future<TestApp> open(WidgetTester tester, {bool contacts = true, bool moderator = true}) async {
+      tester.view.physicalSize = const Size(900, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await buildTestApp(contactsEnabled: contacts);
+      final room = app.gateway.familyRoom!;
+      room.membership['@ben:fake.test'] = MemberStatus.joined;
+      room.membership['@cara:fake.test'] = MemberStatus.joined;
+      room.power['@cara:fake.test'] = 50;
+      room.membership['@emil:fake.test'] = MemberStatus.invited;
+      if (!moderator) {
+        room.power['@anna:fake.test'] = 0;
+        room.power['@cara:fake.test'] = 50;
+      }
+      await tester.pumpWidget(FamilyNexusApp(services: app.services));
+      await tester.pumpAndSettle();
+      await openFamily(tester);
+      return app;
+    }
+
+    Future<void> menu(WidgetTester tester, String name) async {
+      await tester.tap(find.byTooltip('Aktionen für $name'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Menüeintrag nur für Mitglieder (beigetreten oder eingeladen), nie für mich oder einen Moderator', (tester) async {
+      await open(tester);
+      await menu(tester, 'Ben');
+      expect(find.text(blockMenu), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      await menu(tester, '@cara:fake.test');
+      expect(find.text(blockMenu), findsNothing, reason: 'Moderatoren sind nie sperrbar');
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      await menu(tester, '@emil:fake.test');
+      expect(find.text(blockMenu), findsOneWidget, reason: 'auch ein eingeladenes Mitglied');
+    });
+
+    testWidgets('ohne Kontakt-Controller (Freigabe aus) und als Mitglied gibt es den Eintrag nicht', (tester) async {
+      await open(tester, contacts: false);
+      await menu(tester, 'Ben');
+      expect(find.text(blockMenu), findsNothing);
+      expect(find.text(lockBadge), findsNothing);
+    });
+
+    testWidgets('als Mitglied (kein Moderator) gibt es den Eintrag nicht', (tester) async {
+      await open(tester, moderator: false);
+      await menu(tester, 'Ben');
+      expect(find.text(blockMenu), findsNothing);
+    });
+
+    testWidgets('Sperren: Bestätigung nennt Folgen, Grenzen und „App prüft kein Alter“; ohne Bestätigung nichts gesendet', (tester) async {
+      final app = await open(tester);
+      await menu(tester, 'Ben');
+      await tester.tap(find.text(blockMenu));
+      await tester.pumpAndSettle();
+      expect(find.text('Kontakte für ${isolateText('Ben')} sperren?'), findsOneWidget);
+      expect(find.textContaining('Nichts wird gelöscht'), findsOneWidget);
+      expect(find.textContaining('nur in dieser App'), findsOneWidget);
+      expect(find.textContaining('Die App prüft kein Alter'), findsOneWidget);
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      expect(app.gateway.publishedMemberPolicies, isEmpty);
+      expect(find.text(lockBadge), findsNothing);
+
+      await menu(tester, 'Ben');
+      await tester.tap(find.text(blockMenu));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, blockMenu));
+      await tester.pumpAndSettle();
+      expect(app.gateway.publishedMemberPolicies.single.userId, '@ben:fake.test');
+      expect(app.gateway.publishedMemberPolicies.single.blocked, isTrue);
+      expect(find.text(lockBadge), findsOneWidget, reason: 'Kennzeichen als Text');
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget, reason: 'und als Symbol, nie nur Farbe');
+      expect(find.bySemanticsLabel(lockBadge), findsWidgets);
+
+      await menu(tester, 'Ben');
+      expect(find.text(allowMenu), findsOneWidget);
+      expect(find.text(blockMenu), findsNothing);
+      await tester.tap(find.text(allowMenu));
+      await tester.pumpAndSettle();
+      expect(find.text('Kontakte für ${isolateText('Ben')} erlauben?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, allowMenu));
+      await tester.pumpAndSettle();
+      expect(app.gateway.publishedMemberPolicies.last.blocked, isFalse);
+      expect(find.text(lockBadge), findsNothing);
+    });
+
+    testWidgets('Fehler beim Senden erscheint als Fehlertext, nie als Erfolg, ohne Kennzeichen', (tester) async {
+      final app = await open(tester);
+      app.gateway.failPublishes = true;
+      await menu(tester, 'Ben');
+      await tester.tap(find.text(blockMenu));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, blockMenu));
+      await tester.pumpAndSettle();
+      expect(find.text('Erledigt.'), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text(lockBadge), findsNothing);
+      expect(app.gateway.publishedMemberPolicies, isEmpty);
+    });
+
+    testWidgets('Englisch: Texte und Semantik', (tester) async {
+      tester.view.physicalSize = const Size(900, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await buildTestApp(contactsEnabled: true, lang: 'en');
+      final room = app.gateway.familyRoom!;
+      room.membership['@ben:fake.test'] = MemberStatus.joined;
+      await tester.pumpWidget(FamilyNexusApp(services: app.services));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Open menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'Family'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Actions for Ben'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Block contacts outside the family'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('The app does not check age'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Block contacts outside the family'));
+      await tester.pumpAndSettle();
+      expect(find.text('Contacts blocked'), findsOneWidget);
+      expect(find.bySemanticsLabel('Contacts blocked'), findsWidgets);
     });
   });
 }

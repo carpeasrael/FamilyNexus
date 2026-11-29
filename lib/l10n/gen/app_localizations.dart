@@ -1106,6 +1106,60 @@ abstract class AppLocalizations {
   /// **'Diese Person ist schon in deiner Liste.'**
   String get contactErrDuplicate;
 
+  /// No description provided for @familyContactsBlock.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakte außerhalb der Familie sperren'**
+  String get familyContactsBlock;
+
+  /// No description provided for @familyContactsAllow.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakte außerhalb der Familie erlauben'**
+  String get familyContactsAllow;
+
+  /// No description provided for @familyContactsBlockTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakte für {name} sperren?'**
+  String familyContactsBlockTitle(String name);
+
+  /// No description provided for @familyContactsBlockBody.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} sieht den Grund: Ein Moderator der Familie hat Kontakte außerhalb der Familie gesperrt. Chats, Gruppen und Anfragen mit anderen Personen verschwinden dann in der App von {name}. Nichts wird gelöscht, und Aufheben stellt alles wieder her.\n\nDie Sperre gilt nur in dieser App und nur, solange {name} in dieser Familie ist. Mit einem anderen Matrix-Programm lässt sich das Konto weiter nutzen.\n\nDie App prüft kein Alter; Moderatoren entscheiden je Mitglied.'**
+  String familyContactsBlockBody(String name);
+
+  /// No description provided for @familyContactsAllowTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakte für {name} erlauben?'**
+  String familyContactsAllowTitle(String name);
+
+  /// No description provided for @familyContactsAllowBody.
+  ///
+  /// In de, this message translates to:
+  /// **'{name} kann Kontakte außerhalb der Familie dann wieder einschalten und nutzen. Bestehende Chats und Gruppen erscheinen wieder.'**
+  String familyContactsAllowBody(String name);
+
+  /// No description provided for @familyContactsBlockedBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakte gesperrt'**
+  String get familyContactsBlockedBadge;
+
+  /// No description provided for @contactsLockedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Kontakte sind gesperrt'**
+  String get contactsLockedTitle;
+
+  /// No description provided for @contactsLockedBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Ein Moderator deiner Familie hat Kontakte außerhalb der Familie für dich gesperrt. Chats und Gruppen mit anderen Personen sind ausgeblendet; nichts wurde gelöscht. Sprich mit einem Moderator.'**
+  String get contactsLockedBody;
+
   /// No description provided for @contactErrStale.
   ///
   /// In de, this message translates to:

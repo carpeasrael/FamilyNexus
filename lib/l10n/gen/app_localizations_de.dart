@@ -583,6 +583,42 @@ class AppLocalizationsDe extends AppLocalizations {
   String get contactErrDuplicate => 'Diese Person ist schon in deiner Liste.';
 
   @override
+  String get familyContactsBlock => 'Kontakte außerhalb der Familie sperren';
+
+  @override
+  String get familyContactsAllow => 'Kontakte außerhalb der Familie erlauben';
+
+  @override
+  String familyContactsBlockTitle(String name) {
+    return 'Kontakte für $name sperren?';
+  }
+
+  @override
+  String familyContactsBlockBody(String name) {
+    return '$name sieht den Grund: Ein Moderator der Familie hat Kontakte außerhalb der Familie gesperrt. Chats, Gruppen und Anfragen mit anderen Personen verschwinden dann in der App von $name. Nichts wird gelöscht, und Aufheben stellt alles wieder her.\n\nDie Sperre gilt nur in dieser App und nur, solange $name in dieser Familie ist. Mit einem anderen Matrix-Programm lässt sich das Konto weiter nutzen.\n\nDie App prüft kein Alter; Moderatoren entscheiden je Mitglied.';
+  }
+
+  @override
+  String familyContactsAllowTitle(String name) {
+    return 'Kontakte für $name erlauben?';
+  }
+
+  @override
+  String familyContactsAllowBody(String name) {
+    return '$name kann Kontakte außerhalb der Familie dann wieder einschalten und nutzen. Bestehende Chats und Gruppen erscheinen wieder.';
+  }
+
+  @override
+  String get familyContactsBlockedBadge => 'Kontakte gesperrt';
+
+  @override
+  String get contactsLockedTitle => 'Kontakte sind gesperrt';
+
+  @override
+  String get contactsLockedBody =>
+      'Ein Moderator deiner Familie hat Kontakte außerhalb der Familie für dich gesperrt. Chats und Gruppen mit anderen Personen sind ausgeblendet; nichts wurde gelöscht. Sprich mit einem Moderator.';
+
+  @override
   String get contactErrStale =>
       'Ein anderer Moderator hat diese Einstellung inzwischen geändert. Bitte versuche es noch einmal.';
 

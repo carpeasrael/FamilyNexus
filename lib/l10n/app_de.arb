@@ -235,6 +235,43 @@
   "contactErrNotFound": "Der Kontakt wurde nicht gefunden.",
   "contactErrLimit": "Die Grenze für Kontakte ist erreicht.",
   "contactErrDuplicate": "Diese Person ist schon in deiner Liste.",
+  "familyContactsBlock": "Kontakte außerhalb der Familie sperren",
+  "familyContactsAllow": "Kontakte außerhalb der Familie erlauben",
+  "familyContactsBlockTitle": "Kontakte für {name} sperren?",
+  "@familyContactsBlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsBlockBody": "{name} sieht den Grund: Ein Moderator der Familie hat Kontakte außerhalb der Familie gesperrt. Chats, Gruppen und Anfragen mit anderen Personen verschwinden dann in der App von {name}. Nichts wird gelöscht, und Aufheben stellt alles wieder her.\n\nDie Sperre gilt nur in dieser App und nur, solange {name} in dieser Familie ist. Mit einem anderen Matrix-Programm lässt sich das Konto weiter nutzen.\n\nDie App prüft kein Alter; Moderatoren entscheiden je Mitglied.",
+  "@familyContactsBlockBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsAllowTitle": "Kontakte für {name} erlauben?",
+  "@familyContactsAllowTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsAllowBody": "{name} kann Kontakte außerhalb der Familie dann wieder einschalten und nutzen. Bestehende Chats und Gruppen erscheinen wieder.",
+  "@familyContactsAllowBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsBlockedBadge": "Kontakte gesperrt",
+  "contactsLockedTitle": "Kontakte sind gesperrt",
+  "contactsLockedBody": "Ein Moderator deiner Familie hat Kontakte außerhalb der Familie für dich gesperrt. Chats und Gruppen mit anderen Personen sind ausgeblendet; nichts wurde gelöscht. Sprich mit einem Moderator.",
   "contactErrStale": "Ein anderer Moderator hat diese Einstellung inzwischen geändert. Bitte versuche es noch einmal.",
   "contactsNotYourFamily": "Nicht deine Familie: {id}",
   "@contactsNotYourFamily": {

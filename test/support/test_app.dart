@@ -38,6 +38,7 @@ import 'memory_cash_book_store.dart';
 import 'memory_contact_store.dart';
 import 'memory_event_store.dart';
 import 'memory_event_theme_store.dart';
+import 'memory_member_policy_store.dart';
 import 'memory_shopping_store.dart';
 import 'memory_stores.dart';
 import 'memory_task_store.dart';
@@ -57,6 +58,7 @@ class TestApp {
     this.avatarPhotoStore,
     this.contactStore,
     this.contactBlockedList,
+    this.memberPolicyStore,
     required this.scheduler,
     required this.links,
     required this.auth,
@@ -89,6 +91,7 @@ class TestApp {
   /// Kontakte (#119): nur mit `contactsEnabled: true` gesetzt (Ablage und lokale Blockierliste des Tests).
   final MemoryContactStore? contactStore;
   final MemoryBlockedList? contactBlockedList;
+  final MemoryMemberPolicyStore? memberPolicyStore;
   final FakeReminderScheduler scheduler;
   final FakeLinkSource links;
   final FakeDeviceAuth auth;
@@ -171,6 +174,7 @@ Future<TestApp> buildTestApp({
   final fake = server ?? FakeMatrixServer();
   final contactStoreInUse = contactItems ?? MemoryContactStore();
   final contactBlockedInUse = contactBlocked ?? MemoryBlockedList();
+  final memberPolicyInUse = MemoryMemberPolicyStore();
   if (server == null) {
     fake.addAccount('anna', 'geheim123', displayName: 'Anna');
     fake.addAccount('ben', 'geheim456', displayName: 'Ben');
@@ -264,6 +268,7 @@ Future<TestApp> buildTestApp({
         contactStore: contactsEnabled ? contactStoreInUse : null,
         contactsEnabled: contactsEnabled,
         blockedList: contactsEnabled ? contactBlockedInUse : null,
+        memberPolicyStore: contactsEnabled ? memberPolicyInUse : null,
         clock: clock,
         retryInterval: const Duration(hours: 1),
       );
@@ -310,6 +315,7 @@ Future<TestApp> buildTestApp({
     avatarPhotoStore: avatarPhotoItems,
     contactStore: contactsEnabled ? contactStoreInUse : null,
     contactBlockedList: contactsEnabled ? contactBlockedInUse : null,
+    memberPolicyStore: contactsEnabled ? memberPolicyInUse : null,
     scheduler: scheduler,
     links: links,
     auth: auth,

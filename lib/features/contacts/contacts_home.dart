@@ -56,6 +56,8 @@ class ContactsHome extends StatelessWidget {
                   Expanded(
                     child: !c.loaded
                         ? Center(child: Semantics(label: l.contactsLoading, child: const CircularProgressIndicator()))
+                        : c.moderatorLocked
+                            ? const ContactsLockedView()
                         : !c.enabled
                             ? ContactsIntro(onTurnOn: () => c.setEnabled(true).ignore())
                             : const ChatScreen(contactsOnly: true),

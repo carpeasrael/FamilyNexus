@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:family_nexus/app/app.dart';
 import 'package:family_nexus/domain/chat.dart';
 import 'package:family_nexus/domain/family.dart' show MemberStatus;
 import 'package:family_nexus/features/chat/chat_view_model.dart' show ChatScope;
 import 'package:family_nexus/features/contacts/contact_text.dart' show isolateText;
 import 'package:family_nexus/features/contacts/group_info_screen.dart';
+import 'package:family_nexus/l10n/gen/app_localizations_de.dart';
+import 'package:family_nexus/l10n/gen/app_localizations_en.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -221,5 +225,86 @@ void main() {
     expect(app.contactBlockedList!.list, contains(emil));
     expect(await app.services.contacts!.sync.service.contact(emil), isNull, reason: 'Familie: nur die lokale Liste');
     await end(tester);
+  });
+
+  group('#119 K5, Abnahme 11: Kennzeichnung außerhalb der Familie (de und en, Semantik)', () {
+    const carla = '@carla:fake.test';
+
+    test('Hinweis „Die App prüft kein Alter“ steht beim Einschalten in beiden Sprachen (rot, wenn der Satz entfiele)', () {
+      expect(AppLocalizationsDe().contactsIntroBody, contains('Die App prüft kein Alter.'));
+      expect(AppLocalizationsEn().contactsIntroBody, contains('The app does not check age.'));
+    });
+
+    test('Entwürfe je Gespräch: _switchDraft läuft im build beider Ansichten (Beleg der Trennung: chat_send_race_test D1 bis D5)', () {
+      final t = File('lib/features/chat/chat_screen.dart').readAsStringSync();
+      expect('_switchDraft(view.shownId);'.allMatches(t).length, 2);
+      expect(File('test/features/chat_send_race_test.dart').existsSync(), isTrue);
+    });
+
+    for (final lang in <String>['de', 'en']) {
+      final de = lang == 'de';
+      testWidgets('$lang: Personen- und Gruppeneintrag und beide Banner tragen die Kennzeichnung als Text, Symbol und Semantik', (tester) async {
+        tester.view.physicalSize = const Size(900, 3000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final handle = tester.ensureSemantics();
+        final app = await buildTestApp(contactsEnabled: true, lang: lang);
+        addTearDown(() {
+          app.services.closeCalendar();
+          app.services.closeContacts();
+        });
+        app.server.addAccount('carla', 'pw-carla', displayName: 'Carla');
+        final me = app.gateway.userId!;
+        final person = app.server.createContactRoom(carla, me, toJoined: true);
+        final group = app.server.createGroupRoom(carla, 'Skat', joined: <String>[], invited: <String>[me], inviter: carla);
+        await tester.pumpWidget(FamilyNexusApp(services: app.services));
+        await tester.pumpAndSettle();
+        final c = app.services.contacts!.controller;
+        await c.setEnabled(true);
+        await app.services.contacts!.sync.service.addAccepted(carla);
+        await app.services.contacts!.sync.pushPolicyNow();
+        await tester.pumpAndSettle();
+        await c.acceptGroup(group.id);
+        group.dmMembers.add(carla);
+        app.server.notifyAll();
+        await tester.pumpAndSettle();
+        await tester.tap(navTab('Chat'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.descendant(of: find.byType(SegmentedButton<ChatScope>), matching: find.textContaining(de ? 'Kontakte' : 'Contacts')));
+        await tester.pumpAndSettle();
+
+        // Listeneinträge tragen die Kennzeichnung ohne Isolierzeichen, die Banner mit (Fremdtexte, §8.6).
+        final personLabel = de ? 'Außerhalb der Familie: Carla · fake.test' : 'Outside the family: Carla · fake.test';
+        final groupLabel = de ? 'Gruppe außerhalb der Familie: Skat' : 'Group outside the family: Skat';
+        final groupBanner = de ? 'Gruppe außerhalb der Familie: ${isolateText('Skat')}' : 'Group outside the family: ${isolateText('Skat')}';
+        // Listeneinträge: Semantik-Label mit der Kennzeichnung, Symbol vorhanden (nie nur Farbe).
+        final personRow = find.byKey(ValueKey<String>('thread-${person.id}'));
+        final groupRow = find.byKey(ValueKey<String>('thread-${group.id}'));
+        expect(tester.getSemantics(personRow).label, contains(personLabel));
+        expect(tester.getSemantics(groupRow).label, contains(groupLabel));
+        expect(find.descendant(of: personRow, matching: find.byIcon(Icons.public)), findsOneWidget);
+        expect(find.descendant(of: groupRow, matching: find.byIcon(Icons.groups_2_outlined)), findsOneWidget);
+
+        // Personen-Banner.
+        await tester.tap(personRow);
+        await tester.pumpAndSettle();
+        final personBanner = de ? 'Außerhalb der Familie: ${isolateText('Carla · fake.test')}' : 'Outside the family: ${isolateText('Carla · fake.test')}';
+        expect(find.textContaining(personBanner), findsOneWidget, reason: 'Text sichtbar');
+        expect(find.bySemanticsLabel(RegExp(RegExp.escape(personBanner))), findsWidgets, reason: 'Semantik-Label enthält die Kennzeichnung');
+        expect(find.byIcon(Icons.public), findsWidgets, reason: 'Symbol');
+        await tester.tap(find.byTooltip(de ? 'Zurück zu den Gesprächen' : 'Back to conversations'));
+        await tester.pumpAndSettle();
+
+        // Gruppen-Banner.
+        await tester.tap(groupRow);
+        await tester.pumpAndSettle();
+        expect(find.textContaining(groupBanner), findsWidgets, reason: 'Text sichtbar');
+        expect(find.bySemanticsLabel(RegExp(RegExp.escape(groupBanner))), findsWidgets);
+        expect(find.byIcon(Icons.groups_2_outlined), findsWidgets);
+        handle.dispose();
+        await tester.pumpWidget(const SizedBox());
+        await tester.pump(const Duration(seconds: 1));
+      });
+    }
   });
 }

@@ -132,6 +132,7 @@ class ContactController extends ChangeNotifier {
   bool _loaded = false;
   bool _enabled = false;
   bool _locked = false;
+  Set<String> _memberBlocked = const <String>{};
   bool _disposed = false;
   bool _started = false;
   List<ContactEntry> _contacts = const <ContactEntry>[];
@@ -218,6 +219,7 @@ class ContactController extends ChangeNotifier {
       do {
         _again = false;
         final locked = _sync.moderatorLocked;
+        final memberBlocked = <String>{..._sync.memberBlockedTargets};
         final enabled = await _service.isEnabled() && !locked;
         final records = await _service.contacts();
         if (_disposed) return;
@@ -232,6 +234,7 @@ class ContactController extends ChangeNotifier {
             !setEquals(colliding, _collidingRequests) ||
             enabled != _enabled ||
             locked != _locked ||
+            !setEquals(memberBlocked, _memberBlocked) ||
             hidden != _hidden ||
             !listEquals(entries, _contacts) ||
             requests.length != _requests.length ||
@@ -247,6 +250,7 @@ class ContactController extends ChangeNotifier {
         _loaded = true;
         _enabled = enabled;
         _locked = locked;
+        _memberBlocked = memberBlocked;
         _contacts = entries;
         _requests = List<ContactRequest>.unmodifiable(requests);
         _collidingRequests = colliding;

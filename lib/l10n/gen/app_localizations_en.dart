@@ -575,6 +575,42 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactErrDuplicate => 'This person is already in your list.';
 
   @override
+  String get familyContactsBlock => 'Block contacts outside the family';
+
+  @override
+  String get familyContactsAllow => 'Allow contacts outside the family';
+
+  @override
+  String familyContactsBlockTitle(String name) {
+    return 'Block contacts for $name?';
+  }
+
+  @override
+  String familyContactsBlockBody(String name) {
+    return '$name will see the reason: a moderator of the family has blocked contacts outside the family. Chats, groups and requests with other people then disappear in the app of $name. Nothing is deleted, and lifting the block restores everything.\n\nThe block applies only in this app and only while $name is in this family. The account can still be used with another Matrix app.\n\nThe app does not check age; moderators decide for each member.';
+  }
+
+  @override
+  String familyContactsAllowTitle(String name) {
+    return 'Allow contacts for $name?';
+  }
+
+  @override
+  String familyContactsAllowBody(String name) {
+    return '$name can then turn contacts outside the family back on and use them. Existing chats and groups reappear.';
+  }
+
+  @override
+  String get familyContactsBlockedBadge => 'Contacts blocked';
+
+  @override
+  String get contactsLockedTitle => 'Contacts are blocked';
+
+  @override
+  String get contactsLockedBody =>
+      'A moderator of your family has blocked contacts outside the family for you. Chats and groups with other people are hidden; nothing was deleted. Talk to a moderator.';
+
+  @override
   String get contactErrStale =>
       'Another moderator has changed this setting in the meantime. Please try again.';
 

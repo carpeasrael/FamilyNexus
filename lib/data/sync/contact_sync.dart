@@ -93,6 +93,9 @@ class ContactSync {
   /// Ist [userId] in der aktuellen Familie von einem Moderator gesperrt (letzter Aufbau der Richtlinie)?
   bool memberContactsBlocked(String userId) => _memberBlocked.contains(userId);
 
+  /// Alle gesperrten Mitglieder der aktuellen Familie (letzter Aufbau der Richtlinie; für die Änderungserkennung der Oberfläche).
+  Set<String> get memberBlockedTargets => _memberBlocked;
+
   /// Verfallene gepufferte Sperren (Zähler).
   int get expiredMemberPolicies => _buffer.expired;
 

@@ -21,6 +21,7 @@ import 'not_your_family_warning.dart';
 
 part 'contacts_groups.dart';
 part 'contacts_home.dart';
+part 'contacts_locked.dart';
 
 /// Kontakte (#119, K3b-1, §8.1, §8.4): ausgeschaltet eine Erklärseite mit Einwilligung, eingeschaltet Anfragen, Liste,
 /// „Kontakt hinzufügen“ und die eigene Kontakt-ID. Alles läuft über den [ContactController].
@@ -161,6 +162,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
           if (!c.loaded) {
             return Center(child: Semantics(label: l.contactsLoading, child: const CircularProgressIndicator()));
           }
+          if (c.moderatorLocked) return const ContactsLockedView();
           if (!c.enabled) return ContactsIntro(onTurnOn: () => _run(() => c.setEnabled(true)));
           return ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 96), children: <Widget>[
             if (c.requests.isNotEmpty || c.requestsHidden > 0)
