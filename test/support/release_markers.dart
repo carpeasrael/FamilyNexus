@@ -1,5 +1,5 @@
-/// Marken, die `docs/ENTSCHEIDUNGEN.md` vor der Freigabe der Kontakte (`ContactFlags.enabled`) tragen muss (#119, E-114): K3 und K4.
-const List<String> releaseMarkers = <String>['K3b-2 abgeschlossen', 'K3c Pin-Sackgasse gelöst', 'K3c abgeschlossen', 'K4 abgeschlossen'];
+/// Marken, die `docs/ENTSCHEIDUNGEN.md` vor der Freigabe der Kontakte (`ContactFlags.enabled`) tragen muss (#119, E-114): K3, K4 und K5.
+const List<String> releaseMarkers = <String>['K3b-2 abgeschlossen', 'K3c Pin-Sackgasse gelöst', 'K3c abgeschlossen', 'K4 abgeschlossen', 'K5 abgeschlossen'];
 
 /// Die Marken aus [releaseMarkers], die in [doc] **nicht** als eigene Zeile `MARKE: <Marke>` stehen. Eine Erwähnung im
 /// Fließtext oder in Anführungszeichen zählt nicht (sonst genügte die Beschreibung der Bedingung als Erfüllung).

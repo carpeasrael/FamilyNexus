@@ -163,14 +163,14 @@ void main() {
     expect(callers, <String>['lib/features/chat/chat_screen.dart'], reason: 'openThread nur im Chat-Bildschirm (nie im Gateway selbst)');
   });
 
-  test('Freigabebedingung: ContactFlags.enabled nur, wenn K3b-2 (B8), K3c (Kontakte ohne Familie) und K4 (Gruppen) abgeschlossen sind', () {
+  test('Freigabebedingung: ContactFlags.enabled nur, wenn K3b-2 (B8), K3c (Kontakte ohne Familie), K4 (Gruppen) und K5 (Sperre durch Moderatoren) abgeschlossen sind', () {
     if (!ContactFlags.enabled) return; // Der Freigabe-PR setzt die Marken bewusst in docs/ENTSCHEIDUNGEN.md.
     // Die Marken stehen als eigene Zeile `MARKE: …`; eine Erwähnung im Fließtext zählt nicht (`missingReleaseMarkers`, eigene Tests).
     final doc = File('docs/ENTSCHEIDUNGEN.md').readAsStringSync();
     expect(missingReleaseMarkers(doc), isEmpty);
   });
 
-  test('Freigabemarken (K3b-2, K3c, K4): jede steht genau einmal als eigene Zeile in docs/ENTSCHEIDUNGEN.md (die Freigabe selbst bleibt ein eigener PR)', () {
+  test('Freigabemarken (K3b-2, K3c, K4, K5): jede steht genau einmal als eigene Zeile in docs/ENTSCHEIDUNGEN.md (die Freigabe selbst bleibt ein eigener PR)', () {
     final doc = File('docs/ENTSCHEIDUNGEN.md').readAsStringSync();
     expect(missingReleaseMarkers(doc), isEmpty);
     for (final m in releaseMarkers) {

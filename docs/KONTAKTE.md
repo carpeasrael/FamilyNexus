@@ -108,6 +108,18 @@ Einladung mitlesen. Deshalb weist der Dialog darauf hin (wie Abschnitt „Einlad
 Regeln wie E-40: strikte Prüfung, unbekanntes `v` wird verworfen, Konfliktlösung nach `ver`, dann `ts`. Annahme nur, wenn
 verschlüsselt angekommen und Absender das eigene Konto.
 
+Die Sperre durch Moderatoren (K5, §9.4) ist ein eigenes Ereignis im **Familienraum** (Zeitleiste, Megolm, nie Klartext, nie
+Raumzustand), kein Kontaktdatensatz:
+
+```jsonc
+// de.inneso.familynexus.member_policy, nur im Familienraum, nur von Moderatoren annehmbar
+{ "v": 1, "userId": "@kind:example.org", "contacts": "blocked", "ver": 3, "ts": 1793000000000 }
+```
+
+Genau diese fünf Felder (fremde Felder ⇒ verworfen), `contacts` ist `blocked` oder `allowed`, Inhalt höchstens 2 KiB, `ts` höchstens
+2 Tage neben der Serverzeit. `ver` und `ts` kommen gegenüber dem ursprünglichen Entwurf hinzu (Reihenfolge und Wiederholung);
+Konfliktlösung nach `(ver, ts, kanonische Darstellung)` wie bei den Kontaktdatensätzen.
+
 ## 6. Einstufung der Räume (Kern der Umsetzung)
 
 ### 6.1 Eine Entscheidungsstelle
@@ -208,6 +220,13 @@ data/matrix/matrix_gateway.dart    neue Methoden, Abschnitt 7.2
 data/sync/contact_sync.dart        ContactSignal ↔ ContactService ↔ Gateway, Warteschlange, Resync
 features/contacts/                 ContactsScreen (Anfragekarte, Abschnitt Gruppen), AddContactScreen, CreateGroupScreen, GroupInfoScreen, ContactController (+ contact_controller_groups.dart)
 features/chat/chat_screen.dart     Bereichsumschalter, Kennzeichnung, Entwürfe je Gespräch
+domain/member_policy.dart          MemberPolicy, MemberPolicyCodec (v1), MemberPolicyRules (decide, canSet, locksContacts), Grenzen (K5)
+domain/member_policy_service.dart  Ablage-Logik der Sperre (Fassungen, Wirkung, Wiederholung); kein Gateway-Zugriff (K5)
+domain/member_policy_buffer.dart   Puffer nicht entscheidbarer Ereignisse, Drosselung der Wiederholung; rein (K5)
+domain/member_policy_store.dart    Schnittstelle der Ablage (K5)
+data/db/sql_member_policy_store.dart  SQLCipher, Tabelle member_policies, Migration 10 (K5)
+features/contacts/contact_controller_members.dart  Sperre im Controller (part, nur Methoden), ContactsLockedView (K5)
+features/family/member_contacts_lock.dart  Menüeintrag und Kennzeichen der Moderatoren in der Mitgliederkarte (part, K5)
 ```
 Schichtenregeln gelten unverändert (Architekturtest). Damit die 3 192 Zeilen von `sdk_matrix_gateway.dart` nicht weiter
 wachsen, kommt die Raumlogik in `data/matrix/contact_rooms.dart` (intern vom Gateway gehalten).
@@ -446,6 +465,15 @@ Kontakten erreicht ein Kind Fremde. Deshalb neu: **Moderatoren können Kontakte 
 - **Grenze:** Das setzt nur die App durch. Mit einem anderen Matrix-Client lässt sich das Konto weiter nutzen.
 - Hinweis beim Einschalten für alle: Die App prüft kein Alter. Beides ist Teil der Abstimmung (Abschnitt 15).
 
+**Stand K5 (umgesetzt, E-114):** Die Sperre wirkt **nur** über `ContactPolicy.moderatorLocked` (der Bereich ist dann aus, die
+Einstellung der Person bleibt, Aufheben stellt alles her; nichts wird gelöscht, kein Raum verlassen). Angenommen wird nur von
+Moderatoren, die Rolle des Absenders kommt aus dem Raumzustand, nie aus dem Inhalt; Moderatoren sind nie gesperrt und nie
+sperrbar. Die Moderatoren setzen die Sperre in der Mitgliederkarte (Bestätigung mit Folgen); das Mitglied sieht eine Sperransicht
+mit dem Grund als Text, ohne Namen des Moderators. Grenzen: nur App-Durchsetzung; die Sperre gilt nur, solange das Mitglied in
+dieser Familie ist (Austritt und eigene Familie machen frei); ein neues Gerät des Kindes ist bis zur Wiederholung durch den
+sperrenden Moderator (bei dessen App-Start oder beim Beitritt neuer Mitglieder) ungeschützt; ein herabgestufter Moderator
+wirkt nur auf Geräten mit gespeicherter Zeile weiter. Einzelheiten: `docs/ENTSCHEIDUNGEN.md` E-114, Eintrag K5.
+
 ## 10. Datenhaltung
 
 - Migration: Tabelle `contact_records` (`id`, `rec`, `state`, `nick`, `room`, `version`, `updated_ms`, `deleted`). Limits: 500
@@ -503,7 +531,7 @@ Gate-Regeln aus `docs/PLAN.md` gelten je Phase.
 | **K2** | Domäne, `ConversationPolicy`, Überführung der Bestandsregeln, Store, Migration, `ContactSync`, Fake | L | Einzelchats mit Mitgliedern unverändert, Lücke aus `OFFEN.md` geschlossen, Liste synchron über zwei Geräte |
 | **K3** | Einzelchats: Hinzufügen, Anfragen, Erreichbarkeit, Verifizierung, Melden/Blockieren, Oberfläche | L | Kontakt auf fremdem Konto chattet verschlüsselt; Abnahme 1–6 unten |
 | **K4** | Gruppen: `ContactGroupSpec`, Anlage, Verwaltung, Mitgliederwechsel | M | Abnahme 7–9 unten. **Stand:** K4-1 bis K4-4 umgesetzt (Domäne, Gateway, Controller, Oberfläche), `ContactFlags.enabled` bleibt `false`; Abnahme 7 bis 9 stehen im Release-Gate aus |
-| **K5** | Sperre durch Moderatoren (`member_policy`), Datenauskunft, Grenzen, Barrierefreiheit | S | Abnahme 10–11 unten |
+| **K5** | Sperre durch Moderatoren (`member_policy`), Datenauskunft, Grenzen, Barrierefreiheit | M | Abnahme 10–12 unten. **Stand:** K5-1 bis K5-5 umgesetzt (Domäne und Ablage, Puffer, Gateway, Synchronisation, Controller, Oberfläche, Datenauskunft, Log-Wächter, Marke `K5 abgeschlossen`), `ContactFlags.enabled` bleibt `false`; das echte Zusammenspiel zweier Geräte steht im Release-Gate aus |
 | **K6** | Store-Texte, Datenschutz, Doku, Testplan, Pen-Test, Review durch separaten Agenten, Interop | M | Abschnitt 12 erledigt, Gates grün, Release 1.4.0 |
 
 ### Abnahmekriterien V1.4
@@ -522,9 +550,9 @@ Gate-Regeln aus `docs/PLAN.md` gelten je Phase.
 9. Eine Gruppeneinladung wird nie als Familieneinladung gezeigt und kann nie zur Familie werden. **Präzisiert (K4-1):** „nie
    gezeigt“ gilt, wenn der Server `join_rules` im Einladungszustand liefert (Beleg im E2E, Plattform-Pflichtschritt); liefert er
    ihn nicht, wird die Einladung wie bisher angezeigt, bleibt aber nie annehmbar. *(Stand K4-4: Gruppeneinladungen zeigt die Oberfläche als eigene Gruppenkarte, nie als Familieneinladung; der Beleg gegen echte Server bleibt im Release-Gate.)*
-10. Eine Sperre durch Moderatoren schaltet den Bereich beim Mitglied ab und ist nur von Moderatoren annehmbar.
-11. Entwürfe bleiben je Gespräch getrennt, Kennzeichnung ist in beiden Sprachen und für Screenreader vorhanden.
-12. Keine Matrix-IDs von Kontakten oder Inhalte im Log (`AppLog`), Datenauskunft nennt die neuen Räume.
+10. Eine Sperre durch Moderatoren schaltet den Bereich beim Mitglied ab und ist nur von Moderatoren annehmbar. *(Stand K5: Domänen-, Sync-, Gateway-, Controller- und UI-Tests; echte Zustellung zwischen zwei Geräten ist Plattform-Pflichtschritt im Release-Gate.)*
+11. Entwürfe bleiben je Gespräch getrennt, Kennzeichnung ist in beiden Sprachen und für Screenreader vorhanden. *(Stand K5: Matrix-Test de und en mit Semantik und Symbol, Alters-Hinweis gepinnt; TalkBack und VoiceOver auf Geräten im Release-Gate.)*
+12. Keine Matrix-IDs von Kontakten oder Inhalte im Log (`AppLog`), Datenauskunft nennt die neuen Räume. *(Stand K5: Quelltextwächter über alle Kontaktpfade, Laufzeittest für Inhalte, Datenauskunft mit Ereignisarten und Tabelle `member_policies`.)*
 
 ## 15. Entscheidungen zur Abstimmung
 
