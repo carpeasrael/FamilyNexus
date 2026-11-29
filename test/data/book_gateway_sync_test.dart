@@ -9,6 +9,8 @@ import 'package:family_nexus/core/app_log.dart';
 import 'package:family_nexus/data/matrix/matrix_gateway.dart' show GatewayError, GatewayException;
 import 'package:family_nexus/data/matrix/sdk_matrix_gateway.dart';
 import 'package:family_nexus/data/matrix/server_probe.dart';
+import 'package:family_nexus/domain/anniversary_codec.dart';
+import 'package:family_nexus/domain/avatar_photo.dart' show AvatarPhotoCodec, AvatarResetCodec;
 import 'package:family_nexus/domain/book_policy.dart';
 import 'package:family_nexus/domain/book_room.dart';
 import 'package:family_nexus/domain/book_signal.dart';
@@ -18,10 +20,14 @@ import 'package:family_nexus/domain/chat.dart' show ChatThread, GroupSendLock, T
 import 'package:family_nexus/domain/contacts.dart';
 import 'package:family_nexus/domain/conversation_policy.dart' show PeerMembership;
 import 'package:family_nexus/domain/data_inventory.dart' show InventoryRoomKind;
+import 'package:family_nexus/domain/event_codec.dart' show EventCodec;
+import 'package:family_nexus/domain/event_theme_codec.dart' show EventThemeCodec;
 import 'package:family_nexus/domain/family.dart' show IdentityStatus;
-import 'package:family_nexus/domain/member_policy.dart' show MemberPolicy, MemberPolicyLimits;
+import 'package:family_nexus/domain/member_policy.dart' show MemberPolicy, MemberPolicyCodec, MemberPolicyLimits;
 import 'package:family_nexus/domain/moderation.dart' show ReportCategory, ReportRequest;
 import 'package:family_nexus/domain/server.dart';
+import 'package:family_nexus/domain/shopping.dart' show ShoppingCodec;
+import 'package:family_nexus/domain/task_codec.dart' show TaskCodec;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -4527,6 +4533,78 @@ void main() {
         await Future<void>.delayed(_settle);
         expect(signals, isEmpty);
         expect(g.messagesIn(gr), isEmpty, reason: 'Fremdtypen sind keine Nachrichten');
+      });
+    });
+
+    group('Pen-Test I4 (K6): Anwendungsereignisse von Kontakten', () {
+      const ct = '!ct:hs.example';
+      final appTypes = <String>[
+        EventCodec.sharedType,
+        EventCodec.rsvpType,
+        EventCodec.privateType,
+        ShoppingCodec.type,
+        TaskCodec.listType,
+        TaskCodec.logType,
+        EventThemeCodec.type,
+        AnniversaryCodec.type,
+        AvatarPhotoCodec.type,
+        AvatarResetCodec.type,
+        MemberPolicyCodec.type,
+        ContactCodec.type,
+      ];
+
+      Future<void> nudgeSync(SdkMatrixGateway g) async {
+        await _sync(g, <String, Object?>{
+          'account_data': <String, Object?>{'events': <Object?>[<String, Object?>{'type': 'x.kick', 'content': <String, Object?>{'n': _n++}}]},
+          'rooms': <String, Object?>{
+            'join': <String, Object?>{
+              _familyRoom: <String, Object?>{'timeline': <String, Object?>{'events': <Object?>[], 'limited': false}},
+            },
+          },
+        });
+        await Future<void>.delayed(_settle);
+      }
+
+      test('Kontrollfall: dasselbe Ereignis im Familienraum erzeugt ein Signal (der Aufbau löst die Wirkung aus)', () async {
+        final (_, g) = await _signedIn(encryption: true);
+        final family = g.debugFamilyTimeline;
+        expect(family, isNotNull, reason: 'Familienzeitleiste abonniert');
+        final seen = <CalendarSignal>[];
+        final sub = g.calendarSignals.listen(seen.add);
+        addTearDown(sub.cancel);
+        family!.events.insert(0, _arrived(g, _familyRoom, EventCodec.sharedType, _cara, <String, Object?>{'k': 'familie'}));
+        await nudgeSync(g);
+        expect(seen, isNotEmpty, reason: 'Kontrolle: im Familienraum kommt das Signal an');
+      });
+
+      test('Kontakt-Einzelraum und Gruppenraum: kein Anwendungstyp (auch von Kontakt oder vom eigenen Konto) erzeugt ein Signal', () async {
+        const pol = ContactPolicy(enabled: true, contacts: <String, ContactState>{_fremd: ContactState.accepted}, groups: <String>{gr});
+        final (_, g) = await _signedIn(encryption: true);
+        g.setContactPolicy(pol);
+        g.debugDevicesOf = (id) => <bool>[true];
+        final u = dmJoined(ct, _fremd);
+        final gj = groupJoined(gr);
+        (((u['rooms']! as Map)['join']! as Map) as Map<String, Object?>).addAll((((gj['rooms']! as Map)['join']!) as Map<String, Object?>));
+        expect(await contactThreadFor(g, ct, u), isNotNull);
+        await g.openThread(ct);
+        await Future<void>.delayed(_settle);
+        await g.openThread(gr);
+        await Future<void>.delayed(_settle);
+        final inContact = g.debugContactTimeline(ct);
+        final inGroup = g.debugGroupTimeline(gr);
+        expect(inContact, isNotNull);
+        expect(inGroup, isNotNull);
+        final seen = <CalendarSignal>[];
+        final sub = g.calendarSignals.listen(seen.add);
+        addTearDown(sub.cancel);
+        for (final t in appTypes) {
+          for (final from in <String>[_fremd, _me]) {
+            inContact!.events.insert(0, _arrived(g, ct, t, from, <String, Object?>{'v': 1}));
+            inGroup!.events.insert(0, _arrived(g, gr, t, from, <String, Object?>{'v': 1}));
+          }
+        }
+        await nudgeSync(g);
+        expect(seen, isEmpty, reason: seen.map((s) => s.runtimeType).join(','));
       });
     });
 

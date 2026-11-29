@@ -76,6 +76,7 @@ import 'local_identity_pins.dart';
 import 'local_sends.dart';
 import 'matrix_gateway.dart';
 import 'outbound_session_port.dart';
+import 'presence_intake.dart';
 import 'server_probe.dart';
 import 'sync_relevance.dart';
 
@@ -391,6 +392,10 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   @visibleForTesting
   bool get debugContactRow2TimerPending => _row2Timer != null;
 
+  /// Nur für Tests: die Zeitleiste des Familienraums (Abo), `null` ohne.
+  @visibleForTesting
+  Timeline? get debugFamilyTimeline => _timeline;
+
   /// Nur für Tests: die Zeitleiste des privaten Raums (Abo), `null` ohne.
   @visibleForTesting
   Timeline? get debugPrivateTimeline => _privateTimeline;
@@ -672,6 +677,10 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   /// Nur für Tests: die Räume der geöffneten Gruppen-Zeitleisten.
   @visibleForTesting
   Set<String> get debugGroupTimelines => _groups.timelines.keys.toSet();
+
+  /// Nur für Tests: die offene Zeitleiste einer Gruppe (`null` ohne).
+  @visibleForTesting
+  Timeline? debugGroupTimeline(String threadId) => _groups.timelines[threadId];
 
   /// Nur für Tests: Räume, die diese Sitzung angelegt hat und die noch keinen sichtbaren Datensatz haben.
   @visibleForTesting
