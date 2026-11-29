@@ -459,9 +459,10 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
 
   @override
   Future<void> publishMemberPolicy(MemberPolicy policy) async {
-    final room = _requireEncryptedRoom();
+    // Die Rollenprüfung zuerst (fail-closed, ohne Verschlüsselung zu verraten), dann der verschlüsselte Familienraum.
     final me = _client?.userID;
     if (me == null || !MemberPolicyRules.canSet(family, policy.userId, me)) throw const GatewayException(GatewayError.notAllowed);
+    final room = _requireEncryptedRoom();
     final Map<String, Object?> content;
     try {
       content = MemberPolicyCodec.encode(policy);

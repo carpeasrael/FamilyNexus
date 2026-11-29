@@ -4767,6 +4767,33 @@ void main() {
       expect(got.where((s) => s.sender == _cara).single.content['ver'], 3);
     }, );
 
+    test('ein älteres Signal desselben (Absender, Ziel) überschreibt das neuere nie, weder nach ver noch nach Zeit', () async {
+      final (_, g) = await _signedIn(encryption: true);
+      g.debugEmit(sig(_cara, _ben, ver: 3, ts: 10));
+      g.debugEmit(sig(_cara, _ben, ver: 1, ts: 20));
+      var got = await listener(g);
+      expect(got.single.content['ver'], 3, reason: 'ältere Version, auch wenn später eingetroffen');
+      final (_, g2) = await _signedIn(encryption: true);
+      g2.debugEmit(sig(_cara, _ben, ver: 2, ts: 20));
+      g2.debugEmit(sig(_cara, _ben, ver: 2, ts: 10));
+      got = await listener(g2);
+      expect(got.single.timestamp, DateTime.utc(2026, 11, 29).add(const Duration(seconds: 20)), reason: 'gleiche Version, ältere Zeit');
+    });
+
+    test('publishMemberPolicy prüft canSet im Gateway: Ziel Moderator und Ziel ich ⇒ notAllowed, nichts gesendet; ein Mitglied als Ziel wird nicht abgewiesen', () async {
+      final (hs, g) = await _signedIn(encryption: true);
+      final before = hs.sends.length;
+      MemberPolicy to(String t) => MemberPolicy(userId: t, blocked: true, version: 1, updatedAt: DateTime.utc(2026, 11, 29));
+      await expectLater(g.publishMemberPolicy(to(_cara)), _notAllowed());
+      await expectLater(g.publishMemberPolicy(to(_me)), _notAllowed());
+      expect(hs.sends.length, before, reason: 'nichts gesendet');
+      await expectLater(
+        g.publishMemberPolicy(to(_ben)),
+        _error(GatewayError.encryptionUnavailable),
+        reason: 'ein Mitglied als Ziel passiert die Regel (im Harness ohne vodozemac scheitert erst die Verschlüsselung)',
+      );
+    });
+
     test('R1: ein Moderator mit 30 gesperrten Mitgliedern verliert keine Sperre; die Absender-Grenze lässt fremde Einträge unberührt', () async {
       final (_, g) = await _signedIn(encryption: true);
       g.debugEmit(sig(_dora, _ben));

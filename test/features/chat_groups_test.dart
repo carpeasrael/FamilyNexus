@@ -235,10 +235,66 @@ void main() {
       expect(AppLocalizationsEn().contactsIntroBody, contains('The app does not check age.'));
     });
 
-    test('Entwürfe je Gespräch: _switchDraft läuft im build beider Ansichten (Beleg der Trennung: chat_send_race_test D1 bis D5)', () {
+    test('Wächter (nur Quelltext, kein Verhaltensbeleg; der Verhalten steht im Widget-Test darunter): _switchDraft läuft im build beider Ansichten', () {
       final t = File('lib/features/chat/chat_screen.dart').readAsStringSync();
       expect('_switchDraft(view.shownId);'.allMatches(t).length, 2);
       expect(File('test/features/chat_send_race_test.dart').existsSync(), isTrue);
+    });
+
+    testWidgets('Entwürfe je Gespräch (Verhalten): Kontakt und Gruppe tauschen nie Entwürfe, Rückwechsel bringt jeweils den eigenen', (tester) async {
+      tester.view.physicalSize = const Size(900, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await buildTestApp(contactsEnabled: true);
+      addTearDown(() {
+        app.services.closeCalendar();
+        app.services.closeContacts();
+      });
+      app.server.addAccount('carla', 'pw-carla', displayName: 'Carla');
+      final me = app.gateway.userId!;
+      final person = app.server.createContactRoom(carla, me, toJoined: true);
+      final group = app.server.createGroupRoom(carla, 'Skat', joined: <String>[], invited: <String>[me], inviter: carla);
+      await tester.pumpWidget(FamilyNexusApp(services: app.services));
+      await tester.pumpAndSettle();
+      final c = app.services.contacts!.controller;
+      await c.setEnabled(true);
+      await app.services.contacts!.sync.service.addAccepted(carla);
+      await app.services.contacts!.sync.pushPolicyNow();
+      await tester.pumpAndSettle();
+      await c.acceptGroup(group.id);
+      group.dmMembers.add(carla);
+      app.server.notifyAll();
+      await tester.pumpAndSettle();
+      await tester.tap(navTab('Chat'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(SegmentedButton<ChatScope>), matching: find.textContaining('Kontakte')));
+      await tester.pumpAndSettle();
+      String field() => tester.widget<TextField>(find.byType(TextField)).controller!.text;
+      Future<void> open(String id) async {
+        await tester.tap(find.byKey(ValueKey<String>('thread-$id')));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> back() async {
+        await tester.tap(find.byTooltip('Zurück zu den Gesprächen'));
+        await tester.pumpAndSettle();
+      }
+
+      await open(person.id);
+      expect(field(), isEmpty);
+      await tester.enterText(find.byType(TextField), 'Person-Entwurf');
+      await back();
+      await open(group.id);
+      expect(field(), isEmpty, reason: 'der Entwurf der Person gelangt nie in die Gruppe');
+      await tester.enterText(find.byType(TextField), 'Gruppen-Entwurf');
+      await back();
+      await open(person.id);
+      expect(field(), 'Person-Entwurf', reason: 'der eigene Entwurf der Person ist wieder da, nicht der der Gruppe');
+      await back();
+      await open(group.id);
+      expect(field(), 'Gruppen-Entwurf');
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump(const Duration(seconds: 1));
     });
 
     for (final lang in <String>['de', 'en']) {

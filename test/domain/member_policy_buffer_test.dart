@@ -137,6 +137,21 @@ void main() {
       expect(buf.expired, 1);
     });
 
+    test('der Ablauf nach Zeit beträgt hartkodiert 10 Minuten (nicht über die Konstante, nur zwei Neubewertungen, damit nicht der Zähler greift)', () {
+      final f = fam(<FamilyMember>[m(mod, Role.moderator)]);
+      final start = now;
+      for (final (offset, remains) in <(Duration, int)>[(const Duration(minutes: 9, seconds: 59), 1), (const Duration(minutes: 10, seconds: 1), 0)]) {
+        now = start;
+        final b = MemberPolicyBuffer(clock: () => now);
+        b.add(sender: mod, policy: pol(me), roomId: room);
+        expect(b.reevaluate(f), isEmpty); // Familie wird bekannt, Frist beginnt
+        now = start.add(offset);
+        expect(b.reevaluate(f), isEmpty);
+        expect(b.length, remains, reason: 'nach $offset');
+        expect(b.expired, 1 - remains);
+      }
+    });
+
     test('Ziel unbekannt, dann trifft die Einladung ein ⇒ entscheidbar (nicht verfallen)', () {
       buf.add(sender: mod, policy: pol(me), roomId: room);
       expect(buf.reevaluate(fam(<FamilyMember>[m(mod, Role.moderator)])), isEmpty);

@@ -107,4 +107,15 @@ void main() {
     expect(MemberPolicy.compare(a, b), isNot(0));
     expect(MemberPolicy.compare(a, p(1, 1, true)), 0);
   });
+
+  test('Gleichheit: Instanzen, die sich nur in userId, blocked, version, ts oder sender unterscheiden, sind ungleich; hashCode ist mit == konsistent', () {
+    MemberPolicy p({String user = '@k:example.org', bool blocked = true, int ver = 1, int ts = 5, String sender = mod}) =>
+        MemberPolicy(userId: user, blocked: blocked, version: ver, updatedAt: DateTime.fromMillisecondsSinceEpoch(ts, isUtc: true), sender: sender);
+    expect(p(), p());
+    expect(p().hashCode, p().hashCode);
+    for (final other in <MemberPolicy>[p(user: '@x:example.org'), p(blocked: false), p(ver: 2), p(ts: 6), p(sender: '@mod2:example.org')]) {
+      expect(p() == other, isFalse);
+      expect(p().hashCode == other.hashCode, isFalse);
+    }
+  });
 }
