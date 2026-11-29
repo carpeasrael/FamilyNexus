@@ -1,7 +1,7 @@
 # Kontakte und Gruppen außerhalb der Familie (Release V1.4)
 
-Stand: 2026-10-31 · **Hinweis 2026-11-25:** E-75 und SA-11 sind inzwischen anderweitig vergeben; die Entscheidung zu diesem Konzept ist **E-114** (Phase K1 umgesetzt, Rest offen) · Status: **Entwurf zur Abstimmung, nicht umgesetzt** · Basis: Version 1.2.1 (22) · Entscheidung: E-75
-(vorgeschlagen) · Sicherheitsabweichung: SA-11 (vorgeschlagen) · ändert E-39, ergänzt E-11, E-41, E-47, E-48
+Stand: 2026-10-31 · **Hinweis 2026-11-25:** E-75 und SA-11 sind inzwischen anderweitig vergeben; die Entscheidung zu diesem Konzept ist **E-114** (Phase K1 umgesetzt, Rest offen) · Status: **umgesetzt in K1 bis K6 (Texte als Entwurf), ausgeschaltet (`ContactFlags.enabled == false`); die Freigabe steht aus** · Basis: Version 1.2.1 (22) · Entscheidung: E-114
+· Sicherheitsabweichung: SA-14 (statt des vorgeschlagenen SA-11) · ändert E-39, ergänzt E-11, E-41, E-47, E-48
 
 ## 1. Ziel und Abgrenzung
 
@@ -436,7 +436,7 @@ weiter für die Einrichtung; TP-L10N-01 bleibt unverändert.
 | Föderation | Inhalte E2EE | Fremde Server sehen Metadaten und Klartext-Gruppennamen (im Familienraum auch die Avatar-Wahl, E-101) |
 | Großräume als Ressourcenangriff | Obergrenze 50, Prüfung nach Beitritt, Zeitleisten bei Bedarf | Beitritt kurzzeitig nötig, um die Größe sicher zu kennen |
 
-### 9.2 Abweichung SA-11 (vorgeschlagen)
+### 9.2 Abweichung SA-14 (eingetragen in `docs/ENTSCHEIDUNGEN.md`, ersetzt den vorgeschlagenen SA-11)
 Kontaktbeziehungen sind dem eigenen und dem fremden Homeserver als Raummitgliedschaft bekannt und lassen sich anders als
 die Liste selbst nicht verschlüsseln. Das Concept-Versprechen „nur die Familie“ gilt für diese Gespräche nicht. Inhalt
 bleibt Ende-zu-Ende-verschlüsselt, die Familie selbst bleibt unsichtbar.
@@ -499,13 +499,13 @@ wirkt nur auf Geräten mit gespeicherter Zeile weiter. Einzelheiten: `docs/ENTSC
 
 Diese Punkte sind Voraussetzung für das Release, nicht Nacharbeit.
 
-| Datei | Änderung |
-|---|---|
-| `store/metadata/{ios,macos}/review_notes.txt` | „messages only go to invited family members“ ersetzen; Prüfweg für Anfrage, Melden, Blockieren ergänzen. `test/store/review_notes_test.dart` beachten. |
-| `Apple-Feedback/`, `docs/STORE.md` | Aussagen zu nutzergenerierten Inhalten, Altersfreigabe und Zielgruppe neu bewerten. **Vom Herausgeber zu entscheiden:** Kontakt mit Fremden kann eine andere Altersfreigabe, sichtbare Kontaktstelle für Beschwerden und Auflagen zu Inhalten nach Apple-Richtlinie 1.2 nach sich ziehen. „Kontakte: nein“ in der Datensicherheit prüfen; das Adressbuch wird weiter nicht gelesen. |
-| `store/privacy/privacy-policy.{de,en}.md` | Kontakte und Gruppen, Empfänger außerhalb der Familie, fremde Homeserver, Daten Dritter, Hinweis für Kinder. Die Datei hat gerade lokale Änderungen, also darauf aufsetzen. |
-| `Concept.md`, `docs/ARCHITEKTUR.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/OFFEN.md`, `README.md` | E-75 und SA-11 eintragen, E-39 als geändert markieren, „Gruppenchats außer dem Familienchat“ aus `OFFEN.md` entfernen, neue Grenzen aufnehmen. |
-| `pubspec.yaml`, `lib/app/app_version.dart` | Version 1.4.0, Test `app_version_test.dart`. |
+| Datei | Änderung | Stand (K6) |
+|---|---|---|
+| `store/metadata/{ios,macos}/review_notes.txt` | „messages only go to invited family members“ ersetzen; Prüfweg für Anfrage, Melden, Blockieren ergänzen. `test/store/review_notes_test.dart` beachten. | Entwurf `store/drafts/1.4.0-kontakte/review_notes.{ios,macos}.txt`, **wirkt erst im Freigabe-PR**; die Zeile `review_notes.txt` selbst ist unverändert |
+| `Apple-Feedback/`, `docs/STORE.md` | Aussagen zu nutzergenerierten Inhalten, Altersfreigabe und Zielgruppe neu bewerten. **Vom Herausgeber zu entscheiden:** Kontakt mit Fremden kann eine andere Altersfreigabe, sichtbare Kontaktstelle für Beschwerden und Auflagen zu Inhalten nach Apple-Richtlinie 1.2 nach sich ziehen. „Kontakte: nein“ in der Datensicherheit prüfen; das Adressbuch wird weiter nicht gelesen. | Entwurf `STORE.md.contacts.md` und Abschnitt „Kontakte (V1.4, vor Veröffentlichung zu entscheiden)“ in `docs/STORE.md`; **Entscheidung beim Herausgeber**, bestehende Aussagen unverändert; `Apple-Feedback/` gibt es nicht |
+| `store/privacy/privacy-policy.{de,en}.md` | Kontakte und Gruppen, Empfänger außerhalb der Familie, fremde Homeserver, Daten Dritter, Hinweis für Kinder. Die Datei hat gerade lokale Änderungen, also darauf aufsetzen. | Entwurf der Einfügungen E1 bis E5 (`privacy-policy.{de,en}.contacts.md`), **wirkt erst im Freigabe-PR**; die In-App-Erklärung hat die Sektion schon, nur bei eingeschaltetem Bereich (K6-2) |
+| `Concept.md`, `docs/ARCHITEKTUR.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/OFFEN.md`, `README.md` | E-75 und SA-11 eintragen, E-39 als geändert markieren, „Gruppenchats außer dem Familienchat“ aus `OFFEN.md` entfernen, neue Grenzen aufnehmen. | erledigt in K6-5: E-114 (ohne E-75), SA-14 statt SA-11, E-39-Nachtrag, `OFFEN.md` (Zeile „umgesetzt, ausgeschaltet“, **Streichung erst mit der Freigabe**), `README.md`, `Concept.md`, `ARCHITEKTUR.md` |
+| `pubspec.yaml`, `lib/app/app_version.dart` | Version 1.4.0, Test `app_version_test.dart`. | **Release-Handlung, nicht K6** (Freigabe-PR) |
 
 ## 13. Tests
 
@@ -514,7 +514,7 @@ Diese Punkte sind Voraussetzung für das Release, nicht Nacharbeit.
 | Domäne | `ConversationPolicy`: vollständige Entscheidungstabelle inkl. teilweise geladener Liste; `ContactCodec`, Konfliktregel, `ContactId`, Grenzen |
 | Daten | `SqlContactStore`, Migration von Version 4, `ContactSync`, Löschung bei Abmelden |
 | Widget | Kontakte aus: Chat-Tab unverändert (I1); Umschalter, Kennzeichnung, Anfragen, Entwurf je Gespräch (B4), kein Status für Kontakte, Abzeichen ohne Blockierte |
-| Sicherheit (`penetration_test.dart`) | `event_ref` im Kontaktraum, Kalender-, Einkaufs-, Aufgaben- und Presence-Ereignisse von Kontakten, gefälschter `contact`-Datensatz, unverschlüsselter Raum, nachträglich vergrößerter Zweierraum, Gruppeneinladung ohne Familie, ungültige Kontakt-IDs |
+| Sicherheit (`test/security/contact_penetration_test.dart`, `test/security/contact_log_test.dart`, `test/architecture_i3_test.dart`; Familie weiter `penetration_test.dart`) | `event_ref` im Kontaktraum, Kalender-, Einkaufs-, Aufgaben- und Presence-Ereignisse von Kontakten, gefälschter `contact`-Datensatz, unverschlüsselter Raum, nachträglich vergrößerter Zweierraum, Gruppeneinladung ohne Familie, ungültige Kontakt-IDs |
 | Bestand | Vorhandene Tests zur Isolation bleiben unverändert grün, insbesondere „Einzelchat-Einladung von Fremden wird weder angenommen noch als Familieneinladung gezeigt“ bei ausgeschaltetem Bereich |
 | E2E (`gateway_contacts_e2e_test.dart`) | Synapse: Kontakt ohne Familie auf zweitem Konto; Einzelchat und Gruppe verschlüsselt, Server sieht keinen Klartext; Status und Termine kommen nicht an; Kontakt ohne Cross-Signing; Entfernen rotiert die Sitzung; zwei Homeserver für Föderation, falls `tool/synapse` erweiterbar |
 | Interop | Manuell mit Element gegenüber: Anfrage, Antwort, Gruppe, Emoji-Vergleich |
@@ -532,7 +532,7 @@ Gate-Regeln aus `docs/PLAN.md` gelten je Phase.
 | **K3** | Einzelchats: Hinzufügen, Anfragen, Erreichbarkeit, Verifizierung, Melden/Blockieren, Oberfläche | L | Kontakt auf fremdem Konto chattet verschlüsselt; Abnahme 1–6 unten |
 | **K4** | Gruppen: `ContactGroupSpec`, Anlage, Verwaltung, Mitgliederwechsel | M | Abnahme 7–9 unten. **Stand:** K4-1 bis K4-4 umgesetzt (Domäne, Gateway, Controller, Oberfläche), `ContactFlags.enabled` bleibt `false`; Abnahme 7 bis 9 stehen im Release-Gate aus |
 | **K5** | Sperre durch Moderatoren (`member_policy`), Datenauskunft, Grenzen, Barrierefreiheit | M | Abnahme 10–12 unten. **Stand:** K5-1 bis K5-5 umgesetzt (Domäne und Ablage, Puffer, Gateway, Synchronisation, Controller, Oberfläche, Datenauskunft, Log-Wächter, Marke `K5 abgeschlossen`), `ContactFlags.enabled` bleibt `false`; das echte Zusammenspiel zweier Geräte steht im Release-Gate aus |
-| **K6** | Store-Texte, Datenschutz, Doku, Testplan, Pen-Test, Review durch separaten Agenten, Interop | M | Abschnitt 12 erledigt, Gates grün, Release 1.4.0 |
+| **K6** | Store-Texte, Datenschutz, Doku, Testplan, Pen-Test, Review durch separaten Agenten, Interop | M | Abschnitt 12 erledigt, Gates grün, Release 1.4.0. **Stand:** Entwürfe und Übernahmetest, Pen-Tests, In-App-Datenschutz, E2E-Datei (nicht ausgeführt), Testplan `docs/TESTPLAN_KONTAKTE.md` und Doku umgesetzt; §12 wirkt **erst im Freigabe-PR**; Interop, E2E-Lauf, Release 1.4.0 und die Freigabe stehen aus (`ContactFlags.enabled` bleibt `false`) |
 
 ### Abnahmekriterien V1.4
 1. Nach dem Update ohne Einschalten: Oberfläche, Einladungsverhalten und gesendete Ereignisse wie 1.2.1 (bis auf die
