@@ -69,6 +69,8 @@ Ausführung: `tool/e2e.sh` (Docker Desktop, `cargo`, danach `FN_E2E=1 FN_VOD_LIB
 
 Die Gateway-Lücken der Pen-Tests (Fälle 2, 3, 5, 7, 8) bleiben ➖; die E2E-Datei deckt sie nicht ab.
 
+**Gesamtlauf auf dem Freigabe-Stand (2026-11-30, Branch `feat/119-freigabe-kontakte`, `ContactFlags.enabled = true`):** `tool/e2e.sh` komplett (OAuth-Teil der Gateway-Tests, danach alle Dateien unter `test/e2e` mit `FN_E2E=1 FN_E2E_PASSWORD_VARIANTS=1 --concurrency=1`): `07:26 +125: All tests passed!`, kein Fehlschlag, Exit 0. Das bleibt eine Einzelbeobachtung auf dem lokalen Synapse (ein Server); zwei Server, matrix.org und Geräte bleiben Release-Gate.
+
 ## 5. Interop (Release-Gate, nicht durch Agenten ausführbar)
 
 Element Web (Docker `vectorim/element-web`, Konfiguration auf den lokalen Synapse) oder FluffyChat gegen `tool/synapse/up.sh` mit zwei Testkonten; matrix.org nur mit Testkonten des Herausgebers.
