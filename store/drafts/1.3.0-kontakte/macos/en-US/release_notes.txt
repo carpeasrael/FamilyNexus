@@ -1,4 +1,4 @@
-New in 1.4.0:
+New in 1.3.0:
 • Optional and off by default: chats and groups with people outside your family (Settings → Contacts → Turn on contacts). Messages are end-to-end encrypted; the servers involved still see who talks to whom and the group names. Events, lists and online status are never shared with contacts.
 • Moderators can block contacts outside the family for a member. The app does not check age; the block only works in this app.
 • Blocked accounts are now also kept in your private encrypted room and apply on all your devices.

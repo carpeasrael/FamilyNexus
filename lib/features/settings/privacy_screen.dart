@@ -71,7 +71,7 @@ String privacyBackup(AppLocalizations l, PrivacyPlatform p) {
 /// Berechtigungen und Backup-Aussage folgen [platform] (#160). [platform] ist ein Parameter, weil `kIsWeb`
 /// im Test konstant false ist.
 ///
-/// Kontakte (#119, K6, E-114): [contactsEnabled] (Standard [ContactFlags.enabled], aus) hängt die Sektion „Kontakte und Gruppen“
+/// Kontakte (#119, K6, E-114): [contactsEnabled] (Standard [ContactFlags.enabled], seit der Freigabe an) hängt die Sektion „Kontakte und Gruppen“
 /// an und ersetzt Abschnitt „Melden und Blockieren“ durch die Fassung, in der Blockierungen auch im privaten Raum liegen. Ohne
 /// den Bereich bleibt die Erklärung wortgleich wie vor K6 (`privacy11Body`: „nur auf diesem Gerät“ stimmt dann).
 List<(String, String)> privacySections(

@@ -1,6 +1,6 @@
 # Datenschutzerklärung für FamilyNexus
 
-**Stand: 24. November 2026**
+**Stand: 30. November 2026**
 
 **Plattform: native Apps für iOS, macOS, Windows, Linux, Flatpak und Android sowie Web-App.**
 
@@ -62,6 +62,8 @@ Du entscheidest, welche Inhalte du eingibst und teilst. Freitexte und Dateien k�
 auch Angaben über andere Personen oder besonders sensible Informationen, etwa zur
 Gesundheit, enthalten. Teile solche Angaben nur mit entsprechender Berechtigung
 und mit den vorgesehenen Empfängern.
+
+**Kontakte und Gruppen (nur wenn du sie einschaltest).** Die App speichert dann Kennungen anderer Konten, deren Anzeigenamen, wie der Anbieter sie zeigt, einen Spitznamen, den du vergeben kannst, den Zustand je Kontakt (angefragt, bestätigt, blockiert) und die Gruppen, in denen du bist. Diese Liste liegt verschlüsselt im privaten Raum deines Kontos bei deinem Anbieter und verschlüsselt in der Datenbank auf deinen Geräten. Moderatoren deiner Familie können Kontakte außerhalb der Familie für ein Mitglied sperren; diese Einstellung ist ein Datensatz im Familienraum, verschlüsselt wie andere Familiendaten.
 
 ## 3. Lokale Speicherung und Schutz auf den Plattformen
 
@@ -137,6 +139,8 @@ Zustellung erforderlichen Metadaten erhalten. Ein eigener Homeserver ändert,
 wer deinen Server betreibt; er beseitigt Metadaten und mögliche Föderation nicht.
 Empfänger können gelesene Inhalte kopieren, exportieren oder weitergeben.
 
+**Kontakte und Gruppen.** Der Inhalt von Nachrichten mit Kontakten und in Gruppen ist Ende-zu-Ende-verschlüsselt. Dein Anbieter und die Anbieter deiner Kontakte sehen aber, wer mit wem in welchem Raum und wann schreibt und wie groß ein Raum ist. Gruppennamen sind für die beteiligten Server im Klartext sichtbar. In einer Gruppe sieht jedes Mitglied Anzeigenamen und Kennung aller anderen Mitglieder. Termine, Listen und der Online-Status werden nie an Kontakte gesendet. Die Funktion „Prüfen“ fragt deinen Anbieter und den Anbieter der gesuchten Person; beide erfahren so, wen du suchst; höchstens 20 Prüfungen je Stunde sind möglich. Dein Adressbuch liest die App nicht.
+
 ## 5. Online-Status, Blockierungen und Meldungen
 
 Der Online-Status wird als Ende-zu-Ende-verschlüsselte Gerätenachricht an Geräte
@@ -147,9 +151,7 @@ vorhalten. Du kannst das Teilen unter **Einstellungen → Datenschutz →
 Online-Status teilen** ausschalten. Der Anbieter kann dennoch Verbindungszeitpunkte
 erkennen. Die Lesebestätigung („Gelesen“ unter eigenen Nachrichten) ist ein öffentlicher Lesemarker und kein Ende-zu-Ende-verschlüsselter Inhalt. Sie ist standardmäßig an und lässt sich unter **Einstellungen → Datenschutz → Lesebestätigung senden** ausschalten; dann sendest du nur private Lesemarker und siehst auch nicht, wer deine Nachrichten gelesen hat. Bereits gesendete öffentliche Marker lassen sich nicht zurücknehmen.
 
-Blockierungen werden lokal in der verschlüsselten Datenbank gespeichert. Sie
-blenden Inhalte auf deinem Gerät aus; sie entfernen die betroffene Person nicht
-automatisch aus der Familie und entziehen ihr keine bereits erhaltenen Inhalte.
+**Blockierungen.** Blockierte Konten werden lokal in der verschlüsselten Datenbank gespeichert. Mit eingeschalteten Kontakten wird zusätzlich ein Vermerk der Blockierung im privaten Raum deines Kontos gespeichert, damit sie auf allen deinen Geräten gilt. Das Blockieren verbirgt Inhalte auf deinem Gerät; es entfernt die betroffene Person nicht automatisch aus der Familie und nimmt bereits empfangene Inhalte nicht zurück. Entfernst du einen Kontakt oder verlässt du eine Gruppe, verlässt du den Raum; bereits gesendete Nachrichten bleiben bei der Gegenseite.
 
 Wenn du eine Nachricht meldest, erhält dein Homeserver die Raum- und
 Nachrichtenkennung, den gewählten Meldegrund und deinen optionalen Freitext.
@@ -340,6 +342,8 @@ Die gemerkte Kennung des zuletzt geöffneten Gesprächs wird gelöscht. App-Eins
 Inhalte werden nach der nächsten Anmeldung wieder synchronisiert; noch nicht
 gesendete Änderungen gehen verloren.
 
+**Kontakte.** Unter **Einstellungen → Datenschutz → Alle lokalen Daten löschen** entfernt die App auch die Kontaktliste und die Gruppen vom Gerät; der Datensatz im privaten Raum deines Kontos beim Anbieter wird dadurch nicht entfernt. Ein Familienwechsel löscht Kontakte nicht. Ausschalten löscht nichts.
+
 **Auf dem Server:** Lokale Löschung ist keine Kontolöschung. Nach erneuter Anmeldung
 können noch vorhandene Serverdaten wieder synchronisiert werden. Speicherfristen
 für Konto-, Inhalts-, Verbindungs- und Meldedaten sowie Backups bestimmt der
@@ -392,6 +396,8 @@ Einwilligung oder Zustimmung der Sorgeberechtigten erforderlich; andere Länder
 können im gesetzlichen Rahmen andere Altersgrenzen vorsehen. Die Bestätigung durch
 einen Familienmoderator ist keine automatische Prüfung von Alter, Sorgeberechtigung
 oder rechtlich wirksamer Einwilligung.
+
+**Kontakte außerhalb der Familie.** Die App prüft kein Alter. Moderatoren einer Familie können Kontakte außerhalb der Familie für jedes Mitglied sperren. Die Sperre setzt nur diese App durch; eine andere Matrix-App kann das Konto weiter nutzen.
 
 ## 13. Deine Datenschutzrechte
 

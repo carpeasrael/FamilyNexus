@@ -1,4 +1,4 @@
-# Entwürfe für Store-Texte und Datenschutzerklärung: Kontakte und Gruppen (1.4.0)
+# Entwürfe für Store-Texte und Datenschutzerklärung: Kontakte und Gruppen (1.3.0)
 
 **Nicht ausgeliefert.** Dieser Ordner liegt bewusst außerhalb von `store/metadata/` und `store/privacy/`. Nichts hier wird von einem Workflow gelesen oder in einen Store hochgeladen. Er gehört zu K6 von #119 (E-114) und wird erst im **Freigabe-PR** übernommen (Nutzerentscheidung, `docs/TESTPLAN_KONTAKTE.md`, Abschnitt „Freigabe (Herausgeber)“). Solange `ContactFlags.enabled == false` ist, dürfen diese Texte nicht in den echten Dateien stehen.
 
@@ -7,8 +7,8 @@
 | Datei | Übernahme |
 |---|---|
 | `{ios,macos,android}/<Sprache>/description.txt` bzw. `full_description.txt` | Ersatz der gleichnamigen Datei unter `store/metadata/`, mit Abschnitt „Kontakte und Gruppen (optional, standardmäßig aus)“ |
-| `{ios,macos}/<Sprache>/release_notes.txt` | Ersatz; erste Zeile `Neu in 1.4.0:` bzw. `New in 1.4.0:`; der Block 1.2.2 entfällt (4000-Zeichen-Grenze), 1.2.3 bleibt (Tests der Notizen) |
-| `android/<Sprache>/release_notes.txt` | Ersatz; nur der Block 1.4.0 (Play: höchstens 500 Zeichen) |
+| `{ios,macos}/<Sprache>/release_notes.txt` | Ersatz; erste Zeile `Neu in 1.3.0:` bzw. `New in 1.3.0:`; der Block 1.2.2 entfällt (4000-Zeichen-Grenze), 1.2.3 bleibt (Tests der Notizen) |
+| `android/<Sprache>/release_notes.txt` | Ersatz; nur der Block 1.3.0 (Play: höchstens 500 Zeichen) |
 | `review_notes.ios.txt`, `review_notes.macos.txt` | Ersatz von `store/metadata/{ios,macos}/review_notes.txt`; ersetzt den Satz „messages only go to invited family members“ durch Aussage und Prüfweg zu Kontakten. Herausgeber-Platzhalter (Notfall-Schlüssel des Prüfkontos) bleiben Platzhalter |
 | `privacy-policy.{de,en}.contacts.md` | **Einfügungen** E1 bis E5 (keine Volltextkopie, gegen Drift) mit Zielmarke; kommen in `store/privacy/privacy-policy.{de,en}.md` |
 | `STORE.md.contacts.md` | Text für `docs/STORE.md` (Datensicherheit, Altersfreigabe, Richtlinie 1.2): **Entscheidung offen**, keine Aussage |

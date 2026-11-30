@@ -1,3 +1,8 @@
+New in 1.3.0:
+• Optional and off by default: chats and groups with people outside your family (Settings → Contacts → Turn on contacts). Messages are end-to-end encrypted; the servers involved still see who talks to whom and the group names. Events, lists and online status are never shared with contacts.
+• Moderators can block contacts outside the family for a member. The app does not check age; the block only works in this app.
+• Blocked accounts are now also kept in your private encrypted room and apply on all your devices.
+• Please update all devices of your family: older app versions ignore the block set by moderators.
 New in 1.2.3:
 • Security: The identity records of family members are also kept encrypted on the device; if the server changes a key, it is noticed.
 • The loading screen at startup follows the device's appearance.
@@ -12,15 +17,3 @@ New in 1.2.3:
 • Chat: under your own messages “Sent” or “Read” appears (in the family chat “Read by n”). Read receipts are on by default and can be turned off under Settings → Privacy. They are not end-to-end encrypted: your server and the servers of the people you talk to see who read what and when; receipts already sent cannot be taken back.
 • Chat: conversations with unread messages come first; “Reopen last conversation” (Settings → Appearance) is optional.
 • Setup: choosing a provider is its own step.
-New in 1.2.2:
-• Please update all devices of your family. Older app versions do not show groups, items with combined emojis or new reactions; if someone edits or checks off an item there, its group is lost for everyone.
-• Shopping: items can be assigned to a group, for example a shop. The list shows open items by group, “No group” at the end.
-• Today: at most three events with “All events”; the “Reminders” card opens an overview where due reminders can be confirmed.
-• A moderator now confirms every join via invitation link. Invitation links no longer show names and server in readable form and no longer contain the family name; still treat the link like a key. Older app versions cannot read new links: please update all moderators.
-• Settings → Account → “Change password”. New accounts ask for the password twice.
-• Security: reactions are sent encrypted; unencrypted events in the family room are no longer trusted; after switching families no data of the old family reaches the new one; servers in the home network are only used with consent, also when signing in via the browser.
-• Reliability: an error while restoring the sign-in no longer deletes family data; failed messages are resent with a pause; loaded images stay with their message; canceled saving no longer reports “Saved”.
-• Times follow the device's 12/24-hour setting everywhere. Combined emojis such as 👨‍👩‍👧 are allowed in shopping and tasks, still not in events; input fields and chat count emojis correctly.
-• The privacy policy in the app names key storage, permissions and backups matching the platform.
-• Further fixes and speed-ups, among others when loading the calendar, sending photos and syncing.
-• Mac: the app states the AGPL license instead of “All rights reserved”.

@@ -63,7 +63,7 @@ Two roles govern the family: members use calendar and chat, moderators additiona
 
 ### Contacts and Groups (in development, off by default)
 
-- Optional chats with people outside the family and groups of up to 50 members, decided in E-114 and only reachable once released. Contents stay end-to-end encrypted; servers can see who talks to whom and group names (SA-14). Events, lists and online status are never shared with contacts. Moderators can block contacts per member (enforced only by this app). Details: `docs/KONTAKTE.md`.
+- Optional chats with people outside the family and groups of up to 50 members, decided in E-114, available and off by default until the user turns them on. Contents stay end-to-end encrypted; servers can see who talks to whom and group names (SA-14). Events, lists and online status are never shared with contacts. Moderators can block contacts per member (enforced only by this app). Details: `docs/KONTAKTE.md`.
 
 ### Online Status
 

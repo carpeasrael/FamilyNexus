@@ -1,4 +1,4 @@
-# Entwurf der Einfügungen für die Datenschutzerklärung: Kontakte und Gruppen (1.4.0)
+# Entwurf der Einfügungen für die Datenschutzerklärung: Kontakte und Gruppen (1.3.0)
 
 **Entwurf, nicht veröffentlicht.** Der Text kommt erst mit der Freigabe des Kontaktbereichs in `store/privacy/privacy-policy.de.md` (Checkliste in `docs/TESTPLAN_KONTAKTE.md`). Die deutsche Fassung ist maßgeblich; die englische Übersetzung steht in `privacy-policy.en.contacts.md`. Bei der Übernahme auch das Datum am Anfang der Erklärung anpassen.
 

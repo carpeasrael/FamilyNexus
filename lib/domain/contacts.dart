@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'server.dart';
 import 'text_sanitizer.dart';
 
-/// Technische Sperre der Kontakte außerhalb der Familie (#119, E-114). Bis zur Freigabe `false`: Es entstehen weder
-/// Dienst noch Synchronisation, der Kontaktspeicher bleibt in der Produktion leer (nur die Wipe-Pfade greifen auf ihn zu).
+/// Technische Sperre der Kontakte außerhalb der Familie (#119, E-114). Mit der Freigabe `true`; mit `false` entstünden
+/// weder Dienst noch Synchronisation, und der Kontaktspeicher bliebe leer (nur die Wipe-Pfade greifen auf ihn zu).
 class ContactFlags {
   const ContactFlags._();
-  static const bool enabled = false;
+  static const bool enabled = true;
 }
 
 /// Grenzen der Kontakte außerhalb der Familie (#119, E-114). Alle Werte stützen die Annahme im Codec und im Dienst.

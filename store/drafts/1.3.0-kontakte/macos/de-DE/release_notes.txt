@@ -1,4 +1,4 @@
-Neu in 1.4.0:
+Neu in 1.3.0:
 • Optional und standardmäßig aus: Chats und Gruppen mit Personen außerhalb deiner Familie (Einstellungen → Kontakte → Kontakte einschalten). Nachrichten sind Ende-zu-Ende-verschlüsselt; die beteiligten Server sehen aber, wer mit wem schreibt, und die Gruppennamen. Termine, Listen und Online-Status werden nie mit Kontakten geteilt.
 • Moderatoren können Kontakte außerhalb der Familie für ein Mitglied sperren. Die App prüft kein Alter; die Sperre wirkt nur in dieser App.
 • Blockierte Konten liegen jetzt auch verschlüsselt in deinem privaten Raum und gelten auf allen deinen Geräten.

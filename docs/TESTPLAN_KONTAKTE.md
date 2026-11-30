@@ -1,8 +1,8 @@
 # Testplan: Kontakte und Gruppen außerhalb der Familie
 
-Stand: 2026-11-29 · Issue #119, Phase K6 · Entscheidung E-114, Sicherheitsabweichung SA-14 · Konzept `docs/KONTAKTE.md` (§13, §14)
+Stand: 2026-11-30 · Issue #119, Phase K6 · Entscheidung E-114, Sicherheitsabweichung SA-14 · Konzept `docs/KONTAKTE.md` (§13, §14)
 
-**Der Bereich ist ausgeschaltet** (`ContactFlags.enabled == false`). Dieser Plan hält fest, was im Code belegt ist, was nur auf Geräten, mit echten Konten oder auf mehreren Servern belegbar ist (Release-Gate) und was die Freigabe (Herausgeber) noch entscheiden muss. **Was hier nicht ausgeführt wurde, gilt als nicht getestet**, nie als bestanden.
+**Der Bereich ist im Code eingeschaltet** (`ContactFlags.enabled == true`, Freigabe-PR als Draft; für Nutzer standardmäßig aus, sie schalten ihn selbst ein). Dieser Plan hält fest, was im Code belegt ist, was nur auf Geräten, mit echten Konten oder auf mehreren Servern belegbar ist (Release-Gate) und was die Freigabe (Herausgeber) noch entscheiden muss. **Was hier nicht ausgeführt wurde, gilt als nicht getestet**, nie als bestanden.
 
 ## 1. Testumgebungen
 
@@ -69,6 +69,8 @@ Ausführung: `tool/e2e.sh` (Docker Desktop, `cargo`, danach `FN_E2E=1 FN_VOD_LIB
 
 Die Gateway-Lücken der Pen-Tests (Fälle 2, 3, 5, 7, 8) bleiben ➖; die E2E-Datei deckt sie nicht ab.
 
+**Gesamtlauf auf dem Freigabe-Stand (2026-11-30, Branch `feat/119-freigabe-kontakte`, `ContactFlags.enabled = true`):** `tool/e2e.sh` komplett (OAuth-Teil der Gateway-Tests, danach alle Dateien unter `test/e2e` mit `FN_E2E=1 FN_E2E_PASSWORD_VARIANTS=1 --concurrency=1`): `07:26 +125: All tests passed!`, kein Fehlschlag, Exit 0. Das bleibt eine Einzelbeobachtung auf dem lokalen Synapse (ein Server); zwei Server, matrix.org und Geräte bleiben Release-Gate.
+
 ## 5. Interop (Release-Gate, nicht durch Agenten ausführbar)
 
 Element Web (Docker `vectorim/element-web`, Konfiguration auf den lokalen Synapse) oder FluffyChat gegen `tool/synapse/up.sh` mit zwei Testkonten; matrix.org nur mit Testkonten des Herausgebers.
@@ -91,14 +93,14 @@ Je Plattform (Android, iOS, macOS, Linux, Windows, Web), mit Screenshots: Kontak
 
 Nicht Teil von K6, keine Marke. Reihenfolge im Freigabe-PR, mit `Closes #119` (E-114, K6-Eintrag):
 
-1. Altersfreigabe und Zielgruppe entschieden (`docs/STORE.md`, Entwurf `store/drafts/1.4.0-kontakte/STORE.md.contacts.md`).
+1. Altersfreigabe und Zielgruppe entschieden (`docs/STORE.md`, Entwurf `store/drafts/1.3.0-kontakte/STORE.md.contacts.md`).
 2. Datensicherheit und Datenschutzkennzeichen neu bewertet („Kontakte (Adressbuch)“ bleibt nein).
 3. Richtlinie 1.2 (Meldeweg, Kontaktstelle) bewertet; die Meldung geht an den Betreiber des **eigenen** Homeservers (E-48), nicht an den Herausgeber.
-4. Entwürfe aus `store/drafts/1.4.0-kontakte/` übernommen; `test/store/contacts_drafts_test.dart` im Zweig `ContactFlags.enabled == true` grün.
+4. Entwürfe aus `store/drafts/1.3.0-kontakte/` übernommen; `test/store/contacts_drafts_test.dart` im Zweig `ContactFlags.enabled == true` grün.
 5. Claim-Tests nach der Übernahme grün (`test/l10n/*_claims_test.dart`, `metadata_claims_test`, `release_notes_test`, `privacy_policy_parity_test`: Datum und Zahlen); Datum der Datenschutzerklärung (de und en) angepasst.
 6. `test/features/privacy_sections_test.dart` und `privacy_platform_test.dart` für `enabled == true` angepasst (neue Sektion, Reihenfolge).
 7. `ContactFlags.enabled = true`; Textwächter `test/architecture_contacts_test.dart` bewusst angepasst; die sechs Marken in `docs/ENTSCHEIDUNGEN.md` stehen.
-8. Version 1.4.0 (`pubspec.yaml`, `lib/app/app_version.dart`, `app_version_test.dart`), Build-Nummer.
+8. Version 1.3.0 (`pubspec.yaml`, `lib/app/app_version.dart`, `app_version_test.dart`), Build-Nummer.
 9. `release-review` und `docs/release-e2e/<Version>.md` mit Screenshots je Plattform.
 10. `docs/OFFEN.md` (Zeile „Gruppenchats außer dem Familienchat“) streichen; `README.md` und `Concept.md` auf „verfügbar“.
 11. Plattform-Pflichtschritte (Abschnitt 6) und Interop (Abschnitt 5) abgeschlossen; E2E (Abschnitt 4) ausgeführt und eingetragen.

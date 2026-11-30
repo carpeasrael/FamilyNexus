@@ -10,11 +10,9 @@ Emergency key of the review account: <EMERGENCY KEY OF THE REVIEW ACCOUNT>
 
 Account creation: Welcome screen → "Start a new family" → "Next" → "What is your name?" → "Create account at matrix.org" → embedded view within the app → back in the app "Create emergency key" → "I have stored the emergency key safely." → "Next" → family name → "Create family".
 Account deletion: menu (top right, "Open menu") → Settings → Account → "Delete account". At matrix.org the deletion is confirmed on the provider's page within the app; close it with "Done"; afterwards all data on the device is deleted.
-Notifications: if "Today" shows "Notifications are blocked", click "Allow".
 
-Encryption: end-to-end encryption (Matrix: Olm/Megolm, vodozemac) for messages, shared events and the shopping list; local database encrypted with SQLCipher (AES-256). Standard algorithms only.
-No ads, no analytics, no tracking. Source code: AGPL-3.0.
-User-generated content: messages only go to invited family members. Report: click and hold a message → "Report message" (choose a reason; the report goes to the operator of the Matrix server). Block: click and hold a message → "Block <name>" or Family → member menu; undo under Settings → Blocked members. Moderators can remove members from the family.
+Encryption: end-to-end encryption (Matrix: Olm/Megolm, vodozemac) for messages, shared events and the shopping list; local database encrypted with SQLCipher (AES-256).
+User-generated content: the family chat only reaches invited family members. Contacts and groups outside the family are optional and off by default (Settings → "Contacts" → "Turn on contacts"). Test: "Add contact" with the second test account; it can "Accept" or "Block". End-to-end encrypted; moderators can block contacts per member; no age check. Report: click and hold a message → "Report message" (choose a reason; the report goes to the operator of the Matrix server). Block: click and hold a message → "Block <name>" or Family → member menu; undo under Settings → Blocked members.
 
 [Deutsch]
 FamilyNexus verbindet sich mit einem Matrix-Server (Wahl im Schritt „Anbieter wählen“, Standard matrix.org). Konten können in der App angelegt werden. Bei matrix.org laufen Anmeldung und Kontoanlage auf der Seite des Anbieters (account.matrix.org) in einer eingebetteten Ansicht in der App; danach geht es in der App automatisch weiter.
@@ -27,4 +25,3 @@ Prüfkonto (Benutzername und Passwort: siehe „Anmeldeinformationen“):
 
 Kontoanlage: Willkommen → „Neue Familie gründen“ → „Weiter“ → „Wie heißt du?“ → „Konto bei matrix.org erstellen“ → eingebettete Ansicht in der App → zurück in der App „Notfall-Schlüssel erstellen“ → „Ich habe den Notfall-Schlüssel sicher aufbewahrt.“ → „Weiter“ → Name der Familie → „Familie gründen“.
 Kontolöschung: Menü (oben rechts, „Menü öffnen“) → Einstellungen → Konto → „Konto löschen“. Bei matrix.org wird die Löschung auf der Seite des Anbieters in der App bestätigt; diese mit „Fertig“ schließen; danach werden alle Daten auf dem Gerät gelöscht.
-Benachrichtigungen: Zeigt „Heute“ „Benachrichtigungen sind blockiert“, „Erlauben“ klicken.
