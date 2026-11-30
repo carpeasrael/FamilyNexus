@@ -1,6 +1,6 @@
 # Kontakte und Gruppen außerhalb der Familie (Release V1.4)
 
-Stand: 2026-10-31 · **Hinweis 2026-11-25:** E-75 und SA-11 sind inzwischen anderweitig vergeben; die Entscheidung zu diesem Konzept ist **E-114** (Phase K1 umgesetzt, Rest offen) · Status: **umgesetzt in K1 bis K6 (Texte als Entwurf), ausgeschaltet (`ContactFlags.enabled == false`); die Freigabe steht aus** · Basis: Version 1.2.1 (22) · Entscheidung: E-114
+Stand: 2026-10-31 · **Hinweis 2026-11-25:** E-75 und SA-11 sind inzwischen anderweitig vergeben; die Entscheidung zu diesem Konzept ist **E-114** (Phase K1 umgesetzt, Rest offen) · Status: **umgesetzt in K1 bis K6, im Code freigegeben (`ContactFlags.enabled == true`, Freigabe-PR als Draft); Herausgeber-Entscheidungen (Altersfreigabe, Datensicherheit, Richtlinie 1.2) und Release stehen aus** · Basis: Version 1.2.1 (22) · Entscheidung: E-114
 · Sicherheitsabweichung: SA-14 (statt des vorgeschlagenen SA-11) · ändert E-39, ergänzt E-11, E-41, E-47, E-48
 
 ## 1. Ziel und Abgrenzung

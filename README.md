@@ -26,7 +26,7 @@ Primary source of requirements: [`Concept.md`](Concept.md). Decisions and their 
   family view. As soon as there is more than one conversation, the chat tab shows a conversation list whenever no
   conversation is open (family chat first, then direct chats with the latest message, unread count and online status),
   and a back arrow returns from a conversation to the list (E-100); invitations from strangers are ignored.
-- **Contacts and groups outside the family** (in development, **off by default**, E-114): implemented behind a switch that is not set yet, so the released app behaves as before. Chats are end-to-end encrypted; servers still see who talks to whom and group names (SA-14). Not available to users until released; see [`docs/KONTAKTE.md`](docs/KONTAKTE.md) and [`docs/TESTPLAN_KONTAKTE.md`](docs/TESTPLAN_KONTAKTE.md).
+- **Contacts and groups outside the family** (available, **off by default for each user**, E-114): switched on in the code with the release approval; users turn it on themselves in Settings. Chats are end-to-end encrypted; servers still see who talks to whom and group names (SA-14). Open before a release: age rating, data-safety declarations, store guideline 1.2, interop and platform checks; see [`docs/KONTAKTE.md`](docs/KONTAKTE.md) and [`docs/TESTPLAN_KONTAKTE.md`](docs/TESTPLAN_KONTAKTE.md).
 - **Report and block:** report a message to the operator of your homeserver (reason + optional text; the encrypted content is
   never sent) and block members locally on your device (messages and direct chat are hidden, undo under *Settings → Blocked
   members*).

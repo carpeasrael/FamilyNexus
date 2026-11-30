@@ -20,7 +20,6 @@ Stand: 2026-11-18. Alles, was nicht (oder nur eingeschränkt) umgesetzt ist, mit
 | Lokalisierte Emoji-Namen bei der Verifizierung | Emojis werden mit englischen Namen angezeigt (Symbole sind maßgeblich). |
 | EXIF-Entfernung bei Bildern | Anhänge werden unverändert (verschlüsselt) gesendet. |
 | Mehrere Familien je Konto | Eine Familie je Konto. |
-| Gruppenchats außer dem Familienchat | **Umgesetzt, aber ausgeschaltet** (E-114, `ContactFlags.enabled == false`); die Streichung dieser Zeile gehört in den Freigabe-PR. Bis dahin gilt für Familienmitglieder E-39: Einzelchats nur zwischen zwei Mitgliedern. |
 | Mehrere Einkaufslisten, eigene Gruppen-Datensätze, Preise | Eine gemeinsame Liste je Familie, freie Gruppennamen je Eintrag (E-40, #211). |
 | Erinnerungen und Benachrichtigung zum Periodenwechsel bei Aufgabenlisten | Der Erinnerungs-Planer kennt nur Termine und ersetzt bei `replaceAll` alle geplanten Benachrichtigungen (E-51). |
 | Nachträgliches Abhaken früherer Perioden, Fälligkeitszeiten, Unteraufgaben | Umfang (E-51). |

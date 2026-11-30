@@ -1,8 +1,8 @@
 # Testplan: Kontakte und Gruppen außerhalb der Familie
 
-Stand: 2026-11-29 · Issue #119, Phase K6 · Entscheidung E-114, Sicherheitsabweichung SA-14 · Konzept `docs/KONTAKTE.md` (§13, §14)
+Stand: 2026-11-30 · Issue #119, Phase K6 · Entscheidung E-114, Sicherheitsabweichung SA-14 · Konzept `docs/KONTAKTE.md` (§13, §14)
 
-**Der Bereich ist ausgeschaltet** (`ContactFlags.enabled == false`). Dieser Plan hält fest, was im Code belegt ist, was nur auf Geräten, mit echten Konten oder auf mehreren Servern belegbar ist (Release-Gate) und was die Freigabe (Herausgeber) noch entscheiden muss. **Was hier nicht ausgeführt wurde, gilt als nicht getestet**, nie als bestanden.
+**Der Bereich ist im Code eingeschaltet** (`ContactFlags.enabled == true`, Freigabe-PR als Draft; für Nutzer standardmäßig aus, sie schalten ihn selbst ein). Dieser Plan hält fest, was im Code belegt ist, was nur auf Geräten, mit echten Konten oder auf mehreren Servern belegbar ist (Release-Gate) und was die Freigabe (Herausgeber) noch entscheiden muss. **Was hier nicht ausgeführt wurde, gilt als nicht getestet**, nie als bestanden.
 
 ## 1. Testumgebungen
 
