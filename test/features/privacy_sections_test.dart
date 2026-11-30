@@ -81,12 +81,14 @@ void main() {
     group('$lang: Kontakte (K6)', () {
       final stale = RegExp('nur auf diesem Gerät|only on this device', caseSensitive: false);
 
-      test('Standard folgt ContactFlags.enabled (aus bis zur Freigabe), aus: keine Kontakt-Sektion, privacy11 unverändert', () {
-        expect(ContactFlags.enabled, isFalse, reason: 'diese Erwartung fällt mit dem Freigabe-PR; dort die Tests dieser Gruppe bewusst anpassen');
+      test('Standard folgt ContactFlags.enabled (nach der Freigabe an): Standard gleich „ein“; aus: keine Kontakt-Sektion, privacy11 unverändert', () {
+        expect(ContactFlags.enabled, isTrue, reason: 'Freigabe E-114: der Standard der Erklärung ist die Fassung mit Kontakten');
         for (final p in PrivacyPlatform.values) {
           final byDefault = privacySections(l, platform: p);
+          final on = privacySections(l, platform: p, contactsEnabled: true);
           final off = privacySections(l, platform: p, contactsEnabled: false);
-          expect(byDefault, off, reason: '$p');
+          expect(byDefault, on, reason: '$p');
+          expect(byDefault.map((s) => s.$1), contains(l.privacyContactsTitle), reason: '$p');
           expect(off.map((s) => s.$1), isNot(contains(l.privacyContactsTitle)), reason: '$p');
           expect(off.singleWhere((s) => s.$1 == l.privacy11Title).$2, l.privacy11Body, reason: '$p');
           expect(off.map((s) => s.$2).join(' '), isNot(contains(l.privacyContactsBody)), reason: '$p');

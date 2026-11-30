@@ -52,10 +52,15 @@ void main() {
       );
 
   group('Fabrik', () {
-    test('Standard: die Sperre ist an, es entsteht kein Dienst und der Speicher bleibt unberührt', () async {
-      expect(ContactFlags.enabled, isFalse);
-      expect(build(contacts: store), isNull);
+    test('Sperre aus (explizit): es entsteht kein Dienst und der Speicher bleibt unberührt', () async {
+      expect(build(contacts: store, enabled: false), isNull);
       expect(await store.all(), isEmpty);
+    });
+
+    test('Standard nach der Freigabe: die Sperre ist aufgehoben, mit Ablage entsteht der Dienst, ohne Ablage keiner', () {
+      expect(ContactFlags.enabled, isTrue);
+      expect(build(contacts: store), isNotNull);
+      expect(build(), isNull);
     });
 
     test('freigeschaltet, aber ohne Ablage: kein Dienst', () {

@@ -340,9 +340,9 @@ void main() {
     expect(File('lib/features/contacts/contacts_home.dart').readAsStringSync(), startsWith('part of \'contacts_screen.dart\';'));
   });
 
-  test('die Sperre ist an (Freigabe-PR ändert diesen Test bewusst)', () {
+  test('die Sperre ist aufgehoben (Freigabe, E-114: bewusst auf true gesetzt)', () {
     final t = File('lib/domain/contacts.dart').readAsStringSync();
-    expect(RegExp(r'class ContactFlags \{[^}]*static const bool enabled = false;').hasMatch(t), isTrue);
+    expect(RegExp(r'class ContactFlags \{[^}]*static const bool enabled = true;').hasMatch(t), isTrue);
   });
 
   test('K4-1 (Textwächter): ContactGroupSpec liegt nur in seiner Datei; keine neue createRoom-Stelle für Gruppen', () {
