@@ -1,4 +1,4 @@
-# Draft insertions for the privacy policy: contacts and groups (1.4.0)
+# Draft insertions for the privacy policy: contacts and groups (1.3.0)
 
 **Draft, not published.** The text is added to `store/privacy/privacy-policy.en.md` only together with the release of the contacts area (checklist in `docs/TESTPLAN_KONTAKTE.md`). The German original is `privacy-policy.de.contacts.md`; if the two versions differ, the German version prevails. On adoption, also adjust the date at the top of the policy.
 

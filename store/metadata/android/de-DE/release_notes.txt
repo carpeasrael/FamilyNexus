@@ -1,4 +1,4 @@
-Neu in 1.4.0:
+Neu in 1.3.0:
 • Optional, standardmäßig aus: Chats und Gruppen außerhalb der Familie (Einstellungen → Kontakte). Server sehen, wer mit wem schreibt.
 • Moderatoren können Kontakte für ein Mitglied sperren.
 • Bitte alle Geräte der Familie aktualisieren.

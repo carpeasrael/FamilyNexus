@@ -93,14 +93,14 @@ Je Plattform (Android, iOS, macOS, Linux, Windows, Web), mit Screenshots: Kontak
 
 Nicht Teil von K6, keine Marke. Reihenfolge im Freigabe-PR, mit `Closes #119` (E-114, K6-Eintrag):
 
-1. Altersfreigabe und Zielgruppe entschieden (`docs/STORE.md`, Entwurf `store/drafts/1.4.0-kontakte/STORE.md.contacts.md`).
+1. Altersfreigabe und Zielgruppe entschieden (`docs/STORE.md`, Entwurf `store/drafts/1.3.0-kontakte/STORE.md.contacts.md`).
 2. Datensicherheit und Datenschutzkennzeichen neu bewertet („Kontakte (Adressbuch)“ bleibt nein).
 3. Richtlinie 1.2 (Meldeweg, Kontaktstelle) bewertet; die Meldung geht an den Betreiber des **eigenen** Homeservers (E-48), nicht an den Herausgeber.
-4. Entwürfe aus `store/drafts/1.4.0-kontakte/` übernommen; `test/store/contacts_drafts_test.dart` im Zweig `ContactFlags.enabled == true` grün.
+4. Entwürfe aus `store/drafts/1.3.0-kontakte/` übernommen; `test/store/contacts_drafts_test.dart` im Zweig `ContactFlags.enabled == true` grün.
 5. Claim-Tests nach der Übernahme grün (`test/l10n/*_claims_test.dart`, `metadata_claims_test`, `release_notes_test`, `privacy_policy_parity_test`: Datum und Zahlen); Datum der Datenschutzerklärung (de und en) angepasst.
 6. `test/features/privacy_sections_test.dart` und `privacy_platform_test.dart` für `enabled == true` angepasst (neue Sektion, Reihenfolge).
 7. `ContactFlags.enabled = true`; Textwächter `test/architecture_contacts_test.dart` bewusst angepasst; die sechs Marken in `docs/ENTSCHEIDUNGEN.md` stehen.
-8. Version 1.4.0 (`pubspec.yaml`, `lib/app/app_version.dart`, `app_version_test.dart`), Build-Nummer.
+8. Version 1.3.0 (`pubspec.yaml`, `lib/app/app_version.dart`, `app_version_test.dart`), Build-Nummer.
 9. `release-review` und `docs/release-e2e/<Version>.md` mit Screenshots je Plattform.
 10. `docs/OFFEN.md` (Zeile „Gruppenchats außer dem Familienchat“) streichen; `README.md` und `Concept.md` auf „verfügbar“.
 11. Plattform-Pflichtschritte (Abschnitt 6) und Interop (Abschnitt 5) abgeschlossen; E2E (Abschnitt 4) ausgeführt und eingetragen.

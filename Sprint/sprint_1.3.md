@@ -44,7 +44,7 @@ Release 1.3 schließt die offenen Punkte aus 1.2.2 und 1.2.3 ab und liefert die 
 
 | Issue | Thema | Größe | Stand | Vorschlag für 1.3 |
 |---|---|---|---|---|
-| #119 | Kontakte und Gruppen | L bis XL | Konzept `docs/KONTAKTE.md`, Phasen K0 (S), K1 (M), K2 (L), K3 (L), K4 (M), K5 (S), K6 (M); das Konzept nennt als Ziel **Release 1.4.0**; Entscheidungen aus Abschnitt 15 offen | nur K0 (Vorprüfung gegen Synapse und matrix.org) und K1 (Härtung ohne neue Funktion); Rest nach 1.4 |
+| #119 | Kontakte und Gruppen | L bis XL | Konzept `docs/KONTAKTE.md`, Phasen K0 (S), K1 (M), K2 (L), K3 (L), K4 (M), K5 (S), K6 (M); das Konzept nennt als Ziel **Release 1.3.0**; Entscheidungen aus Abschnitt 15 offen | nur K0 (Vorprüfung gegen Synapse und matrix.org) und K1 (Härtung ohne neue Funktion); Rest nach 1.4 |
 | #120 | Familienspeicher auf Nextcloud | XL | abgestimmt (E-74, SA-9), Phasen S1 bis S5, nicht umgesetzt | verschieben nach 1.4; optional S1 (Domäne, `StorageCrypto` mit Testvektoren) |
 | #121 | WhatsApp-Kontakte | – | rechtliche Freigabe (G0) fehlt, laut Entwurf „nach V1.4“ | verschieben, nicht planbar |
 | #311 | Haushaltsbuch und Tankrechnungen | XL | nur Anforderungstext, kein Konzept | in 1.3 höchstens ein Konzeptdokument; Umsetzung nach 1.4 |

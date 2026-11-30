@@ -10,7 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/text_norm.dart';
 
 /// #119, K6 (E-114): Entwürfe für Store-Texte und Datenschutzerklärung der Kontakte liegen unter
-/// `store/drafts/1.4.0-kontakte/` und werden erst im **Freigabe-PR** übernommen (`docs/TESTPLAN_KONTAKTE.md`). Der Test sorgt dafür,
+/// `store/drafts/1.3.0-kontakte/` und werden erst im **Freigabe-PR** übernommen (`docs/TESTPLAN_KONTAKTE.md`). Der Test sorgt dafür,
 /// dass die Entwürfe vollständig und stimmig sind und dass sie **nicht vorzeitig** in den ausgelieferten Pfaden stehen
 /// (`ContactFlags.enabled == false`); mit eingeschaltetem Bereich verlangt er die Übernahme (byte-gleiche Ersatzdateien,
 /// vollständige Einfügungen, Altsatz weg).
@@ -22,7 +22,7 @@ import '../support/text_norm.dart';
 /// - Die Entwürfe laufen nicht durch die Claim-Tests (`test/l10n/*_claims_test.dart`, `release_notes_test`,
 ///   `privacy_policy_parity_test`); nach der Übernahme können diese rot werden (Freigabe-Checkliste).
 void main() {
-  const root = 'store/drafts/1.4.0-kontakte';
+  const root = 'store/drafts/1.3.0-kontakte';
 
   /// Ersatzdateien: Entwurf (relativ zu [root]) → Ziel.
   final replacements = <String, String>{
@@ -71,7 +71,7 @@ void main() {
       e: e.startsWith('review_notes')
           ? 'the family chat only reaches invited family members'
           : e.endsWith('release_notes.txt')
-              ? (e.contains('/de-DE/') ? 'Neu in 1.4.0:' : 'New in 1.4.0:')
+              ? (e.contains('/de-DE/') ? 'Neu in 1.3.0:' : 'New in 1.3.0:')
               : (e.contains('/de-DE/') ? 'KONTAKTE UND GRUPPEN (OPTIONAL, STANDARDMÄSSIG AUS)' : 'CONTACTS AND GROUPS (OPTIONAL, OFF BY DEFAULT)'),
     for (final e in deIns.entries) 'privacy-policy.de.contacts.md#${e.key}': lastSentence(e.value.$2),
     for (final e in enIns.entries) 'privacy-policy.en.contacts.md#${e.key}': lastSentence(e.value.$2),
@@ -130,7 +130,7 @@ void main() {
     }
   });
 
-  test('Längen: Play 500 (Notes) und 4000 (Beschreibung), App Store 4000, Review-Notizen 4000; erste Zeile nennt 1.4.0', () {
+  test('Längen: Play 500 (Notes) und 4000 (Beschreibung), App Store 4000, Review-Notizen 4000; erste Zeile nennt 1.3.0', () {
     for (final e in replacements.keys) {
       final t = readNormalized('$root/$e');
       final runes = t.runes.length;
@@ -140,7 +140,7 @@ void main() {
         expect(runes, lessThanOrEqualTo(4000), reason: e);
       }
       if (e.endsWith('release_notes.txt')) {
-        expect(t.split('\n').first.trim(), e.contains('/de-DE/') ? 'Neu in 1.4.0:' : 'New in 1.4.0:', reason: e);
+        expect(t.split('\n').first.trim(), e.contains('/de-DE/') ? 'Neu in 1.3.0:' : 'New in 1.3.0:', reason: e);
         expect(t, contains(e.contains('/de-DE/') ? 'alle Geräte' : 'all devices'), reason: e);
       }
     }
