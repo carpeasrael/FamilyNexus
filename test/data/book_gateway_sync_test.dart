@@ -48,6 +48,40 @@ final DateTime _t0 = DateTime.utc(2026, 11, 29);
 const String _book = '!buch:hs.example';
 const Duration _settle = Duration(milliseconds: 350);
 
+/// Gateways des laufenden Tests (eingetragen beim Anlegen, ausgetragen im tearDown).
+final List<SdkMatrixGateway> _gateways = <SdkMatrixGateway>[];
+
+/// Obergrenze des zusätzlichen Wartens; danach geht es weiter wie bisher (die Erwartungen des Tests entscheiden).
+const Duration _settleCap = Duration(seconds: 5);
+
+void _track(SdkMatrixGateway g) {
+  _gateways.add(g);
+  addTearDown(() => _gateways.remove(g));
+}
+
+/// Wartet wie bisher mindestens [atLeast] echte Zeit und danach, bis kein Gateway des Tests mehr arbeitet
+/// ([SdkMatrixGateway.debugQuiet]) bzw. bis [until] gilt, höchstens [_settleCap] zusätzlich. Die feste Zeit allein reicht auf
+/// einem langsamen Rechner nicht: Entprellung (150 ms), Abgleich und Mitgliederabruf laufen in echter Zeit.
+Future<void> _settled({Duration atLeast = _settle, bool Function()? until}) async {
+  await Future<void>.delayed(atLeast);
+  final done = until ?? () => _gateways.every((g) => g.debugQuiet);
+  final sw = Stopwatch()..start();
+  while (sw.elapsed < _settleCap && !done()) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  if (!done()) printOnFailure('Wartezeit ausgeschöpft (${_settleCap.inSeconds} s): Gateway nicht ruhig bzw. Bedingung nicht erfüllt.');
+}
+
+/// Wartet (ohne Mindestzeit), bis [g] ruhig ist: ein Test-Sync darf nicht in einen anstehenden oder laufenden Abgleich fallen,
+/// sonst sieht der Abgleich einen halb verarbeiteten Sync.
+Future<void> _quiet(SdkMatrixGateway g) async {
+  final sw = Stopwatch()..start();
+  while (sw.elapsed < _settleCap && !g.debugQuiet) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  if (!g.debugQuiet) printOnFailure('Wartezeit vor dem Sync ausgeschöpft (${_settleCap.inSeconds} s): Gateway nicht ruhig.');
+}
+
 http.StreamedResponse _json(Object body, [int status = 200]) => http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(json.encode(body))),
       status,
@@ -381,6 +415,7 @@ Future<(_Hs, SdkMatrixGateway)> _signedIn({
           contactRow2Delay: row2Delay,
         );
   final g = make(flag: enabled);
+  _track(g);
   addTearDown(() async {
     if (!hs.release.isCompleted) hs.release.complete();
     if (hs.holdFirst != null && !hs.holdFirst!.isCompleted) hs.holdFirst!.complete();
@@ -388,10 +423,10 @@ Future<(_Hs, SdkMatrixGateway)> _signedIn({
   });
   await g.restore();
   await g.login(server: ServerUrl.tryParse('hs.example')!, username: 'n2', password: 'geheim123');
-  await Future<void>.delayed(_settle);
+  await _settled();
   if (familySynced) {
     await _sync(g, _familySync());
-    await Future<void>.delayed(_settle);
+    await _settled();
   }
   return (hs, g);
 }
@@ -416,6 +451,7 @@ Future<SdkMatrixGateway> _restarted(_Hs hs, Directory dir, {Duration row2Delay =
     encryptionAvailable: true,
     contactRow2Delay: row2Delay,
   );
+  _track(g);
   addTearDown(() async {
     if (!hs.release.isCompleted) hs.release.complete();
     if (hs.holdFirst != null && !hs.holdFirst!.isCompleted) hs.holdFirst!.complete();
@@ -425,8 +461,10 @@ Future<SdkMatrixGateway> _restarted(_Hs hs, Directory dir, {Duration row2Delay =
   return g;
 }
 
-Future<void> _sync(SdkMatrixGateway g, Map<String, Object?> update) =>
-    g.sdkClient!.handleSync(SyncUpdate.fromJson(<String, Object?>{'next_batch': 'x${DateTime.now().microsecondsSinceEpoch}', ...update}));
+Future<void> _sync(SdkMatrixGateway g, Map<String, Object?> update) async {
+  await _quiet(g);
+  await g.sdkClient!.handleSync(SyncUpdate.fromJson(<String, Object?>{'next_batch': 'x${DateTime.now().microsecondsSinceEpoch}', ...update}));
+}
 
 Future<void> _syncJoined(SdkMatrixGateway g, Map<String, Object?> update) async {
   await _sync(g, update);
@@ -436,7 +474,7 @@ Future<void> _syncJoined(SdkMatrixGateway g, Map<String, Object?> update) async 
 
 Future<ChatThread?> contactThreadFor(SdkMatrixGateway g, String room, Map<String, Object?> update) async {
   await _sync(g, update);
-  await Future<void>.delayed(_settle);
+  await _settled();
   return g.threads.where((t) => t.id == room && t.kind == ThreadKind.contact).firstOrNull;
 }
 
@@ -534,7 +572,7 @@ void main() {
             },
           },
         });
-        await Future<void>.delayed(_settle);
+        await _settled();
         return AppLog.captured.where((l) => l.contains('Klartext')).length;
       }
 
@@ -637,7 +675,7 @@ void main() {
 
     Future<ChatThread?> contactThread(SdkMatrixGateway g, Map<String, Object?> update) async {
       await _sync(g, update);
-      await Future<void>.delayed(_settle);
+      await _settled();
       return g.threads.where((t) => t.id == ct && t.kind == ThreadKind.contact).firstOrNull;
     }
 
@@ -661,13 +699,13 @@ void main() {
       final g = await signedIn();
       expect(await contactThread(g, dmJoined(ct, _fremd)), isNotNull);
       g.setContactPolicy(ContactPolicy.of(<ContactRecord>[ContactPrefs(enabled: true, version: 1, updatedAt: _t0)], moderatorLocked: true));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.kind == ThreadKind.contact), isEmpty);
       expect(g.contactRequests, isEmpty);
       await expectLater(g.startContactChat(_fremd), _notAllowed());
       await expectLater(g.sendMessage('Hallo', threadId: ct), throwsA(isA<GatewayException>()));
       g.setContactPolicy(policy);
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.id == ct && t.kind == ThreadKind.contact), hasLength(1));
     });
 
@@ -691,7 +729,7 @@ void main() {
     test('Familienmitglied mit Kontaktdatensatz bleibt ein Einzelchat mit Mitglied, nie ein Kontakt-Thread', () async {
       final g = await signedIn(const ContactPolicy(enabled: true, contacts: {_ben: ContactState.accepted}));
       await _sync(g, dmJoined(ct, _ben));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.id == ct).map((t) => t.kind), <ThreadKind>[ThreadKind.direct]);
     });
 
@@ -710,9 +748,9 @@ void main() {
       final g2 = await signedIn();
       g2.debugPeerMembershipLoader = (room, peer) async => PeerMembership.join;
       await _sync(g2, dmJoined(ct, _fremd, members: <String>[_me]));
-      await Future<void>.delayed(_settle);
+      await _settled();
       await _sync(g2, <String, Object?>{});
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g2.threads.where((t) => t.id == ct && t.kind == ThreadKind.contact), hasLength(1));
     });
 
@@ -758,13 +796,13 @@ void main() {
       final g = await signedIn();
       expect(await contactThread(g, dmJoined(ct, _fremd)), isNotNull);
       g.setContactPolicy(const ContactPolicy(enabled: true, contacts: {_fremd: ContactState.blocked}, blocked: {_fremd}));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.kind == ThreadKind.contact), isEmpty);
       g.setContactPolicy(policy);
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.kind == ThreadKind.contact), hasLength(1));
       g.setContactPolicy(ContactPolicy.off);
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.kind == ThreadKind.contact), isEmpty);
     });
 
@@ -780,7 +818,7 @@ void main() {
     test('Anfrage: Einladung is_direct von Fremden ohne Datensatz; kein Rauminhalt, keine Zeitleiste; Ablehnen verlässt sie', () async {
       final g = await signedIn(const ContactPolicy(enabled: true));
       await _sync(g, dmInvite('!rq:hs.example', _fremd));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.contactRequests.map((r) => r.roomId), <String>['!rq:hs.example']);
       expect(g.contactRequests.single.fromUserId, _fremd);
       expect(g.contactRequests.single.fromName, 'fremd · hs.example', reason: 'ohne Anzeigename der lokale Teil, Server aus der ID');
@@ -792,7 +830,7 @@ void main() {
     test('keine Anfragen bei Bereich aus; Ablehnen ohne Bereich verweigert', () async {
       final g = await signedIn(ContactPolicy.off);
       await _sync(g, dmInvite('!rq:hs.example', _fremd));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.contactRequests, isEmpty);
       await expectLater(g.declineContactRequest('!rq:hs.example'), _notAllowed());
     });
@@ -801,10 +839,10 @@ void main() {
       final (hs, g) = await _signedIn(encryption: true);
       g.setContactPolicy(policy);
       await _sync(g, dmInvite('!fr:hs.example', _dora));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '/join'), isEmpty, reason: 'Fremder ohne Datensatz: nie ohne Tipp');
       await _sync(g, dmInvite('!ok:hs.example', _fremd));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '/join'), isNotEmpty);
     });
 
@@ -851,7 +889,7 @@ void main() {
         final own = dmJoined(ids.$1, _fremd, peerState: 'invite', joined: 1, invited: 1);
         await _sync(g, own);
         await _sync(g, invites(<String, String>{ids.$2: _fremd}));
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(hs.where('POST', '${ids.$2}/join'), isNotEmpty, reason: 'Einladung der Gegenseite wird angenommen: $ids');
         expect(hs.where('POST', '${ids.$1}/join'), isEmpty);
         expect(hs.where('POST', '/leave'), isEmpty, reason: 'nie destruktiv: der eigene Raum wird nicht verlassen');
@@ -863,7 +901,7 @@ void main() {
       g.setContactPolicy(policy);
       expect(await contactThread(g, dmJoined(ct, _fremd)), isNotNull);
       await _sync(g, invites(<String, String>{'!zweit:hs.example': _fremd}));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '!zweit:hs.example/join'), isEmpty);
     });
 
@@ -871,7 +909,7 @@ void main() {
       final (hs, g) = await _signedIn(encryption: true);
       g.setContactPolicy(policy);
       await _sync(g, invites(<String, String>{'!zzz:hs.example': _fremd, '!bbb:hs.example': _fremd}));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '!bbb:hs.example/join'), isNotEmpty);
       expect(hs.where('POST', '!zzz:hs.example/join'), isEmpty);
     });
@@ -895,12 +933,12 @@ void main() {
       await _sync(g, invites(<String, String>{
         for (var i = 0; i < 60; i++) '!r${i.toString().padLeft(3, '0')}:s$i.example': '@x$i:s$i.example',
       }));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.contactRequests.length, 50);
       expect(g.contactRequestsHidden, 10);
       final first = g.contactRequests.first.roomId;
       await g.declineContactRequest(first);
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.contactRequests.map((r) => r.roomId), isNot(contains(first)));
       expect(g.contactRequests.length, 50, reason: 'die nächste Anfrage rückt nach');
     });
@@ -910,10 +948,10 @@ void main() {
       const anna = '@anna2:hs.example';
       const bert = '@bert2:hs.example';
       await _sync(g, invites(<String, String>{'!zz:hs.example': anna, '!aa:hs.example': anna}));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.contactRequests.map((r) => r.roomId), <String>['!aa:hs.example']);
       await _sync(g, invites(<String, String>{'!b1:hs.example': bert}));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.contactRequests.map((r) => r.fromUserId), <String>[anna, bert], reason: 'Erstsichtung: Anna zuerst');
     });
 
@@ -935,7 +973,7 @@ void main() {
         },
       ];
       await _sync(g, update);
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.contactRequests.single.fromName, 'Mama familie.de · evil.example');
     });
 
@@ -953,7 +991,7 @@ void main() {
       for (final (waiting, joined) in <(String, String)>[('!a:hs.example', '!z:hs.example'), ('!z:hs.example', '!a:hs.example')]) {
         final g = await signedIn(const ContactPolicy(enabled: true, contacts: {_fremd: ContactState.outgoing}));
         await _sync(g, twoRooms(waiting, joined, peerState1: 'invite', joined1: 1, invited1: 1));
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.threads.where((t) => t.kind == ThreadKind.contact).map((t) => t.id), <String>[joined], reason: 'wartend $waiting, beigetreten $joined');
       }
       // Umgekehrte Reihenfolge im Update: der beigetretene Raum steht zuerst.
@@ -964,7 +1002,7 @@ void main() {
         final w = dmJoined(waiting, _fremd, peerState: 'invite', joined: 1, invited: 1);
         (((u['rooms']! as Map)['join']! as Map))[waiting] = ((w['rooms']! as Map)['join']! as Map)[waiting];
         await _sync(g, u);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.threads.where((t) => t.kind == ThreadKind.contact).map((t) => t.id), <String>[joined], reason: 'beigetreten zuerst: $joined, wartend $waiting');
       }
     });
@@ -972,7 +1010,7 @@ void main() {
     test('Auswahl je Gegenüber: unter mehreren beigetretenen Räumen die kleinste Raum-ID', () async {
       final g = await signedIn();
       await _sync(g, twoRooms('!z:hs.example', '!a:hs.example'));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.kind == ThreadKind.contact).map((t) => t.id), <String>['!a:hs.example']);
     });
 
@@ -984,7 +1022,7 @@ void main() {
         blocked: {_fremd},
       ));
       await _sync(g, invites(<String, String>{'!bl:hs.example': _fremd, '!fam:hs.example': _dora}));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '/join'), isEmpty, reason: 'blockiert und Familienmitglied (eingeladen): nie ein /join');
     });
 
@@ -993,10 +1031,10 @@ void main() {
       g.setContactPolicy(const ContactPolicy(enabled: true, contacts: {_fremd: ContactState.outgoing}));
       expect(await contactThread(g, dmJoined('!own:hs.example', _fremd, peerState: 'invite', joined: 1, invited: 1)), isNull);
       await _sync(g, dmJoined('!own:hs.example', _fremd, peerState: 'invite', joined: 1, invited: 1));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.kind == ThreadKind.contact && t.pending), hasLength(1), reason: 'Voraussetzung: der wartende Thread steht');
       await _sync(g, invites(<String, String>{'!gegen:hs.example': _fremd}));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '!gegen:hs.example/join'), isNotEmpty);
     });
 
@@ -1004,7 +1042,7 @@ void main() {
       for (final order in <List<String>>[<String>['!aa:hs.example', '!zz:hs.example'], <String>['!zz:hs.example', '!aa:hs.example']]) {
         final g = await signedIn(const ContactPolicy(enabled: true));
         await _sync(g, invites(<String, String>{for (final r in order) r: '@anna3:hs.example'}));
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.contactRequests.map((r) => r.roomId), <String>['!aa:hs.example'], reason: '$order');
       }
     });
@@ -1035,7 +1073,7 @@ void main() {
       final (hs, g) = await _signedIn(encryption: true);
       g.setContactPolicy(policy);
       await _sync(g, dmJoined('!plain:hs.example', _dora, direct: false));
-      await Future<void>.delayed(_settle);
+      await _settled();
       await expectLater(g.leaveConversation('!plain:hs.example'), _notAllowed());
       expect(hs.where('POST', '!plain:hs.example/leave'), isEmpty);
     });
@@ -1056,7 +1094,7 @@ void main() {
       await open;
       expect(g.debugContactTimelines, isEmpty);
       g.setContactPolicy(policy);
-      await Future<void>.delayed(_settle);
+      await _settled();
       final open2 = g.openThread(ct);
       g.debugLeaveFamilyScope();
       await open2;
@@ -1074,11 +1112,11 @@ void main() {
         return null;
       };
       await _sync(g, dmJoined(ct, _fremd, members: <String>[_me]));
-      await Future<void>.delayed(_settle);
+      await _settled();
       await _sync(g, <String, Object?>{});
-      await Future<void>.delayed(_settle);
+      await _settled();
       await _sync(g, <String, Object?>{});
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(calls, 1);
     });
 
@@ -1086,7 +1124,7 @@ void main() {
       final (hs, g) = await _signedIn(encryption: true);
       g.setContactPolicy(policy);
       await _sync(g, dmJoined('!mdm:hs.example', _ben));
-      await Future<void>.delayed(_settle);
+      await _settled();
       // Im Harness ohne vodozemac meldet der **Mitglieder-Pfad** `encryptionUnavailable`; der Kontakt-Pfad würde `notAllowed`
       // melden. Das belegt, dass der Mitglieder-Pfad zuerst gilt.
       await expectLater(g.sendMessage('Hallo Ben', threadId: '!mdm:hs.example'), _error(GatewayError.encryptionUnavailable));
@@ -1122,9 +1160,9 @@ void main() {
         expect(hs.where('POST', '$room/leave'), isEmpty, reason: 'gesperrt ist kein Verstoß');
         expect(g.threads.where((t) => t.kind == ThreadKind.contact), isEmpty, reason: 'unsichtbar');
         g.setContactPolicy(policy);
-        await Future<void>.delayed(_settle);
+        await _settled();
         await _sync(g, <String, Object?>{});
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.threads.where((t) => t.id == room && t.kind == ThreadKind.contact), hasLength(1));
         expect(hs.where('POST', '$room/leave'), isEmpty);
       });
@@ -1153,7 +1191,7 @@ void main() {
         await Future<void>.delayed(const Duration(seconds: 1));
         expect(hs.where('POST', '$room/leave'), isEmpty, reason: 'unbekannt ist kein Verstoß');
         await _sync(g, <String, Object?>{});
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.threads.where((t) => t.id == room && t.kind == ThreadKind.contact), hasLength(1));
       });
 
@@ -1170,7 +1208,7 @@ void main() {
         final (hs, g) = await joined(dmJoined(room, _fremd), during: (g) => g.debugLeaveFamilyScope());
         expect(hs.where('POST', '$room/leave'), isEmpty, reason: 'unbekannt ist kein Verstoß');
         await _sync(g, <String, Object?>{'account_data': <String, Object?>{'events': <Object?>[<String, Object?>{'type': 'x.k', 'content': <String, Object?>{}}]}});
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.threads.where((t) => t.id == room && t.kind == ThreadKind.contact), hasLength(1), reason: 'Liste nachgeladen, Person Nichtmitglied');
       });
 
@@ -1189,12 +1227,12 @@ void main() {
       expect(await contactThread(g, dmJoined(ct, _fremd)), isNotNull);
       hs.failLeave = true;
       await expectLater(g.leaveConversation(ct), throwsA(isA<GatewayException>()));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.kind == ThreadKind.contact), hasLength(1), reason: 'unverändert, nicht verschwunden');
       final directBefore = hs.where('PUT', 'account_data/m.direct').length;
       hs.failLeave = false;
       await g.leaveConversation(ct);
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '$ct/leave'), isNotEmpty);
       expect(hs.where('PUT', 'account_data/m.direct').length, greaterThan(directBefore), reason: 'm.direct erst nach dem Verlassen bereinigt');
       expect(g.threads.where((t) => t.kind == ThreadKind.contact), isEmpty);
@@ -1207,7 +1245,7 @@ void main() {
       await g.openThread(ct);
       await g.leaveConversation(ct);
       expect(hs.where('POST', '$ct/leave'), isNotEmpty);
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.kind == ThreadKind.contact), isEmpty);
       expect(g.messagesIn(ct), isEmpty);
     });
@@ -1215,7 +1253,7 @@ void main() {
     test('leaveConversation nur für Kontakt-Threads: nicht für Familienchat und Einzelchat mit Mitglied', () async {
       final g = await signedIn();
       await _sync(g, dmJoined('!mdm:hs.example', _ben));
-      await Future<void>.delayed(_settle);
+      await _settled();
       await expectLater(g.leaveConversation(ChatThread.familyId), _notAllowed());
       await expectLater(g.leaveConversation('!mdm:hs.example'), _notAllowed());
       await expectLater(g.leaveConversation('!unbekannt:hs.example'), _notAllowed());
@@ -1227,7 +1265,7 @@ void main() {
       b.setContactPolicy(ContactPolicy.off);
       for (final g in <SdkMatrixGateway>[a, b]) {
         await _sync(g, dmJoined('!mdm:hs.example', _ben));
-        await Future<void>.delayed(_settle);
+        await _settled();
       }
       expect(<(String, ThreadKind, String)>[for (final t in b.threads) (t.id, t.kind, t.title)],
           <(String, ThreadKind, String)>[for (final t in a.threads) (t.id, t.kind, t.title)]);
@@ -1365,7 +1403,7 @@ void main() {
       await g.openThread('!ct:hs.example');
       g.debugDevicesOf = (id) => null;
       await _sync(g, <String, Object?>{});
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.firstWhere((t) => t.kind == ThreadKind.contact).reachable, isTrue);
       try {
         await g.sendMessage('Hallo', threadId: '!ct:hs.example').timeout(const Duration(seconds: 3));
@@ -1465,7 +1503,7 @@ void main() {
         final (hs, g) = await ready();
         g.debugDevicesOf = (id) => <bool>[false]; // wäre „nicht erreichbar“: darf einen bestehenden Raum nicht blockieren
         await _sync(g, dmJoined('!alt:hs.example', _fremd));
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(await g.startContactChat(_fremd), '!alt:hs.example');
         expect(hs.where('POST', '/createRoom'), isEmpty);
       });
@@ -1513,7 +1551,7 @@ void main() {
       await g.openThread('!ct:hs.example');
       g.debugDevicesOf = (id) => <bool>[false];
       await _sync(g, <String, Object?>{});
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.firstWhere((t) => t.kind == ThreadKind.contact).reachable, isFalse);
       await expectLater(g.sendMessage('Hallo', threadId: '!ct:hs.example'), _error(GatewayError.peerNotReachable));
       expect(keyQueriesFor(hs, _fremd), 0, reason: 'Lesen von threads fragt nie das Netz');
@@ -1565,7 +1603,7 @@ void main() {
           },
         },
       });
-      await Future<void>.delayed(_settle);
+      await _settled();
     }
 
     ChatThread? thread(SdkMatrixGateway g) => g.threads.where((t) => t.kind == ThreadKind.contact).firstOrNull;
@@ -1651,7 +1689,7 @@ void main() {
       await kick(g);
       expect(thread(g)!.identity, IdentityStatus.changed);
       await g.acceptIdentityChange(_fremd);
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.debugIdentityChanged, isEmpty);
       expect(thread(g)!.identity, IdentityStatus.pinned);
       expect(pinWrites(hs), isEmpty, reason: 'keine Kontodaten-Schreibung für Kontakte');
@@ -1682,7 +1720,7 @@ void main() {
       await kick(g);
       expect(thread(g)!.identity, IdentityStatus.changed, reason: 'Kontodaten-Pin k1 ≠ k2');
       await g.acceptIdentityChange(_fremd);
-      await Future<void>.delayed(_settle);
+      await _settled();
       await kick(g);
       expect(thread(g)!.identity, IdentityStatus.pinned);
       expect(g.debugIdentityChanged, isEmpty);
@@ -1813,7 +1851,7 @@ void main() {
 
     Future<void> settle(SdkMatrixGateway g, Map<String, Object?> update) async {
       await _sync(g, update);
-      await Future<void>.delayed(_settle);
+      await _settled();
     }
 
     // Ein Sync mit Kontodaten löst den Abgleich aus (ein leerer Sync tut es nicht).
@@ -1957,7 +1995,7 @@ void main() {
         await expectLater(g.probeContact(_fremd), _notAllowed());
         g.debugBeforeFamilyTimeline = null;
         gate.complete();
-        await Future<void>.delayed(_settle * 2);
+        await _settled(atLeast: _settle * 2);
         expect(g.family, isNotNull);
         expect(g.debugContactMembersComplete, isTrue);
         expect(contacts(g), hasLength(1), reason: 'Fremder bleibt Kontakt, Liste der Familie geladen');
@@ -1973,12 +2011,12 @@ void main() {
         expect(g.initialSyncDone, isTrue, reason: 'gespeicherter Stand: _syncedOnce vor der Serverantwort');
         g.setContactPolicy(policy);
         g.debugDevicesOf = (id) => <bool>[true];
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.debugContactFamilyResolved, isFalse);
         expect(contacts(g), isEmpty, reason: 'unaufgelöst ⇒ keine Kontakt-Threads');
         await expectLater(g.probeContact(_fremd), _notAllowed());
         hs2.holdFirst!.complete();
-        await Future<void>.delayed(_settle * 3);
+        await _settled(atLeast: _settle * 3);
         expect(g.debugContactFamilyResolved, isTrue);
         expect(contacts(g), hasLength(1), reason: 'Übergang fresh false→true löst den Abgleich aus (auch bei leerer Antwort)');
       });
@@ -1990,7 +2028,7 @@ void main() {
         expect(g.debugContactFamilyResolved, isFalse);
         await g.login(server: ServerUrl.tryParse('hs.example')!, username: 'n2', password: 'geheim123');
         g.setContactPolicy(policy);
-        await Future<void>.delayed(_settle);
+        await _settled();
         // `release` hält jede weitere Antwort: das neue Konto hat noch nicht geantwortet.
         expect(hs.release.isCompleted, isFalse);
         expect(g.debugContactFamilyResolved, isFalse);
@@ -2007,7 +2045,7 @@ void main() {
         }
         await Future<void>.delayed(const Duration(milliseconds: 20));
         expect(g.debugContactFamilyResolved, isFalse, reason: 'Zähler ≥ 3, aber Zeit nicht erreicht');
-        await Future<void>.delayed(short + _settle);
+        await _settled(atLeast: short + _settle);
         expect(g.debugContactFamilyResolved, isTrue);
       });
 
@@ -2017,7 +2055,7 @@ void main() {
         for (var i = 0; i < 6; i++) {
           await _sync(g, <String, Object?>{});
         }
-        await Future<void>.delayed(short + _settle);
+        await _settled(atLeast: short + _settle);
         expect(g.debugContactFamilyResolved, isFalse);
       });
 
@@ -2028,7 +2066,7 @@ void main() {
           await _sync(g, kickUpdate());
           await _sync(g, <String, Object?>{});
         }
-        await Future<void>.delayed(short + _settle);
+        await _settled(atLeast: short + _settle);
         expect(g.debugContactFamilyResolved, isTrue);
       });
 
@@ -2039,7 +2077,7 @@ void main() {
         await _sync(g, kickUpdate());
         await _sync(g, pointer('!other:hs.example')); // anderer Zeiger: Eintritt, Zähler 0
         await _sync(g, kickUpdate());
-        await Future<void>.delayed(short + _settle);
+        await _settled(atLeast: short + _settle);
         expect(g.debugContactFamilyResolved, isFalse, reason: '1 Sync seit dem Wechsel');
         await _sync(g, kickUpdate());
         await _sync(g, kickUpdate());
@@ -2057,14 +2095,14 @@ void main() {
         final hs2 = _Hs()..holdFirst = Completer<void>();
         final g = await _restarted(hs2, dir, row2Delay: short);
         g.setContactPolicy(policy);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.debugContactRow2TimerPending, isFalse, reason: 'vor der ersten Antwort kein Timer');
         hs2.holdFirst!.complete();
         await Future<void>.delayed(const Duration(milliseconds: 150));
         expect(g.debugContactRow2TimerPending, isTrue);
         var refreshes = 0;
         g.debugBeforeRefresh = () async => refreshes++;
-        await Future<void>.delayed(short + _settle);
+        await _settled(atLeast: short + _settle);
         expect(refreshes, greaterThanOrEqualTo(1), reason: 'der Timer löst einen Abgleich aus');
         expect(g.debugContactRow2TimerPending, isFalse);
       });
@@ -2103,11 +2141,11 @@ void main() {
           if (enabled) {
             g.setContactPolicy(policy);
           }
-          await Future<void>.delayed(_settle * 2);
+          await _settled(atLeast: _settle * 2);
           var refreshes = 0;
           g.debugBeforeRefresh = () async => refreshes++;
           hs2.holdFirst!.complete();
-          await Future<void>.delayed(_settle * 2);
+          await _settled(atLeast: _settle * 2);
           return (refreshes, g.debugContactRow2TimerPending);
         }
 
@@ -2122,10 +2160,10 @@ void main() {
       test('(iv-b) Gate: Bereich aus + nicht-leere Antwort mit Zeiger auf unbekannten Raum (Zeile 2) startet keinen Timer; Einschalten danach schon', () async {
         final (_, g) = await _signedIn(encryption: true, familySynced: false);
         await settle(g, pointer('!gone:hs.example'));
-        await Future<void>.delayed(_settle * 2);
+        await _settled(atLeast: _settle * 2);
         expect(g.debugContactRow2TimerPending, isFalse, reason: 'Bereich aus: Zeile 2 wird nicht beobachtet (#150)');
         g.setContactPolicy(policy);
-        await Future<void>.delayed(_settle * 2);
+        await _settled(atLeast: _settle * 2);
         expect(g.debugContactRow2TimerPending, isTrue, reason: 'Gegenprobe: mit Bereich beobachtet');
       });
 
@@ -2134,7 +2172,7 @@ void main() {
         await settle(g, dmJoined(ct, _fremd));
         expect(contacts(g), isEmpty);
         g.setContactPolicy(policy);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(contacts(g), hasLength(1));
       });
     });
@@ -2166,7 +2204,7 @@ void main() {
       expect(hs.where('POST', '!gr:hs.example/join'), isEmpty);
       hs.onJoin = (_) {};
       await settle(g, dmInvite('!von-kontakt:hs.example', _fremd));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '!von-kontakt:hs.example/join'), isNotEmpty, reason: 'eigener Kontakt wird angenommen');
     });
 
@@ -2218,7 +2256,7 @@ void main() {
         await noSend(g.sendMessage('Hallo', threadId: ct));
         await noSend(g.sendAttachment(fileName: 'a.pdf', bytes: Uint8List.fromList('%PDF-1.4\n1 0 obj\n'.codeUnits), threadId: ct));
         await g.acceptIdentityChange(_fremd);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(thread().identity, IdentityStatus.pinned);
         expect(hs.where('PUT', '/account_data/${SdkMatrixGateway.pinsAccountData}'), isEmpty);
         // Zwischen zwei Abgleichen: nur die frische Auswertung im Sendeweg (mit `me` vom Client) sperrt.
@@ -2394,7 +2432,7 @@ void main() {
         final id = await g.startContactChat(_fremd);
         expect(id, '!neu:hs.example');
         expect(hs.where('POST', '/createRoom'), isNotEmpty, reason: 'vor K3c-1: notAllowed vor dem Anlegen');
-        await Future<void>.delayed(_settle);
+        await _settled();
         final t = contacts(g).singleWhere((t) => t.id == '!neu:hs.example');
         expect((t.pending, t.identity), (true, IdentityStatus.changed));
         await g.openThread(t.id);
@@ -2405,7 +2443,7 @@ void main() {
         expect(contacts(g).singleWhere((t) => t.id == '!neu:hs.example').pending, isFalse);
         expect(contacts(g).singleWhere((t) => t.id == '!neu:hs.example').identity, IdentityStatus.changed);
         await g.acceptIdentityChange(_fremd);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(contacts(g).singleWhere((t) => t.id == '!neu:hs.example').identity, IdentityStatus.pinned);
       });
 
@@ -2435,7 +2473,7 @@ void main() {
         armCreate(hs, g);
         final id = await g.startContactChat(_fremd);
         expect(id, '!neu:hs.example', reason: 'heute peerNotReachable');
-        await Future<void>.delayed(_settle);
+        await _settled();
         final t = contacts(g).singleWhere((t) => t.id == id);
         expect(t.identity, IdentityStatus.changed, reason: 'gesperrte Geräte zeigen das Banner');
         await g.openThread(id);
@@ -2458,7 +2496,7 @@ void main() {
         armCreate(hs4, g4, room: '!neu4:hs.example');
         final id4 = await g4.startContactChat(_fremd);
         expect(id4, '!neu4:hs.example');
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(contacts(g4).single.identity, IdentityStatus.changed, reason: 'Banner allein wegen gesperrter Geräte');
         // Nach dem Beitritt des Gegenübers (Raum mit Zeitleiste) sperrt allein die Gerätesperre das Senden.
         await settle(g4, dmJoined(id4, _fremd));
@@ -2481,14 +2519,14 @@ void main() {
         await kick(g);
         expect(contacts(g).single.identity, IdentityStatus.changed);
         g.setContactPolicy(ContactPolicy.off);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(contacts(g), isEmpty);
         await expectLater(g.startContactChat(_fremd), _notAllowed());
         g.setContactPolicy(policy);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(contacts(g).single.identity, IdentityStatus.changed);
         await g.acceptIdentityChange(_fremd);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(contacts(g).single.identity, IdentityStatus.pinned);
         // Familienmitglied: nie Kontakt, auch nicht mit geändertem Schlüssel.
         g.setContactPolicy(const ContactPolicy(enabled: true, contacts: {_ben: ContactState.outgoing}));
@@ -2525,7 +2563,7 @@ void main() {
           if (!open) expect(g.unreadCount, 2);
           expect(g.debugPrivateTimeline, isNotNull);
           g.setContactPolicy(ContactPolicy.off);
-          await Future<void>.delayed(_settle);
+          await _settled();
           expect(contacts(g), isEmpty);
           expect(g.contactRequests, isEmpty);
           expect(g.isThreadOpen(ct), isFalse, reason: 'Zeitleiste geschlossen');
@@ -2590,7 +2628,7 @@ void main() {
 
     Future<bool> shown(SdkMatrixGateway g, Map<String, Object?> update) async {
       await _sync(g, update);
-      await Future<void>.delayed(_settle);
+      await _settled();
       return g.threads.any((t) => t.id == dm && t.kind == ThreadKind.direct);
     }
 
@@ -2656,7 +2694,7 @@ void main() {
           },
         },
       });
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.kind == ThreadKind.direct), isEmpty);
       // Gegenprobe: derselbe private Raum ohne den Vermerk in den Kontodaten wäre ein Einzelchat.
       final (_, g2) = await _signedIn(encryption: true);
@@ -2668,7 +2706,7 @@ void main() {
         },
         'rooms': (dmJoined(priv, _ben)['rooms']! as Map<String, Object?>),
       });
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g2.threads.any((t) => t.id == priv && t.kind == ThreadKind.direct), isTrue);
     });
 
@@ -2689,7 +2727,7 @@ void main() {
           },
         },
       });
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.where((t) => t.kind == ThreadKind.direct).map((t) => t.id), <String>['!a-dm:hs.example']);
     });
 
@@ -2697,7 +2735,7 @@ void main() {
       final (hs, g) = await _signedIn(encryption: true);
       g.debugIdentityChanged.add(_ben);
       await _sync(g, dmInvite(dm, _ben));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '/join'), isEmpty);
     });
 
@@ -2712,7 +2750,7 @@ void main() {
           },
         },
       });
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.familyUnreadCount, g.unreadCount);
     });
 
@@ -2723,7 +2761,7 @@ void main() {
       expect(g.debugContactPolicy.enabled, isTrue);
       expect(await shown(g, dmJoined(dm, _ben)), isTrue, reason: 'Familien-Einzelchat unverändert');
       await _sync(g, dmInvite('!kontakt:hs.example', _fremd));
-      await Future<void>.delayed(_settle);
+      await _settled();
       // Seit K3a-2: Einladung eines Kontakts mit Datensatz (accepted) wird über `autoAcceptContact` angenommen; der Raum
       // bleibt aber ohne beigetretenes Gegenüber im Raumzustand unsichtbar (kein Thread).
       expect(hs.where('POST', '/join'), isNotEmpty);
@@ -2778,7 +2816,7 @@ void main() {
     test('Einladung is_direct von einem beigetretenen Mitglied: wird angenommen (/join)', () async {
       final (hs, g) = await _signedIn(encryption: true);
       await _sync(g, dmInvite(dm, _ben));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '/join'), isNotEmpty);
     });
 
@@ -2786,7 +2824,7 @@ void main() {
       for (final c in <(String, String, bool)>[('Fremder', _fremd, true), ('nur eingeladen', _dora, true), ('ich selbst', _me, true), ('ohne is_direct', _ben, false)]) {
         final (hs, g) = await _signedIn(encryption: true);
         await _sync(g, dmInvite(dm, c.$2, direct: c.$3));
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(hs.where('POST', '/join'), isEmpty, reason: c.$1);
       }
     });
@@ -2795,14 +2833,14 @@ void main() {
       final (hs, g) = await _signedIn(encryption: true, familyMembersFail: true);
       expect(g.debugParticipantsLoaded, isFalse);
       await _sync(g, dmInvite(dm, _ben));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '/join'), isEmpty);
     });
 
     test('Einladung ohne is_direct von einem Mitglied erscheint nicht als Familieneinladung, solange Familie bekannt ist (kein Beitritt)', () async {
       final (hs, g) = await _signedIn(encryption: true);
       await _sync(g, dmInvite(dm, _ben, direct: false));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.where('POST', '/join'), isEmpty);
     });
   });
@@ -2813,7 +2851,7 @@ void main() {
         final (_, g) = await _signedIn(enabled: enabled);
         await _sync(g, _bookJoin(_book, members: <String>[_cara]));
         await _sync(g, _bookJoin('!ohne:hs.example', marker: false));
-        await Future<void>.delayed(_settle);
+        await _settled();
         final inv = await g.dataInventory(refresh: false);
         final kinds = <String, InventoryRoomKind>{for (final r in inv.rooms) r.id: r.kind};
         expect(kinds[_book], InventoryRoomKind.book, reason: 'enabled=$enabled');
@@ -2860,7 +2898,7 @@ void main() {
       await _syncJoined(g, _bookJoin(_book, members: <String>[_cara]));
       await _sync(g, _bookJoin('!alt:hs.example', family: '!andere:hs.example'));
       await _sync(g, _bookJoin('!ohne:hs.example', marker: false));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.staleBooks, <String>['!alt:hs.example']);
     });
 
@@ -2907,14 +2945,14 @@ void main() {
         },
       });
       await _syncJoined(g, <String, Object?>{'rooms': <String, Object?>{}});
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.staleBooks, isEmpty);
     });
 
     test('staleBooks ist leer, solange die Mitgliederliste der Familie nicht geladen ist', () async {
       final (_, g) = await _signedIn(familyMembersFail: true);
       await _sync(g, _bookJoin('!alt:hs.example', family: '!andere:hs.example'));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.debugParticipantsLoaded, isFalse, reason: 'Voraussetzung des Tests');
       expect(g.staleBooks, isEmpty);
     });
@@ -3148,8 +3186,8 @@ void main() {
       final (hs, g) = await _signedIn();
       hs.members = <String>[_me, _cara];
       await _syncJoined(g, _bookJoin(_book, members: <String>[_cara]));
-      await Future<void>.delayed(_settle);
-      await Future<void>.delayed(_settle);
+      await _settled();
+      await _settled();
       final live = <BookSignal>[];
       g.bookSignals.listen(live.add);
       await Future<void>.delayed(Duration.zero);
@@ -3164,7 +3202,7 @@ void main() {
           },
         },
       });
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(live.map((s) => (s.kind, s.sender)), <Object>[(BookSignalKind.memberJoined, _ben)]);
       expect(g.debugBookHistory(_book), isEmpty);
     });
@@ -3217,8 +3255,8 @@ void main() {
     test('beigetretenes Buch bekommt eine Zeitleiste; ohne weitere Ereignisse gilt der Verlauf als vollständig', () async {
       final (_, g) = await _signedIn();
       await _syncJoined(g, _bookJoin(_book, members: <String>[_cara]));
-      await Future<void>.delayed(_settle);
-      await Future<void>.delayed(_settle);
+      await _settled();
+      await _settled();
       expect(g.debugBookTimelineIds, <String>{_book});
       expect(g.bookHistoryComplete(_book), isTrue);
     });
@@ -3229,8 +3267,8 @@ void main() {
       final room = ((update['rooms']! as Map)['join']! as Map)[_book]! as Map<String, Object?>;
       room['timeline'] = <String, Object?>{'events': <Object?>[], 'limited': true, 'prev_batch': 'p0'};
       await _syncJoined(g, update);
-      await Future<void>.delayed(_settle);
-      await Future<void>.delayed(_settle);
+      await _settled();
+      await _settled();
       expect(hs.messagesCalls, greaterThanOrEqualTo(1), reason: 'der Verlauf wurde nachgeladen');
       expect(g.bookHistoryComplete(_book), isTrue);
     });
@@ -3245,19 +3283,19 @@ void main() {
       for (var i = 0; i < 40 && hs.messagesCalls < 200; i++) {
         await Future<void>.delayed(const Duration(milliseconds: 100));
       }
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.messagesCalls, inInclusiveRange(200, 201), reason: 'höchstens 200 Seiten (plus ein Ladevorgang des SDK)');
       expect(g.bookHistoryComplete(_book), isFalse);
       final calls = hs.messagesCalls;
       await _syncJoined(g, <String, Object?>{'rooms': <String, Object?>{}});
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(hs.messagesCalls, calls, reason: 'nicht erneut versucht');
     });
 
     test('Buch verlassen: Zeitleiste, Historie und Vollständigkeit werden abgebaut; bookRoomGone', () async {
       final (_, g) = await _signedIn();
       await _syncJoined(g, _bookJoin(_book, members: <String>[_cara]));
-      await Future<void>.delayed(_settle);
+      await _settled();
       g.debugIngestBookEvents(_book, _me, <Event>[
         _arrived(g, _book, CashBookCodec.metaType, _me, _metaContent()),
         _arrived(g, _book, CashBookCodec.entryType, _cara, _entryContent(author: _cara)),
@@ -3276,7 +3314,7 @@ void main() {
           },
         },
       });
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.bookRoomGone(_book), isTrue);
       expect(g.debugBookTimelineIds, isEmpty);
       expect(g.debugBookHistory(_book), isEmpty);
@@ -3293,7 +3331,7 @@ void main() {
     test('Zurücksetzen (Abmelden, Familienwechsel) räumt alles', () async {
       final (_, g) = await _signedIn();
       await _syncJoined(g, _bookJoin(_book, members: <String>[_cara]));
-      await Future<void>.delayed(_settle);
+      await _settled();
       g.debugIngestBookEvents(_book, _me, <Event>[_arrived(g, _book, CashBookCodec.metaType, _me, _metaContent())]);
       g.debugMarkBookComplete(_book);
       g.debugResetBooks();
@@ -3305,7 +3343,7 @@ void main() {
     test('Buch einer anderen Familie bekommt keine Zeitleiste', () async {
       final (_, g) = await _signedIn();
       await _syncJoined(g, _bookJoin('!anderes:hs.example', family: '!andere:hs.example'));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.debugBookTimelineIds, isEmpty);
     });
   });
@@ -3431,7 +3469,7 @@ void main() {
 
     Future<void> settle(SdkMatrixGateway g, Map<String, Object?> update) async {
       await _sync(g, update);
-      await Future<void>.delayed(_settle);
+      await _settled();
     }
 
     Future<ChatThread?> groupThread(SdkMatrixGateway g, Map<String, Object?> update, [String room = gr]) async {
@@ -3514,7 +3552,7 @@ void main() {
         await settle(g, u);
         expect(g.threads.where((x) => x.id == gr).map((x) => x.kind), <ThreadKind>[ThreadKind.contact]);
         g.setContactPolicy(recAccepted);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.threads.where((x) => x.id == gr).map((x) => x.kind), <ThreadKind>[ThreadKind.group]);
       });
 
@@ -3522,13 +3560,13 @@ void main() {
         final (_, g) = await signedIn();
         expect(await groupThread(g, groupJoined(gr)), isNotNull);
         g.setContactPolicy(nobody);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.threads.where((t) => t.kind == ThreadKind.group), isEmpty);
         g.setContactPolicy(rec);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.threads.where((t) => t.kind == ThreadKind.group), hasLength(1));
         g.setContactPolicy(ContactPolicy.off);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.threads.where((t) => t.kind == ThreadKind.group), isEmpty);
         expect(g.debugGroups, isEmpty);
       });
@@ -3580,7 +3618,7 @@ void main() {
         var inv = await g.dataInventory(refresh: false);
         expect({for (final r in inv.rooms) r.id: r.kind}[gr], InventoryRoomKind.group);
         g.setContactPolicy(const ContactPolicy(enabled: true, contacts: <String, ContactState>{_fremd: ContactState.accepted}));
-        await Future<void>.delayed(_settle);
+        await _settled();
         inv = await g.dataInventory(refresh: false);
         expect({for (final r in inv.rooms) r.id: r.kind}[gr], isNot(InventoryRoomKind.group));
       });
@@ -3591,7 +3629,7 @@ void main() {
         expect(important, contains('m.room.join_rules'));
         expect(important, contains('m.room.history_visibility'));
         await _sync(g, groupJoined(gr, history: 'invited'));
-        await Future<void>.delayed(_settle);
+        await _settled();
         final dir = _lastDir!;
         await g.close();
         final hs2 = _Hs();
@@ -3665,7 +3703,7 @@ void main() {
         await g.declineContactRequest('!g1:hs.example');
         expect(hs.where('POST', '!g1:hs.example/leave'), isNotEmpty);
         await expectLater(g.declineContactRequest('!g1:hs.example'), _notAllowed());
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.contactRequests, isEmpty);
       });
 
@@ -3762,7 +3800,7 @@ void main() {
         expect(hs.where('POST', '$gr/join'), hasLength(1));
         expect(hs.where('POST', '$gr/leave'), isEmpty);
         expect(wroteFamilyPointer(hs), isFalse);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.threads.where((t) => t.kind == ThreadKind.group).map((t) => t.id), <String>[gr]);
         expect(g.contactRequests, isEmpty);
         await g.acceptGroupInvite(gr); // idempotent (erneuter Tipp)
@@ -3783,7 +3821,7 @@ void main() {
           final (hs, g) = await invited(joinedState: e.value.joined, rule: e.value.rule, history: e.value.history);
           await expectLater(g.acceptGroupInvite(gr), _notAllowed(), reason: e.key);
           expect(hs.where('POST', '$gr/leave'), isNotEmpty, reason: e.key);
-          await Future<void>.delayed(_settle);
+          await _settled();
           expect(g.threads.where((t) => t.kind == ThreadKind.group), isEmpty, reason: e.key);
           expect(wroteFamilyPointer(hs), isFalse, reason: e.key);
         }
@@ -3793,7 +3831,7 @@ void main() {
         final (hs, g) = await invited(joinedState: groupUnknownSize(gr));
         await g.acceptGroupInvite(gr);
         expect(hs.where('POST', '$gr/leave'), isEmpty);
-        await Future<void>.delayed(_settle);
+        await _settled();
         final t = g.threads.where((x) => x.kind == ThreadKind.group).single;
         expect(t.sendLock, GroupSendLock.groesseUnbekannt);
       });
@@ -3955,7 +3993,7 @@ void main() {
         armCreate(hs2, g2, room: '!zwei:hs.example');
         final id2 = await g2.createGroup('Zwei');
         g2.setContactPolicy(ContactPolicy(enabled: true, groups: <String>{id2}));
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g2.debugCreatingGroups, isEmpty);
         expect(g2.threads.where((t) => t.kind == ThreadKind.group).map((t) => t.id), <String>[id2]);
       });
@@ -3978,7 +4016,7 @@ void main() {
         expect(hs.where('POST', '$gr/leave'), hasLength(1));
         expect(g.debugGroups, isEmpty);
         expect(g.debugGroupTimelines, isEmpty);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.threads.where((t) => t.kind == ThreadKind.group), isEmpty);
         expect(g.leftGroupRooms, <String>{gr});
         await expectLater(g.leaveConversation(ChatThread.familyId), _notAllowed());
@@ -4072,7 +4110,7 @@ void main() {
         await open;
         expect(g.debugGroupTimelines, isEmpty);
         g.setContactPolicy(rec);
-        await Future<void>.delayed(_settle);
+        await _settled();
         final open2 = g.openThread(gr);
         g.debugLeaveFamilyScope();
         await open2;
@@ -4097,7 +4135,7 @@ void main() {
         expect(await groupThread(g, update ?? groupJoined(gr)), isNotNull);
         if (session) port.createSession(gr, <String>{_me, _fremd, anna});
         if (open) await g.openThread(gr);
-        await Future<void>.delayed(_settle);
+        await _settled();
         return (hs, g, port);
       }
 
@@ -4145,7 +4183,7 @@ void main() {
       test('Zeile 3: Datensatz entfällt ⇒ kein Senden mehr (die Gruppe ist keine mehr)', () async {
         final (hs, g, _) = await ready();
         g.setContactPolicy(nobody);
-        await Future<void>.delayed(_settle);
+        await _settled();
         await expectLater(g.sendMessage('Hallo', threadId: gr), throwsA(isA<GatewayException>()));
         expect(groupSends(hs), 0);
       });
@@ -4176,12 +4214,12 @@ void main() {
         hs.members = <String>[_me, _fremd, anna];
         await groupThread(g, groupJoined(gr, invited: null, memberEvents: 1));
         await g.openThread(gr);
-        await Future<void>.delayed(_settle);
+        await _settled();
         g.debugAgeGroupMembers(gr, const Duration(minutes: 11));
         hs.membersFail = true;
         for (var i = 0; i < 3; i++) {
           await _sync(g, <String, Object?>{'account_data': <String, Object?>{'events': <Object?>[<String, Object?>{'type': 'x.kick', 'content': <String, Object?>{'n': _n++}}]}});
-          await Future<void>.delayed(_settle);
+          await _settled();
         }
         await expectLater(g.sendMessage('Hallo', threadId: gr), _error(GatewayError.serverUnreachable), reason: 'Syncs erneuern die Frische nicht');
       });
@@ -4283,14 +4321,14 @@ void main() {
         expect(await groupThread(g, update ?? groupJoined(gr)), isNotNull);
         if (inMemory != null) port.createSession(gr, inMemory);
         await g.openThread(gr);
-        await Future<void>.delayed(_settle);
+        await _settled();
         return (hs, g, port);
       }
 
       int groupSends(_Hs hs) => hs.sends.where((s) => s.$1.contains(gr)).length;
       Future<void> nudge(SdkMatrixGateway g, [Map<String, Object?>? update]) async {
         await _sync(g, update ?? <String, Object?>{'account_data': <String, Object?>{'events': <Object?>[<String, Object?>{'type': 'x.kick', 'content': <String, Object?>{'n': _n++}}]}});
-        await Future<void>.delayed(_settle);
+        await _settled();
       }
 
       test('Entfernen durch andere: vor dem Sync des Weggangs kein Wisch; danach genau einer (Laden vor Wisch, Beleg), Senden entsperrt', () async {
@@ -4328,10 +4366,13 @@ void main() {
         hs.members = <String>[_me, _fremd, anna];
         expect(await groupThread(g, groupJoined(gr, invited: null, memberEvents: 1)), isNotNull);
         await g.openThread(gr);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.debugGroupMembers[gr]!.keys.toSet(), <String>{_me, _fremd, anna});
         port.createSession(gr, <String>{_me, _fremd, anna});
-        await nudge(g, memberChange(anna, 'leave', joined: 2, invited: null));
+        // Nicht auf Ruhe warten: mit der alten Liste gleicht das Gateway hier fortlaufend neu ab (Befund im Issue #119
+        // festgehalten), es wird nicht ruhig. Gewartet wird auf den Wisch; die Erwartung darunter entscheidet unverändert.
+        await _sync(g, memberChange(anna, 'leave', joined: 2, invited: null));
+        await _settled(until: () => port.wipes > 0);
         expect(port.wipes, 1, reason: 'die Liste ist noch die alte (Abruf höchstens alle 10 Minuten), der lokale Zustand zeigt den Weggang');
         expect(port.recipients(gr), isNull);
       });
@@ -4376,12 +4417,13 @@ void main() {
         final (hs, g, port) = await ready(inMemory: <String>{_me, _fremd, anna});
         port.holdWipe = Completer<void>();
         await _sync(g, memberChange(anna, 'leave', joined: 2));
-        await Future<void>.delayed(_settle);
+        // Der Wisch hängt absichtlich (holdWipe): warten, bis der Wechsel begonnen hat.
+        await _settled(until: () => g.debugGroupOps.contains(gr));
         expect(g.debugGroupOps, <String>{gr});
         await expectLater(g.sendMessage('Hallo', threadId: gr), _error(GatewayError.groupBusy));
         expect(groupSends(hs), 0);
         port.holdWipe!.complete();
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.debugGroupOps, isEmpty);
         await g.sendMessage('Danach', threadId: gr);
         expect(groupSends(hs), 1);
@@ -4427,7 +4469,7 @@ void main() {
         g.debugOutboundPort = port0;
         expect(await groupThread(g, groupJoined(gr)), isNotNull);
         await g.openThread(gr);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.debugPendingWipe, <String>{gr});
         await expectLater(g.sendMessage('Hallo', threadId: gr), _error(GatewayError.groupBusy));
         await nudge(g);
@@ -4470,12 +4512,12 @@ void main() {
         expect(await groupThread(g, withEvents(groupJoined(gr), gr, <Object?>[encMsg(r'$t1', _fremd)])), isNotNull);
         await expectLater(g.sendReaction(r'$t1', '👍', threadId: gr), _notAllowed(), reason: 'Thread nicht offen');
         await g.openThread(gr);
-        await Future<void>.delayed(_settle);
+        await _settled();
         await g.sendReaction(r'$t1', '👍', threadId: gr);
         expect(reactionSends(hs), 1);
         await expectLater(g.sendReaction(r'$unbekannt', '👍', threadId: gr), _error(GatewayError.notFound));
         g.setContactPolicy(const ContactPolicy(enabled: true, groups: <String>{gr}, blocked: <String>{_fremd}));
-        await Future<void>.delayed(_settle);
+        await _settled();
         await expectLater(g.sendReaction(r'$t1', '🎉', threadId: gr), _notAllowed(), reason: 'Ziel eines Blockierten');
         expect(reactionSends(hs), 1);
       });
@@ -4485,7 +4527,7 @@ void main() {
         g.debugOutboundPort = FakeOutboundSessionPort();
         await groupThread(g, withEvents(groupJoined(gr, rule: 'public'), gr, <Object?>[encMsg(r'$t1', _fremd)]));
         await g.openThread(gr);
-        await Future<void>.delayed(_settle);
+        await _settled();
         await expectLater(g.sendReaction(r'$t1', '👍', threadId: gr), _notAllowed());
         expect(reactionSends(hs), 0);
       });
@@ -4501,11 +4543,11 @@ void main() {
         expect(await contactThreadFor(g, ct, u), isNotNull);
         await expectLater(g.sendReaction(r'$t1', '👍', threadId: ct), _notAllowed(), reason: 'nicht offen');
         await g.openThread(ct);
-        await Future<void>.delayed(_settle);
+        await _settled();
         await g.sendReaction(r'$t1', '👍', threadId: ct);
         expect(reactionSends(hs), 1);
         g.setContactPolicy(const ContactPolicy(enabled: true, contacts: <String, ContactState>{_fremd: ContactState.accepted}, blocked: <String>{_fremd}));
-        await Future<void>.delayed(_settle);
+        await _settled();
         await expectLater(g.sendReaction(r'$t1', '🎉', threadId: ct), throwsA(isA<GatewayException>()));
         expect(reactionSends(hs), 1);
       });
@@ -4530,7 +4572,7 @@ void main() {
         (((u['rooms']! as Map)['join']! as Map)[gr]! as Map)['timeline'] = <String, Object?>{'events': events, 'limited': false};
         await groupThread(g, u);
         await g.openThread(gr);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(signals, isEmpty);
         expect(g.messagesIn(gr), isEmpty, reason: 'Fremdtypen sind keine Nachrichten');
       });
@@ -4564,7 +4606,7 @@ void main() {
             },
           },
         });
-        await Future<void>.delayed(_settle);
+        await _settled();
       }
 
       test('Kontrollfall: dasselbe Ereignis im Familienraum erzeugt ein Signal (der Aufbau löst die Wirkung aus)', () async {
@@ -4589,9 +4631,9 @@ void main() {
         (((u['rooms']! as Map)['join']! as Map) as Map<String, Object?>).addAll((((gj['rooms']! as Map)['join']!) as Map<String, Object?>));
         expect(await contactThreadFor(g, ct, u), isNotNull);
         await g.openThread(ct);
-        await Future<void>.delayed(_settle);
+        await _settled();
         await g.openThread(gr);
-        await Future<void>.delayed(_settle);
+        await _settled();
         final inContact = g.debugContactTimeline(ct);
         final inGroup = g.debugGroupTimeline(gr);
         expect(inContact, isNotNull);
@@ -4628,7 +4670,7 @@ void main() {
           expect(t, isNotNull, reason: e.key);
           await g.openThread(gr);
           await _sync(g, <String, Object?>{'account_data': <String, Object?>{'events': <Object?>[<String, Object?>{'type': 'x.kick', 'content': <String, Object?>{'n': _n++}}]}});
-          await Future<void>.delayed(_settle);
+          await _settled();
           expect(membersCalls(hs), 0, reason: e.key);
           expect(g.debugGroupMembers, isEmpty, reason: e.key);
         }
@@ -4647,7 +4689,7 @@ void main() {
         await groupThread(g, groupJoined(gr, invited: null, memberEvents: 1));
         for (var i = 0; i < 4; i++) {
           await _sync(g, <String, Object?>{'account_data': <String, Object?>{'events': <Object?>[<String, Object?>{'type': 'x.kick', 'content': <String, Object?>{'n': _n++}}]}});
-          await Future<void>.delayed(_settle);
+          await _settled();
         }
         expect(membersCalls(hs), 1);
         expect(g.debugGroupMembers[gr]!.keys.toSet(), <String>{_me, _fremd, anna});
@@ -4731,7 +4773,7 @@ void main() {
         expect(await groupThread(g, withTimeline(groupJoined(gr), <Object?>[textMsg(r'$erste')])), isNotNull);
         expect(g.messagesIn(gr), isEmpty, reason: 'ohne openThread keine Zeitleiste und keine Nachrichten');
         await g.openThread(gr);
-        await Future<void>.delayed(_settle);
+        await _settled();
         expect(g.messagesIn(gr).map((m) => m.id), contains(r'$erste'), reason: 'N36: Zeitleiste der Gruppe wird gefunden');
         await settle(g, withTimeline(groupJoined(gr), <Object?>[textMsg(r'$zweite')]));
         expect(g.messagesIn(gr).map((m) => m.id), containsAll(<String>[r'$erste', r'$zweite']), reason: 'N37: der Sync bildet die Nachrichten neu ab');
@@ -4798,7 +4840,7 @@ void main() {
         final (hs, g) = await signedIn();
         expect(await groupThread(g, withTimeline(groupJoined(gr, unread: 1), <Object?>[textMsg(r'$hallo')])), isNotNull);
         await g.openThread(gr);
-        await Future<void>.delayed(_settle);
+        await _settled();
         await g.markChatRead(threadId: gr);
         final marks = hs.where('POST', '$gr/read_markers').toList();
         expect(marks, hasLength(1), reason: 'die Gelesen-Markierung wurde gesendet');
@@ -4929,7 +4971,7 @@ void main() {
       final (_, g2) = await _signedIn(encryption: true, familySynced: false);
       expect(g2.noFamilyConfirmed, g2.family == null && g2.debugContactFamilyResolved);
       await _sync(g2, <String, Object?>{});
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g2.noFamilyConfirmed, g2.family == null && g2.debugContactFamilyResolved);
       await g2.logout();
       expect(g2.noFamilyConfirmed, isFalse, reason: 'ohne Sitzung nie gesichert');

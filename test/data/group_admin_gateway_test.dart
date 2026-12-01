@@ -34,6 +34,40 @@ const String _familyRoom = '!familie:hs.example';
 const String _gr = '!gr:hs.example';
 const Duration _settle = Duration(milliseconds: 350);
 
+/// Gateways des laufenden Tests (eingetragen beim Anlegen, ausgetragen im tearDown).
+final List<SdkMatrixGateway> _gateways = <SdkMatrixGateway>[];
+
+/// Obergrenze des zusätzlichen Wartens; danach geht es weiter wie bisher (die Erwartungen des Tests entscheiden).
+const Duration _settleCap = Duration(seconds: 5);
+
+void _track(SdkMatrixGateway g) {
+  _gateways.add(g);
+  addTearDown(() => _gateways.remove(g));
+}
+
+/// Wartet wie bisher mindestens [atLeast] echte Zeit und danach, bis kein Gateway des Tests mehr arbeitet
+/// ([SdkMatrixGateway.debugQuiet]) bzw. bis [until] gilt, höchstens [_settleCap] zusätzlich. Die feste Zeit allein reicht auf
+/// einem langsamen Rechner nicht: Entprellung (150 ms), Abgleich und Mitgliederabruf laufen in echter Zeit.
+Future<void> _settled({Duration atLeast = _settle, bool Function()? until}) async {
+  await Future<void>.delayed(atLeast);
+  final done = until ?? () => _gateways.every((g) => g.debugQuiet);
+  final sw = Stopwatch()..start();
+  while (sw.elapsed < _settleCap && !done()) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  if (!done()) printOnFailure('Wartezeit ausgeschöpft (${_settleCap.inSeconds} s): Gateway nicht ruhig bzw. Bedingung nicht erfüllt.');
+}
+
+/// Wartet (ohne Mindestzeit), bis [g] ruhig ist: ein Test-Sync darf nicht in einen anstehenden oder laufenden Abgleich fallen,
+/// sonst sieht der Abgleich einen halb verarbeiteten Sync.
+Future<void> _quiet(SdkMatrixGateway g) async {
+  final sw = Stopwatch()..start();
+  while (sw.elapsed < _settleCap && !g.debugQuiet) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+  if (!g.debugQuiet) printOnFailure('Wartezeit vor dem Sync ausgeschöpft (${_settleCap.inSeconds} s): Gateway nicht ruhig.');
+}
+
 http.StreamedResponse _json(Object body, [int status = 200]) => http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(json.encode(body))),
       status,
@@ -229,20 +263,23 @@ Future<(_Hs, SdkMatrixGateway)> _signedIn({MemoryKeyValueStore? accountStore}) a
     contactRow2Delay: const Duration(seconds: 60),
     accountStore: accountStore,
   );
+  _track(g);
   addTearDown(() async {
     if (!hs.release.isCompleted) hs.release.complete();
     await g.close();
   });
   await g.restore();
   await g.login(server: ServerUrl.tryParse('hs.example')!, username: 'n2', password: 'geheim123');
-  await Future<void>.delayed(_settle);
+  await _settled();
   await _sync(g, _familySync());
-  await Future<void>.delayed(_settle);
+  await _settled();
   return (hs, g);
 }
 
-Future<void> _sync(SdkMatrixGateway g, Map<String, Object?> update) =>
-    g.sdkClient!.handleSync(SyncUpdate.fromJson(<String, Object?>{'next_batch': 'x${DateTime.now().microsecondsSinceEpoch}', ...update}));
+Future<void> _sync(SdkMatrixGateway g, Map<String, Object?> update) async {
+  await _quiet(g);
+  await g.sdkClient!.handleSync(SyncUpdate.fromJson(<String, Object?>{'next_batch': 'x${DateTime.now().microsecondsSinceEpoch}', ...update}));
+}
 
 Matcher _error(GatewayError e) => throwsA(isA<GatewayException>().having((x) => x.error, 'error', e));
 
@@ -333,7 +370,7 @@ void main() {
 
   Future<void> settle(SdkMatrixGateway g, Map<String, Object?> update) async {
     await _sync(g, update);
-    await Future<void>.delayed(_settle);
+    await _settled();
   }
 
   /// Ein Sync ohne Mitgliederänderung: löst den Abgleich der Gruppen aus.
@@ -359,7 +396,7 @@ void main() {
     if (session) port.createSession(_gr, <String>{_me, _fremd, _anna});
     if (open) {
       await g.openThread(_gr);
-      await Future<void>.delayed(_settle);
+      await _settled();
     }
     return (hs, g, port);
   }
@@ -420,10 +457,10 @@ void main() {
         await settle(g, _groupInvite('!ein:hs.example', _fremd));
         await expectLater(e.value(g, '!ein:hs.example'), _error(GatewayError.notAllowed), reason: 'nur eingeladen, nicht beigetreten');
         g.setContactPolicy(_nobody);
-        await Future<void>.delayed(_settle);
+        await _settled();
         await expectLater(e.value(g, _gr), _error(GatewayError.notAllowed), reason: 'Datensatz fehlt');
         g.setContactPolicy(ContactPolicy.off);
-        await Future<void>.delayed(_settle);
+        await _settled();
         await expectLater(e.value(g, _gr), _error(GatewayError.notAllowed), reason: 'Bereich aus');
         expect(invites(hs) + kicks(hs) + plWrites(hs), 0, reason: 'nichts ging an den Server');
 
@@ -573,9 +610,12 @@ void main() {
       hs.members = <String>[_me, _fremd, _anna];
       hs.holdMembers = Completer<void>();
       // Einladungszahl unbekannt: die lokale Liste ist nie vollständig, der Abgleich startet den Abruf und er hängt.
-      await settle(g, _groupJoined(_gr, invited: null, memberEvents: 1));
+      // Der Abruf hängt absichtlich (holdMembers): nicht auf Ruhe warten, sondern darauf, dass er gestartet ist.
+      await _sync(g, _groupJoined(_gr, invited: null, memberEvents: 1));
+      await _settled(until: () => membersCalls(hs) > 0);
       expect(membersCalls(hs), 1, reason: 'der Hintergrundabruf läuft');
       final done = g.inviteToGroup(_gr, _caro);
+      // Der Abruf hängt noch (holdMembers): feste Zeit, das Gateway kann hier nicht ruhig werden.
       await Future<void>.delayed(_settle);
       expect(invites(hs), 0, reason: 'wartet auf die frische Liste');
       hs.holdMembers!.complete();
@@ -652,7 +692,7 @@ void main() {
       final (hs, g, port) = await ready(open: true, session: true);
       hs.holdInvite = Completer<void>();
       final first = g.inviteToGroup(_gr, _caro);
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.debugAdminOps, <String>{_gr});
       expect(g.debugGroupOps, isEmpty, reason: 'adminOps ist nicht groupOps');
       await expectLater(g.inviteToGroup(_gr, _ben), _error(GatewayError.groupBusy));
@@ -676,6 +716,7 @@ void main() {
       final (hs, g, _) = await ready(update: _groupJoined(_gr, invited: null));
       hs.holdMembers = Completer<void>();
       final done = g.inviteToGroup(_gr, _caro);
+      // Der Abruf hängt absichtlich (holdMembers): feste Zeit, das Gateway kann hier nicht ruhig werden.
       await Future<void>.delayed(_settle);
       await g.logout();
       hs.holdMembers!.complete();
@@ -694,7 +735,7 @@ void main() {
       expect(hs.where('POST', '$_gr/kick').single.$3, contains(_anna));
       expect(g.debugRemoving, <String, Set<String>>{_gr: <String>{_anna}});
       await expectLater(g.sendMessage('Danach', threadId: _gr), _error(GatewayError.groupBusy));
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.threads.firstWhere((t) => t.kind == ThreadKind.group).sendLock.name, 'wechsel');
       await nudge(g);
       await g.openThread(_gr);
@@ -739,11 +780,12 @@ void main() {
       await g2.removeFromGroup(_gr, _anna);
       port2.holdWipe = Completer<void>();
       await _sync(g2, _memberChange(_anna, 'leave', joined: 2));
-      await Future<void>.delayed(_settle);
+      // Der Wisch hängt absichtlich (holdWipe): warten, bis der Wechsel begonnen hat.
+      await _settled(until: () => g2.debugGroupOps.contains(_gr));
       expect(g2.debugGroupOps, <String>{_gr});
       expect(g2.debugRemoving, isNotEmpty, reason: 'der Wechsel läuft noch: nicht freigeben');
       port2.holdWipe!.complete();
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g2.debugRemoving, isEmpty);
     });
 
@@ -825,7 +867,7 @@ void main() {
       final (hs, g, _) = await ready(open: true, session: true);
       await g.removeFromGroup(_gr, _anna);
       g.setContactPolicy(_nobody);
-      await Future<void>.delayed(_settle);
+      await _settled();
       expect(g.debugGroups, isEmpty);
       expect(g.debugRemoving, <String, Set<String>>{_gr: <String>{_anna}}, reason: 'überlebt forget');
       g.setContactPolicy(_rec);
@@ -963,7 +1005,7 @@ void main() {
       serve(hs, pl);
       hs.holdPl = Completer<void>();
       final first = g.setGroupAdmin(_gr, _anna, admin: true);
-      await Future<void>.delayed(_settle);
+      await _settled();
       await expectLater(g.setGroupAdmin(_gr, _fremd, admin: true), _error(GatewayError.groupBusy));
       hs.holdPl!.complete();
       await first;

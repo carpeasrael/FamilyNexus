@@ -659,6 +659,20 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     return c == null ? null : SdkOutboundSessionPort(c);
   }
 
+  /// Nur Tests: `true`, wenn nichts mehr läuft, was von selbst endet und den Zustand noch ändert: kein entprellter und kein
+  /// laufender Abgleich, kein laufender Teilnehmerabruf der Familie, kein Mitgliederabruf, kein Öffnen (Kontaktraum, Gruppe)
+  /// und kein Wechsel/Wisch einer Gruppe. Ein geschlossenes Gateway ist ruhig.
+  @visibleForTesting
+  bool get debugQuiet =>
+      _disposed ||
+      (!(_debounce?.isActive ?? false) &&
+          _refreshRun == null &&
+          !(_participantsRequested && !_participantsLoaded) &&
+          _contacts.opening.isEmpty &&
+          _groups.fetching.isEmpty &&
+          _groups.opening.isEmpty &&
+          _groups.groupOps.isEmpty);
+
   /// Nur für Tests: Räume mit laufendem Wechsel, fälligem oder gescheitertem Wisch.
   @visibleForTesting
   Set<String> get debugGroupOps => Set<String>.of(_groups.groupOps);
