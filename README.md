@@ -71,7 +71,7 @@ Not included / known limitations: see [`docs/OFFEN.md`](docs/OFFEN.md).
 
 | Tool | Purpose |
 |---|---|
-| Flutter 3.47.x (Dart 3.13) | Build and tests |
+| Flutter 3.50.x (Dart 3.14) | Build and tests |
 | JDK 17, Android SDK (platform 35/36, build tools, NDK via Gradle) | Android build |
 | Rust (`rustup`, Android targets) | `vodozemac` (cryptography) is built from source during the Android build |
 | Linux: clang, CMake, Ninja, GTK 3, libsecret, SQLCipher (`libsqlcipher.so`) | Linux build, and `flutter test` on Linux hosts |
