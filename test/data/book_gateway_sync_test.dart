@@ -4369,10 +4369,7 @@ void main() {
         await _settled();
         expect(g.debugGroupMembers[gr]!.keys.toSet(), <String>{_me, _fremd, anna});
         port.createSession(gr, <String>{_me, _fremd, anna});
-        // Nicht auf Ruhe warten: mit der alten Liste gleicht das Gateway hier fortlaufend neu ab (Befund im Issue #119
-        // festgehalten), es wird nicht ruhig. Gewartet wird auf den Wisch; die Erwartung darunter entscheidet unverändert.
-        await _sync(g, memberChange(anna, 'leave', joined: 2, invited: null));
-        await _settled(until: () => port.wipes > 0);
+        await nudge(g, memberChange(anna, 'leave', joined: 2, invited: null));
         expect(port.wipes, 1, reason: 'die Liste ist noch die alte (Abruf höchstens alle 10 Minuten), der lokale Zustand zeigt den Weggang');
         expect(port.recipients(gr), isNull);
       });

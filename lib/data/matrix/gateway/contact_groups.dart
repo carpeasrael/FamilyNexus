@@ -56,6 +56,13 @@ class _GroupState {
   /// Neustart fehlt sie, dann bildet der erste Abgleich die Basis aus der **geladenen** persistierten Außensitzung.
   final Map<String, Set<String>> lastMembers = <String, Set<String>>{};
 
+  /// Lokal Gegangene (`leave`/`ban`) je Raum, für die der Abgleich schon gelaufen ist (#643). Ohne den Vermerk gälte ein
+  /// Gegangener, den die gemerkte Liste noch führt (Abruf gedrosselt) oder der ohne Liste in der Basis bleibt (G > 50), in
+  /// jedem Abgleich erneut als verloren: Dauerabgleich, jede neue Sitzung gewischt. Der Vermerk ist nie ein Beleg, dass
+  /// keine Sitzung den Gegangenen führt: das prüft [_ContactGroupsModule._reconcileGroup] bei jedem Lauf an den Empfängern
+  /// der Sitzung im Speicher. **Nur Speicher**, lebt und endet mit [lastMembers].
+  final Map<String, Set<String>> goneHandled = <String, Set<String>>{};
+
   /// Zeitpunkt, an dem [members] zuletzt verlässlich war (lokal vollständige Liste oder Serverabruf), nicht „bei jedem Sync“.
   final Map<String, DateTime> membersAt = <String, DateTime>{};
 
@@ -96,6 +103,7 @@ class _GroupState {
     membersLoaded.remove(roomId);
     membersAt.remove(roomId);
     lastMembers.remove(roomId);
+    goneHandled.remove(roomId);
     pendingWipe.remove(roomId);
   }
 
@@ -116,6 +124,7 @@ class _GroupState {
     membersLoaded.clear();
     membersAt.clear();
     lastMembers.clear();
+    goneHandled.clear();
     pendingWipe.clear();
     identity.clear();
   }
@@ -388,7 +397,11 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
     final epoch = _contactEpoch;
     final client = _client;
     try {
-      final users = await r.requestParticipants(const <Membership>[Membership.join, Membership.invite]);
+      // `cache: true` (#642): ohne die Angabe legt das SDK die abgerufenen Mitglieder nur bei einem schon verschlüsselten Raum in
+      // den Raumzustand (`cache ??= encrypted`). Fällt der Abruf in den ersten Sync der Gruppe, wäre die Liste hier gemerkt,
+      // der Raumzustand aber leer und der nächste Abruf 10 Minuten gedrosselt (Entfernen und Admin ⇒ `notFound`). Die Größe
+      // ist durch den Aufrufer begrenzt (G ≤ 50).
+      final users = await r.requestParticipants(const <Membership>[Membership.join, Membership.invite], false, true);
       if (_disposed || epoch != _contactEpoch || _client != client || !g.groups.containsKey(r.id)) return false;
       _rememberMembers(r, users);
       _scheduleRefresh();
@@ -582,12 +595,22 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
     final cur = g.membersLoaded.contains(id) ? g.members[id]?.keys.toSet() : null;
     final base = g.lastMembers[id];
     final me = _client?.userID;
+    // Ein lokal Gegangener aus der Basis, für den der Abgleich schon gelaufen ist, zählt nicht erneut (#643).
+    final handled = g.goneHandled[id];
+    handled?.removeWhere((u) => !_leftLocally(r, u));
     final lost = <String>{};
     if (base != null) {
       if (cur != null) lost.addAll(base.difference(cur));
       for (final u in base) {
-        if (u != me && _leftLocally(r, u)) lost.add(u);
+        if (u != me && _leftLocally(r, u) && !(handled?.contains(u) ?? false)) lost.add(u);
       }
+    }
+    // Unabhängig von Basis und Vermerk: wer lokal gegangen ist und unter den Empfängern der Sitzung im Speicher steht, zählt
+    // immer. Niemand behält eine Sitzung, der gegangen ist, gleich wie sie dorthin kam (Rückkehr und erneuter Weggang
+    // zwischen zwei Abgleichen, ein Senden, das seine Sitzung erst nach dem Abgleich ablegt, ein Beigetretener, den Liste
+    // und Basis nie geführt haben). Nach einem Wisch gibt es keine Empfänger mehr, der Vergleich kann also nicht kreisen.
+    for (final u in _outboundPort?.recipients(id) ?? const <String>{}) {
+      if (u != me && _leftLocally(r, u)) lost.add(u);
     }
     final needBasis = base == null && cur != null;
     final retry = g.pendingWipe.contains(id);
@@ -621,6 +644,9 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
         }
       }
       if (cur != null) g.lastMembers[id] = cur;
+      // Die Basis bleibt die Liste (auch eine veraltete, die den Gegangenen noch führt); vermerkt wird, für wen der Abgleich
+      // gelaufen ist. Ein gescheiterter Wisch bleibt über `pendingWipe` fällig.
+      if (lost.isNotEmpty) (g.goneHandled[id] ??= <String>{}).addAll(lost);
     } finally {
       g.groupOps.remove(id);
       // Nur nach einem erledigten Wechsel neu zeichnen: bei Misserfolg (pendingWipe) würde jeder Neuaufbau den Wisch erneut

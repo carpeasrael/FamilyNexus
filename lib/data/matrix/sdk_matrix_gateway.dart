@@ -710,6 +710,13 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   @visibleForTesting
   Set<String> get debugAdminOps => Set<String>.of(_groups.adminOps);
 
+  /// Nur für Tests: lokal Gegangene, für die der Abgleich schon gelaufen ist (Raum-ID → Nutzer, #643).
+  @visibleForTesting
+  Map<String, Set<String>> get debugGoneHandled => <String, Set<String>>{
+        for (final e in _groups.goneHandled.entries)
+          if (e.value.isNotEmpty) e.key: Set<String>.of(e.value),
+      };
+
   /// Nur für Tests: laufende Entfernungen (Raum-ID → Ziele, K4-3).
   @visibleForTesting
   Map<String, Set<String>> get debugRemoving => <String, Set<String>>{

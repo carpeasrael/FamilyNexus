@@ -17,7 +17,7 @@ import 'package:family_nexus/domain/server.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:matrix/matrix.dart' show CrossSigningKey, DeviceKeys, DeviceKeysList, SyncUpdate;
+import 'package:matrix/matrix.dart' show CrossSigningKey, DeviceKeys, DeviceKeysList, SyncUpdate, User;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../support/fake_outbound_session_port.dart';
@@ -722,6 +722,279 @@ void main() {
       hs.holdMembers!.complete();
       await expectLater(done, _error(GatewayError.notAllowed));
       expect(invites(hs), 0);
+    });
+  });
+
+  group('Mitgliederliste und Raumzustand (#642, #643)', () {
+    Map<String, Object?> encryptionOn() => <String, Object?>{
+          'rooms': <String, Object?>{
+            'join': <String, Object?>{
+              _gr: <String, Object?>{
+                'state': <String, Object?>{
+                  'events': <Object?>[_state('m.room.encryption', _me, <String, Object?>{'algorithm': 'm.megolm.v1.aes-sha2'})],
+                },
+              },
+            },
+          },
+        };
+
+    test('#642: ein Abruf bei noch unverschlüsseltem Raum legt die Mitglieder in den Raumzustand (Entfernen und Admin ohne zweiten Abruf möglich)', () async {
+      final (hs, g) = await signedIn();
+      g.debugOutboundPort = FakeOutboundSessionPort();
+      hs.members = <String>[_me, _fremd, _anna];
+      // Der Raum ist beim ersten Abgleich noch nicht verschlüsselt (wie ein Abgleich, der in den ersten Sync der Gruppe fällt).
+      await settle(g, _groupJoined(_gr, megolm: false, memberEvents: 1));
+      expect(membersCalls(hs), 1, reason: 'die lokale Liste ist unvollständig: ein Abruf');
+      expect(g.debugGroupMembers[_gr]!.keys.toSet(), <String>{_me, _fremd, _anna});
+      await settle(g, encryptionOn());
+      expect(membersCalls(hs), 1, reason: 'gedrosselt: kein zweiter Abruf, der den Zustand nachträglich heilen könnte');
+      await g.removeFromGroup(_gr, _anna);
+      expect(kicks(hs), 1);
+      hs.serverState['$_gr|m.room.power_levels'] = _pl();
+      await g.setGroupAdmin(_gr, _fremd, admin: true);
+      expect(membersCalls(hs), 1);
+    });
+
+    test('#643: nach einem lokal erkannten Weggang bei veralteter Liste genau ein Wisch, das Gateway wird ruhig, eine neue Sitzung bleibt', () async {
+      // Einladungszahl unbekannt: die lokale Liste ist nie vollständig, die gemerkte Liste des Servers bleibt bis zum nächsten Abruf.
+      final (hs, g, port) = await ready(update: _groupJoined(_gr, invited: null, memberEvents: 1), open: true, session: true);
+      final before = membersCalls(hs);
+      await _sync(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+      await _settled();
+      expect(port.wipes, 1, reason: 'der lokale Zustand zeigt den Weggang');
+      expect(membersCalls(hs), before, reason: 'die Liste ist noch die alte (Abruf gedrosselt)');
+      expect(g.debugGroupMembers[_gr]!.keys, contains(_anna));
+      expect(g.debugQuiet, isTrue, reason: 'kein Dauerabgleich');
+      final loads = port.loads;
+      port.createSession(_gr, <String>{_me, _fremd}); // wie ein Senden nach dem Wisch
+      await nudge(g);
+      await nudge(g);
+      expect(port.wipes, 1, reason: 'derselbe Weggang wischt nicht noch einmal');
+      expect(port.recipients(_gr), <String>{_me, _fremd}, reason: 'die neue Sitzung bleibt');
+      expect(port.loads, loads, reason: 'kein weiterer Wechsel');
+      expect(g.debugGroupOps, isEmpty);
+    });
+
+    test('#643: Weggang, Wiederbeitritt und erneuter Weggang bei veralteter Liste: je Weggang genau ein Wisch, danach Ruhe', () async {
+      final (_, g, port) = await ready(update: _groupJoined(_gr, invited: null, memberEvents: 1), open: true, session: true);
+      await _sync(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+      await _settled();
+      expect(port.wipes, 1);
+      await nudge(g, _memberChange(_anna, 'join', joined: 3, invited: null));
+      expect(port.wipes, 1, reason: 'Hinzukommen wischt nicht');
+      port.createSession(_gr, <String>{_me, _fremd, _anna}); // wie ein Senden an alle drei
+      await _sync(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+      await _settled();
+      expect(port.wipes, 2, reason: 'der zweite Weggang zählt wieder');
+      expect(port.recipients(_gr), isNull, reason: 'die Sitzung mit der Gegangenen ist weg');
+      expect(g.debugQuiet, isTrue, reason: 'kein Dauerabgleich');
+    });
+
+    test('#643: ohne Liste (G > 50) mit vorhandener Basis: ein Weggang wischt genau einmal, das Gateway wird ruhig; nach Wiederbeitritt wischt der nächste Weggang wieder', () async {
+      final (hs, g, port) = await ready(open: true, session: true);
+      await nudge(g, _memberChange('@neu:hs.example', 'join', joined: 60));
+      expect(g.debugGroupMembers[_gr], isNull, reason: 'G > 50: keine Liste, die Basis bleibt');
+      expect(port.wipes, 0);
+      final before = membersCalls(hs);
+      await _sync(g, _memberChange(_anna, 'leave', joined: 59));
+      await _settled();
+      expect(port.wipes, 1);
+      expect(g.debugQuiet, isTrue, reason: 'kein Dauerabgleich (bei G > 50 endete er nie: es gibt keinen Abruf)');
+      final loads = port.loads;
+      port.createSession(_gr, <String>{_me, _fremd});
+      await nudge(g);
+      await nudge(g);
+      expect(port.wipes, 1, reason: 'derselbe Weggang wischt nicht noch einmal');
+      expect(port.recipients(_gr), <String>{_me, _fremd});
+      expect(port.loads, loads);
+      await nudge(g, _memberChange(_anna, 'join', joined: 60));
+      port.createSession(_gr, <String>{_me, _fremd, _anna});
+      await _sync(g, _memberChange(_anna, 'leave', joined: 59));
+      await _settled();
+      expect(port.wipes, 2, reason: 'nach dem Wiederbeitritt zählt der Weggang wieder');
+      expect(port.recipients(_gr), isNull, reason: 'niemand behält die Sitzung, der gegangen ist');
+      expect(g.debugQuiet, isTrue);
+      expect(membersCalls(hs), before, reason: 'bei G > 50 kein Abruf');
+    });
+
+    // Rückkehr und erneuter Weggang kommen an, bevor ein Abgleich die Rückkehr gesehen hat (Entprellung): der zweite Weggang
+    // ist ein anderes Ereignis und muss wischen. Die Syncs laufen hier ohne Warten auf Ruhe direkt hintereinander.
+    Future<void> raw(SdkMatrixGateway g, Map<String, Object?> update) =>
+        g.sdkClient!.handleSync(SyncUpdate.fromJson(<String, Object?>{'next_batch': 'r${DateTime.now().microsecondsSinceEpoch}', ...update}));
+
+    test('#643: Rückkehr und erneuter Weggang zwischen zwei Abgleichen (veraltete Liste): der zweite Weggang wischt', () async {
+      final (_, g, port) = await ready(update: _groupJoined(_gr, invited: null, memberEvents: 1), open: true, session: true);
+      await _sync(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+      await _settled();
+      expect(port.wipes, 1);
+      expect(g.debugGoneHandled, <String, Set<String>>{_gr: <String>{_anna}});
+      await raw(g, _memberChange(_anna, 'join', joined: 3, invited: null));
+      port.createSession(_gr, <String>{_me, _fremd, _anna}); // Senden, solange Anna lokal beigetreten ist
+      await raw(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+      await _settled();
+      expect(port.wipes, 2, reason: 'die Gegangene steht unter den Empfängern der Sitzung');
+      expect(port.recipients(_gr), isNull, reason: 'niemand behält die Sitzung, der gegangen ist');
+      expect(g.debugQuiet, isTrue);
+    });
+
+    test('#643: Rückkehr und erneuter Weggang zwischen zwei Abgleichen, als Ereignisse der Zeitleiste geliefert: der zweite Weggang wischt', () async {
+      Map<String, Object?> inTimeline(String membership, int joined) => <String, Object?>{
+            'rooms': <String, Object?>{
+              'join': <String, Object?>{
+                _gr: <String, Object?>{
+                  'summary': <String, Object?>{'m.joined_member_count': joined},
+                  'timeline': <String, Object?>{'events': <Object?>[_memberEvent(_anna, membership)]},
+                },
+              },
+            },
+          };
+      final (_, g, port) = await ready(update: _groupJoined(_gr, invited: null, memberEvents: 1), open: true, session: true);
+      await _sync(g, inTimeline('leave', 2));
+      await _settled();
+      expect(port.wipes, 1);
+      expect(g.debugQuiet, isTrue, reason: 'kein Dauerabgleich');
+      await raw(g, inTimeline('join', 3));
+      port.createSession(_gr, <String>{_me, _fremd, _anna});
+      await raw(g, inTimeline('leave', 2));
+      await _settled();
+      expect(port.wipes, 2, reason: 'die Gegangene steht unter den Empfängern der Sitzung');
+      expect(port.recipients(_gr), isNull, reason: 'niemand behält die Sitzung, der gegangen ist');
+      expect(g.debugQuiet, isTrue);
+    });
+
+    test('#643: Rückkehr und erneuter Weggang zwischen zwei Abgleichen (ohne Liste, G > 50): der zweite Weggang wischt', () async {
+      final (_, g, port) = await ready(open: true, session: true);
+      await nudge(g, _memberChange('@neu:hs.example', 'join', joined: 60));
+      await _sync(g, _memberChange(_anna, 'leave', joined: 59));
+      await _settled();
+      expect(port.wipes, 1);
+      await raw(g, _memberChange(_anna, 'join', joined: 60));
+      port.createSession(_gr, <String>{_me, _fremd, _anna});
+      await raw(g, _memberChange(_anna, 'leave', joined: 59));
+      await _settled();
+      expect(port.wipes, 2, reason: 'die Gegangene steht unter den Empfängern der Sitzung');
+      expect(port.recipients(_gr), isNull, reason: 'niemand behält die Sitzung, der gegangen ist');
+      expect(g.debugQuiet, isTrue);
+    });
+
+    test('#643: setzt das SDK denselben Weggang neu in den Raumzustand (aus der Datenbank, auch ohne Zeitstempel und Ereignis-ID), wischt er nicht erneut', () async {
+      final (hs, g, port) = await ready(update: _groupJoined(_gr, invited: null, memberEvents: 1), open: true, session: true);
+      await _sync(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+      await _settled();
+      expect(port.wipes, 1);
+      final room = g.sdkClient!.getRoomById(_gr)!;
+      final before = room.getState('m.room.member', _anna);
+      hs.members = <String>[_me, _fremd];
+      await room.requestParticipants(); // lädt die Einträge aus der Datenbank und setzt sie neu
+      final after = room.getState('m.room.member', _anna);
+      expect(after!.content['membership'], 'leave');
+      expect(identical(after, before), isFalse, reason: 'Vorbedingung: der Eintrag ist ein neues Objekt');
+      port.createSession(_gr, <String>{_me, _fremd});
+      await nudge(g);
+      expect(port.wipes, 1, reason: 'derselbe Weggang, nur neu geladen');
+      // Wie nach einem Abruf mit `cache`: das SDK speichert den Eintrag ohne Zeitstempel und lädt ihn so wieder.
+      room.setState(User(_anna, membership: 'leave', room: room));
+      await nudge(g);
+      expect(port.wipes, 1, reason: 'derselbe Weggang ohne Zeitstempel und Ereignis-ID');
+      expect(port.recipients(_gr), <String>{_me, _fremd});
+      expect(g.debugQuiet, isTrue);
+    });
+
+    test('#643: Rückkehr, die nur im Raumzustand ankommt (Abruf, kein Sync-Ereignis), hebt den Vermerk beim nächsten Abgleich auf', () async {
+      final (_, g, port) = await ready(update: _groupJoined(_gr, invited: null, memberEvents: 1), open: true, session: true);
+      await _sync(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+      await _settled();
+      expect(port.wipes, 1);
+      final room = g.sdkClient!.getRoomById(_gr)!;
+      room.setState(User(_anna, membership: 'join', room: room));
+      await nudge(g);
+      expect(g.debugGoneHandled, isEmpty, reason: 'lokal nicht mehr gegangen');
+      port.createSession(_gr, <String>{_me, _fremd, _anna});
+      room.setState(User(_anna, membership: 'leave', room: room));
+      await nudge(g);
+      expect(port.wipes, 2, reason: 'der neue Weggang zählt');
+      expect(port.recipients(_gr), isNull);
+      expect(g.debugQuiet, isTrue);
+    });
+
+    test('#643: der Vermerk endet mit der Basis: Datensatz der Gruppe entfällt (forget) bzw. Bereich aus (clearRooms)', () async {
+      for (final off in <ContactPolicy>[_nobody, const ContactPolicy(enabled: false)]) {
+        final (_, g, port) = await ready(update: _groupJoined(_gr, invited: null, memberEvents: 1), open: true, session: true);
+        await _sync(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+        await _settled();
+        expect(port.wipes, 1);
+        expect(g.debugGoneHandled, <String, Set<String>>{_gr: <String>{_anna}});
+        g.setContactPolicy(off);
+        await _settled();
+        expect(g.debugGroups.keys, isNot(contains(_gr)));
+        expect(g.debugGoneHandled, isEmpty, reason: 'ohne Basis kein Vermerk');
+        await g.close();
+      }
+    });
+
+    test('#643: legt ein laufendes Senden seine Sitzung mit der Gegangenen erst nach dem Abgleich ab, wischt der nächste Abgleich sie trotz Vermerk', () async {
+      final (_, g, port) = await ready(update: _groupJoined(_gr, invited: null, memberEvents: 1), open: true);
+      await _sync(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+      await _settled();
+      expect(port.wipes, 0, reason: 'noch keine Sitzung: nichts zu wischen');
+      expect(g.debugGoneHandled, <String, Set<String>>{_gr: <String>{_anna}}, reason: 'der Weggang ist abgeglichen');
+      port.createSession(_gr, <String>{_me, _fremd, _anna}); // die Empfänger standen vor dem Weggang fest
+      await nudge(g);
+      expect(port.wipes, 1, reason: 'die Gegangene steht unter den Empfängern');
+      expect(port.recipients(_gr), isNull, reason: 'niemand behält die Sitzung, der gegangen ist');
+      port.createSession(_gr, <String>{_me, _fremd});
+      await nudge(g);
+      expect(port.wipes, 1, reason: 'eine Sitzung ohne die Gegangene bleibt');
+      expect(port.recipients(_gr), <String>{_me, _fremd});
+      expect(g.debugQuiet, isTrue);
+    });
+
+    test('#643: ein anderer Gegangener, den Liste und Basis nie geführt haben, steht unter den Empfängern: der Abgleich wischt', () async {
+      const bob = '@bob:hs.example';
+      final (hs, g, port) = await ready(update: _groupJoined(_gr, invited: null, memberEvents: 1), open: true, session: true);
+      await _sync(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+      await _settled();
+      expect(port.wipes, 1);
+      final before = membersCalls(hs);
+      await nudge(g, _memberChange(bob, 'join', joined: 3, invited: null));
+      expect(membersCalls(hs), before, reason: 'Abruf gedrosselt: die Liste führt Bob nicht');
+      expect(g.debugGroupMembers[_gr]!.keys, isNot(contains(bob)));
+      port.createSession(_gr, <String>{_me, _fremd, bob}); // das SDK verschlüsselt an die lokal bekannten Mitglieder
+      await nudge(g, _memberChange(bob, 'leave', joined: 2, invited: null));
+      expect(port.wipes, 2, reason: 'Bob ist gegangen und steht unter den Empfängern');
+      expect(port.recipients(_gr), isNull, reason: 'niemand behält die Sitzung, der gegangen ist');
+      expect(g.debugQuiet, isTrue);
+    });
+
+    test('#643: auch ohne Basis (erster Abgleich, keine Liste) wischt der Abgleich eine Sitzung im Speicher, deren Empfänger lokal gegangen ist', () async {
+      final (_, g, port) = await ready(update: _groupJoined(_gr, joined: 60), open: true);
+      expect(g.debugGroupMembers[_gr], isNull, reason: 'G > 50: keine Liste, also keine Basis');
+      await nudge(g, _memberChange(_anna, 'join', joined: 60)); // Anna ist lokal bekannt
+      port.createSession(_gr, <String>{_me, _fremd, _anna});
+      await nudge(g, _memberChange(_anna, 'leave', joined: 59));
+      expect(port.wipes, 1);
+      expect(port.recipients(_gr), isNull, reason: 'niemand behält die Sitzung, der gegangen ist');
+      expect(g.debugQuiet, isTrue);
+    });
+
+    test('#643: Rückkehr und erneuter Weggang während eines laufenden Wischs, danach eine Sitzung mit der Gegangenen: der nächste Abgleich wischt sie', () async {
+      final (_, g, port) = await ready(update: _groupJoined(_gr, invited: null, memberEvents: 1), open: true, session: true);
+      port.holdWipe = Completer<void>();
+      await _sync(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+      await _settled(until: () => g.debugGroupOps.contains(_gr) && port.wipes == 1);
+      expect(port.wipes, 1);
+      await raw(g, _memberChange(_anna, 'join', joined: 3, invited: null));
+      await raw(g, _memberChange(_anna, 'leave', joined: 2, invited: null));
+      final hold = port.holdWipe!;
+      port.holdWipe = null;
+      hold.complete();
+      await _settled();
+      expect(port.recipients(_gr), isNull);
+      port.createSession(_gr, <String>{_me, _fremd, _anna}); // während der Rückkehr vorbereitet, jetzt abgelegt
+      await nudge(g);
+      expect(port.wipes, 2);
+      expect(port.recipients(_gr), isNull, reason: 'niemand behält die Sitzung, der gegangen ist');
+      expect(g.debugQuiet, isTrue);
     });
   });
 
