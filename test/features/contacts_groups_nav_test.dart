@@ -52,7 +52,7 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('aus der Kontaktliste (Shell): Anfrage gesetzt, ContactsScreen zu, Gruppengespräch im Chat-Tab sichtbar', (tester) async {
+  testWidgetsApp('aus der Kontaktliste (Shell): Anfrage gesetzt, ContactsScreen zu, Gruppengespräch im Chat-Tab sichtbar', (tester) async {
     final (app, id) = await setup(tester);
     await pushContacts(tester, app);
     expect(find.byType(ContactsScreen), findsOneWidget);
@@ -66,7 +66,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('aus der Kontaktliste unter weiteren Routen: alle Routen über der ersten sind zu (nicht nur die oberste)', (tester) async {
+  testWidgetsApp('aus der Kontaktliste unter weiteren Routen: alle Routen über der ersten sind zu (nicht nur die oberste)', (tester) async {
     final (app, id) = await setup(tester);
     final nav = Navigator.of(tester.element(find.byType(Scaffold).first));
     nav.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('Zwischenseite'))));
@@ -82,7 +82,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('aus der Gruppeninfo: „Gespräch öffnen“ schließt Info und Kontaktliste', (tester) async {
+  testWidgetsApp('aus der Gruppeninfo: „Gespräch öffnen“ schließt Info und Kontaktliste', (tester) async {
     final (app, id) = await setup(tester);
     await pushContacts(tester, app);
     await tester.tap(find.text('Gruppeninfo'));
@@ -97,7 +97,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Verlassen schließt genau die Info-Route: die Kontaktliste darunter bleibt, die Gruppe ist weg', (tester) async {
+  testWidgetsApp('Verlassen schließt genau die Info-Route: die Kontaktliste darunter bleibt, die Gruppe ist weg', (tester) async {
     final (app, id) = await setup(tester);
     await pushContacts(tester, app);
     await tester.tap(find.text('Gruppeninfo'));
@@ -114,7 +114,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('eingebettet in ContactsHome (nur Kontakte): das Gruppengespräch öffnet im eingebetteten Chat', (tester) async {
+  testWidgetsApp('eingebettet in ContactsHome (nur Kontakte): das Gruppengespräch öffnet im eingebetteten Chat', (tester) async {
     final (app, id) = await setup(tester, noFamily: true);
     expect(find.byType(ContactsHome), findsOneWidget);
     await tester.tap(find.byTooltip('Kontakte verwalten'));

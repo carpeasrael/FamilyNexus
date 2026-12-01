@@ -68,7 +68,7 @@ void main() {
 
   Finder inTile(Finder f) => find.descendant(of: find.byKey(ValueKey<String>('thread-$id')), matching: f);
 
-  testWidgets('Chatliste: Gruppen-Symbol, Beschriftung, Zahl; keine Sperrangabe; der Familienbereich zeigt keine Gruppe', (tester) async {
+  testWidgetsApp('Chatliste: Gruppen-Symbol, Beschriftung, Zahl; keine Sperrangabe; der Familienbereich zeigt keine Gruppe', (tester) async {
     await setup(tester);
     final handle = tester.ensureSemantics();
     app.gateway.groupThreadTweak = (t) => ChatThread(id: t.id, kind: t.kind, title: t.title, memberCount: 2, sendLock: GroupSendLock.zuGross);
@@ -85,7 +85,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Chatliste: unbekannte Zahl (0) zeigt keinen Zähler', (tester) async {
+  testWidgetsApp('Chatliste: unbekannte Zahl (0) zeigt keinen Zähler', (tester) async {
     await setup(tester);
     app.gateway.groupThreadTweak = (t) => ChatThread(id: t.id, kind: t.kind, title: t.title, memberCount: 0);
     app.server.notifyAll();
@@ -96,7 +96,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Banner: Gruppe außerhalb der Familie, kein Blockieren der Gruppe, kein „Person prüfen“, keine leere Kennung; Gruppeninfo öffnet', (tester) async {
+  testWidgetsApp('Banner: Gruppe außerhalb der Familie, kein Blockieren der Gruppe, kein „Person prüfen“, keine leere Kennung; Gruppeninfo öffnet', (tester) async {
     await setup(tester, members: <String>[carla]);
     await openGroup(tester);
     expect(find.textContaining('Gruppe außerhalb der Familie: ${isolateText('Skat')}'), findsOneWidget);
@@ -115,7 +115,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Banner: Ausgelassene und Schlüsselwechsel mit Symbol und Text (Plural); unbekannte Zahl ⇒ Sperrzeile statt Zähler', (tester) async {
+  testWidgetsApp('Banner: Ausgelassene und Schlüsselwechsel mit Symbol und Text (Plural); unbekannte Zahl ⇒ Sperrzeile statt Zähler', (tester) async {
     await setup(tester);
     app.gateway.groupThreadTweak = (t) => ChatThread(
           id: t.id,
@@ -137,7 +137,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Composer bei Sperre: Sperrtext statt Eingabe; kein Textfeld, kein Anhängen, kein Senden', (tester) async {
+  testWidgetsApp('Composer bei Sperre: Sperrtext statt Eingabe; kein Textfeld, kein Anhängen, kein Senden', (tester) async {
     await setup(tester, members: <String>[for (var i = 0; i < 50; i++) '@u$i:fake.test']);
     await openGroup(tester);
     expect(find.text('Senden gesperrt: Die Gruppe hat mehr als 50 Mitglieder.'), findsOneWidget);
@@ -147,7 +147,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Charakterisierung: ohne Sperre gehen Text und Antwort über den vorhandenen Composer', (tester) async {
+  testWidgetsApp('Charakterisierung: ohne Sperre gehen Text und Antwort über den vorhandenen Composer', (tester) async {
     await setup(tester, members: <String>[carla]);
     app.server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Hallo Gruppe'});
     app.server.notifyAll();
@@ -172,7 +172,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Melden und Blockieren je Nachricht bleiben in Gruppen verfügbar; der Dialog sagt, dass man in der Gruppe bleibt', (tester) async {
+  testWidgetsApp('Melden und Blockieren je Nachricht bleiben in Gruppen verfügbar; der Dialog sagt, dass man in der Gruppe bleibt', (tester) async {
     await setup(tester, members: <String>[carla]);
     app.server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Hallo Gruppe'});
     app.server.notifyAll();
@@ -191,7 +191,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Offene Gruppe wird verlassen: Rückfall auf die Kontaktliste, Entwurf verworfen', (tester) async {
+  testWidgetsApp('Offene Gruppe wird verlassen: Rückfall auf die Kontaktliste, Entwurf verworfen', (tester) async {
     await setup(tester, members: <String>[carla]);
     await openGroup(tester);
     await tester.enterText(find.byType(TextField), 'Entwurf');
@@ -204,7 +204,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Blockieren eines Familienmitglieds in der Gruppe: der Dialog nennt die app-weite Wirkung; nur die lokale Liste, kein Datensatz', (tester) async {
+  testWidgetsApp('Blockieren eines Familienmitglieds in der Gruppe: der Dialog nennt die app-weite Wirkung; nur die lokale Liste, kein Datensatz', (tester) async {
     await setup(tester, members: <String>[carla]);
     const emil = '@emil:fake.test';
     app.server.addAccount('emil', 'pw-emil', displayName: 'Emil');
@@ -241,7 +241,7 @@ void main() {
       expect(File('test/features/chat_send_race_test.dart').existsSync(), isTrue);
     });
 
-    testWidgets('Entwürfe je Gespräch (Verhalten): Kontakt und Gruppe tauschen nie Entwürfe, Rückwechsel bringt jeweils den eigenen', (tester) async {
+    testWidgetsApp('Entwürfe je Gespräch (Verhalten): Kontakt und Gruppe tauschen nie Entwürfe, Rückwechsel bringt jeweils den eigenen', (tester) async {
       tester.view.physicalSize = const Size(900, 3000);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -299,7 +299,7 @@ void main() {
 
     for (final lang in <String>['de', 'en']) {
       final de = lang == 'de';
-      testWidgets('$lang: Personen- und Gruppeneintrag und beide Banner tragen die Kennzeichnung als Text, Symbol und Semantik', (tester) async {
+      testWidgetsApp('$lang: Personen- und Gruppeneintrag und beide Banner tragen die Kennzeichnung als Text, Symbol und Semantik', (tester) async {
         tester.view.physicalSize = const Size(900, 3000);
         tester.view.devicePixelRatio = 1;
         addTearDown(tester.view.reset);

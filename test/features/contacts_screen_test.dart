@@ -582,7 +582,7 @@ void main() {
   });
 
   group('Einstieg', () {
-    testWidgets('Standard-App: kein Controller, keine Kachel in den Einstellungen', (tester) async {
+    testWidgetsApp('Standard-App: kein Controller, keine Kachel in den Einstellungen', (tester) async {
       tester.view.physicalSize = const Size(900, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -599,7 +599,7 @@ void main() {
       expect(app.contactStore, isNull);
     });
 
-    testWidgets('mit Freigabe: Kachel in den Einstellungen führt zur Erklärseite; ohne Einschalten keine Abfrage', (tester) async {
+    testWidgetsApp('mit Freigabe: Kachel in den Einstellungen führt zur Erklärseite; ohne Einschalten keine Abfrage', (tester) async {
       tester.view.physicalSize = const Size(900, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -728,7 +728,7 @@ void main() {
       expect(find.text('Kontakt hinzufügen'), findsWidgets);
     });
 
-    testWidgets('ContactsHome (ohne Familie, Kaltstart, Datensatz gespeichert): zeigt die Sperransicht statt der Einführung', (tester) async {
+    testWidgetsApp('ContactsHome (ohne Familie, Kaltstart, Datensatz gespeichert): zeigt die Sperransicht statt der Einführung', (tester) async {
       tester.view.physicalSize = const Size(900, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);

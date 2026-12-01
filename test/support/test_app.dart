@@ -21,8 +21,8 @@ import 'package:family_nexus/features/lock/app_lock_controller.dart';
 import 'package:family_nexus/features/settings/settings_controller.dart';
 import 'package:family_nexus/features/shopping/shopping_controller.dart';
 import 'package:family_nexus/features/tasks/tasks_controller.dart';
-import 'package:flutter/widgets.dart' show GlobalKey, NavigatorState;
-import 'package:flutter_test/flutter_test.dart' show addTearDown;
+import 'package:flutter/widgets.dart' show GlobalKey, NavigatorState, SizedBox;
+import 'package:flutter_test/flutter_test.dart' show WidgetTester, addTearDown, testWidgets;
 
 import 'contact_peer.dart' show MemoryBlockedList;
 import 'fake_browser.dart';
@@ -300,8 +300,9 @@ Future<TestApp> buildTestApp({
     },
   );
   // K3c-2: Kontakt-Dienste gehören zum Konto und enden nicht mit der Hauptansicht; der Test räumt sie selbst ab.
+  // Für Widget-Tests kommt das auf Flutter vor 3.50 zu spät (Timer-Prüfung vor dem Abbau): siehe [testWidgetsApp].
   if (contactsEnabled) addTearDown(services.closeContacts);
-  return TestApp(
+  final app = TestApp(
     services: services,
     protection: protection,
     server: fake,
@@ -332,6 +333,46 @@ Future<TestApp> buildTestApp({
     builtShopping: builtShopping,
     builtTasks: builtTasks,
   );
+  _openTestApps?.add(app);
+  return app;
+}
+
+/// Test-Apps, die der laufende [testWidgetsApp]-Test gebaut hat; außerhalb der Hülle `null` (es wird nichts gesammelt).
+List<TestApp>? _openTestApps;
+
+/// Wie `testWidgets`, schließt aber Kalender- und Kontakt-Dienste jeder mit [buildTestApp] gebauten App **im** Test.
+///
+/// Die Kontakt-Synchronisation hält Timer (Wiederholung, erneutes Senden, Entprellung). Flutter vor 3.50 prüft offene
+/// Timer am Ende des Testkörpers, also vor den `addTearDown`-Rückrufen (wie die CI, #622); ein Schließen dort kommt zu
+/// spät. Ein Fehler beim Abbau überdeckt nie den Fehler des Testkörpers.
+void testWidgetsApp(String description, Future<void> Function(WidgetTester tester) body) {
+  testWidgets(description, (tester) async {
+    final apps = _openTestApps = <TestApp>[];
+    void close() {
+      for (final a in apps) {
+        a.services.closeCalendar();
+        a.services.closeContacts();
+      }
+    }
+
+    var bodyFailed = false;
+    try {
+      await body(tester);
+    } catch (_) {
+      bodyFailed = true;
+      rethrow;
+    } finally {
+      _openTestApps = null;
+      try {
+        await tester.pumpWidget(const SizedBox());
+        close();
+        await tester.pump(const Duration(seconds: 1));
+        close(); // ein Öffnen, das erst in dieser Sekunde fertig wurde
+      } catch (_) {
+        if (!bodyFailed) rethrow;
+      }
+    }
+  });
 }
 
 /// Fake für die Dateiauswahl.

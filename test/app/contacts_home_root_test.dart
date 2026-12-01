@@ -41,7 +41,7 @@ void main() {
   }
 
   group('Hülle ohne Familie', () {
-    testWidgets('Flag aus: nie ContactsHome, auch nicht mit gemerktem contactsOnly; kein Knopf', (tester) async {
+    testWidgetsApp('Flag aus: nie ContactsHome, auch nicht mit gemerktem contactsOnly; kein Knopf', (tester) async {
       final app = await noFamily(contactsEnabled: false, contactsOnly: true);
       await start(tester, app);
       expect(app.services.contacts, isNull);
@@ -50,7 +50,7 @@ void main() {
       expect(find.text(button), findsNothing);
     });
 
-    testWidgets('ohne Familie und ohne contactsOnly: Einrichtung mit dem Knopf; kein automatischer Einstieg', (tester) async {
+    testWidgetsApp('ohne Familie und ohne contactsOnly: Einrichtung mit dem Knopf; kein automatischer Einstieg', (tester) async {
       final app = await noFamily();
       await start(tester, app);
       expect(app.services.contacts, isNotNull, reason: 'die Kontakt-Dienste sind offen, damit der Knopf erscheint');
@@ -61,7 +61,7 @@ void main() {
       expect(app.services.settings.settings.contactsOnly, isFalse);
     });
 
-    testWidgets('entsteht in der Einrichtung eine Familie, verschwindet der Knopf sofort (die Familie gewinnt)', (tester) async {
+    testWidgetsApp('entsteht in der Einrichtung eine Familie, verschwindet der Knopf sofort (die Familie gewinnt)', (tester) async {
       final app = await noFamily();
       await app.services.settings.update((c) => c.copyWith(onboardingDone: false));
       await start(tester, app);
@@ -75,7 +75,7 @@ void main() {
       expect(app.services.settings.settings.contactsOnly, isFalse);
     });
 
-    testWidgets('der Knopf merkt die Wahl lokal und zeigt die ContactsHome; kein Kalender, keine Tabs', (tester) async {
+    testWidgetsApp('der Knopf merkt die Wahl lokal und zeigt die ContactsHome; kein Kalender, keine Tabs', (tester) async {
       final app = await noFamily();
       await start(tester, app);
       await tester.tap(find.text(button));
@@ -88,7 +88,7 @@ void main() {
       expect(app.store.data[AppSettings.contactsOnlyKey], 'true');
     });
 
-    testWidgets('Neustart mit gemerkter Wahl: ContactsHome ohne Umweg über die Einrichtung', (tester) async {
+    testWidgetsApp('Neustart mit gemerkter Wahl: ContactsHome ohne Umweg über die Einrichtung', (tester) async {
       final app = await noFamily(contactsOnly: true);
       await start(tester, app);
       expect(find.byType(ContactsHome), findsOneWidget);
@@ -96,7 +96,7 @@ void main() {
       expect(app.services.contacts, isNotNull);
     });
 
-    testWidgets('Familie gewinnt immer: mit Familie und gemerktem contactsOnly erscheint HomeShell, die Wahl wird aufgehoben', (tester) async {
+    testWidgetsApp('Familie gewinnt immer: mit Familie und gemerktem contactsOnly erscheint HomeShell, die Wahl wird aufgehoben', (tester) async {
       final app = await buildTestApp(contactsEnabled: true);
       await app.services.settings.update((c) => c.copyWith(contactsOnly: true));
       await start(tester, app);
@@ -108,7 +108,7 @@ void main() {
       app.services.closeContacts();
     });
 
-    testWidgets('eine Familie, die in der ContactsHome entsteht, gewinnt: HomeShell statt ContactsHome', (tester) async {
+    testWidgetsApp('eine Familie, die in der ContactsHome entsteht, gewinnt: HomeShell statt ContactsHome', (tester) async {
       final app = await noFamily(contactsOnly: true);
       await start(tester, app);
       expect(find.byType(ContactsHome), findsOneWidget);
@@ -123,7 +123,7 @@ void main() {
       expect(app.services.settings.settings.contactsOnly, isFalse);
     });
 
-    testWidgets('Karte „Familie gründen oder beitreten“ nimmt die Wahl zurück: Einrichtung', (tester) async {
+    testWidgetsApp('Karte „Familie gründen oder beitreten“ nimmt die Wahl zurück: Einrichtung', (tester) async {
       final app = await noFamily(contactsOnly: true);
       await start(tester, app);
       await tester.tap(find.text('Familie gründen oder beitreten'));
@@ -146,7 +146,7 @@ void main() {
       return room;
     }
 
-    testWidgets('Familieneinladung: Karte mit Name und Einladendem, nie angenommen oder abgelehnt', (tester) async {
+    testWidgetsApp('Familieneinladung: Karte mit Name und Einladendem, nie angenommen oder abgelehnt', (tester) async {
       final app = await noFamily(contactsOnly: true);
       final room = await benInvitesAnna(app);
       await start(tester, app);
@@ -162,7 +162,7 @@ void main() {
       expect(find.byType(HomeShell), findsNothing);
     });
 
-    testWidgets('„Einrichtung öffnen“ führt in den Familienschritt; angenommen wird erst dort per Tipp', (tester) async {
+    testWidgetsApp('„Einrichtung öffnen“ führt in den Familienschritt; angenommen wird erst dort per Tipp', (tester) async {
       final app = await noFamily(contactsOnly: true);
       final room = await benInvitesAnna(app);
       await start(tester, app);
@@ -174,7 +174,7 @@ void main() {
       expect(room.membership['@anna:${app.server.host}'], isNot(MemberStatus.joined));
     });
 
-    testWidgets('Beitrittsanfrage: Karte, Stand „wartet“, keine Annahme', (tester) async {
+    testWidgetsApp('Beitrittsanfrage: Karte, Stand „wartet“, keine Annahme', (tester) async {
       final app = await noFamily(contactsOnly: true);
       final room = await benInvitesAnna(app);
       app.server.invites.clear();
@@ -195,7 +195,7 @@ void main() {
       await c.idle();
     }
 
-    testWidgets('ausgeschaltet: Erklärseite mit Einwilligung, keine Gespräche; erst die Taste schaltet ein', (tester) async {
+    testWidgetsApp('ausgeschaltet: Erklärseite mit Einwilligung, keine Gespräche; erst die Taste schaltet ein', (tester) async {
       final app = await noFamily(contactsOnly: true);
       await start(tester, app);
       expect(find.text('Kontakte einschalten?'), findsOneWidget);
@@ -208,7 +208,7 @@ void main() {
       expect(find.text('Kontakte einschalten?'), findsNothing);
     });
 
-    testWidgets('eingeschaltet: nur der Kontakte-Bereich, kein Familien-Umschalter; Gespräch mit Kontakt ist da', (tester) async {
+    testWidgetsApp('eingeschaltet: nur der Kontakte-Bereich, kein Familien-Umschalter; Gespräch mit Kontakt ist da', (tester) async {
       final app = await noFamily(contactsOnly: true);
       app.server.addAccount('carla', 'pw-carla', displayName: 'Carla');
       app.server.createContactRoom(carla, app.gateway.userId!, toJoined: true);
@@ -224,7 +224,7 @@ void main() {
       expect(app.gateway.threads.where((t) => t.isOutside), hasLength(1));
     });
 
-    testWidgets('Kontaktanfrage: Karte mit Zahl, nie automatisch angenommen; „Anfragen ansehen“ öffnet die Verwaltung', (tester) async {
+    testWidgetsApp('Kontaktanfrage: Karte mit Zahl, nie automatisch angenommen; „Anfragen ansehen“ öffnet die Verwaltung', (tester) async {
       final app = await noFamily(contactsOnly: true);
       app.server.addAccount('carla', 'pw-carla', displayName: 'Carla');
       await start(tester, app);
@@ -242,7 +242,7 @@ void main() {
       expect(room.invitedUsers, contains(app.gateway.userId));
     });
 
-    testWidgets('Abmelden in der Hülle: Wahl und Kontakt-Dienste enden, die Einrichtung (Anmeldung) erscheint', (tester) async {
+    testWidgetsApp('Abmelden in der Hülle: Wahl und Kontakt-Dienste enden, die Einrichtung (Anmeldung) erscheint', (tester) async {
       final app = await noFamily(contactsOnly: true);
       app.services.debugWipeAccountData = () async {};
       await start(tester, app);
@@ -256,7 +256,7 @@ void main() {
       expect(app.store.data.containsKey(AppSettings.contactsOnlyKey), isFalse);
     });
 
-    testWidgets('Schriftfaktor 2,0 mit Einladung und Anfrage: kein Überlauf, Knöpfe erreichbar', (tester) async {
+    testWidgetsApp('Schriftfaktor 2,0 mit Einladung und Anfrage: kein Überlauf, Knöpfe erreichbar', (tester) async {
       final app = await noFamily(contactsOnly: true);
       app.server.addAccount('carla', 'pw-carla', displayName: 'Carla');
       final ben = app.server.newDevice();
@@ -276,7 +276,7 @@ void main() {
       expect(find.byType(ContactsHome), findsOneWidget);
     });
 
-    testWidgets('Einstellungen sind erreichbar, auch ohne Familie', (tester) async {
+    testWidgetsApp('Einstellungen sind erreichbar, auch ohne Familie', (tester) async {
       final app = await noFamily(contactsOnly: true);
       await start(tester, app);
       await tester.tap(find.byTooltip('Einstellungen öffnen'));
@@ -405,7 +405,7 @@ void main() {
       expect(app.services.settings.settings.contactsOnly, isFalse);
     });
 
-    testWidgets('Kein Anspruch vor dem ersten Abgleich: ein Familienkonto verliert beim Start nie seine Daten', (tester) async {
+    testWidgetsApp('Kein Anspruch vor dem ersten Abgleich: ein Familienkonto verliert beim Start nie seine Daten', (tester) async {
       final owners = <String>[];
       final app = await buildTestApp(contactsEnabled: true, familyDataClaim: (o) async => owners.add(o));
       addTearDown(() {
