@@ -53,9 +53,10 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway {
       room = client.getRoomById(roomId);
       if (room == null || !_groups.groups.containsKey(roomId)) throw const GatewayException(GatewayError.notAllowed);
     }
-    // Das SDK hält Stufen (`m.room.power_levels`) und die meisten Mitgliedsereignisse eines nur teilweise geladenen Raums nicht im
-    // Speicher (`Room.partial`, `client.dart:3161`); ohne das Nachladen aus der Datenbank (kein Netz) fiele `ownPowerLevel` auf
-    // „Ersteller ⇒ 100, sonst 0“ zurück und das Ziel eines Entfernens hätte keinen lokalen Eintrag.
+    // Das SDK hält Stufen (`m.room.power_levels`) eines nur teilweise geladenen Raums nicht im Speicher (`Room.partial`,
+    // `client.dart:3161`); ohne das Nachladen aus der Datenbank (kein Netz) fiele `ownPowerLevel` auf „Ersteller ⇒ 100, sonst 0“
+    // zurück. Mitgliedsereignisse lädt `postLoad()` **nicht**: die Einträge der Mitglieder kommen aus dem Abruf der
+    // Mitgliederliste (`_runGroupMembersFetch`, `cache: true`, #642) oder aus dem Sync.
     try {
       await room.postLoad();
     } catch (e) {
