@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_services.dart';
 import '../../data/matrix/matrix_gateway.dart';
@@ -300,28 +300,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ]);
       case _Step.family:
-        final family = FamilyStep(
-          mode: switch (_path) {
-            OnboardingPath.create => FamilyStepMode.create,
-            OnboardingPath.invited => FamilyStepMode.join,
-            OnboardingPath.login => FamilyStepMode.choice,
-          },
-          onFamilyReady: _finish,
-        );
+        final mode = switch (_path) {
+          OnboardingPath.create => FamilyStepMode.create,
+          OnboardingPath.invited => FamilyStepMode.join,
+          OnboardingPath.login => FamilyStepMode.choice,
+        };
+        final family = FamilyStep(mode: mode, onFamilyReady: _finish);
         // „Ohne Familie fortfahren (nur Kontakte)“ (#119, K3c-3): nur bei freigeschalteten Kontakten und solange es keine
         // Familie gibt; ausdrücklich, nie automatisch (die Familie gewinnt immer).
         if (_s.contacts == null || _s.gateway.family != null) return family;
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          family,
-          const SizedBox(height: 16),
-          const Divider(),
-          Text(l.onbContactsOnlyHint, style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: OutlinedButton(onPressed: _contactsOnly, child: Text(l.onbContactsOnly)),
-          ),
-        ]);
+        // Der Abschnitt liegt als `footer` in der Spalte des Schritts, damit `ExpansionSiblings` ihn erfasst (#663). Der
+        // Schlüssel hält das bisherige Verhalten: Mit und ohne Abschnitt sind es zwei verschiedene Schritte, beim Wechsel
+        // (z. B. nach dem Gründen) entsteht der Schritt neu, wie zuvor beim Wechsel zwischen Spalte und Schritt.
+        return FamilyStep(
+          key: const ValueKey<String>('family-step-contacts-only'),
+          mode: mode,
+          onFamilyReady: _finish,
+          footer: <Widget>[
+            const SizedBox(height: 16),
+            const Divider(),
+            Text(l.onbContactsOnlyHint, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: OutlinedButton(onPressed: _contactsOnly, child: Text(l.onbContactsOnly)),
+            ),
+          ],
+        );
     }
   }
 

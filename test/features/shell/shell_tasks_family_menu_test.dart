@@ -8,9 +8,10 @@ import 'package:family_nexus/domain/time_zones.dart';
 import 'package:family_nexus/features/family/family_screen.dart';
 import 'package:family_nexus/features/tasks/tasks_screen.dart';
 import 'package:family_nexus/features/today/today_screen.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/shell_finders.dart';
 import '../../support/nav.dart';
@@ -95,7 +96,7 @@ void main() {
       app.services.tasks = null;
       await tester.pumpWidget(AppScope(services: app.services, child: const MaterialApp(
             locale: Locale('de'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: TasksTab(),
           ),));

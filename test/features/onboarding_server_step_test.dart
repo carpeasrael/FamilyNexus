@@ -4,9 +4,10 @@ import 'package:family_nexus/domain/registration.dart';
 import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/features/onboarding/provider_controller.dart';
 import 'package:family_nexus/features/onboarding/provider_section.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_matrix.dart';
 import '../support/nav.dart';
@@ -164,7 +165,7 @@ void main() {
       addTearDown(controller.dispose);
       Widget host({required bool inStep}) => MaterialApp(
             locale: const Locale('de'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             home: Scaffold(body: ProviderStatusLine(controller: controller, inStep: inStep)),
           );

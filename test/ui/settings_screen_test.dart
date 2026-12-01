@@ -9,8 +9,8 @@ import 'package:family_nexus/data/platform/reminder_scheduler.dart';
 import 'package:family_nexus/domain/app_settings.dart';
 import 'package:family_nexus/features/onboarding/onboarding_screen.dart';
 import 'package:family_nexus/ui/theme/tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/memory_stores.dart';

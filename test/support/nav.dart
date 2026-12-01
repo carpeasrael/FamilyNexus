@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Öffnet über das Burger-Menü (rechts oben) die Einstellungen.
 Future<void> openSettings(WidgetTester tester) async {

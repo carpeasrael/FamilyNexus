@@ -7,6 +7,7 @@ Alle direkten Abhängigkeiten sind in `pubspec.yaml` exakt gepinnt; transitive V
 | Paket | Art | Version | Veröffentlicht | Lizenz | Pub-Punkte | Hinweis |
 |---|---|---|---|---|---|---|
 | `crypto` | direct main | 3.0.7 | 2025-11-04 | bsd-3-clause | 160 | SHA-256 der Bon-Datei (#311, E-113, Teil 3b); vorher nur transitiv |
+| `cupertino_ui` | direct main | 1.1.7 | — | bsd-3-clause | — | Cupertino-Bibliothek als eigenes Paket (#663, E-115), Herausgeber Flutter; nicht per Skript erzeugt |
 | `file_picker` | direct main | 13.1.0 | 2026-09-15 | mit | 160 | ok |
 | `flutter` | direct main | 0.0.0 | — | — | — | SDK/lokal |
 | `flutter_local_notifications` | direct main | 22.3.2 | 2026-10-12 | bsd-3-clause | 150 | ok |
@@ -19,6 +20,7 @@ Alle direkten Abhängigkeiten sind in `pubspec.yaml` exakt gepinnt; transitive V
 | `intl` | direct main | 0.20.3 | 2026-06-25 | bsd-3-clause | 160 | ok |
 | `local_auth` | direct main | 3.0.2 | 2026-07-09 | bsd-3-clause | 160 | ok |
 | `matrix` | direct main | 14.2.0 | 2026-10-20 | agpl-3.0 | 150 | ok |
+| `material_ui` | direct main | 1.11.1 | — | bsd-3-clause | — | Material-Bibliothek als eigenes Paket (#663, E-115), Herausgeber Flutter; nicht per Skript erzeugt |
 | `path` | direct main | 1.9.1 | 2024-10-17 | bsd-3-clause | 160 | ok |
 | `qr` | direct main | 4.0.0 | 2026-05-16 | bsd-3-clause | 160 | ok |
 | `sqflite_common` | direct main | 2.5.14 | — | bsd-2-clause | — | Web-Fabrik (E-53), vorher nur transitiv |
@@ -89,6 +91,7 @@ Alle direkten Abhängigkeiten sind in `pubspec.yaml` exakt gepinnt; transitive V
 | `leak_tracker_flutter_testing` | transitive | 3.0.10 | 2025-04-21 | bsd-3-clause | 150 | ok |
 | `leak_tracker_testing` | transitive | 3.0.2 | 2025-04-21 | bsd-3-clause | 120 | ok |
 | `lints` | transitive | 6.1.0 | 2026-01-30 | bsd-3-clause | 160 | ok |
+| `listen` | transitive | 1.0.1 | — | bsd-3-clause | — | über das Flutter-SDK 3.50.1 (#663); nicht per Skript erzeugt |
 | `local_auth_android` | transitive | 2.3.0 | 2026-10-13 | bsd-3-clause | 150 | ok |
 | `local_auth_darwin` | transitive | 2.0.5 | 2026-10-17 | bsd-3-clause | 150 | ok |
 | `local_auth_platform_interface` | transitive | 1.1.0 | 2025-09-30 | bsd-3-clause | 150 | ok |
@@ -127,7 +130,7 @@ Alle direkten Abhängigkeiten sind in `pubspec.yaml` exakt gepinnt; transitive V
 | `sync_http` | transitive | 0.3.1 | 2022-06-15 | bsd-3-clause | 120 | ok |
 | `synchronized` | transitive | 3.5.0 | 2026-10-13 | mit | 160 | ok |
 | `term_glyph` | transitive | 1.2.2 | 2024-12-17 | bsd-3-clause | 140 | ok |
-| `test_api` | transitive | 0.7.12 | 2026-04-27 | bsd-3-clause | 150 | neuer: 0.7.15 |
+| `test_api` | transitive | 0.7.14 | — | bsd-3-clause | — | vom Flutter-SDK 3.50.1 vorgegeben (#663); nicht per Skript erzeugt |
 | `typed_data` | transitive | 1.4.0 | 2024-10-17 | bsd-3-clause | 150 | ok |
 | `unorm_dart` | transitive | 0.3.3 | 2026-10-04 | mit | 150 | ok |
 | `url_launcher_android` | transitive | 6.3.33 | 2026-08-28 | bsd-3-clause | 160 | ok |
@@ -137,7 +140,7 @@ Alle direkten Abhängigkeiten sind in `pubspec.yaml` exakt gepinnt; transitive V
 | `url_launcher_platform_interface` | transitive | 2.3.2 | 2024-02-15 | bsd-3-clause | 150 | ok |
 | `url_launcher_web` | transitive | 2.4.3 | 2026-05-05 | bsd-3-clause | 150 | ok |
 | `url_launcher_windows` | transitive | 3.1.6 | 2026-08-28 | bsd-3-clause | 160 | ok |
-| `vector_math` | transitive | 2.4.0 | 2026-06-03 | bsd-3-clause | 150 | neuer: 2.4.3 |
+| `vector_math` | transitive | 2.4.4 | — | bsd-3-clause | — | vom Flutter-SDK 3.50.1 vorgegeben (#663); nicht per Skript erzeugt |
 | `vm_service` | transitive | 15.4.0 | 2026-10-15 | bsd-3-clause | 150 | ok |
 | `web` | transitive | 1.1.1 | 2025-02-26 | bsd-3-clause | 150 | ok |
 | `webdriver` | transitive | 3.2.0 | 2026-09-09 | apache-2.0 | 130 | ok |

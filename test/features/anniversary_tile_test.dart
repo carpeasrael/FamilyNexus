@@ -1,10 +1,11 @@
 import 'package:family_nexus/domain/anniversaries.dart';
 import 'package:family_nexus/domain/anniversary_calc.dart';
 import 'package:family_nexus/features/calendar/widgets/anniversary_tile.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 AnniversaryDate date(int m, int day, [int? y]) => AnniversaryDate(month: m, day: day, year: y);
 
@@ -24,7 +25,7 @@ void main() {
   Future<void> pump(WidgetTester tester, AnniversaryHit h, {String lang = 'de', bool showWhen = false, bool showDate = false}) => tester.pumpWidget(MaterialApp(
         locale: Locale(lang),
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         theme: buildTheme(Brightness.light),
         home: Scaffold(body: AnniversaryTile(hit: h, showWhen: showWhen, showDate: showDate)),
       ));

@@ -25,10 +25,11 @@ import 'package:family_nexus/features/cashbook/cash_receipt_picture.dart';
 import 'package:family_nexus/features/common/error_text.dart';
 import 'package:family_nexus/features/settings/settings_screen.dart';
 import 'package:family_nexus/features/today/today_screen.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/cash_books.dart';
 import '../support/fake_matrix.dart';
@@ -111,7 +112,7 @@ void main() {
   Widget host(Widget child, {String lang = 'de', double textScale = 1}) => MaterialApp(
         locale: Locale(lang),
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         theme: buildTheme(Brightness.light),
         builder: (context, app) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)), child: app!),
         home: child,

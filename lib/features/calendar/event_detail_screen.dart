@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_services.dart';
 import '../../domain/calendar_event.dart';
@@ -10,6 +10,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../ui/layout/adaptive.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/theme/tokens.dart';
+import '../../ui/widgets/expansion_siblings.dart';
 import '../../ui/widgets/glass.dart';
 import '../chat/sender_name.dart';
 import '../common/error_text.dart';

@@ -9,10 +9,11 @@ import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/features/family/avatar_presets_ui.dart';
 import 'package:family_nexus/features/family/avatar_screen.dart';
 import 'package:family_nexus/features/family/member_avatar_view.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/fake_matrix.dart';
@@ -39,7 +40,7 @@ Widget _screen(TestApp app, {String lang = 'de', Duration? pendingLimit}) => App
       child: MaterialApp(
         locale: Locale(lang),
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         theme: buildTheme(Brightness.light),
         home: pendingLimit == null ? AvatarScreen(services: app.services) : AvatarScreen(services: app.services, pendingLimit: pendingLimit),
       ),
@@ -50,7 +51,7 @@ Widget _screenOverBase(TestApp app) => AppScope(
       child: MaterialApp(
         locale: const Locale('de'),
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         theme: buildTheme(Brightness.light),
         home: Builder(
           builder: (context) => Scaffold(

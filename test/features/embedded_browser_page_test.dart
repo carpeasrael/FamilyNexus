@@ -4,11 +4,12 @@ import 'dart:io';
 import 'package:family_nexus/app/app_scope.dart';
 import 'package:family_nexus/app/embedded_opener.dart';
 import 'package:family_nexus/data/platform/embedded_auth.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import '../support/fake_webview_platform.dart';
@@ -38,7 +39,7 @@ void main() {
         services: app.services,
         child: MaterialApp(
           navigatorKey: key,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           home: home,
         ),

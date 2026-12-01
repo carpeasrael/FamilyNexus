@@ -1,7 +1,7 @@
 import 'package:family_nexus/features/settings/settings_screen.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// #144: Der Hinweis zum Bildschirmschutz verspricht je Plattform nur, was sie kann. iOS kann Screenshots nicht
 /// verhindern (SA-5, E-43); für Windows ist nur der Ausschluss von Aufnahmen belegt (`SetWindowDisplayAffinity`).

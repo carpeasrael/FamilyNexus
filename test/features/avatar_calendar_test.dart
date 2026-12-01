@@ -11,11 +11,12 @@ import 'package:family_nexus/features/calendar/event_detail_screen.dart';
 import 'package:family_nexus/features/calendar/event_tile.dart';
 import 'package:family_nexus/features/family/avatar_presets_ui.dart';
 import 'package:family_nexus/features/family/member_avatar_view.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
 import 'package:family_nexus/ui/theme/tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/test_app.dart';
@@ -75,7 +76,7 @@ Widget _host(TestApp app, Widget child) => AppScope(
       child: MaterialApp(
         locale: const Locale('de'),
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         theme: buildTheme(Brightness.light),
         home: Scaffold(body: SingleChildScrollView(child: child)),
       ),

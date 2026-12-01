@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:family_nexus/app/app.dart';
 import 'package:family_nexus/domain/registration.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/nav.dart';
 import '../support/registration_form.dart';

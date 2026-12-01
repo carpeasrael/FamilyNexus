@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../domain/app_settings.dart';
 import '../features/lock/lock_gate.dart';
 import '../features/shell/app_root.dart';
+import '../l10n/app_delegates.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../ui/theme/app_theme.dart';
 import '../ui/widgets/dismiss_keyboard.dart';
@@ -73,12 +73,7 @@ class _FamilyNexusAppState extends State<FamilyNexusApp> {
             debugShowCheckedModeBanner: false,
             locale: s.languageCode == null ? null : Locale(s.languageCode!),
             supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
+            localizationsDelegates: appLocalizationsDelegates,
             theme: buildTheme(Brightness.light, reduceEffects: s.reduceEffects, accent: s.accent),
             darkTheme: buildTheme(Brightness.dark, reduceEffects: s.reduceEffects, accent: s.accent),
             themeMode: switch (s.themeMode) {

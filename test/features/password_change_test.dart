@@ -5,9 +5,9 @@ import 'package:family_nexus/data/matrix/matrix_gateway.dart';
 import 'package:family_nexus/domain/password_change.dart';
 import 'package:family_nexus/domain/registration.dart';
 import 'package:family_nexus/domain/server.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_browser.dart';
 import '../support/fake_matrix.dart';

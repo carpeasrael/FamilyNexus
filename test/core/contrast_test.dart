@@ -2,8 +2,8 @@ import 'package:family_nexus/core/contrast.dart';
 import 'package:family_nexus/domain/app_settings.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
 import 'package:family_nexus/ui/theme/tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   test('Kontrastberechnung: Schwarz/Weiß = 21', () {

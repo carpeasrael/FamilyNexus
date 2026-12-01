@@ -1,10 +1,11 @@
 import 'package:family_nexus/app/app_services.dart';
 import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/features/onboarding/family_step.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/fake_matrix.dart';
 import '../support/semantics_snapshot.dart';
@@ -26,7 +27,7 @@ Future<void> _pump(WidgetTester tester, TestApp app, {FamilyStepMode mode = Fami
   await tester.pumpWidget(MaterialApp(
     locale: const Locale('de'),
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     theme: buildTheme(Brightness.light),
     home: AppScope(
       services: app.services,

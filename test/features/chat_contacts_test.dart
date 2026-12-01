@@ -8,8 +8,8 @@ import 'package:family_nexus/features/chat/chat_view_model.dart';
 import 'package:family_nexus/features/contacts/contact_controller.dart';
 import 'package:family_nexus/features/contacts/not_your_family_warning.dart';
 import 'package:family_nexus/features/family/member_avatar_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/fake_matrix.dart';

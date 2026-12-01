@@ -3,10 +3,11 @@ import 'package:family_nexus/data/platform/oauth_redirect.dart';
 import 'package:family_nexus/domain/registration.dart';
 import 'package:family_nexus/features/onboarding/registration_stage_view.dart';
 import 'package:family_nexus/features/onboarding/widgets/sign_in_icons.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/nav.dart';
 import '../support/test_app.dart';
@@ -35,7 +36,7 @@ void main() {
       addTearDown(tester.view.reset);
       await tester.pumpWidget(MaterialApp(
         theme: ThemeData(platform: platform),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         locale: const Locale('de'),
         home: Scaffold(body: RegistrationStageView(stage: stage, busy: false, onInput: (_) {}, onCancel: () {})),

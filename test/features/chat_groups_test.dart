@@ -8,8 +8,8 @@ import 'package:family_nexus/features/contacts/contact_text.dart' show isolateTe
 import 'package:family_nexus/features/contacts/group_info_screen.dart';
 import 'package:family_nexus/l10n/gen/app_localizations_de.dart';
 import 'package:family_nexus/l10n/gen/app_localizations_en.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/fake_matrix.dart';

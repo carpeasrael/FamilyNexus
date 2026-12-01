@@ -1,8 +1,8 @@
 import 'package:family_nexus/domain/app_settings.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
 import 'package:family_nexus/ui/theme/tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// AP-4f: `buildTheme` wird in Teil-Themes zerlegt. Der Wertvergleich stellt sicher, dass dabei jede Eigenschaft gleich
 /// bleibt: Gegen eine Kopie der Funktion im Stand vor der Zerlegung, für beide Helligkeiten, beide Einstellungen für

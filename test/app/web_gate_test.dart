@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:family_nexus/app/web_gate.dart';
 import 'package:family_nexus/data/platform/key_store.dart';
 import 'package:family_nexus/data/platform/vault_key_store.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tresor mit steuerbaren Fehlern.
 class _Vault implements VaultBackend {

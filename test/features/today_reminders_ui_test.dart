@@ -3,9 +3,9 @@ import 'package:family_nexus/domain/calendar_event.dart';
 import 'package:family_nexus/features/calendar/calendar_screen.dart';
 import 'package:family_nexus/features/calendar/event_detail_screen.dart';
 import 'package:family_nexus/features/reminders/reminders_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/test_app.dart';

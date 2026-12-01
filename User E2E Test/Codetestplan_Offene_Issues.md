@@ -53,6 +53,7 @@ Ausgangslage heute: die unten genannten vorhandenen Testdateien und -ordner lauf
 | #274 Anzeige auf Tablets | `test/ui/adaptive_test.dart`, `test/platform/tablet_config_test.dart`, `test/features/shell/adaptive_screens_test.dart`, `test/features/calendar/section_card_test.dart` | Wortumbruch bei Schrift 200 % (Befund B3) | J-04 Schrift 200 % Telefon, iPad |
 | #266 Web: Matrix-Datenbank „memory access out of bounds“ | `tool/web_selftest.sh`, `tool/web_selftest.dart`, `tool/web_smoke.py` (P-5) | – | Web: Start nach Tresor-Anlage mit Screenshot |
 | #142 Identitätsvermerke | `test/data/identity_pins_test.dart`, `local_identity_pins_test.dart`, `account_provider_test.dart` (+ P-4) | Gateway-Verdrahtung `merged(..., local:)` ist #440 | – |
+| #663 Flutter 3.50.1, `material_ui`/`cupertino_ui` | `flutter analyze` ohne Meldung (188 ohne Fix); `test/tool/material_ui_guard_test.dart` (rot ohne Fix); `test/features/expansion_tile_structure_test.dart` (81 Schnappschüsse, rot ohne `ExpansionSiblings`); `test/features/family_step_contacts_footer_test.dart` (Ablauf nach dem Gründen und Fokus bei eintreffender Einladung, mit freigeschalteten Kontakten); `flutter test` gesamt; `tool/e2e.sh` | - | Sichtprüfung je Plattform (Aussehen der Material-Widgets); Android: TalkBack an den Bildschirmen mit „Erweitert“/„Details“; VoiceOver/TalkBack an der Navigationsleiste am Rand (mittlere und breite Fenster) |
 
 ## Gruppe B: Test fehlt, zu schreiben (Rot-Gegenprobe Pflicht)
 

@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_services.dart';
 import '../../data/matrix/family_room_spec.dart';
@@ -9,6 +9,7 @@ import '../../domain/invite_link.dart';
 import '../../domain/server.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../ui/theme/app_theme.dart';
+import '../../ui/widgets/expansion_siblings.dart';
 import '../../ui/widgets/length_limit.dart';
 import '../common/syncing_view.dart';
 import '../family/invite_dialog.dart';
@@ -20,11 +21,15 @@ part 'widgets/family_step_parts.dart';
 
 /// Schritt „Familie“: gründen, per Einladungslink beitreten oder Einladungen annehmen.
 class FamilyStep extends StatefulWidget {
-  const FamilyStep({super.key, required this.onFamilyReady, this.mode = FamilyStepMode.choice});
+  const FamilyStep({super.key, required this.onFamilyReady, this.mode = FamilyStepMode.choice, this.footer = const <Widget>[]});
 
   /// Wird aufgerufen, sobald eine Familie besteht (gegründet oder beigetreten).
   final Future<void> Function() onFamilyReady;
   final FamilyStepMode mode;
+
+  /// Abschnitt unter dem Schritt („Ohne Familie fortfahren“). Er steht in derselben Spalte wie die Ansichten mit
+  /// ExpansionTile, damit [ExpansionSiblings] auch ihn erfasst (#663).
+  final List<Widget> footer;
 
   @override
   State<FamilyStep> createState() => _FamilyStepState();
@@ -72,30 +77,32 @@ class _FamilyStepState extends State<FamilyStep> {
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[g, _services.pendingInvite, _c]),
       builder: (context, _) {
-        if (!g.initialSyncDone) return SyncingView(gateway: g);
+        if (!g.initialSyncDone) return _withFooter(SyncingView(gateway: g));
         final created = _c.createdName;
-        if (created != null) return _createdView(l, created);
+        if (created != null) return _withFooter(_createdView(l, created));
         // Das Konto gehört bereits zu einer Familie (z. B. Anmeldung an einem weiteren Gerät):
         // nichts gründen oder beitreten, die Einrichtung ist damit abgeschlossen.
         final existing = g.family;
         if (existing != null && !_c.creating) {
           // Das Speichern am Ende ist gescheitert (#411): Fehler zeigen und einen neuen Versuch anbieten, statt endlos zu drehen.
           if (_c.completionFailed) {
-            return _CompletionFailed(familyName: existing.name, error: _c.errorMessage(l), busy: _c.busy, onRetry: _c.completeExisting);
+            return _withFooter(
+              _CompletionFailed(familyName: existing.name, error: _c.errorMessage(l), busy: _c.busy, onRetry: _c.completeExisting),
+            );
           }
           if (!_c.completing) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _c.completeExisting();
             });
           }
-          return Semantics(
+          return _withFooter(Semantics(
             liveRegion: true,
             child: Row(children: <Widget>[
               const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2)),
               const SizedBox(width: 12),
               Expanded(child: Text(l.onbFamilyFound(existing.name))),
             ]),
-          );
+          ));
         }
         final invitations = g.invitations;
         // Bestätigte eigene Beitrittsanfrage: der Nutzer hat den Beitritt selbst angefordert, kein weiterer Tipp nötig.
@@ -108,23 +115,26 @@ class _FamilyStepState extends State<FamilyStep> {
         }
         // Eingeladenes Konto: direkt die Einladung zeigen, ohne die Frage „Gründen oder Beitreten“ (E-49).
         if (invitations.isNotEmpty && !_c.showChoice) {
-          return _InvitedView(
+          return _withFooter(_InvitedView(
             invitations: invitations,
             busy: _c.busy,
             error: _c.errorMessage(l),
             onDecline: _c.decline,
             onAccept: _c.accept,
             onOther: _c.chooseOther,
-          );
+          ));
         }
         final pending = _services.pendingInvite.value;
         final List<Widget> body;
+        // Ansichten mit „Details“ bzw. „Ohne Link beitreten“ (ExpansionTile), siehe [ExpansionSiblings].
+        var hasTile = false;
         if (g.joinRequestRejected) {
           body = _rejectedView(l, g);
         } else if (g.joinRequestPending) {
           body = _waitingView(l, g);
         } else if (pending != null) {
           body = _joinCard(l, pending);
+          hasTile = true;
         } else if (widget.mode == FamilyStepMode.choice || _c.showChoice) {
           body = <Widget>[
             Text(l.onbCreateOrJoin),
@@ -141,7 +151,9 @@ class _FamilyStepState extends State<FamilyStep> {
             const SizedBox(height: 12),
             if (!_c.join) ..._createForm(l) else ..._joinForm(l),
           ];
+          hasTile = _c.join;
         } else {
+          hasTile = widget.mode != FamilyStepMode.create;
           body = <Widget>[
             if (widget.mode == FamilyStepMode.create) ..._createForm(l) else ..._joinForm(l),
             Align(
@@ -154,7 +166,7 @@ class _FamilyStepState extends State<FamilyStep> {
           ];
         }
         final error = _c.errorMessage(l);
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        return ExpansionSiblings(active: hasTile, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
           if (invitations.isNotEmpty) _InvitationCards(invitations: invitations, busy: _c.busy, onDecline: _c.decline, onAccept: _c.accept),
           ...body,
           if (error != null)
@@ -162,10 +174,21 @@ class _FamilyStepState extends State<FamilyStep> {
               padding: const EdgeInsets.only(top: 8),
               child: Semantics(liveRegion: true, child: Text(error, style: TextStyle(color: Theme.of(context).colorScheme.error))),
             ),
-        ]);
+          ...widget.footer,
+        ]));
       },
     );
   }
+
+  /// Ansichten ohne ExpansionTile: der Abschnitt [FamilyStep.footer] folgt in derselben Widget-Kette wie in der
+  /// Hauptansicht ([ExpansionSiblings], hier ausgeschaltet, dann Spalte). So bleibt der Abschnitt beim Wechsel zwischen
+  /// den Ansichten bestehen (Fokus, Screenreader-Position), wie zuvor in der äußeren Spalte des Einrichtungsbildschirms.
+  Widget _withFooter(Widget view) => widget.footer.isEmpty
+      ? view
+      : ExpansionSiblings(
+          active: false,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[view, ...widget.footer]),
+        );
 
   Widget _createdView(AppLocalizations l, String name) {
     final theme = Theme.of(context);

@@ -13,9 +13,9 @@ import 'package:family_nexus/features/shopping/shopping_screen.dart';
 import 'package:family_nexus/features/tasks/tasks_screen.dart';
 import 'package:family_nexus/features/today/today_screen.dart';
 import 'package:family_nexus/ui/layout/adaptive.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../helpers/shell_finders.dart';
 import '../../support/fake_matrix.dart';

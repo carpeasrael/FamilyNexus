@@ -5,8 +5,8 @@ import 'package:family_nexus/domain/time_zones.dart';
 import 'package:family_nexus/features/calendar/anniversaries_screen.dart';
 import 'package:family_nexus/features/calendar/anniversary_dialog.dart';
 import 'package:family_nexus/features/calendar/calendar_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/test_app.dart';

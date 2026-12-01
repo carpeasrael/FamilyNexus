@@ -1,6 +1,6 @@
 import 'package:family_nexus/ui/layout/adaptive.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// #274, E-92: Layoutgrenzen und Hilfen an der Klemme (unter, auf und über jeder Grenze).
 void main() {
