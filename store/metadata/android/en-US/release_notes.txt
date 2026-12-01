@@ -2,3 +2,6 @@ New in 1.3.0:
 • Optional, off by default: chats and groups outside your family (Settings → Contacts). Servers see who talks to whom.
 • Moderators can block contacts for a member.
 • Please update all devices of your family.
+New in 1.2.3:
+• Birthdays and memorial days in the calendar.
+• “Read” under messages: on by default, off under Settings → Privacy; servers see it.
