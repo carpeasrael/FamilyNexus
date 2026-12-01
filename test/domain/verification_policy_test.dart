@@ -93,13 +93,13 @@ void main() {
   });
 
   group('missingReleaseMarkers (Wächter der Freigabe)', () {
-    const all = 'Text\nMARKE: K3b-2 abgeschlossen\nMARKE: K3c Pin-Sackgasse gelöst\nMARKE: K3c abgeschlossen\nEnde\n';
+    const all = 'Text\nMARKE: K3b-2 abgeschlossen\nMARKE: K3c Pin-Sackgasse gelöst\nMARKE: K3c abgeschlossen\nMARKE: K4 abgeschlossen\nMARKE: K5 abgeschlossen\nMARKE: K6 abgeschlossen\nEnde\n';
 
-    test('alle drei Marken als eigene Zeile: nichts fehlt', () {
+    test('alle sechs Marken als eigene Zeile: nichts fehlt', () {
       expect(missingReleaseMarkers(all), isEmpty);
     });
 
-    test('ohne Marken fehlen alle drei', () {
+    test('ohne Marken fehlen alle sechs', () {
       expect(missingReleaseMarkers('nichts'), releaseMarkers);
       expect(missingReleaseMarkers(''), releaseMarkers);
     });
@@ -112,8 +112,8 @@ void main() {
     });
 
     test('die typografische Erwähnung im Fließtext zählt nicht', () {
-      const prose = 'Die Marken „K3b-2 abgeschlossen“ und „K3c abgeschlossen“ müssen stehen. MARKE: K3c abgeschlossen im Satz.\n'
-          'Auch "K3c Pin-Sackgasse gelöst" im Text.';
+      const prose = 'Die Marken „K3b-2 abgeschlossen“, „K3c abgeschlossen“, „K4 abgeschlossen“, „K5 abgeschlossen“ und „K6 abgeschlossen“ müssen stehen. MARKE: K3c abgeschlossen im Satz.\n'
+          'Auch "K3c Pin-Sackgasse gelöst", MARKE: K4 abgeschlossen, MARKE: K5 abgeschlossen und MARKE: K6 abgeschlossen im Text.';
       expect(missingReleaseMarkers(prose), releaseMarkers);
     });
 
@@ -121,7 +121,11 @@ void main() {
       expect(missingReleaseMarkers('- MARKE: K3b-2 abgeschlossen\n'), contains('K3b-2 abgeschlossen'));
       expect(missingReleaseMarkers('MARKE: K3b-2 abgeschlossen (vorläufig)\n'), contains('K3b-2 abgeschlossen'));
       expect(missingReleaseMarkers('  MARKE: K3b-2 abgeschlossen\n'), contains('K3b-2 abgeschlossen'));
-      expect(missingReleaseMarkers('MARKE: K3b-2 abgeschlossen\r\nMARKE: K3c abgeschlossen  \nMARKE: K3c Pin-Sackgasse gelöst'), isEmpty);
+      expect(missingReleaseMarkers('MARKE: K3b-2 abgeschlossen\r\nMARKE: K3c abgeschlossen  \nMARKE: K3c Pin-Sackgasse gelöst\nMARKE: K4 abgeschlossen\nMARKE: K5 abgeschlossen\nMARKE: K6 abgeschlossen\r\n'), isEmpty);
+      expect(missingReleaseMarkers('MARKE: K3b-2 abgeschlossen\r\nMARKE: K3c abgeschlossen  \nMARKE: K3c Pin-Sackgasse gelöst'), <String>['K4 abgeschlossen', 'K5 abgeschlossen', 'K6 abgeschlossen']);
+      expect(missingReleaseMarkers('MARKE: K4 abgeschlossen (vorläufig)\n'), contains('K4 abgeschlossen'));
+      expect(missingReleaseMarkers('MARKE: K5 abgeschlossen (vorläufig)\n'), contains('K5 abgeschlossen'));
+      expect(missingReleaseMarkers('MARKE: K6 abgeschlossen (vorläufig)\n'), contains('K6 abgeschlossen'));
     });
   });
 }

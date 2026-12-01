@@ -12,6 +12,12 @@ CHAT
 • Share events as cards in the chat and answer them right there
 • Online status of the family (can be switched off)
 
+CONTACTS AND GROUPS (OPTIONAL, OFF BY DEFAULT)
+• Chat with people outside your family and in groups – only after you turn it on under Settings
+• End-to-end encrypted; your server and the servers of your contacts still see who talks to whom, and group names
+• Requests from strangers appear only after you tap; block, report and remove at any time
+• Events, lists and online status are never shared with contacts
+
 SHOPPING LIST
 • Shared list for the whole family, works offline
 • Check off, edit, add quantities, remove done items

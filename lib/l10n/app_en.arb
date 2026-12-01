@@ -130,6 +130,9 @@
   "errServerUnreachable": "Server not reachable. Check your connection.",
   "errServerUnsupported": "FamilyNexus does not support this provider. Please choose another one under “Advanced”.",
   "errPeerNotReachable": "This person needs to set up the security check in their app before you can message each other.",
+  "errGroupNoOtherMembers": "Nobody else is in this group yet. Invite someone first.",
+  "errGroupBusy": "The group is being updated. Please wait a moment.",
+  "errGroupFull": "The group is full: it has at most 50 members, invited people included.",
   "contactsTitle": "Contacts",
   "contactsSettingsSubtitle": "Chats with people outside the family",
   "contactsIntroTitle": "Turn on contacts?",
@@ -222,7 +225,7 @@
   "contactsCheckFamily": "This is a member of your family. Write to them in the family chat.",
   "contactsCheckNotFound": "This account was not found. Check the spelling.",
   "contactsCheckNotReachable": "This person needs to set up the security check in their app before you can message each other.",
-  "contactsCheckIdentity": "This person’s security key has changed. Adding is only possible after verification.",
+  "contactsCheckIdentity": "This person’s security key has changed. You can still add them; you can only write after you have checked and accepted the change.",
   "contactsCheckUnknown": "The person could not be checked right now. Please check again later.",
   "contactsCheckRateLimited": "Too many checks (at most 20 per hour). Please try again later.",
   "contactsCheckNotReady": "This is not possible right now (the family is still loading or the person is blocked). Please wait a moment and try again.",
@@ -232,6 +235,44 @@
   "contactErrNotFound": "The contact was not found.",
   "contactErrLimit": "The limit for contacts has been reached.",
   "contactErrDuplicate": "This person is already in your list.",
+  "familyContactsBlock": "Block contacts outside the family",
+  "familyContactsAllow": "Allow contacts outside the family",
+  "familyContactsBlockTitle": "Block contacts for {name}?",
+  "@familyContactsBlockTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsBlockBody": "{name} will see the reason: a moderator of the family has blocked contacts outside the family. Chats, groups and requests with other people then disappear in the app of {name}. Nothing is deleted, and lifting the block restores everything.\n\nThe block applies only in this app and only while {name} is in this family. The account can still be used with another Matrix app.\n\nThe app does not check age; moderators decide for each member.",
+  "@familyContactsBlockBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsAllowTitle": "Allow contacts for {name}?",
+  "@familyContactsAllowTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsAllowBody": "{name} can then turn contacts outside the family back on and use them. Existing chats and groups reappear.",
+  "@familyContactsAllowBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "familyContactsBlockedBadge": "Contacts blocked",
+  "contactsLockedTitle": "Contacts are blocked",
+  "contactsLockedBody": "A moderator of your family has blocked contacts outside the family for you. Chats and groups with other people are hidden; nothing was deleted. Talk to a moderator.",
+  "contactErrStale": "Another moderator has changed this setting in the meantime. Please try again.",
   "contactsNotYourFamily": "Not your family: {id}",
   "@contactsNotYourFamily": {
     "placeholders": {
@@ -258,6 +299,40 @@
   "chatContactOpenFailed": "The chat could not be opened.",
   "chatContactRetry": "Try again",
   "chatContactWaiting": "Waiting for acceptance. You can write once the person has joined.",
+  "contactsAddAnyway": "Add anyway",
+  "contactsAddAnywayTitle": "Add anyway?",
+  "contactsAddAnywayBody": "The security key of {name} ({id}) has changed or was blocked by the app. This can be a new device, but also an attack.\n\nA conversation will be created. You can only write after you have checked the person (e.g. via emoji comparison) and accepted the change.",
+  "@contactsAddAnywayBody": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "id": {"type": "String"}
+    }
+  },
+  "contactsHomeNoFamily": "You are using the app without a family. Here you only have contacts, no events, shopping or family chat.",
+  "contactsHomeSetupFamily": "Create or join a family",
+  "contactsHomeInviteTitle": "Invitation to a family",
+  "contactsHomeInviteBody": "“{name}”, invited by {inviter}. It is only accepted in the setup, not here.",
+  "@contactsHomeInviteBody": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "inviter": {"type": "String"}
+    }
+  },
+  "contactsHomeInviteAction": "Open setup",
+  "contactsHomeJoinPending": "Your join request is waiting for confirmation. More in the setup.",
+  "contactsHomeJoinRejected": "Your join request was declined. More in the setup.",
+  "contactsHomeRequests": "{count, plural, =1{1 new contact request} other{{count} new contact requests}}",
+  "@contactsHomeRequests": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "contactsHomeRequestsAction": "View requests",
+  "contactsHomeAdd": "Add contact",
+  "contactsHomeSettings": "Open settings",
+  "onbContactsOnly": "Continue without a family (contacts only)",
+  "onbContactsOnlyHint": "You can create or join a family at any time later. Until then you only have contacts outside the family.",
+  "onbContactsOnlyFailed": "The choice could not be saved. Please try again.",
   "chatContactsEmpty": "No chats with contacts yet.",
   "chatContactsManage": "Manage contacts",
   "contactIdentityVerified": "Checked in person",
@@ -940,6 +1015,7 @@
   },
   "chatContactNote": "Outside the family. Calendar items, lists and online status are not shared here.",
   "roomKindContact": "Contact chat",
+  "roomKindGroup": "Group",
   "chatThreadDirect": "Direct chat with {name}",
   "@chatThreadDirect": {
     "placeholders": {
@@ -1180,6 +1256,9 @@
   "blockedUsersEmpty": "You have not blocked anyone.",
   "privacy11Title": "Reporting and blocking",
   "privacy11Body": "The app remembers blocked members only on this device (encrypted database); the list is not transmitted. If you report a message, the operator of your server receives the message ID, the chosen reason and your optional text. They cannot read the encrypted content.",
+  "privacyContactsTitle": "Contacts and groups",
+  "privacyContactsBody": "Contacts and groups are optional and off by default. If you turn them on, the app stores contact IDs, display names, nicknames, the state of each contact and your groups, encrypted, in the private room of your account and in the database on your devices. The content of messages is end-to-end encrypted. Your server and the servers of your contacts can still see who talks to whom, when and in which room; group names are visible to them in plain text. In a group, every member sees the display name and ID of all other members. Events, lists and online status are never sent to contacts. “Check” asks your server and the server of the person you look up, at most 20 times per hour. The app does not read your phone book and does not check age; moderators can block contacts outside the family for a member, and only this app enforces it.",
+  "privacy11BodyContacts": "The app remembers blocked accounts on this device (encrypted database). With contacts turned on, a record of each block is also stored, encrypted, in the private room of your account, so that it applies on all your devices. If you report a message, the operator of your server receives the message ID, the chosen reason and your optional text. They cannot read the encrypted content.",
   "familyInviteMail": "Send by email",
   "inviteMailSubject": "Invitation to FamilyNexus",
   "inviteMailBody": "Hello,\n\nI am inviting you to our family on FamilyNexus – family calendar and chat, private and encrypted.\n\nHow it works (about 2 minutes):\n1. Install the FamilyNexus app.\n2. Tap this link – or open the app, choose “I was invited” and paste the link:\n\n{link}\n\n3. Create your account.\n4. A moderator must confirm your request before you are admitted. Please let me know briefly once you have sent it, because moderators are not notified.\n\nThe link is valid for {validity}. The confirmation must also happen within this time.",
@@ -2224,6 +2303,8 @@
   "familyResetPhotoDone": "Photo reset",
   "accountDeleteRemovePhoto": "Remove photo first",
   "eventTypeAvatarPhoto": "Avatar photos",
+  "eventTypeContactRecord": "Contacts (records)",
+  "eventTypeMemberPolicy": "Contact blocks by moderators",
   "cashTitle": "Cash book",
   "cashTodayTitle": "Cash book",
   "cashOpen": "Open",
@@ -2376,5 +2457,167 @@
   "cashLeaveConfirm": "Do you want to leave this book? Entries that were not sent are lost. You can only rejoin with a new invitation.",
   "cashCreatorCannotLeave": "As the creator you cannot leave the book. You can remove members, though.",
   "cashBookGone": "The cash book is no longer available.",
-  "cashLoading": "Loading …"
+  "cashLoading": "Loading …",
+  "contactsGroupRequestTitle": "Group: {name}",
+  "@contactsGroupRequestTitle": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupRequestFrom": "Invited by {name}",
+  "@contactsGroupRequestFrom": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupInviterFamily": "Family",
+  "contactsGroupInviterFamilyHint": "A family member is inviting you to a group outside the family. The group is not part of your family.",
+  "contactsGroupInviterKnown": "Your contact",
+  "contactsGroupInviterPending": "This contact is not confirmed yet.",
+  "contactsGroupInviterUnknown": "You have no contact with this person yet.",
+  "contactsGroupAcceptTitle": "Join the group?",
+  "contactsGroupAcceptBody": "You are joining the group {name}, invited by {id}. All members (up to 50) can see your display name and your ID. Messages from now on are end-to-end encrypted; you cannot read earlier messages.",
+  "@contactsGroupAcceptBody": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "id": {"type": "String"}
+    }
+  },
+  "contactsGroupsTitle": "Groups",
+  "contactsGroupsEmpty": "You are not in any group.",
+  "contactsGroupNew": "New group",
+  "contactsGroupName": "Group name",
+  "contactsGroupNameHint": "The name is visible to the servers.",
+  "contactsGroupNameCounter": "{count} of 60 characters",
+  "@contactsGroupNameCounter": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "contactsGroupPick": "Whom do you want to invite?",
+  "contactsGroupPickNone": "There is nobody to invite yet: only confirmed contacts and family members are possible. You can still create the group.",
+  "contactsGroupPickLimit": "You cannot invite more than 49 people.",
+  "contactsGroupLimitReached": "You have reached the limit of 50 groups.",
+  "contactsGroupCreate": "Create group",
+  "contactsGroupCreated": "Group created.",
+  "contactsGroupInvitePartial": "{ok} of {total} invited",
+  "@contactsGroupInvitePartial": {
+    "placeholders": {
+      "ok": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
+  "contactsGroupInviteFailedFor": "{name}: {error}",
+  "@contactsGroupInviteFailedFor": {
+    "placeholders": {
+      "name": {"type": "String"},
+      "error": {"type": "String"}
+    }
+  },
+  "contactsGroupPrivacy": "Every member can see the display name and ID of all other members, including family members and people outside the family.",
+  "contactsGroupInviteWarnFamily": "{name} is part of your family; the other members will see their name and ID.",
+  "@contactsGroupInviteWarnFamily": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupUnread": "{count, plural, =1{1 unread} other{{count} unread}}",
+  "@contactsGroupUnread": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "contactsGroupInfoTitle": "Group info",
+  "contactsGroupMembers": "Members",
+  "contactsGroupMembersIncomplete": "List may be incomplete",
+  "contactsGroupJoined": "Joined",
+  "contactsGroupInvited": "Invited",
+  "contactsGroupAdmin": "Admin",
+  "contactsGroupMe": "Me",
+  "contactsGroupFamily": "Family",
+  "contactsGroupInvite": "Invite person",
+  "contactsGroupInviteConfirm": "Invite",
+  "contactsGroupRemove": "Remove",
+  "contactsGroupRemoveTitle": "Remove member?",
+  "contactsGroupRemoveBody": "{name} will no longer be able to read new messages of the group. Older messages stay readable for them. The person is not blocked.",
+  "@contactsGroupRemoveBody": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupRemoved": "Member removed.",
+  "contactsGroupMakeAdmin": "Make admin",
+  "contactsGroupRevokeAdmin": "Remove admin role",
+  "contactsGroupAdminTitle": "Change admin role?",
+  "contactsGroupAdminBody": "Admins can invite and remove members. Change the role of {name}?",
+  "@contactsGroupAdminBody": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupLeave": "Leave group",
+  "contactsGroupLeaveTitle": "Leave the group?",
+  "contactsGroupLeaveBody": "You will no longer read new messages of this group. You can only return with a new invitation.",
+  "contactsGroupLeaveLastAdmin": "You are the last admin. Afterwards the group has no admin, and nobody can invite or remove members.",
+  "contactsGroupMemberUnreachable": "Unreachable: cannot read new messages",
+  "contactsGroupMemberIdentityChanged": "The security key of {name} has changed.",
+  "@contactsGroupMemberIdentityChanged": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupGone": "Group no longer available",
+  "contactsGroupAcceptChangeFamilyNote": "For family members your confirmation applies on all your devices.",
+  "contactsGroupLoadFailed": "The members could not be loaded.",
+  "chatGroupInfo": "Group info",
+  "chatGroupMembers": "{count, plural, =1{1 member} other{{count} members}}",
+  "@chatGroupMembers": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "chatGroupLockTooBig": "Sending is blocked: the group has more than 50 members.",
+  "chatGroupLockSizeUnknown": "Sending is blocked: the size of the group is not known yet.",
+  "chatGroupLockUnencrypted": "Sending is blocked: the group is not encrypted.",
+  "chatGroupLockRule": "Sending is blocked: the join rule of the group was changed.",
+  "chatGroupLockHistory": "Sending is blocked: new members can see older messages of the group.",
+  "chatGroupLockNoMembers": "Sending is blocked: nobody is in the group yet. Invite someone first.",
+  "chatGroupLockBusy": "Sending is blocked: the group is being updated.",
+  "groupBlockHint": "You stay in the group. Messages from {name} are hidden for you; the person is not told.",
+  "@groupBlockHint": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "groupBlockFamilyHint": "{name} is part of your family. The block applies across the whole app, including the family chat, and is lifted under Settings → Blocked people.",
+  "@groupBlockFamilyHint": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "contactsGroupOpenChat": "Open chat",
+  "chatThreadGroup": "Group outside the family: {title}",
+  "@chatThreadGroup": {
+    "placeholders": {
+      "title": {"type": "String"}
+    }
+  },
+  "chatGroupBanner": "Group outside the family: {name}. Events, lists and online status are not shared here.",
+  "@chatGroupBanner": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "chatGroupUnreachable": "{count, plural, =1{1 member cannot read new messages} other{{count} members cannot read new messages}}",
+  "@chatGroupUnreachable": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
+  "chatGroupIdentityChanged": "{count, plural, =1{The security key of 1 member has changed} other{The security keys of {count} members have changed}}",
+  "@chatGroupIdentityChanged": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  }
 }

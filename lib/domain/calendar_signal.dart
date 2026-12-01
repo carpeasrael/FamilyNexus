@@ -78,3 +78,11 @@ class AvatarResetSignal extends CalendarSignal {
   const AvatarResetSignal(super.sender, super.timestamp, this.content);
   final Map<String, Object?> content;
 }
+
+/// Sperre der Kontakte außerhalb der Familie für ein Mitglied, gesendet von einem Moderator (#119, K5, E-114). [roomId]
+/// ist die Raum-ID der gescannten Zeitleiste; ob der Absender Moderator ist, prüft `MemberPolicyRules.decide`.
+class MemberPolicySignal extends CalendarSignal {
+  const MemberPolicySignal(super.sender, super.timestamp, this.content, {required this.roomId});
+  final Map<String, Object?> content;
+  final String roomId;
+}

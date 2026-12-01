@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:family_nexus/app/app_services.dart';
 import 'package:family_nexus/app/calendar_factory.dart';
+import 'package:family_nexus/app/contact_factory.dart';
 import 'package:family_nexus/data/platform/browser_launcher.dart';
 import 'package:family_nexus/data/platform/file_access.dart';
 import 'package:family_nexus/data/platform/oauth_redirect.dart';
@@ -20,7 +21,8 @@ import 'package:family_nexus/features/lock/app_lock_controller.dart';
 import 'package:family_nexus/features/settings/settings_controller.dart';
 import 'package:family_nexus/features/shopping/shopping_controller.dart';
 import 'package:family_nexus/features/tasks/tasks_controller.dart';
-import 'package:flutter/widgets.dart' show GlobalKey, NavigatorState;
+import 'package:flutter/widgets.dart' show GlobalKey, NavigatorState, SizedBox;
+import 'package:flutter_test/flutter_test.dart' show WidgetTester, addTearDown, testWidgets;
 
 import 'contact_peer.dart' show MemoryBlockedList;
 import 'fake_browser.dart';
@@ -36,6 +38,7 @@ import 'memory_cash_book_store.dart';
 import 'memory_contact_store.dart';
 import 'memory_event_store.dart';
 import 'memory_event_theme_store.dart';
+import 'memory_member_policy_store.dart';
 import 'memory_shopping_store.dart';
 import 'memory_stores.dart';
 import 'memory_task_store.dart';
@@ -55,6 +58,7 @@ class TestApp {
     this.avatarPhotoStore,
     this.contactStore,
     this.contactBlockedList,
+    this.memberPolicyStore,
     required this.scheduler,
     required this.links,
     required this.auth,
@@ -87,6 +91,7 @@ class TestApp {
   /// Kontakte (#119): nur mit `contactsEnabled: true` gesetzt (Ablage und lokale Blockierliste des Tests).
   final MemoryContactStore? contactStore;
   final MemoryBlockedList? contactBlockedList;
+  final MemoryMemberPolicyStore? memberPolicyStore;
   final FakeReminderScheduler scheduler;
   final FakeLinkSource links;
   final FakeDeviceAuth auth;
@@ -146,6 +151,8 @@ Future<TestApp> buildTestApp({
   bool contactsEnabled = false,
   MemoryContactStore? contactItems,
   MemoryBlockedList? contactBlocked,
+  // Test (#119, K3c-2): ersetzt die gebauten Kontakt-Dienste (z. B. mit verzögertem `idle`).
+  ContactServices Function(ContactServices built)? contactsDecorate,
   bool roleFromFamily = false,
   // Test: Meldungen zu Chat und Einkauf und Zahl am App-Symbol (#254). Ohne Angabe wie im Browser: keine.
   ActivityPlatform? activity,
@@ -167,6 +174,7 @@ Future<TestApp> buildTestApp({
   final fake = server ?? FakeMatrixServer();
   final contactStoreInUse = contactItems ?? MemoryContactStore();
   final contactBlockedInUse = contactBlocked ?? MemoryBlockedList();
+  final memberPolicyInUse = MemoryMemberPolicyStore();
   if (server == null) {
     fake.addAccount('anna', 'geheim123', displayName: 'Anna');
     fake.addAccount('ben', 'geheim456', displayName: 'Ben');
@@ -253,6 +261,19 @@ Future<TestApp> buildTestApp({
       builtTasks.add(controller);
       return controller;
     },
+    contactsBuilder: (uid) {
+      final built = buildContactServices(
+        gateway: gateway,
+        userId: uid,
+        contactStore: contactsEnabled ? contactStoreInUse : null,
+        contactsEnabled: contactsEnabled,
+        blockedList: contactsEnabled ? contactBlockedInUse : null,
+        memberPolicyStore: contactsEnabled ? memberPolicyInUse : null,
+        clock: clock,
+        retryInterval: const Duration(hours: 1),
+      );
+      return built == null || contactsDecorate == null ? built : contactsDecorate(built);
+    },
     calendarBuilder: (uid, room) async {
       calendarRooms.add(room);
       await beforeCalendarBuild?.call(uid);
@@ -270,9 +291,6 @@ Future<TestApp> buildTestApp({
         avatarPhotosEnabled: avatarPhotosEnabled,
         cashBookStore: cashBookItems,
         cashBooksEnabled: cashBooksEnabled,
-        contactStore: contactsEnabled ? contactStoreInUse : null,
-        contactsEnabled: contactsEnabled,
-        blockedList: contactsEnabled ? contactBlockedInUse : null,
         isModerator: (id) => Permissions.isModeratorId(gateway.family, id),
         // #431: nur auf Wunsch kennt der Kalender die Rollen (sonst Standard: niemand, bestehende Tests unverändert).
         roleOf: roleFromFamily ? (id) => Permissions.roleOf(gateway.family, id) : null,
@@ -281,7 +299,10 @@ Future<TestApp> buildTestApp({
       return controller;
     },
   );
-  return TestApp(
+  // K3c-2: Kontakt-Dienste gehören zum Konto und enden nicht mit der Hauptansicht; der Test räumt sie selbst ab.
+  // Für Widget-Tests kommt das auf Flutter vor 3.50 zu spät (Timer-Prüfung vor dem Abbau): siehe [testWidgetsApp].
+  if (contactsEnabled) addTearDown(services.closeContacts);
+  final app = TestApp(
     services: services,
     protection: protection,
     server: fake,
@@ -295,6 +316,7 @@ Future<TestApp> buildTestApp({
     avatarPhotoStore: avatarPhotoItems,
     contactStore: contactsEnabled ? contactStoreInUse : null,
     contactBlockedList: contactsEnabled ? contactBlockedInUse : null,
+    memberPolicyStore: contactsEnabled ? memberPolicyInUse : null,
     scheduler: scheduler,
     links: links,
     auth: auth,
@@ -311,6 +333,46 @@ Future<TestApp> buildTestApp({
     builtShopping: builtShopping,
     builtTasks: builtTasks,
   );
+  _openTestApps?.add(app);
+  return app;
+}
+
+/// Test-Apps, die der laufende [testWidgetsApp]-Test gebaut hat; außerhalb der Hülle `null` (es wird nichts gesammelt).
+List<TestApp>? _openTestApps;
+
+/// Wie `testWidgets`, schließt aber Kalender- und Kontakt-Dienste jeder mit [buildTestApp] gebauten App **im** Test.
+///
+/// Die Kontakt-Synchronisation hält Timer (Wiederholung, erneutes Senden, Entprellung). Flutter vor 3.50 prüft offene
+/// Timer am Ende des Testkörpers, also vor den `addTearDown`-Rückrufen (wie die CI, #622); ein Schließen dort kommt zu
+/// spät. Ein Fehler beim Abbau überdeckt nie den Fehler des Testkörpers.
+void testWidgetsApp(String description, Future<void> Function(WidgetTester tester) body) {
+  testWidgets(description, (tester) async {
+    final apps = _openTestApps = <TestApp>[];
+    void close() {
+      for (final a in apps) {
+        a.services.closeCalendar();
+        a.services.closeContacts();
+      }
+    }
+
+    var bodyFailed = false;
+    try {
+      await body(tester);
+    } catch (_) {
+      bodyFailed = true;
+      rethrow;
+    } finally {
+      _openTestApps = null;
+      try {
+        await tester.pumpWidget(const SizedBox());
+        close();
+        await tester.pump(const Duration(seconds: 1));
+        close(); // ein Öffnen, das erst in dieser Sekunde fertig wurde
+      } catch (_) {
+        if (!bodyFailed) rethrow;
+      }
+    }
+  });
 }
 
 /// Fake für die Dateiauswahl.

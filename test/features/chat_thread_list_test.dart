@@ -343,7 +343,7 @@ void main() {
   });
 
   group('Gesprächsliste', () {
-    testWidgets('Zeilen: Titel, Vorschau, Du:, Anhang, Termin, Zähler, fett bei Ungelesenem, Familienchat zuerst', (tester) async {
+    testWidgetsApp('Zeilen: Titel, Vorschau, Du:, Anhang, Termin, Zähler, fett bei Ungelesenem, Familienchat zuerst', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -375,7 +375,7 @@ void main() {
       expect(find.descendant(of: _row(dm), matching: find.text('Zeile 1 Zeile 2')), findsOneWidget, reason: 'eine Zeile');
     });
 
-    testWidgets('Anhang und Termin ohne Text, nicht lesbar und blockierter Absender in der Vorschau', (tester) async {
+    testWidgetsApp('Anhang und Termin ohne Text, nicht lesbar und blockierter Absender in der Vorschau', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -413,7 +413,7 @@ void main() {
       expect(find.descendant(of: _row(dm), matching: find.text('Termin')), findsNothing);
     });
 
-    testWidgets('ohne Nachricht: Online-Status (Einzelchat) bzw. „Noch keine Nachrichten“; Status live', (tester) async {
+    testWidgetsApp('ohne Nachricht: Online-Status (Einzelchat) bzw. „Noch keine Nachrichten“; Status live', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -427,7 +427,7 @@ void main() {
       expect(find.descendant(of: _row(dm), matching: find.text('Status unbekannt')), findsNothing);
     });
 
-    testWidgets('Kontakt-Thread (K3a-2, K3b-2a): im Kontakte-Bereich „Außerhalb der Familie“, kein Online-Status, kein Mitglieder-Avatar, kein Familientext im Gespräch', (tester) async {
+    testWidgetsApp('Kontakt-Thread (K3a-2, K3b-2a): im Kontakte-Bereich „Außerhalb der Familie“, kein Online-Status, kein Mitglieder-Avatar, kein Familientext im Gespräch', (tester) async {
       _wide(tester);
       final handle = tester.ensureSemantics();
       final app = await buildTestApp(contactsEnabled: true);
@@ -435,10 +435,9 @@ void main() {
       const carla = '@carla:fake.test';
       final room = app.server.createContactRoom(carla, app.gateway.userId!, toJoined: true);
       await _start(tester, app, chatTab: false);
-      final cal = app.builtCalendars.single;
-      await cal.contactController!.setEnabled(true);
-      await cal.contactSync!.service.addAccepted(carla);
-      await cal.contactSync!.pushPolicyNow();
+      await app.services.contacts!.controller.setEnabled(true);
+      await app.services.contacts!.sync.service.addAccepted(carla);
+      await app.services.contacts!.sync.pushPolicyNow();
       await tester.pumpAndSettle();
       await tester.tap(navTab('Chat'));
       await tester.pumpAndSettle();
@@ -461,7 +460,7 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     });
 
-    testWidgets('Zeit: heute Uhrzeit (24 und 12 Stunden), gestern „Gestern“, sonst Datum', (tester) async {
+    testWidgetsApp('Zeit: heute Uhrzeit (24 und 12 Stunden), gestern „Gestern“, sonst Datum', (tester) async {
       _wide(tester);
       final now = DateTime.now();
       final today = DateTime(now.year, now.month, now.day, 10, 5);
@@ -491,7 +490,7 @@ void main() {
       }
     });
 
-    testWidgets('Tippen öffnet das Gespräch, Pfeil führt zurück, der Entwurf bleibt je Gespräch (#410, #119 B4: nie im anderen Gespräch)', (tester) async {
+    testWidgetsApp('Tippen öffnet das Gespräch, Pfeil führt zurück, der Entwurf bleibt je Gespräch (#410, #119 B4: nie im anderen Gespräch)', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -516,7 +515,7 @@ void main() {
       expect(field(), 'Nur Ben', reason: 'und der des Einzelchats auch');
     });
 
-    testWidgets('Semantik der Zeile (Gespräch, Status, Vorschau, Zähler) und des Pfeils', (tester) async {
+    testWidgetsApp('Semantik der Zeile (Gespräch, Status, Vorschau, Zähler) und des Pfeils', (tester) async {
       _wide(tester);
       final handle = tester.ensureSemantics();
       final app = await buildTestApp();
@@ -535,7 +534,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('auch im Zweispalter (1000 px, Tab Kalender): Liste in der Chatspalte, Zeile öffnet das Gespräch', (tester) async {
+    testWidgetsApp('auch im Zweispalter (1000 px, Tab Kalender): Liste in der Chatspalte, Zeile öffnet das Gespräch', (tester) async {
       _wide(tester, width: 1000, height: 900);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -557,7 +556,7 @@ void main() {
   });
 
   group('Sichtbarkeit und Lesestatus', () {
-    testWidgets('die Liste markiert nichts als gelesen, das geöffnete Gespräch schon', (tester) async {
+    testWidgetsApp('die Liste markiert nichts als gelesen, das geöffnete Gespräch schon', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -574,7 +573,7 @@ void main() {
       expect(app.gateway.unreadIn(ChatThread.familyId), 1, reason: 'der Familienchat blieb ungelesen');
     });
 
-    testWidgets('Eintritt in die Liste gibt die Marke frei (Tab vor dem Sync aktiv, kein Pinnen)', (tester) async {
+    testWidgetsApp('Eintritt in die Liste gibt die Marke frei (Tab vor dem Sync aktiv, kein Pinnen)', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -594,7 +593,7 @@ void main() {
       expect(find.text('Neue Nachrichten'), findsOneWidget, reason: 'die Marke wird beim Öffnen neu bestimmt');
     });
 
-    testWidgets('Sperre: die Vorschau ist weder sichtbar noch in der Semantik', (tester) async {
+    testWidgetsApp('Sperre: die Vorschau ist weder sichtbar noch in der Semantik', (tester) async {
       _wide(tester);
       final handle = tester.ensureSemantics();
       final app = await buildTestApp(lockEnabled: true);
@@ -621,7 +620,7 @@ void main() {
       return (app, dm);
     }
 
-    testWidgets('im Gespräch führt Zurück zur Liste; auf der Liste verlässt es die App', (tester) async {
+    testWidgetsApp('im Gespräch führt Zurück zur Liste; auf der Liste verlässt es die App', (tester) async {
       final (app, dm) = await world(tester);
       final exits = _trackExits(tester);
       await _start(tester, app);
@@ -634,7 +633,7 @@ void main() {
       expect(exits.count, 1, reason: 'auf der Liste wie bisher die App verlassen');
     });
 
-    testWidgets('auf einem anderen Tab wird Zurück nicht blockiert, das Gespräch bleibt offen', (tester) async {
+    testWidgetsApp('auf einem anderen Tab wird Zurück nicht blockiert, das Gespräch bleibt offen', (tester) async {
       final (app, dm) = await world(tester);
       final exits = _trackExits(tester);
       await _start(tester, app);
@@ -648,7 +647,7 @@ void main() {
       expect(_back, findsOneWidget, reason: 'das Gespräch blieb offen');
     });
 
-    testWidgets('ohne Einzelchats wird Zurück im Chat nicht blockiert', (tester) async {
+    testWidgetsApp('ohne Einzelchats wird Zurück im Chat nicht blockiert', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final exits = _trackExits(tester);
@@ -657,7 +656,7 @@ void main() {
       expect(exits.count, 1);
     });
 
-    testWidgets('Zweispalter, Tab Kalender: Zurück wirkt auf die Chatspalte', (tester) async {
+    testWidgetsApp('Zweispalter, Tab Kalender: Zurück wirkt auf die Chatspalte', (tester) async {
       final (app, dm) = await world(tester, width: 1000, height: 900);
       final exits = _trackExits(tester);
       await _start(tester, app, chatTab: false);
@@ -670,7 +669,7 @@ void main() {
       expect(exits.count, 0);
     });
 
-    testWidgets('bei offenem Menü (Endrawer) schließt Zurück nur das Menü', (tester) async {
+    testWidgetsApp('bei offenem Menü (Endrawer) schließt Zurück nur das Menü', (tester) async {
       final (app, dm) = await world(tester);
       final exits = _trackExits(tester);
       await _start(tester, app);
@@ -686,7 +685,7 @@ void main() {
       expect(_row(dm), findsOneWidget, reason: 'jetzt zur Liste');
     });
 
-    testWidgets('bei App-Sperre wird Zurück nicht vom Chat blockiert', (tester) async {
+    testWidgetsApp('bei App-Sperre wird Zurück nicht vom Chat blockiert', (tester) async {
       _wide(tester);
       final app = await buildTestApp(lockEnabled: true);
       final ben = await _member(app, 'ben', 'Ben');
@@ -701,7 +700,7 @@ void main() {
       expect(exits.count, 1);
     });
 
-    testWidgets('Zurück bei offenem Nachrichtenblatt schließt nur das Blatt, ein zweites Zurück führt zur Liste', (tester) async {
+    testWidgetsApp('Zurück bei offenem Nachrichtenblatt schließt nur das Blatt, ein zweites Zurück führt zur Liste', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -730,7 +729,7 @@ void main() {
   });
 
   group('Übergänge', () {
-    testWidgets('verschwindet das offene Gespräch bei mehreren Gesprächen: Familienchat mit Kopfzeile, schon im ersten Frame', (tester) async {
+    testWidgetsApp('verschwindet das offene Gespräch bei mehreren Gesprächen: Familienchat mit Kopfzeile, schon im ersten Frame', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -755,7 +754,7 @@ void main() {
       expect(_row(dm), findsNothing);
     });
 
-    testWidgets('Blockieren blendet das offene Gespräch aus: Familienchat statt Liste', (tester) async {
+    testWidgetsApp('Blockieren blendet das offene Gespräch aus: Familienchat statt Liste', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -769,7 +768,7 @@ void main() {
       expect(find.byType(TextField), findsOneWidget);
     });
 
-    testWidgets('chatRequest öffnet ein Gespräch aus der Liste und auch ein schon gewähltes nach Zurück', (tester) async {
+    testWidgetsApp('chatRequest öffnet ein Gespräch aus der Liste und auch ein schon gewähltes nach Zurück', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -804,7 +803,7 @@ void main() {
       return (app, dm);
     }
 
-    testWidgets('Warten bei mehreren Gesprächen: Ladeanzeige mit Pfeil, ohne Eingabefeld; Erscheinen beendet das Warten (kein Timeout)', (tester) async {
+    testWidgetsApp('Warten bei mehreren Gesprächen: Ladeanzeige mit Pfeil, ohne Eingabefeld; Erscheinen beendet das Warten (kein Timeout)', (tester) async {
       final (app, _) = await waiting(tester);
       expect(find.text('Einzelchat wird geöffnet …'), findsOneWidget);
       expect(_back, findsOneWidget);
@@ -819,7 +818,7 @@ void main() {
       expect(find.text('Nur zwischen dir und Ben, Ende-zu-Ende-verschlüsselt'), findsOneWidget, reason: 'bleibt im Gespräch');
     });
 
-    testWidgets('Zurück-Pfeil bricht das Warten ab: Liste, später kein Timeout-Hinweis', (tester) async {
+    testWidgetsApp('Zurück-Pfeil bricht das Warten ab: Liste, später kein Timeout-Hinweis', (tester) async {
       final (app, dm) = await waiting(tester);
       await _toList(tester);
       expect(find.text('Gespräche'), findsOneWidget);
@@ -834,7 +833,7 @@ void main() {
       expect(_row(dm), findsOneWidget);
     });
 
-    testWidgets('Pinnen: einem Nutzer im Familienchat kommt ein Einzelchat hinzu, er bleibt im Familienchat', (tester) async {
+    testWidgetsApp('Pinnen: einem Nutzer im Familienchat kommt ein Einzelchat hinzu, er bleibt im Familienchat', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -859,7 +858,7 @@ void main() {
       return (app, ben, dm);
     }
 
-    testWidgets('Senden: im Familienchat an die Familie, im Einzelchat an dessen ID', (tester) async {
+    testWidgetsApp('Senden: im Familienchat an die Familie, im Einzelchat an dessen ID', (tester) async {
       final (app, _, dm) = await world(tester);
       await _start(tester, app);
       await _open(tester, ChatThread.familyId);
@@ -876,7 +875,7 @@ void main() {
       expect(app.gateway.messagesIn(dm).map((m) => m.body), contains('nur Ben'));
     });
 
-    testWidgets('Anhang: ein Gesprächswechsel während der Dateiauswahl ändert das Ziel nicht', (tester) async {
+    testWidgetsApp('Anhang: ein Gesprächswechsel während der Dateiauswahl ändert das Ziel nicht', (tester) async {
       final (app, _, dm) = await world(tester);
       final files = app.services.files as FakeFileAccess;
       files.next = PickedFile(name: 'foto.png', bytes: base64Decode(_png));
@@ -897,7 +896,7 @@ void main() {
       expect(app.gateway.messages.where((m) => m.attachment != null), isEmpty, reason: 'nicht an die Familie');
     });
 
-    testWidgets('Reaktion und Melden im Einzelchat gehen an dessen Raum', (tester) async {
+    testWidgetsApp('Reaktion und Melden im Einzelchat gehen an dessen Raum', (tester) async {
       final (app, _, dm) = await world(tester);
       await _start(tester, app);
       await _open(tester, dm);
@@ -918,7 +917,7 @@ void main() {
       expect(app.server.reports.single.roomId, dm);
     });
 
-    testWidgets('Nachladen: nur für das gezeigte Gespräch, auf der Liste nie', (tester) async {
+    testWidgetsApp('Nachladen: nur für das gezeigte Gespräch, auf der Liste nie', (tester) async {
       _wide(tester, height: 900);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -943,7 +942,7 @@ void main() {
   });
 
   group('Lücken Teststärke #423', () {
-    testWidgets('Eintritt in die Liste: Familienchat war sichtbar, danach kein Gespräch sichtbar, nichts gelesen markiert, Marke neu', (tester) async {
+    testWidgetsApp('Eintritt in die Liste: Familienchat war sichtbar, danach kein Gespräch sichtbar, nichts gelesen markiert, Marke neu', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final ben = await _member(app, 'ben', 'Ben');
@@ -978,7 +977,7 @@ void main() {
       expect(app.gateway.markedRead, <String>[ChatThread.familyId], reason: 'erst das Öffnen markiert, und nur dieses Gespräch');
     });
 
-    testWidgets('genau eine Überschrift je Ansicht: Liste „Gespräche“, Gespräch der Titel der Kopfzeile', (tester) async {
+    testWidgetsApp('genau eine Überschrift je Ansicht: Liste „Gespräche“, Gespräch der Titel der Kopfzeile', (tester) async {
       _wide(tester);
       final handle = tester.ensureSemantics();
       final app = await buildTestApp();
@@ -1025,7 +1024,7 @@ void main() {
       handle.dispose();
     });
 
-    testWidgets('Timeout bei mehreren Gesprächen: Familienchat mit Kopfzeile und Pfeil plus Hinweis, nichts ging an ein anderes Gespräch', (tester) async {
+    testWidgetsApp('Timeout bei mehreren Gesprächen: Familienchat mit Kopfzeile und Pfeil plus Hinweis, nichts ging an ein anderes Gespräch', (tester) async {
       _wide(tester);
       final app = await buildTestApp();
       final cara = await _member(app, 'cara', 'Cara');
@@ -1062,7 +1061,7 @@ void main() {
       expect(app.gateway.messagesIn(dmCara), isEmpty, reason: 'nichts an ein anderes Gespräch');
     });
 
-    testWidgets('viele Gespräche: Reihenfolge, jede Zeile erreichbar und mindestens 56 dp hoch, jede öffnet das richtige Gespräch', (tester) async {
+    testWidgetsApp('viele Gespräche: Reihenfolge, jede Zeile erreichbar und mindestens 56 dp hoch, jede öffnet das richtige Gespräch', (tester) async {
       _wide(tester, width: 900, height: 500);
       final app = await buildTestApp();
       // Name, Minuten nach t0 der jüngsten Nachricht: bewusst nicht in Anlegereihenfolge.
@@ -1109,7 +1108,7 @@ void main() {
   });
 
   group('Englisch', () {
-    testWidgets('Liste, Vorschau „You:“, „Yesterday“, Pfeil und Kopfzeile', (tester) async {
+    testWidgetsApp('Liste, Vorschau „You:“, „Yesterday“, Pfeil und Kopfzeile', (tester) async {
       _wide(tester);
       final app = await buildTestApp(lang: 'en');
       final ben = await _member(app, 'ben', 'Ben');
@@ -1127,7 +1126,7 @@ void main() {
       expect(find.text('Only between you and Ben, end-to-end encrypted'), findsOneWidget);
     });
 
-    testWidgets('Datum älter als gestern mit führender Null (#460, E-20)', (tester) async {
+    testWidgetsApp('Datum älter als gestern mit führender Null (#460, E-20)', (tester) async {
       _wide(tester);
       final app = await buildTestApp(lang: 'en');
       final ben = await _member(app, 'ben', 'Ben');

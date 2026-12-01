@@ -61,6 +61,10 @@ Two roles govern the family: members use calendar and chat, moderators additiona
 - Appointments can be shared in the chat and accepted or declined directly.
 - **Report and block:** Users can report a message to the operator of their homeserver (reason and optional text; the encrypted content is not sent) and block members locally, which hides their messages and direct chat on that device.
 
+### Contacts and Groups (in development, off by default)
+
+- Optional chats with people outside the family and groups of up to 50 members, decided in E-114, available and off by default until the user turns them on. Contents stay end-to-end encrypted; servers can see who talks to whom and group names (SA-14). Events, lists and online status are never shared with contacts. Moderators can block contacts per member (enforced only by this app). Details: `docs/KONTAKTE.md`.
+
 ### Online Status
 
 - The family sees who is online right now: **Online** (app in the foreground, heartbeat every 2 minutes), **Offline** (with "last online … ago") or **Status unknown**. Shown in the member list, in the chat (conversation list and conversation header) and on "Today"; always as text and shape, never by color alone.

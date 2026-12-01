@@ -348,6 +348,18 @@ class AppLocalizationsDe extends AppLocalizations {
       'Diese Person muss in ihrer App die Sicherheitsprüfung einrichten, bevor ihr euch schreiben könnt.';
 
   @override
+  String get errGroupNoOtherMembers =>
+      'In dieser Gruppe ist noch niemand. Lade zuerst jemanden ein.';
+
+  @override
+  String get errGroupBusy =>
+      'Die Gruppe wird gerade aktualisiert. Bitte warte einen Moment.';
+
+  @override
+  String get errGroupFull =>
+      'Die Gruppe ist voll: Sie hat höchstens 50 Mitglieder, eingeladene mitgezählt.';
+
+  @override
   String get contactsTitle => 'Kontakte';
 
   @override
@@ -538,7 +550,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get contactsCheckIdentity =>
-      'Der Sicherheitsschlüssel dieser Person hat sich geändert. Hinzufügen ist erst nach der Prüfung möglich.';
+      'Der Sicherheitsschlüssel dieser Person hat sich geändert. Du kannst sie trotzdem hinzufügen; schreiben kannst du erst, nachdem du die Änderung geprüft und akzeptiert hast.';
 
   @override
   String get contactsCheckUnknown =>
@@ -569,6 +581,46 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get contactErrDuplicate => 'Diese Person ist schon in deiner Liste.';
+
+  @override
+  String get familyContactsBlock => 'Kontakte außerhalb der Familie sperren';
+
+  @override
+  String get familyContactsAllow => 'Kontakte außerhalb der Familie erlauben';
+
+  @override
+  String familyContactsBlockTitle(String name) {
+    return 'Kontakte für $name sperren?';
+  }
+
+  @override
+  String familyContactsBlockBody(String name) {
+    return '$name sieht den Grund: Ein Moderator der Familie hat Kontakte außerhalb der Familie gesperrt. Chats, Gruppen und Anfragen mit anderen Personen verschwinden dann in der App von $name. Nichts wird gelöscht, und Aufheben stellt alles wieder her.\n\nDie Sperre gilt nur in dieser App und nur, solange $name in dieser Familie ist. Mit einem anderen Matrix-Programm lässt sich das Konto weiter nutzen.\n\nDie App prüft kein Alter; Moderatoren entscheiden je Mitglied.';
+  }
+
+  @override
+  String familyContactsAllowTitle(String name) {
+    return 'Kontakte für $name erlauben?';
+  }
+
+  @override
+  String familyContactsAllowBody(String name) {
+    return '$name kann Kontakte außerhalb der Familie dann wieder einschalten und nutzen. Bestehende Chats und Gruppen erscheinen wieder.';
+  }
+
+  @override
+  String get familyContactsBlockedBadge => 'Kontakte gesperrt';
+
+  @override
+  String get contactsLockedTitle => 'Kontakte sind gesperrt';
+
+  @override
+  String get contactsLockedBody =>
+      'Ein Moderator deiner Familie hat Kontakte außerhalb der Familie für dich gesperrt. Chats und Gruppen mit anderen Personen sind ausgeblendet; nichts wurde gelöscht. Sprich mit einem Moderator.';
+
+  @override
+  String get contactErrStale =>
+      'Ein anderer Moderator hat diese Einstellung inzwischen geändert. Bitte versuche es noch einmal.';
 
   @override
   String contactsNotYourFamily(String id) {
@@ -608,6 +660,74 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get chatContactWaiting =>
       'Wartet auf Annahme. Du kannst schreiben, sobald die Person beigetreten ist.';
+
+  @override
+  String get contactsAddAnyway => 'Trotzdem hinzufügen';
+
+  @override
+  String get contactsAddAnywayTitle => 'Trotzdem hinzufügen?';
+
+  @override
+  String contactsAddAnywayBody(String name, String id) {
+    return 'Der Sicherheitsschlüssel von $name ($id) hat sich geändert oder wurde von der App gesperrt. Das kann ein neues Gerät sein, aber auch ein Angriff.\n\nEs entsteht ein Gespräch. Schreiben kannst du erst, nachdem du die Person geprüft (z. B. per Emoji-Vergleich) und die Änderung akzeptiert hast.';
+  }
+
+  @override
+  String get contactsHomeNoFamily =>
+      'Du nutzt die App ohne Familie. Hier gibt es nur Kontakte, keine Termine, Einkäufe oder Familienchat.';
+
+  @override
+  String get contactsHomeSetupFamily => 'Familie gründen oder beitreten';
+
+  @override
+  String get contactsHomeInviteTitle => 'Einladung in eine Familie';
+
+  @override
+  String contactsHomeInviteBody(String name, String inviter) {
+    return '„$name“, eingeladen von $inviter. Angenommen wird sie nur in der Einrichtung, nicht hier.';
+  }
+
+  @override
+  String get contactsHomeInviteAction => 'Einrichtung öffnen';
+
+  @override
+  String get contactsHomeJoinPending =>
+      'Deine Beitrittsanfrage wartet auf Bestätigung. Mehr dazu in der Einrichtung.';
+
+  @override
+  String get contactsHomeJoinRejected =>
+      'Deine Beitrittsanfrage wurde abgelehnt. Mehr dazu in der Einrichtung.';
+
+  @override
+  String contactsHomeRequests(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count neue Kontaktanfragen',
+      one: '1 neue Kontaktanfrage',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get contactsHomeRequestsAction => 'Anfragen ansehen';
+
+  @override
+  String get contactsHomeAdd => 'Kontakt hinzufügen';
+
+  @override
+  String get contactsHomeSettings => 'Einstellungen öffnen';
+
+  @override
+  String get onbContactsOnly => 'Ohne Familie fortfahren (nur Kontakte)';
+
+  @override
+  String get onbContactsOnlyHint =>
+      'Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie.';
+
+  @override
+  String get onbContactsOnlyFailed =>
+      'Die Auswahl konnte nicht gespeichert werden. Versuche es noch einmal.';
 
   @override
   String get chatContactsEmpty => 'Noch keine Gespräche mit Kontakten.';
@@ -1884,6 +2004,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get roomKindContact => 'Kontakt-Chat';
 
   @override
+  String get roomKindGroup => 'Gruppe';
+
+  @override
   String chatThreadDirect(String name) {
     return 'Einzelchat mit $name';
   }
@@ -2178,6 +2301,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get privacy11Body =>
       'Blockierte Mitglieder merkt sich die App nur auf diesem Gerät (verschlüsselte Datenbank); sie werden nicht übertragen. Meldest du eine Nachricht, erhält der Betreiber deines Servers die Kennung der Nachricht, den gewählten Grund und deinen optionalen Text. Den verschlüsselten Inhalt kann er nicht lesen.';
+
+  @override
+  String get privacyContactsTitle => 'Kontakte und Gruppen';
+
+  @override
+  String get privacyContactsBody =>
+      'Kontakte und Gruppen sind optional und standardmäßig aus. Schaltest du sie ein, speichert die App Kontakt-IDs, Anzeigenamen, Spitznamen, den Zustand jedes Kontakts und deine Gruppen verschlüsselt im privaten Raum deines Kontos und in der Datenbank auf deinen Geräten. Der Inhalt von Nachrichten ist Ende-zu-Ende-verschlüsselt. Dein Server und die Server deiner Kontakte sehen aber, wer mit wem wann und in welchem Raum schreibt; Gruppennamen sind für sie im Klartext sichtbar. In einer Gruppe sieht jedes Mitglied Anzeigenamen und ID aller anderen. Termine, Listen und Online-Status werden nie an Kontakte gesendet. „Prüfen“ fragt deinen Server und den Server der gesuchten Person, höchstens 20 Mal je Stunde. Die App liest dein Adressbuch nicht und prüft kein Alter; Moderatoren können Kontakte außerhalb der Familie für ein Mitglied sperren, und nur diese App setzt das durch.';
+
+  @override
+  String get privacy11BodyContacts =>
+      'Blockierte Konten merkt sich die App auf diesem Gerät (verschlüsselte Datenbank). Mit eingeschalteten Kontakten wird zusätzlich ein Vermerk jeder Blockierung verschlüsselt im privaten Raum deines Kontos gespeichert, damit sie auf allen deinen Geräten gilt. Meldest du eine Nachricht, erhält der Betreiber deines Servers die Kennung der Nachricht, den gewählten Grund und deinen optionalen Text. Den verschlüsselten Inhalt kann er nicht lesen.';
 
   @override
   String get familyInviteMail => 'Per E-Mail senden';
@@ -4068,6 +4202,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventTypeAvatarPhoto => 'Avatar-Fotos';
 
   @override
+  String get eventTypeContactRecord => 'Kontakte (Datensätze)';
+
+  @override
+  String get eventTypeMemberPolicy => 'Sperren der Kontakte durch Moderatoren';
+
+  @override
   String get cashTitle => 'Kassenbuch';
 
   @override
@@ -4349,4 +4489,292 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cashLoading => 'Wird geladen …';
+
+  @override
+  String contactsGroupRequestTitle(String name) {
+    return 'Gruppe: $name';
+  }
+
+  @override
+  String contactsGroupRequestFrom(String name) {
+    return 'Eingeladen von $name';
+  }
+
+  @override
+  String get contactsGroupInviterFamily => 'Familie';
+
+  @override
+  String get contactsGroupInviterFamilyHint =>
+      'Ein Familienmitglied lädt dich in eine Gruppe außerhalb der Familie ein. Die Gruppe ist nicht Teil deiner Familie.';
+
+  @override
+  String get contactsGroupInviterKnown => 'Dein Kontakt';
+
+  @override
+  String get contactsGroupInviterPending =>
+      'Dieser Kontakt ist noch nicht bestätigt.';
+
+  @override
+  String get contactsGroupInviterUnknown =>
+      'Du hast mit dieser Person noch keinen Kontakt.';
+
+  @override
+  String get contactsGroupAcceptTitle => 'Der Gruppe beitreten?';
+
+  @override
+  String contactsGroupAcceptBody(String name, String id) {
+    return 'Du trittst der Gruppe $name bei, eingeladen von $id. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Kennung. Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt, frühere Nachrichten kannst du nicht lesen.';
+  }
+
+  @override
+  String get contactsGroupsTitle => 'Gruppen';
+
+  @override
+  String get contactsGroupsEmpty => 'Du bist in keiner Gruppe.';
+
+  @override
+  String get contactsGroupNew => 'Neue Gruppe';
+
+  @override
+  String get contactsGroupName => 'Name der Gruppe';
+
+  @override
+  String get contactsGroupNameHint => 'Der Name ist für die Server sichtbar.';
+
+  @override
+  String contactsGroupNameCounter(int count) {
+    return '$count von 60 Zeichen';
+  }
+
+  @override
+  String get contactsGroupPick => 'Wen möchtest du einladen?';
+
+  @override
+  String get contactsGroupPickNone =>
+      'Es gibt noch niemanden zum Einladen: nur bestätigte Kontakte und Familienmitglieder sind möglich. Die Gruppe kannst du trotzdem anlegen.';
+
+  @override
+  String get contactsGroupPickLimit =>
+      'Mehr als 49 Einladungen sind nicht möglich.';
+
+  @override
+  String get contactsGroupLimitReached =>
+      'Du hast die Höchstzahl von 50 Gruppen erreicht.';
+
+  @override
+  String get contactsGroupCreate => 'Gruppe anlegen';
+
+  @override
+  String get contactsGroupCreated => 'Gruppe angelegt.';
+
+  @override
+  String contactsGroupInvitePartial(int ok, int total) {
+    return '$ok von $total eingeladen';
+  }
+
+  @override
+  String contactsGroupInviteFailedFor(String name, String error) {
+    return '$name: $error';
+  }
+
+  @override
+  String get contactsGroupPrivacy =>
+      'Alle Mitglieder sehen gegenseitig Anzeigenamen und Kennung, auch Familienmitglieder und Personen außerhalb der Familie voneinander.';
+
+  @override
+  String contactsGroupInviteWarnFamily(String name) {
+    return '$name gehört zu deiner Familie; die anderen Mitglieder sehen ihren Namen und ihre Kennung.';
+  }
+
+  @override
+  String contactsGroupUnread(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ungelesen',
+      one: '1 ungelesen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get contactsGroupInfoTitle => 'Gruppeninfo';
+
+  @override
+  String get contactsGroupMembers => 'Mitglieder';
+
+  @override
+  String get contactsGroupMembersIncomplete =>
+      'Liste möglicherweise unvollständig';
+
+  @override
+  String get contactsGroupJoined => 'Beigetreten';
+
+  @override
+  String get contactsGroupInvited => 'Eingeladen';
+
+  @override
+  String get contactsGroupAdmin => 'Admin';
+
+  @override
+  String get contactsGroupMe => 'Ich';
+
+  @override
+  String get contactsGroupFamily => 'Familie';
+
+  @override
+  String get contactsGroupInvite => 'Person einladen';
+
+  @override
+  String get contactsGroupInviteConfirm => 'Einladen';
+
+  @override
+  String get contactsGroupRemove => 'Entfernen';
+
+  @override
+  String get contactsGroupRemoveTitle => 'Mitglied entfernen?';
+
+  @override
+  String contactsGroupRemoveBody(String name) {
+    return '$name liest danach keine neuen Nachrichten der Gruppe mehr. Ältere Nachrichten bleiben für die Person lesbar. Die Person wird nicht blockiert.';
+  }
+
+  @override
+  String get contactsGroupRemoved => 'Mitglied entfernt.';
+
+  @override
+  String get contactsGroupMakeAdmin => 'Zum Admin machen';
+
+  @override
+  String get contactsGroupRevokeAdmin => 'Admin entziehen';
+
+  @override
+  String get contactsGroupAdminTitle => 'Admin-Rolle ändern?';
+
+  @override
+  String contactsGroupAdminBody(String name) {
+    return 'Admins können Mitglieder einladen und entfernen. Die Rolle von $name ändern?';
+  }
+
+  @override
+  String get contactsGroupLeave => 'Gruppe verlassen';
+
+  @override
+  String get contactsGroupLeaveTitle => 'Gruppe verlassen?';
+
+  @override
+  String get contactsGroupLeaveBody =>
+      'Du liest danach keine neuen Nachrichten dieser Gruppe mehr. Zurück kommst du nur mit einer neuen Einladung.';
+
+  @override
+  String get contactsGroupLeaveLastAdmin =>
+      'Du bist der letzte Admin. Danach hat die Gruppe keinen Admin mehr, und niemand kann Mitglieder einladen oder entfernen.';
+
+  @override
+  String get contactsGroupMemberUnreachable =>
+      'Nicht erreichbar: liest neue Nachrichten nicht mit';
+
+  @override
+  String contactsGroupMemberIdentityChanged(String name) {
+    return 'Der Sicherheitsschlüssel von $name hat sich geändert.';
+  }
+
+  @override
+  String get contactsGroupGone => 'Gruppe nicht mehr verfügbar';
+
+  @override
+  String get contactsGroupAcceptChangeFamilyNote =>
+      'Für Familienmitglieder gilt deine Bestätigung auf allen deinen Geräten.';
+
+  @override
+  String get contactsGroupLoadFailed =>
+      'Die Mitglieder konnten nicht geladen werden.';
+
+  @override
+  String get chatGroupInfo => 'Gruppeninfo';
+
+  @override
+  String chatGroupMembers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mitglieder',
+      one: '1 Mitglied',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get chatGroupLockTooBig =>
+      'Senden gesperrt: Die Gruppe hat mehr als 50 Mitglieder.';
+
+  @override
+  String get chatGroupLockSizeUnknown =>
+      'Senden gesperrt: Die Größe der Gruppe ist noch nicht bekannt.';
+
+  @override
+  String get chatGroupLockUnencrypted =>
+      'Senden gesperrt: Die Gruppe ist nicht verschlüsselt.';
+
+  @override
+  String get chatGroupLockRule =>
+      'Senden gesperrt: Die Beitrittsregel der Gruppe wurde geändert.';
+
+  @override
+  String get chatGroupLockHistory =>
+      'Senden gesperrt: Neue Mitglieder sehen ältere Nachrichten der Gruppe.';
+
+  @override
+  String get chatGroupLockNoMembers =>
+      'Senden gesperrt: In der Gruppe ist noch niemand. Lade zuerst jemanden ein.';
+
+  @override
+  String get chatGroupLockBusy =>
+      'Senden gesperrt: Die Gruppe wird gerade aktualisiert.';
+
+  @override
+  String groupBlockHint(String name) {
+    return 'Du bleibst in der Gruppe. Nachrichten von $name werden bei dir ausgeblendet; die Person erfährt nichts davon.';
+  }
+
+  @override
+  String groupBlockFamilyHint(String name) {
+    return '$name gehört zu deiner Familie. Die Blockierung gilt in der ganzen App, auch im Familienchat, und wird unter Einstellungen → Blockierte Personen aufgehoben.';
+  }
+
+  @override
+  String get contactsGroupOpenChat => 'Gespräch öffnen';
+
+  @override
+  String chatThreadGroup(String title) {
+    return 'Gruppe außerhalb der Familie: $title';
+  }
+
+  @override
+  String chatGroupBanner(String name) {
+    return 'Gruppe außerhalb der Familie: $name. Termine, Listen und Online-Status werden hier nicht geteilt.';
+  }
+
+  @override
+  String chatGroupUnreachable(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Mitglieder lesen neue Nachrichten nicht mit',
+      one: '1 Mitglied liest neue Nachrichten nicht mit',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String chatGroupIdentityChanged(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Bei $count Mitgliedern hat sich der Sicherheitsschlüssel geändert',
+      one: 'Bei 1 Mitglied hat sich der Sicherheitsschlüssel geändert',
+    );
+    return '$_temp0';
+  }
 }

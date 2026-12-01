@@ -3,11 +3,11 @@ import 'dart:convert';
 import 'server.dart';
 import 'text_sanitizer.dart';
 
-/// Technische Sperre der Kontakte außerhalb der Familie (#119, E-114). Bis zur Freigabe `false`: Es entstehen weder
-/// Dienst noch Synchronisation, der Kontaktspeicher bleibt in der Produktion leer (nur die Wipe-Pfade greifen auf ihn zu).
+/// Technische Sperre der Kontakte außerhalb der Familie (#119, E-114). Mit der Freigabe `true`; mit `false` entstünden
+/// weder Dienst noch Synchronisation, und der Kontaktspeicher bliebe leer (nur die Wipe-Pfade greifen auf ihn zu).
 class ContactFlags {
   const ContactFlags._();
-  static const bool enabled = false;
+  static const bool enabled = true;
 }
 
 /// Grenzen der Kontakte außerhalb der Familie (#119, E-114). Alle Werte stützen die Annahme im Codec und im Dienst.
@@ -23,6 +23,10 @@ class ContactLimits {
 
   /// Mitglieder einer Gruppe (Konzept §5; wirksam ab K4).
   static const int maxGroupMembers = 50;
+
+  /// Obergrenze des lokalen Pin-Bestands für Fremde (Kontakte und Gruppenmitglieder außerhalb der Familie, #119, K4-3, §8.5):
+  /// darüber entsteht für **neue** Fremde in Gruppen kein Pin mehr.
+  static const int maxGroupPins = 500;
 
   /// Zeichen des Spitznamens.
   static const int maxNick = 40;
@@ -359,7 +363,13 @@ class Contacts {
 /// ([ContactPolicy.of]) und vom [ContactSync] ins Gateway geschoben. Das Gateway liest ihn nur. Standard und Rückfall:
 /// [off] (Bereich ausgeschaltet, nichts bekannt).
 class ContactPolicy {
-  const ContactPolicy({this.enabled = false, this.contacts = const <String, ContactState>{}, this.blocked = const <String>{}});
+  const ContactPolicy({
+    this.enabled = false,
+    this.contacts = const <String, ContactState>{},
+    this.blocked = const <String>{},
+    this.groups = const <String>{},
+    this.moderatorLocked = false,
+  });
 
   static const ContactPolicy off = ContactPolicy();
 
@@ -372,11 +382,25 @@ class ContactPolicy {
   /// Blockierte Kennungen: aktive `blocked`-Datensätze und die lokale Blockierliste (E-48).
   final Set<String> blocked;
 
-  /// Baut den Wert aus allen Datensätzen. [localBlocked]: die lokale Blockierliste.
-  factory ContactPolicy.of(Iterable<ContactRecord> records, {Iterable<String> localBlocked = const <String>[]}) {
+  /// Raum-IDs der Gruppen mit aktivem Datensatz (K4-1, #119): nur diese Räume stuft die Einstufung als Gruppe ein (D1/D4,
+  /// nie ohne eigenen Datensatz). Löschmarken fehlen.
+  final Set<String> groups;
+
+  /// Ein Moderator der Familie hat die Kontakte außerhalb der Familie für dieses Konto gesperrt (#119, K5, §9.4).
+  /// [enabled] ist dann `false`; die Einstellung der Person bleibt unberührt, das Aufheben stellt den Stand her.
+  final bool moderatorLocked;
+
+  /// Baut den Wert aus allen Datensätzen. [localBlocked]: die lokale Blockierliste. [moderatorLocked]: Sperre durch
+  /// Moderatoren (schaltet den Bereich ab, ohne die Einstellung zu ändern).
+  factory ContactPolicy.of(
+    Iterable<ContactRecord> records, {
+    Iterable<String> localBlocked = const <String>[],
+    bool moderatorLocked = false,
+  }) {
     var enabled = false;
     final contacts = <String, ContactState>{};
     final blocked = <String>{...localBlocked};
+    final groups = <String>{};
     for (final r in records) {
       if (r.deleted) continue;
       switch (r) {
@@ -385,19 +409,32 @@ class ContactPolicy {
         case final Contact c:
           contacts[c.id] = c.state;
           if (c.state == ContactState.blocked) blocked.add(c.id);
+        case final GroupRecord g:
+          groups.add(g.id);
         default:
           break;
       }
     }
-    return ContactPolicy(enabled: enabled, contacts: Map<String, ContactState>.unmodifiable(contacts), blocked: Set<String>.unmodifiable(blocked));
+    return ContactPolicy(
+      enabled: enabled && !moderatorLocked,
+      contacts: Map<String, ContactState>.unmodifiable(contacts),
+      blocked: Set<String>.unmodifiable(blocked),
+      groups: Set<String>.unmodifiable(groups),
+      moderatorLocked: moderatorLocked,
+    );
   }
 
   @override
   bool operator ==(Object other) =>
-      other is ContactPolicy && other.enabled == enabled && _sameMap(other.contacts, contacts) && _sameSet(other.blocked, blocked);
+      other is ContactPolicy &&
+      other.enabled == enabled &&
+      other.moderatorLocked == moderatorLocked &&
+      _sameMap(other.contacts, contacts) &&
+      _sameSet(other.blocked, blocked) &&
+      _sameSet(other.groups, groups);
 
   @override
-  int get hashCode => Object.hash(enabled, contacts.length, blocked.length);
+  int get hashCode => Object.hash(enabled, moderatorLocked, contacts.length, blocked.length, groups.length);
 
   static bool _sameMap(Map<String, ContactState> a, Map<String, ContactState> b) {
     if (a.length != b.length) return false;
@@ -418,9 +455,17 @@ class ContactNames {
 
   static const int maxName = 40;
 
+  /// Höchstlänge eines Gruppennamens (K4-1, §8.5; gleich `ContactGroupSpec.nameMax`).
+  static const int maxGroupName = 60;
+
   /// Bereinigter Name; leer, wenn nichts übrig bleibt.
   static String cleanName(String? name) =>
       TextSanitizer.clean((name ?? '').replaceAll(RegExp('[\\u00B7\\u2022\\u2219\\u22C5\\u30FB]'), ' '), max: maxName);
+
+  /// Bereinigter Gruppenname (höchstens [maxGroupName] Zeichen, ohne das Trennzeichen „·“, Steuer-, Format- und
+  /// Bidi-Zeichen); leer, wenn nichts übrig bleibt. Der Name kann von einem Fremden stammen (Gruppenanfrage).
+  static String groupTitle(String? name) =>
+      TextSanitizer.clean((name ?? '').replaceAll(RegExp('[\\u00B7\\u2022\\u2219\\u22C5\\u30FB]'), ' '), max: maxGroupName);
 
   /// „Name · server“; bei leerem Namen der lokale Teil der ID.
   static String title(String? name, String userId) {

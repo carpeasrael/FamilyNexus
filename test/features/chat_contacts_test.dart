@@ -71,14 +71,13 @@ void main() {
     await tester.pumpWidget(FamilyNexusApp(services: app.services));
     await tester.pumpAndSettle();
     if (enabled) {
-      final cal = app.builtCalendars.single;
-      await cal.contactController!.setEnabled(true);
+      await app.services.contacts!.controller.setEnabled(true);
       if (toJoined) {
-        await cal.contactSync!.service.addAccepted(carla);
+        await app.services.contacts!.sync.service.addAccepted(carla);
       } else {
-        await cal.contactSync!.service.addOutgoing(carla);
+        await app.services.contacts!.sync.service.addOutgoing(carla);
       }
-      await cal.contactSync!.pushPolicyNow();
+      await app.services.contacts!.sync.pushPolicyNow();
       await tester.pumpAndSettle();
     }
     await tester.tap(navTab('Chat'));
@@ -96,14 +95,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('ohne eingeschaltete Kontakte: kein Umschalter, Kontakt-Threads nicht im Familien-Bereich', (tester) async {
+  testWidgetsApp('ohne eingeschaltete Kontakte: kein Umschalter, Kontakt-Threads nicht im Familien-Bereich', (tester) async {
     await setup(tester, enabled: false);
     expect(find.text('Familie'), findsNothing);
     expect(find.byKey(ValueKey<String>('thread-${room.id}')), findsNothing);
     await end(tester);
   });
 
-  testWidgets('eingeschaltet: Umschalter; Familie ohne, Kontakte mit dem Kontakt-Gespräch', (tester) async {
+  testWidgetsApp('eingeschaltet: Umschalter; Familie ohne, Kontakte mit dem Kontakt-Gespräch', (tester) async {
     await setup(tester);
     expect(find.text('Familie'), findsOneWidget);
     expect(find.byKey(ValueKey<String>('thread-${room.id}')), findsNothing);
@@ -112,7 +111,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Kontakt öffnen: openThread, Banner dauerhaft, Senden geht; Zurück führt zur Kontakte-Liste', (tester) async {
+  testWidgetsApp('Kontakt öffnen: openThread, Banner dauerhaft, Senden geht; Zurück führt zur Kontakte-Liste', (tester) async {
     final app = await setup(tester);
     await toContacts(tester);
     await tester.tap(find.byKey(ValueKey<String>('thread-${room.id}')));
@@ -130,7 +129,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Kontakt-Gespräch wird nie als letztes Gespräch gemerkt', (tester) async {
+  testWidgetsApp('Kontakt-Gespräch wird nie als letztes Gespräch gemerkt', (tester) async {
     final app = await setup(tester);
     await toContacts(tester);
     await tester.tap(find.byKey(ValueKey<String>('thread-${room.id}')));
@@ -142,7 +141,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('wartendes Gespräch: Erklärzeile statt Eingabe, kein openThread', (tester) async {
+  testWidgetsApp('wartendes Gespräch: Erklärzeile statt Eingabe, kein openThread', (tester) async {
     final app = await setup(tester, toJoined: false);
     await toContacts(tester);
     await tester.tap(find.byKey(ValueKey<String>('thread-${room.id}')));
@@ -153,7 +152,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Öffnen scheitert: Fehlertext mit „Erneut versuchen“ statt endlosem Laden', (tester) async {
+  testWidgetsApp('Öffnen scheitert: Fehlertext mit „Erneut versuchen“ statt endlosem Laden', (tester) async {
     final app = await setup(tester);
     app.gateway.failOpenThread = true;
     await toContacts(tester);
@@ -167,7 +166,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Fremder namens wie ein Familienmitglied: Name mit Server, neutrales Symbol, Warnung', (tester) async {
+  testWidgetsApp('Fremder namens wie ein Familienmitglied: Name mit Server, neutrales Symbol, Warnung', (tester) async {
     final app = await setup(tester, carlaName: 'Anna');
     app.server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Hi, ich bin es'});
     await tester.pumpAndSettle();
@@ -181,7 +180,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Blockieren im Chat: Datensatz blockiert, Gespräch weg, Kontakte-Liste', (tester) async {
+  testWidgetsApp('Blockieren im Chat: Datensatz blockiert, Gespräch weg, Kontakte-Liste', (tester) async {
     final app = await setup(tester);
     app.server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Hallo'});
     await tester.pumpAndSettle();
@@ -195,14 +194,14 @@ void main() {
     expect(find.textContaining('erfährt nichts davon'), findsOneWidget);
     await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Blockieren')));
     await tester.pumpAndSettle();
-    final c = app.builtCalendars.single.contactController!;
+    final c = app.services.contacts!.controller;
     expect(c.contacts.where((e) => e.id == carla).single.state, ContactStateView.blocked);
     expect(find.byType(TextField), findsNothing);
     expect(find.byKey(ValueKey<String>('thread-${room.id}')), findsNothing);
     await end(tester);
   });
 
-  testWidgets('Abzeichen: ungelesene Kontakt-Nachricht zählt bei „Kontakte“, nicht bei „Familie“', (tester) async {
+  testWidgetsApp('Abzeichen: ungelesene Kontakt-Nachricht zählt bei „Kontakte“, nicht bei „Familie“', (tester) async {
     final app = await setup(tester);
     app.server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Hallo'});
     await tester.pumpAndSettle();
@@ -211,7 +210,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('kein Rückfall in den Familienchat nach dem Warten (20 s) im Kontakt-Gespräch', (tester) async {
+  testWidgetsApp('kein Rückfall in den Familienchat nach dem Warten (20 s) im Kontakt-Gespräch', (tester) async {
     await setup(tester);
     await toContacts(tester);
     await tester.tap(find.byKey(ValueKey<String>('thread-${room.id}')));
@@ -222,7 +221,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('„Letztes Gespräch merken“ an: ein Kontakt-Gespräch überschreibt das gemerkte Familiengespräch nie', (tester) async {
+  testWidgetsApp('„Letztes Gespräch merken“ an: ein Kontakt-Gespräch überschreibt das gemerkte Familiengespräch nie', (tester) async {
     final app = await setup(tester);
     await app.services.settings.update((c) => c.copyWith(restoreLastChat: true, lastChatThread: ChatThread.familyId));
     await tester.pumpAndSettle();
@@ -235,14 +234,14 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Warnung „Nicht deine Familie“ in Liste, Banner und Blase (je einmal)', (tester) async {
+  testWidgetsApp('Warnung „Nicht deine Familie“ in Liste, Banner und Blase (je einmal)', (tester) async {
     await setup(tester, carlaName: 'Anna');
     await toContacts(tester);
     expect(find.byType(NotYourFamilyWarning), findsOneWidget, reason: 'Listenzeile');
     await end(tester);
   });
 
-  testWidgets('Warnung im Gespräch: Banner und Blase', (tester) async {
+  testWidgetsApp('Warnung im Gespräch: Banner und Blase', (tester) async {
     await setup(tester, carlaName: 'Anna');
     server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Hi'});
     await tester.pumpAndSettle();
@@ -253,7 +252,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Melden im Kontakt-Gespräch: das Angebot „Absender blockieren“ geht über den Controller', (tester) async {
+  testWidgetsApp('Melden im Kontakt-Gespräch: das Angebot „Absender blockieren“ geht über den Controller', (tester) async {
     final app = await setup(tester);
     server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Ärger'});
     await tester.pumpAndSettle();
@@ -271,23 +270,23 @@ void main() {
     expect(find.textContaining('erfährt nichts davon'), findsOneWidget, reason: 'Kontakt-Dialog, nicht der Familientext');
     await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Blockieren')));
     await tester.pumpAndSettle();
-    final c = app.builtCalendars.single.contactController!;
+    final c = app.services.contacts!.controller;
     expect(c.contacts.where((e) => e.id == carla).single.state, ContactStateView.blocked);
     await end(tester);
   });
 
-  testWidgets('Abzeichen: ein blockierter Kontakt zählt nicht mit', (tester) async {
+  testWidgetsApp('Abzeichen: ein blockierter Kontakt zählt nicht mit', (tester) async {
     final app = await setup(tester);
     server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Hallo'});
     await tester.pumpAndSettle();
     expect(find.text('Kontakte (1)'), findsOneWidget);
-    await app.builtCalendars.single.contactController!.block(carla);
+    await app.services.contacts!.controller.block(carla);
     await tester.pumpAndSettle();
     expect(find.text('Kontakte (1)'), findsNothing);
     await end(tester);
   });
 
-  testWidgets('Abzeichen: lokal blockierter Kontakt (Thread bleibt im Gateway) zählt nicht mit', (tester) async {
+  testWidgetsApp('Abzeichen: lokal blockierter Kontakt (Thread bleibt im Gateway) zählt nicht mit', (tester) async {
     final app = await setup(tester);
     server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Hallo'});
     await tester.pumpAndSettle();
@@ -299,7 +298,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Banner bleibt bei knapper Höhe sichtbar', (tester) async {
+  testWidgetsApp('Banner bleibt bei knapper Höhe sichtbar', (tester) async {
     await setup(tester);
     await toContacts(tester);
     await tester.tap(find.byKey(ValueKey<String>('thread-${room.id}')));
@@ -311,7 +310,7 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('große Schrift (2,0) und kleines Fenster: kein Überlauf im Kontakt-Gespräch (auch mit Warnung)', (tester) async {
+  testWidgetsApp('große Schrift (2,0) und kleines Fenster: kein Überlauf im Kontakt-Gespräch (auch mit Warnung)', (tester) async {
     await setup(tester, carlaName: 'Anna');
     server.post(room, carla, 'm.room.message', <String, Object?>{'body': 'Hi'});
     await tester.pumpAndSettle();
@@ -326,13 +325,13 @@ void main() {
     await end(tester);
   });
 
-  testWidgets('Kontakte ausschalten im offenen Gespräch: der Entwurf ist verworfen und kehrt nicht zurück', (tester) async {
+  testWidgetsApp('Kontakte ausschalten im offenen Gespräch: der Entwurf ist verworfen und kehrt nicht zurück', (tester) async {
     final app = await setup(tester);
     await toContacts(tester);
     await tester.tap(find.byKey(ValueKey<String>('thread-${room.id}')));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'geheimer Entwurf');
-    final c = app.builtCalendars.single.contactController!;
+    final c = app.services.contacts!.controller;
     await c.setEnabled(false);
     await tester.pumpAndSettle();
     expect(find.text('Familie'), findsNothing);
@@ -358,7 +357,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('Statuszeile mit Symbol und Text für unbekannt, nicht geprüft und geprüft; „Person prüfen“ erst mit Schlüsseln', (tester) async {
+    testWidgetsApp('Statuszeile mit Symbol und Text für unbekannt, nicht geprüft und geprüft; „Person prüfen“ erst mit Schlüsseln', (tester) async {
       final app = await setup(tester);
       await openContact(tester);
       expect(find.text('Noch keine Schlüssel bekannt'), findsOneWidget);
@@ -385,7 +384,7 @@ void main() {
       await end(tester);
     });
 
-    testWidgets('geändert: Warnung im Banner, Eingabeleiste ersetzt (Vorrang vor „nicht erreichbar“), Akzeptieren mit Bestätigung', (tester) async {
+    testWidgetsApp('geändert: Warnung im Banner, Eingabeleiste ersetzt (Vorrang vor „nicht erreichbar“), Akzeptieren mit Bestätigung', (tester) async {
       final app = await setup(tester);
       app.server.identityChangedUsers.add(carla);
       app.server.unreachableUsers.add(carla);
@@ -415,7 +414,7 @@ void main() {
       await end(tester);
     });
 
-    testWidgets('Senden scheitert, weil sich der Schlüssel währenddessen geändert hat: Hinweis nennt den Grund (nicht der allgemeine Fehler)', (tester) async {
+    testWidgetsApp('Senden scheitert, weil sich der Schlüssel währenddessen geändert hat: Hinweis nennt den Grund (nicht der allgemeine Fehler)', (tester) async {
       final app = await setup(tester);
       await openContact(tester);
       final gate = Completer<void>();
@@ -431,7 +430,7 @@ void main() {
       await end(tester);
     });
 
-    testWidgets('Akzeptieren scheitert (Änderung schon weg): Hinweis „konnte nicht akzeptiert werden“', (tester) async {
+    testWidgetsApp('Akzeptieren scheitert (Änderung schon weg): Hinweis „konnte nicht akzeptiert werden“', (tester) async {
       final app = await setup(tester);
       app.server.identityChangedUsers.add(carla);
       app.server.notifyAll();
@@ -447,7 +446,7 @@ void main() {
       await end(tester);
     });
 
-    testWidgets('wartendes Gespräch: keine Statuszeile, kein „Person prüfen“', (tester) async {
+    testWidgetsApp('wartendes Gespräch: keine Statuszeile, kein „Person prüfen“', (tester) async {
       final app = await setup(tester, toJoined: false);
       app.server.identityChangedUsers.add(carla);
       app.server.notifyAll();
@@ -461,7 +460,7 @@ void main() {
       await end(tester);
     });
 
-    testWidgets('keine Familienbegriffe in den neuen Texten (außer „Außerhalb der Familie“)', (tester) async {
+    testWidgetsApp('keine Familienbegriffe in den neuen Texten (außer „Außerhalb der Familie“)', (tester) async {
       final app = await setup(tester);
       app.server.identityChangedUsers.add(carla);
       app.server.notifyAll();
@@ -474,7 +473,7 @@ void main() {
       await end(tester);
     });
 
-    testWidgets('große Schrift (2,0) und schmale Breite: Banner, Menü und Warnung ohne Überlauf', (tester) async {
+    testWidgetsApp('große Schrift (2,0) und schmale Breite: Banner, Menü und Warnung ohne Überlauf', (tester) async {
       final app = await setup(tester, carlaName: 'Anna');
       app.server.identityChangedUsers.add(carla);
       app.server.notifyAll();

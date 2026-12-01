@@ -7,6 +7,7 @@ import 'package:family_nexus/data/platform/mail_launcher.dart';
 import 'package:family_nexus/domain/family.dart';
 import 'package:family_nexus/domain/invite_link.dart';
 import 'package:family_nexus/domain/server.dart';
+import 'package:family_nexus/features/contacts/contact_text.dart';
 import 'package:family_nexus/features/family/family_screen.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
@@ -27,7 +28,7 @@ Future<void> _openFamily(WidgetTester tester, TestApp app) async {
 }
 
 void main() {
-  testWidgets('Moderator sieht Mitglieder mit Rolle als Text, Anfragen getrennt und die Moderator-Empfehlung', (tester) async {
+  testWidgetsApp('Moderator sieht Mitglieder mit Rolle als Text, Anfragen getrennt und die Moderator-Empfehlung', (tester) async {
     final app = await buildTestApp();
     final room = app.gateway.familyRoom!;
     room.membership['@ben:fake.test'] = MemberStatus.joined;
@@ -43,7 +44,7 @@ void main() {
     expect(find.text('Mitglied einladen'), findsOneWidget);
   });
 
-  testWidgets('Mitglied sieht keine Verwaltung', (tester) async {
+  testWidgetsApp('Mitglied sieht keine Verwaltung', (tester) async {
     final app = await buildTestApp();
     final room = app.gateway.familyRoom!;
     // Anna wird zum einfachen Mitglied (Rolle zurückgestuft, z. B. durch einen anderen Moderator).
@@ -58,7 +59,7 @@ void main() {
     expect(find.byType(PopupMenuButton<String>), findsWidgets, reason: 'Verifizieren bleibt für alle möglich');
   });
 
-  testWidgets('Einladungslink als QR-Code: gültiger Link, Gültigkeit wählbar (Standard 3 Tage)', (tester) async {
+  testWidgetsApp('Einladungslink als QR-Code: gültiger Link, Gültigkeit wählbar (Standard 3 Tage)', (tester) async {
     final app = await buildTestApp();
     await _openFamily(tester, app);
     await tester.tap(find.text('Jemanden einladen'));
@@ -79,7 +80,7 @@ void main() {
     expect(link, startsWith('familynexus://join?'));
   });
 
-  testWidgets('Einladungsdialog: Konto-Server für Neue wählbar, Gültigkeit bleibt erhalten', (tester) async {
+  testWidgetsApp('Einladungsdialog: Konto-Server für Neue wählbar, Gültigkeit bleibt erhalten', (tester) async {
     final app = await buildTestApp();
     await _openFamily(tester, app);
     await tester.tap(find.text('Jemanden einladen'));
@@ -118,7 +119,7 @@ void main() {
     expect(InviteLink.check(mailedLink(), now: app.server.now()).link!.accountServer, 'matrix.org', reason: 'Server bleibt bei neuer Gültigkeit');
   });
 
-  testWidgets('E-78: Einladungsdialog ohne Umschalter, der Hinweis nennt die Bestätigung und behält die Mahnung', (tester) async {
+  testWidgetsApp('E-78: Einladungsdialog ohne Umschalter, der Hinweis nennt die Bestätigung und behält die Mahnung', (tester) async {
     final app = await buildTestApp();
     await _openFamily(tester, app);
     await tester.tap(find.text('Jemanden einladen'));
@@ -164,7 +165,7 @@ void main() {
     expect(en.length, lessThan(SystemMailLauncher.maxBodyLength));
   });
 
-  testWidgets('Einladungslink per E-Mail: Entwurf mit Anleitung und Link, ohne Mailprogramm wird kopiert', (tester) async {
+  testWidgetsApp('Einladungslink per E-Mail: Entwurf mit Anleitung und Link, ohne Mailprogramm wird kopiert', (tester) async {
     final app = await buildTestApp();
     String? clipboard;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
@@ -213,7 +214,7 @@ void main() {
     expect(clipboard, startsWith('https://carpeasrael.github.io/FamilyNexus/join/#'), reason: 'Fallback kopiert den Link');
   });
 
-  testWidgets('Anfrage bestätigen und ablehnen', (tester) async {
+  testWidgetsApp('Anfrage bestätigen und ablehnen', (tester) async {
     final app = await buildTestApp();
     final room = app.gateway.familyRoom!;
     room.membership['@ben:fake.test'] = MemberStatus.requested;
@@ -238,7 +239,7 @@ void main() {
     expect(room.membership.containsKey('@cara:fake.test'), isFalse);
   });
 
-  testWidgets('E-78: Anfrage mit abgelaufenem Link nennt den Ausweg und ist nur noch ablehnbar', (tester) async {
+  testWidgetsApp('E-78: Anfrage mit abgelaufenem Link nennt den Ausweg und ist nur noch ablehnbar', (tester) async {
     final app = await buildTestApp();
     final room = app.gateway.familyRoom!;
     room.membership['@ben:fake.test'] = MemberStatus.requested;
@@ -252,7 +253,7 @@ void main() {
     expect(room.membership.containsKey('@ben:fake.test'), isFalse);
   });
 
-  testWidgets('Ernennen und Entfernen verlangen Bestätigung', (tester) async {
+  testWidgetsApp('Ernennen und Entfernen verlangen Bestätigung', (tester) async {
     final app = await buildTestApp();
     final room = app.gateway.familyRoom!;
     room.membership['@ben:fake.test'] = MemberStatus.joined;
@@ -278,7 +279,7 @@ void main() {
     expect(room.keyEpoch, 1);
   });
 
-  testWidgets('Einladen per Matrix-ID prüft die Eingabe', (tester) async {
+  testWidgetsApp('Einladen per Matrix-ID prüft die Eingabe', (tester) async {
     final app = await buildTestApp();
     await _openFamily(tester, app);
     expect(find.widgetWithText(TextField, 'Per Benutzer-ID einladen'), findsNothing, reason: 'nur unter „Erweitert“');
@@ -316,7 +317,7 @@ void main() {
 
     String field(WidgetTester tester) => tester.widget<TextField>(find.widgetWithText(TextField, 'Per Benutzer-ID einladen')).controller!.text;
 
-    testWidgets('Fehlschlag: Meldung, die ID bleibt für den Neuversuch stehen', (tester) async {
+    testWidgetsApp('Fehlschlag: Meldung, die ID bleibt für den Neuversuch stehen', (tester) async {
       final app = await open(tester);
       app.gateway.inviteError = const GatewayException(GatewayError.serverUnreachable);
       await tester.tap(find.widgetWithText(FilledButton, 'Einladen').last);
@@ -337,7 +338,7 @@ void main() {
       expect(field(tester), isEmpty);
     });
 
-    testWidgets('Erfolg: Meldung und leeres Feld', (tester) async {
+    testWidgetsApp('Erfolg: Meldung und leeres Feld', (tester) async {
       final app = await open(tester);
       await tester.tap(find.widgetWithText(FilledButton, 'Einladen').last);
       await tester.pumpAndSettle();
@@ -346,7 +347,7 @@ void main() {
       expect(app.gateway.familyRoom!.membership['@ben:fake.test'], MemberStatus.invited);
     });
 
-    testWidgets('Abbruch der Rückfrage: die ID bleibt stehen', (tester) async {
+    testWidgetsApp('Abbruch der Rückfrage: die ID bleibt stehen', (tester) async {
       final app = await open(tester);
       await tester.tap(find.text('Abbrechen'));
       await tester.pumpAndSettle();
@@ -355,7 +356,7 @@ void main() {
     });
   });
 
-  testWidgets('Geänderte Identität: Warnung, Badge mit Text, Akzeptieren nur nach Rückfrage', (tester) async {
+  testWidgetsApp('Geänderte Identität: Warnung, Badge mit Text, Akzeptieren nur nach Rückfrage', (tester) async {
     final app = await buildTestApp();
     final room = app.gateway.familyRoom!;
     room.membership['@ben:fake.test'] = MemberStatus.joined;
@@ -374,7 +375,7 @@ void main() {
     expect(find.text('Identität geändert'), findsNothing);
   });
 
-  testWidgets('Familie umbenennen (Moderator)', (tester) async {
+  testWidgetsApp('Familie umbenennen (Moderator)', (tester) async {
     final app = await buildTestApp();
     await _openFamily(tester, app);
     await tester.tap(find.byTooltip('Familienname ändern'));
@@ -385,7 +386,7 @@ void main() {
     expect(app.gateway.family!.name, 'Neue Familie');
   });
 
-  testWidgets('E-99: Moderator sieht den Eintrag „Kalender-Themen“ und öffnet den Themenbildschirm', (tester) async {
+  testWidgetsApp('E-99: Moderator sieht den Eintrag „Kalender-Themen“ und öffnet den Themenbildschirm', (tester) async {
     final app = await buildTestApp();
     await _openFamily(tester, app);
     expect(find.text('Kalender-Themen'), findsOneWidget);
@@ -396,7 +397,7 @@ void main() {
     expect(find.text('Noch keine Themen. Lege das erste an.'), findsOneWidget);
   });
 
-  testWidgets('E-99: Mitglied sieht den Eintrag „Kalender-Themen“ nicht', (tester) async {
+  testWidgetsApp('E-99: Mitglied sieht den Eintrag „Kalender-Themen“ nicht', (tester) async {
     final app = await buildTestApp();
     final room = app.gateway.familyRoom!;
     room.power['@anna:fake.test'] = 0;
@@ -408,7 +409,7 @@ void main() {
     expect(find.byIcon(Icons.palette_outlined), findsNothing);
   });
 
-  testWidgets('E-99: ohne Kalender-Controller ist der Eintrag ausgeblendet, nicht deaktiviert', (tester) async {
+  testWidgetsApp('E-99: ohne Kalender-Controller ist der Eintrag ausgeblendet, nicht deaktiviert', (tester) async {
     tester.view.physicalSize = const Size(900, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -482,7 +483,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('(a) Dialog darüber: Dialog bleibt, Familienseite schließt, Chat wird angefordert', (tester) async {
+    testWidgetsApp('(a) Dialog darüber: Dialog bleibt, Familienseite schließt, Chat wird angefordert', (tester) async {
       final app = await start(tester, <String>['ben']);
       await write(tester, 'ben');
       unawaited(showDialog<void>(
@@ -499,7 +500,7 @@ void main() {
       expect(app.services.chatRequest.value, isNotNull);
     });
 
-    testWidgets('(b) Aktionsmenü eines zweiten Mitglieds offen: Menü bleibt, Seite schließt, Chat angefordert', (tester) async {
+    testWidgetsApp('(b) Aktionsmenü eines zweiten Mitglieds offen: Menü bleibt, Seite schließt, Chat angefordert', (tester) async {
       final app = await start(tester, <String>['ben', 'cara']);
       await write(tester, 'ben');
       await tester.tap(find.byTooltip('Aktionen für cara'));
@@ -511,7 +512,7 @@ void main() {
       expect(app.services.chatRequest.value, isNotNull);
     });
 
-    testWidgets('(c) Standardfall: Seite schließt, Chat angefordert', (tester) async {
+    testWidgetsApp('(c) Standardfall: Seite schließt, Chat angefordert', (tester) async {
       final app = await start(tester, <String>['ben']);
       await write(tester, 'ben');
       await finish(tester, app);
@@ -520,7 +521,7 @@ void main() {
       expect(app.services.chatRequest.value, isNotNull);
     });
 
-    testWidgets('(d) Kachel ungemountet: eigene Seite schließt, Chat angefordert', (tester) async {
+    testWidgetsApp('(d) Kachel ungemountet: eigene Seite schließt, Chat angefordert', (tester) async {
       final app = await start(tester, <String>['ben', 'cara']);
       await write(tester, 'cara');
       app.gateway.familyRoom!.membership.remove('@ben:fake.test');
@@ -532,7 +533,7 @@ void main() {
       expect(app.services.chatRequest.value, isNotNull);
     });
 
-    testWidgets('(e) Seite schon geschlossen: kein zweites pop, Chat angefordert', (tester) async {
+    testWidgetsApp('(e) Seite schon geschlossen: kein zweites pop, Chat angefordert', (tester) async {
       final app = await start(tester, <String>['ben']);
       await write(tester, 'ben');
       Navigator.of(tester.element(find.byType(FamilyScreen))).pop();
@@ -541,6 +542,138 @@ void main() {
       await finish(tester, app);
       expect(find.text('Basis-Öffnen'), findsOneWidget, reason: 'die Basisroute blieb offen');
       expect(app.services.chatRequest.value, isNotNull);
+    });
+  });
+
+  group('#119 K5: Sperre der Kontakte durch Moderatoren (Familienkarte)', () {
+  const String blockMenu = 'Kontakte außerhalb der Familie sperren';
+  const String allowMenu = 'Kontakte außerhalb der Familie erlauben';
+  const String lockBadge = 'Kontakte gesperrt';
+    Future<TestApp> open(WidgetTester tester, {bool contacts = true, bool moderator = true}) async {
+      tester.view.physicalSize = const Size(900, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await buildTestApp(contactsEnabled: contacts);
+      final room = app.gateway.familyRoom!;
+      room.membership['@ben:fake.test'] = MemberStatus.joined;
+      room.membership['@cara:fake.test'] = MemberStatus.joined;
+      room.power['@cara:fake.test'] = 50;
+      room.membership['@emil:fake.test'] = MemberStatus.invited;
+      if (!moderator) {
+        room.power['@anna:fake.test'] = 0;
+        room.power['@cara:fake.test'] = 50;
+      }
+      await tester.pumpWidget(FamilyNexusApp(services: app.services));
+      await tester.pumpAndSettle();
+      await openFamily(tester);
+      return app;
+    }
+
+    Future<void> menu(WidgetTester tester, String name) async {
+      await tester.tap(find.byTooltip('Aktionen für $name'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgetsApp('Menüeintrag nur für Mitglieder (beigetreten oder eingeladen), nie für mich oder einen Moderator', (tester) async {
+      await open(tester);
+      await menu(tester, 'Ben');
+      expect(find.text(blockMenu), findsOneWidget);
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      await menu(tester, '@cara:fake.test');
+      expect(find.text(blockMenu), findsNothing, reason: 'Moderatoren sind nie sperrbar');
+      await tester.tapAt(const Offset(5, 5));
+      await tester.pumpAndSettle();
+      await menu(tester, '@emil:fake.test');
+      expect(find.text(blockMenu), findsOneWidget, reason: 'auch ein eingeladenes Mitglied');
+    });
+
+    testWidgetsApp('ohne Kontakt-Controller (Freigabe aus) und als Mitglied gibt es den Eintrag nicht', (tester) async {
+      await open(tester, contacts: false);
+      await menu(tester, 'Ben');
+      expect(find.text(blockMenu), findsNothing);
+      expect(find.text(lockBadge), findsNothing);
+    });
+
+    testWidgetsApp('als Mitglied (kein Moderator) gibt es den Eintrag nicht', (tester) async {
+      await open(tester, moderator: false);
+      await menu(tester, 'Ben');
+      expect(find.text(blockMenu), findsNothing);
+    });
+
+    testWidgetsApp('Sperren: Bestätigung nennt Folgen, Grenzen und „App prüft kein Alter“; ohne Bestätigung nichts gesendet', (tester) async {
+      final app = await open(tester);
+      await menu(tester, 'Ben');
+      await tester.tap(find.text(blockMenu));
+      await tester.pumpAndSettle();
+      expect(find.text('Kontakte für ${isolateText('Ben')} sperren?'), findsOneWidget);
+      expect(find.textContaining('Nichts wird gelöscht'), findsOneWidget);
+      expect(find.textContaining('nur in dieser App'), findsOneWidget);
+      expect(find.textContaining('Die App prüft kein Alter'), findsOneWidget);
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      expect(app.gateway.publishedMemberPolicies, isEmpty);
+      expect(find.text(lockBadge), findsNothing);
+
+      await menu(tester, 'Ben');
+      await tester.tap(find.text(blockMenu));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, blockMenu));
+      await tester.pumpAndSettle();
+      expect(app.gateway.publishedMemberPolicies.single.userId, '@ben:fake.test');
+      expect(app.gateway.publishedMemberPolicies.single.blocked, isTrue);
+      expect(find.text(lockBadge), findsOneWidget, reason: 'Kennzeichen als Text');
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget, reason: 'und als Symbol, nie nur Farbe');
+      expect(find.bySemanticsLabel(lockBadge), findsWidgets);
+
+      await menu(tester, 'Ben');
+      expect(find.text(allowMenu), findsOneWidget);
+      expect(find.text(blockMenu), findsNothing);
+      await tester.tap(find.text(allowMenu));
+      await tester.pumpAndSettle();
+      expect(find.text('Kontakte für ${isolateText('Ben')} erlauben?'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, allowMenu));
+      await tester.pumpAndSettle();
+      expect(app.gateway.publishedMemberPolicies.last.blocked, isFalse);
+      expect(find.text(lockBadge), findsNothing);
+    });
+
+    testWidgetsApp('Fehler beim Senden erscheint als Fehlertext, nie als Erfolg, ohne Kennzeichen', (tester) async {
+      final app = await open(tester);
+      app.gateway.failPublishes = true;
+      await menu(tester, 'Ben');
+      await tester.tap(find.text(blockMenu));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, blockMenu));
+      await tester.pumpAndSettle();
+      expect(find.text('Erledigt.'), findsNothing);
+      expect(find.byType(SnackBar), findsOneWidget);
+      expect(find.text(lockBadge), findsNothing);
+      expect(app.gateway.publishedMemberPolicies, isEmpty);
+    });
+
+    testWidgetsApp('Englisch: Texte und Semantik', (tester) async {
+      tester.view.physicalSize = const Size(900, 3000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await buildTestApp(contactsEnabled: true, lang: 'en');
+      final room = app.gateway.familyRoom!;
+      room.membership['@ben:fake.test'] = MemberStatus.joined;
+      await tester.pumpWidget(FamilyNexusApp(services: app.services));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Open menu'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ListTile, 'Family'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Actions for Ben'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Block contacts outside the family'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('The app does not check age'), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, 'Block contacts outside the family'));
+      await tester.pumpAndSettle();
+      expect(find.text('Contacts blocked'), findsOneWidget);
+      expect(find.bySemanticsLabel('Contacts blocked'), findsWidgets);
     });
   });
 }

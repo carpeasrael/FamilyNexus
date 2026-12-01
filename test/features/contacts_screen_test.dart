@@ -2,11 +2,13 @@ import 'package:family_nexus/app/app.dart';
 import 'package:family_nexus/data/matrix/matrix_gateway.dart' show GatewayError;
 import 'package:family_nexus/domain/contacts.dart';
 import 'package:family_nexus/domain/family.dart';
+import 'package:family_nexus/domain/member_policy.dart';
 import 'package:family_nexus/features/contacts/contact_controller.dart';
 import 'package:family_nexus/features/contacts/contact_text.dart';
 import 'package:family_nexus/features/contacts/contacts_screen.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
+import 'package:family_nexus/ui/widgets/glass.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -251,6 +253,101 @@ void main() {
     });
   });
 
+  group('Trotzdem hinzufügen (K3c-3, Pin-Sackgasse)', () {
+    Future<void> openAddAndCheck(WidgetTester tester, String id, {String lang = 'de', double textScale = 1}) async {
+      await show(tester, lang: lang, textScale: textScale);
+      await c.setEnabled(true);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), id);
+      await tester.tap(find.byType(FilledButton).first);
+      await tester.pumpAndSettle();
+    }
+
+    ctest('geänderter Schlüssel: Hinweis, Name und Kennung und die Taste; Hinzufügen gibt es nicht', (tester) async {
+      server.identityChangedUsers.add(carla);
+      await openAddAndCheck(tester, carla);
+      expect(find.textContaining('Du kannst sie trotzdem hinzufügen'), findsOneWidget);
+      expect(find.text('Trotzdem hinzufügen'), findsOneWidget);
+      expect(find.text('Kennung: ${isolateText(carla)}'), findsOneWidget);
+      expect(find.widgetWithText(FilledButton, 'Hinzufügen'), findsNothing, reason: 'der normale Weg bleibt gesperrt');
+      expect(server.contactRooms, isEmpty, reason: 'schon das Prüfen legt nichts an');
+    });
+
+    ctest('Abbrechen im Dialog: nichts entsteht; Bestätigen legt Datensatz und Raum an, Senden bleibt gesperrt', (tester) async {
+      server.identityChangedUsers.add(carla);
+      await openAddAndCheck(tester, carla);
+      await tester.tap(find.text('Trotzdem hinzufügen'));
+      await tester.pumpAndSettle();
+      expect(find.text('Trotzdem hinzufügen?'), findsOneWidget);
+      expect(find.textContaining('hat sich geändert oder wurde von der App gesperrt'), findsOneWidget);
+      expect(find.textContaining('Schreiben kannst du erst, nachdem du die Person geprüft'), findsOneWidget);
+      expect(find.textContaining(isolateText(carla)), findsWidgets);
+      await tapDialog(tester, 'Abbrechen');
+      expect(server.contactRooms, isEmpty);
+      expect(await peer.service.contact(carla), isNull);
+      await tester.tap(find.text('Trotzdem hinzufügen'));
+      await tester.pumpAndSettle();
+      await tapDialog(tester, 'Trotzdem hinzufügen');
+      await c.idle();
+      await tester.pumpAndSettle();
+      expect(server.contactRooms, hasLength(1));
+      expect((await peer.service.contact(carla))!.state, ContactState.outgoing);
+      expect(find.text('Wartet auf Annahme'), findsOneWidget);
+    });
+
+    for (final (String name, String id, void Function() arrange) in <(String, String, void Function())>[
+      ('nicht erreichbar', dora, () => server.unreachableUsers.add(dora)),
+      ('bereit', carla, () {}),
+      ('nicht gefunden', '@niemand:fake.test', () {}),
+      ('Familienmitglied', emil, () {}),
+    ]) {
+      ctest('nie die Taste bei „$name“', (tester) async {
+        arrange();
+        await openAddAndCheck(tester, id);
+        expect(find.text('Trotzdem hinzufügen'), findsNothing);
+        expect(server.contactRooms, isEmpty);
+      });
+    }
+
+    ctest('Namensgleichheit: Bestätigung „Nicht deine Familie“ vor der Taste', (tester) async {
+      server.addAccount('fritz', 'pw-fritz', displayName: 'Emil');
+      const fritz = '@fritz:fake.test';
+      server.identityChangedUsers.add(fritz);
+      await openAddAndCheck(tester, fritz);
+      OutlinedButton anyway() => tester.widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Trotzdem hinzufügen'));
+      expect(find.textContaining('Nicht deine Familie'), findsOneWidget);
+      expect(anyway().onPressed, isNull, reason: 'ohne Bestätigung nicht aktiv');
+      await tester.tap(find.byType(CheckboxListTile));
+      await tester.pump();
+      expect(anyway().onPressed, isNotNull);
+    });
+
+    ctest('Schriftfaktor 2,0: kein Überlauf, Taste erreichbar; Semantik trägt Text und Rolle', (tester) async {
+      final handle = tester.ensureSemantics();
+      server.identityChangedUsers.add(carla);
+      await openAddAndCheck(tester, carla, textScale: 2);
+      await tester.ensureVisible(find.text('Trotzdem hinzufügen'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Trotzdem hinzufügen'), findsOneWidget);
+      expect(tester.getSemantics(find.widgetWithText(OutlinedButton, 'Trotzdem hinzufügen')), matchesSemantics(label: 'Trotzdem hinzufügen', isButton: true, hasTapAction: true, hasFocusAction: true, isEnabled: true, hasEnabledState: true, isFocusable: true));
+      handle.dispose();
+    });
+
+    ctest('englisch: Texte und Dialog', (tester) async {
+      server.identityChangedUsers.add(carla);
+      await openAddAndCheck(tester, carla, lang: 'en');
+      expect(find.text('Add anyway'), findsOneWidget);
+      expect(find.textContaining('You can still add them'), findsOneWidget);
+      await tester.tap(find.text('Add anyway'));
+      await tester.pumpAndSettle();
+      expect(find.text('Add anyway?'), findsOneWidget);
+      expect(find.textContaining('can only write after you have checked the person'), findsOneWidget);
+    });
+  });
+
   group('Anfragen', () {
     ctest('Anfrage: Name und volle Kennung; Annehmen verlangt Bestätigung mit der Kennung; danach bestätigt', (tester) async {
       await show(tester);
@@ -485,7 +582,7 @@ void main() {
   });
 
   group('Einstieg', () {
-    testWidgets('Standard-App: kein Controller, keine Kachel in den Einstellungen', (tester) async {
+    testWidgetsApp('Standard-App: kein Controller, keine Kachel in den Einstellungen', (tester) async {
       tester.view.physicalSize = const Size(900, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -497,12 +594,12 @@ void main() {
       await tester.tap(find.text('Einstellungen').last);
       await tester.pumpAndSettle();
       expect(app.builtCalendars, isNotEmpty);
-      expect(app.builtCalendars.every((x) => x.contactController == null), isTrue);
+      expect(app.services.contacts, isNull);
       expect(find.text('Chats mit Personen außerhalb der Familie'), findsNothing);
       expect(app.contactStore, isNull);
     });
 
-    testWidgets('mit Freigabe: Kachel in den Einstellungen führt zur Erklärseite; ohne Einschalten keine Abfrage', (tester) async {
+    testWidgetsApp('mit Freigabe: Kachel in den Einstellungen führt zur Erklärseite; ohne Einschalten keine Abfrage', (tester) async {
       tester.view.physicalSize = const Size(900, 2400);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
@@ -513,13 +610,145 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Einstellungen').last);
       await tester.pumpAndSettle();
-      expect(app.builtCalendars.single.contactController, isNotNull);
+      expect(app.services.contacts?.controller, isNotNull);
       await tester.scrollUntilVisible(find.text('Chats mit Personen außerhalb der Familie'), 300, scrollable: find.byType(Scrollable).first);
       await tester.tap(find.text('Chats mit Personen außerhalb der Familie'));
       await tester.pumpAndSettle();
       expect(find.text('Kontakte einschalten?'), findsOneWidget);
       expect(app.server.probeNetworkCalls, 0);
       expect(app.gateway.contactPolicy.enabled, isFalse);
+    });
+  });
+
+  group('#119 K5: Sperransicht', () {
+    late FakeMatrixServer server;
+    late ContactPeer mod;
+    late ContactPeer kid;
+    late ContactController c;
+
+    Future<void> init() async {
+      server = FakeMatrixServer();
+      for (final n in <String>['anna', 'dora']) {
+        server.addAccount(n, 'pw-$n', displayName: n[0].toUpperCase() + n.substring(1));
+      }
+      mod = await ContactPeer.create(server, 'anna', 'pw-anna', memberPolicies: true);
+      await mod.gateway.createFamily('Familie');
+      kid = await ContactPeer.create(server, 'dora', 'pw-dora', memberPolicies: true);
+      await mod.gateway.inviteUser(kid.gateway.userId!);
+      await kid.gateway.acceptInvitation(mod.gateway.familyRoom!.id);
+      c = ContactController(gateway: kid.gateway, sync: kid.sync);
+    }
+
+    void ctest(String name, Future<void> Function(WidgetTester tester) body) {
+      testWidgets(name, (tester) async {
+        await init();
+        try {
+          await body(tester);
+        } finally {
+          await tester.pumpWidget(const SizedBox());
+          c.dispose();
+          mod.dispose();
+          kid.dispose();
+          await tester.pump(const Duration(seconds: 1));
+        }
+      });
+    }
+
+    Widget host(Widget home, {String lang = 'de', double textScale = 1}) => MaterialApp(
+      locale: Locale(lang),
+      supportedLocales: AppLocalizations.supportedLocales,
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      theme: buildTheme(Brightness.light),
+      builder: (context, app) => MediaQuery(data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(textScale)), child: app!),
+      home: home,
+    );
+
+    Future<void> lockAndShow(WidgetTester tester, {String lang = 'de', double textScale = 1}) async {
+      await kid.service.setEnabled(true);
+      await mod.sync.setMemberContacts(kid.gateway.userId!, blocked: true);
+      c.start();
+      await tester.pumpWidget(host(ContactsScreen(controller: c), lang: lang, textScale: textScale));
+      await tester.pumpAndSettle();
+    }
+
+    const titleDe = 'Kontakte sind gesperrt';
+    const bodyDe = 'Ein Moderator deiner Familie hat Kontakte außerhalb der Familie für dich gesperrt. Chats und Gruppen mit anderen Personen sind ausgeblendet; nichts wurde gelöscht. Sprich mit einem Moderator.';
+
+    ctest('de: Überschrift und Grund als Text, Symbol, keine Einschalten-Taste, kein Moderator-Name, keine Liste', (tester) async {
+      await lockAndShow(tester);
+      expect(find.text(titleDe), findsOneWidget);
+      expect(find.text(bodyDe), findsOneWidget);
+      expect(find.byIcon(Icons.lock_outline), findsOneWidget, reason: 'Symbol und Text, nie nur Farbe');
+      expect(find.text('Kontakte einschalten'), findsNothing);
+      expect(find.text('Kontakte einschalten?'), findsNothing);
+      expect(find.textContaining('Anna'), findsNothing, reason: 'F4: kein Moderator-Name');
+      expect(find.textContaining('@anna'), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing, reason: 'kein Hinzufügen');
+      expect(find.text('Kontakt hinzufügen'), findsNothing);
+    });
+
+    ctest('en: Texte', (tester) async {
+      await lockAndShow(tester, lang: 'en');
+      expect(find.text('Contacts are blocked'), findsOneWidget);
+      expect(
+        find.text('A moderator of your family has blocked contacts outside the family for you. Chats and groups with other people are hidden; nothing was deleted. Talk to a moderator.'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('turn on'), findsNothing);
+    });
+
+    ctest('Semantics: ein Container mit demselben Text wie sichtbar', (tester) async {
+      final handle = tester.ensureSemantics();
+      await lockAndShow(tester);
+      expect(find.bySemanticsLabel('$titleDe. $bodyDe'), findsOneWidget);
+      handle.dispose();
+    });
+
+    ctest('Mindesthöhe 48 und keine Überläufe bei Schrift 2,0, 320 dp Breite und im Querformat', (tester) async {
+      for (final size in <Size>[const Size(320, 640), const Size(800, 320)]) {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await lockAndShow(tester, textScale: 2);
+        expect(tester.takeException(), isNull, reason: '$size');
+        expect(tester.getSize(find.byType(GlassCard).first).height, greaterThanOrEqualTo(48));
+        expect(find.text(titleDe), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+        c.dispose();
+        c = ContactController(gateway: kid.gateway, sync: kid.sync);
+      }
+    });
+
+    ctest('Aufheben: die normale Ansicht kehrt zurück', (tester) async {
+      await lockAndShow(tester);
+      expect(find.text(titleDe), findsOneWidget);
+      await mod.sync.setMemberContacts(kid.gateway.userId!, blocked: false);
+      await tester.pumpAndSettle();
+      expect(find.text(titleDe), findsNothing);
+      expect(find.text('Kontakt hinzufügen'), findsWidgets);
+    });
+
+    testWidgetsApp('ContactsHome (ohne Familie, Kaltstart, Datensatz gespeichert): zeigt die Sperransicht statt der Einführung', (tester) async {
+      tester.view.physicalSize = const Size(900, 2400);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final app = await buildTestApp(contactsEnabled: true);
+      app.gateway.detachFamilyRoom();
+      app.gateway.coldStartUnconfirmed = true;
+      await app.memberPolicyStore!.put(
+        '!alt:fake.test',
+        MemberPolicy(userId: '@anna:fake.test', blocked: true, version: 1, updatedAt: DateTime.utc(2026, 10, 21, 12), sender: '@mod:fake.test'),
+      );
+      await app.services.settings.update((c) => c.copyWith(contactsOnly: true));
+      addTearDown(() {
+        app.services.closeCalendar();
+        app.services.closeContacts();
+      });
+      await tester.pumpWidget(FamilyNexusApp(services: app.services));
+      await tester.pumpAndSettle();
+      expect(find.byType(ContactsHome), findsOneWidget);
+      expect(find.text(titleDe), findsOneWidget);
+      expect(find.text('Kontakte einschalten'), findsNothing);
     });
   });
 }

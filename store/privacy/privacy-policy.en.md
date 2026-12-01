@@ -2,7 +2,7 @@
 
 **This is a translation of the German original (`privacy-policy.de.md`). If the two versions differ, the German version prevails.**
 
-**Last updated: 24 November 2026**
+**Last updated: 30 November 2026**
 
 **Platform: native apps for iOS, macOS, Windows, Linux, Flatpak and Android as well as web app.**
 
@@ -64,6 +64,8 @@ You decide which content you enter and share. Free text and files can
 also contain information about other people or particularly sensitive information, such as on
 health. Share such information only with the appropriate authorization
 and with the intended recipients.
+
+**Contacts and groups (only if you turn them on).** The app then stores contact IDs of other accounts, their display names as the provider shows them, a nickname you may assign, the state of each contact (requested, confirmed, blocked) and the groups you belong to. This list is stored encrypted in the private room of your account at your provider and, encrypted, in the database on your devices. Moderators of your family can block contacts outside the family for a member; this setting is a record in the family room, encrypted like other family data.
 
 ## 3. Local storage and protection on the platforms
 
@@ -138,6 +140,8 @@ delivery via Matrix federation. Your own homeserver changes
 who operates your server; it does not remove metadata or possible federation.
 Recipients can copy, export or pass on content they have read.
 
+**Contacts and groups.** The content of messages with contacts and in groups is end-to-end encrypted. Your provider and the providers of your contacts can still see who talks to whom, in which room, when, and how large a room is. Group names are visible in plain text to the servers involved. In a group, every member sees the display name and ID of all other members. Events, lists and the online status are never sent to contacts. The “Check” function asks your provider and the provider of the person you look up, so both learn whom you are looking for; at most 20 checks are possible per hour. The app does not read your phone book.
+
 ## 5. Online status, blocks and reports
 
 The online status is sent as an end-to-end encrypted device message to devices of
@@ -148,9 +152,7 @@ sharing under **Settings → Privacy →
 Share online status**. The provider can still
 see connection times. The read receipt (“Read” under your own messages) is a public read marker and not end-to-end encrypted content. It is on by default and can be switched off under **Settings → Privacy → Send read receipts**; you then only send private read markers and do not see who has read your messages either. Public markers already sent cannot be taken back.
 
-Blocks are stored locally in the encrypted database. They
-hide content on your device; they do not automatically remove the person concerned
-from the family and do not withdraw content they have already received.
+**Blocks.** Blocked accounts are stored locally in the encrypted database. With contacts turned on, a record of the block is additionally stored in the private room of your account, so that it applies on all your devices. Blocking hides content on your device; it does not automatically remove the person concerned from the family and does not withdraw content they have already received. If you remove a contact or leave a group, you leave the room; messages already sent remain with the other side.
 
 If you report a message, your homeserver receives the room and
 message identifier, the selected report reason and your optional free text.
@@ -339,6 +341,8 @@ The remembered ID of the conversation you last had open is deleted. App settings
 is synchronized again after the next sign-in; changes not yet
 sent are lost.
 
+**Contacts.** Under **Settings → Privacy → Delete all local data**, the app also removes the contact list and groups from the device; the record in the private room of your account at your provider is not removed by this. Switching families does not delete contacts. Turning contacts off deletes nothing.
+
 **On the server:** Local deletion is not account deletion. After signing in again,
 server data that still exists can be synchronized again. Retention periods
 for account, content, connection and report data as well as backups are determined by the
@@ -389,6 +393,8 @@ consent or approval of the legal guardians; other countries
 may provide for other age limits within the legal framework. Confirmation by
 a family moderator is not an automatic check of age, guardianship
 or legally effective consent.
+
+**Contacts outside the family.** The app does not check age. Moderators of a family can block contacts outside the family for each member. The block is enforced only by this app; another Matrix app can still use the account.
 
 ## 13. Your data protection rights
 

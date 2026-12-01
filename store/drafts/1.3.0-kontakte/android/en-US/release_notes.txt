@@ -1,0 +1,4 @@
+New in 1.3.0:
+• Optional, off by default: chats and groups outside your family (Settings → Contacts). Servers see who talks to whom.
+• Moderators can block contacts for a member.
+• Please update all devices of your family.

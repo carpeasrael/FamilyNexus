@@ -12,6 +12,12 @@ CHAT
 • Termine als Karte im Chat teilen und direkt zu- oder absagen
 • Online-Status der Familie (abschaltbar)
 
+KONTAKTE UND GRUPPEN (OPTIONAL, STANDARDMÄSSIG AUS)
+• Mit Personen außerhalb deiner Familie und in Gruppen schreiben – erst nach dem Einschalten in den Einstellungen
+• Ende-zu-Ende-verschlüsselt; dein Server und die Server deiner Kontakte sehen aber, wer mit wem schreibt, und die Gruppennamen
+• Anfragen Fremder erscheinen erst nach einem Tipp; Blockieren, Melden und Entfernen jederzeit
+• Termine, Listen und Online-Status werden nie mit Kontakten geteilt
+
 EINKAUFSZETTEL
 • Gemeinsame Liste für die ganze Familie, auch offline nutzbar
 • Abhaken, bearbeiten, Mengen angeben, Erledigtes entfernen

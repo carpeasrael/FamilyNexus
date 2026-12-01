@@ -98,6 +98,26 @@ geteilt: Familienraum, privat: nur privater Raum des eigenen Kontos (Geräte-Syn
 - Einrichtung: `FamilyStep` zeigt bei vorhandener Einladung die Einladungskarte statt der Auswahl Gründen/Beitreten, bei einem
   vorgemerkten Link die Beitrittskarte; eigene, bestätigte Beitrittsanfragen werden automatisch angenommen.
 
+## Kontakt-Dienste (#119, E-114, K3c-2)
+
+`ContactSync` und `ContactController` bilden `ContactServices` (`lib/app/contact_factory.dart`, `buildContactServices`) und gehören
+zum **Konto**, nicht zur Familie und nicht zum Kalender. `AppServices.contacts` (`openContacts`/`closeContacts`) steuert den
+Lebenszyklus: `openCalendar` öffnet sie nach dem Anspruch der Familiendaten (`familyDataClaim`), idempotent je Konto; ein
+Familienwechsel (`closeCalendar`/`openCalendar`) baut sie nicht neu auf. Geschlossen werden sie beim Abmelden, bei der lokalen
+Löschung, beim Kontowechsel und in `wipeAccountData` vor dem Löschen. Start: Synchronisation, dann Controller; Ende: Controller,
+dann Synchronisation (danach geht kein Aufruf mehr an Gateway oder Dienst). Ohne Freigabe (`ContactFlags.enabled`) oder Ablage
+entsteht nichts; Oberflächen lesen `services.contacts?.controller`, nie über den Kalender.
+
+**Ohne Familie (K3c-3):** Ein angemeldetes, gesichertes Konto ohne Familie öffnet die Dienste über `AppServices.openContactsAccount()`
+(nur bei Freigabe; Anspruch auf die lokalen Daten für das Konto ohne Familie vor dem Start). `AppRoot` zeigt danach die Einrichtung
+mit dem Knopf „Ohne Familie fortfahren (nur Kontakte)“ oder, nach dieser ausdrücklichen Wahl (`AppSettings.contactsOnly`), die schlanke
+`ContactsHome`. Eine Familie gewinnt immer (`HomeShell`). `AppServices.contactsRevision` meldet Öffnen und Schließen.
+
+## Kontakte und Gruppen (E-114, K1 bis K6; in Entwicklung, standardmäßig aus)
+- **Module:** `domain/contacts.dart` (Zustand, Datensatz, `ContactId`, `ContactFlags.enabled == false`), `domain/conversation_policy.dart` (eine Entscheidungsstelle für jeden Raum, Positivliste), `domain/member_policy.dart` (Sperre durch Moderatoren), `data/matrix/contact_signal_scan.dart` und `presence_intake.dart` (reine Entscheidungen), Gateway-Module `contact_*` und `gateway/contact_groups.dart`, `data/sync/contact_sync.dart`, `features/contacts`.
+- **Invarianten (E-114):** I1 ohne Einschalten keine Wirkung; I2 unbekannte Räume werden ignoriert; I3 kein Sendeweg für Familiendaten nimmt eine Gesprächskennung (`test/architecture_i3_test.dart`); I4 Kontaktsignale nur aus dem privaten Raum vom eigenen Konto, Online-Status nur von beigetretenen Familienmitgliedern, verschlüsselt; I5 unverschlüsselte oder vergrößerte Räume werden nie genutzt; die Familie bleibt für Kontakte unsichtbar.
+- **Grenzen:** Kontaktbeziehungen und Gruppennamen sind Homeservern sichtbar (SA-14); die Sperre durch Moderatoren gilt nur in der App; Ausschalten löscht nichts; Texte für Store und Datenschutz liegen als Entwurf in `store/drafts/1.3.0-kontakte/`, die In-App-Datenschutzerklärung zeigt die Sektion nur bei eingeschaltetem Bereich (`privacySections(contactsEnabled:)`). Testplan: `docs/TESTPLAN_KONTAKTE.md`.
+
 ## Melden und Blockieren (E-48)
 - `domain/moderation.dart`: `ReportRequest` (Kategorie + bereinigter Freitext → Grundtext), `BlockedUsers` (defensives Lesen,
   Obergrenze 200), `visibleMessages`/`visibleThreads` (Filter). Die Blockierliste liegt als `blockedUsers` in `AppSettings`

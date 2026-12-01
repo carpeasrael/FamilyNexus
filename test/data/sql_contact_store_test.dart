@@ -25,7 +25,7 @@ void main() {
   tearDown(() => db.close());
 
   test('Migration 9: Tabelle, Schlüssel; der Bestand eines Standes mit Version 8 bleibt unverändert', () async {
-    expect(AppDatabase.schemaVersion, 9);
+    expect(AppDatabase.schemaVersion, 10);
     final pk = <String>[
       for (final col in (await db.rawQuery('PRAGMA table_info(contact_records)')).where((x) => (x['pk']! as int) > 0).toList()
         ..sort((a, b) => (a['pk']! as int).compareTo(b['pk']! as int)))

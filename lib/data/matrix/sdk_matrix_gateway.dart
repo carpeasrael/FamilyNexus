@@ -39,10 +39,12 @@ import '../../domain/event_themes.dart';
 import '../../domain/family.dart';
 import '../../domain/family_code.dart';
 import '../../domain/family_invitation.dart';
+import '../../domain/group_rights.dart';
 import '../../domain/invite_link.dart';
 import '../../domain/invite_ticket.dart';
 import '../../domain/key_value_store.dart';
 import '../../domain/member_avatars.dart';
+import '../../domain/member_policy.dart';
 import '../../domain/moderation.dart';
 import '../../domain/password_change.dart';
 import '../../domain/permissions.dart';
@@ -63,6 +65,7 @@ import 'background_image_work.dart';
 import 'book_room_spec.dart';
 import 'book_signal_scan.dart';
 import 'chat_mapper.dart';
+import 'contact_group_spec.dart';
 import 'contact_signal_scan.dart';
 import 'event_trust.dart';
 import 'family_room_spec.dart';
@@ -72,6 +75,8 @@ import 'identity_pins.dart';
 import 'local_identity_pins.dart';
 import 'local_sends.dart';
 import 'matrix_gateway.dart';
+import 'outbound_session_port.dart';
+import 'presence_intake.dart';
 import 'server_probe.dart';
 import 'sync_relevance.dart';
 
@@ -85,6 +90,8 @@ part 'gateway/calendar_data.dart';
 part 'gateway/chat.dart';
 part 'gateway/contact_add.dart';
 part 'gateway/contact_chats.dart';
+part 'gateway/contact_groups.dart';
+part 'gateway/contact_group_admin.dart';
 part 'gateway/connection.dart';
 part 'gateway/data_inventory.dart';
 part 'gateway/direct_chats.dart';
@@ -122,7 +129,7 @@ bool sessionEndedByServerFor(SessionClearReason reason) => switch (reason) {
 /// * Lesebestätigungen sind standardmäßig öffentlich (`m.read`), wenn „Lesebestätigung senden“ an ist (E-106, #526); aus: nur privat (`receiptsPublicByDefault: false`).
 /// * Gesendet wird nur in Räumen mit aktivierter Verschlüsselung.
 /// * Reaktionen sind ein eigener verschlüsselter Ereignistyp (E-86); `m.reaction` ginge im Klartext hinaus.
-class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyncModule, _AccountDeletionModule, _BooksModule, _SecurityVerificationModule, _InvitationsModule, _CalendarDataModule, _ChatModule, _PasswordChangeModule, _PresenceModule, _AvatarsModule, _FamilyModule, _DirectChatsModule, _ContactChatsModule, _ContactAddModule, _IdentitiesModule, _LiveBaselineModule, _DataInventoryModule, _ConnectionModule, _RegistrationModule, _GatewayErrorsModule implements MatrixGateway {
+class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyncModule, _AccountDeletionModule, _BooksModule, _SecurityVerificationModule, _InvitationsModule, _CalendarDataModule, _ChatModule, _PasswordChangeModule, _PresenceModule, _AvatarsModule, _FamilyModule, _DirectChatsModule, _ContactChatsModule, _ContactGroupAdminModule, _ContactGroupsModule, _ContactAddModule, _IdentitiesModule, _LiveBaselineModule, _DataInventoryModule, _ConnectionModule, _RegistrationModule, _GatewayErrorsModule implements MatrixGateway {
   /// [databaseOpener] und [httpClient] sind nur für Tests gedacht (Host ohne
   /// SQLCipher-Plugin bzw. selbstsigniertes Testzertifikat), ebenso [joinOpTimeout]
   /// und [joinPollInterval] (kurze bzw. lange Zeiten für die Beitrittsanfrage).
@@ -135,6 +142,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     @visibleForTesting this._joinOpTimeout = roomOpTimeout,
     @visibleForTesting this._joinPollInterval = rejectionPollInterval,
     @visibleForTesting this._participantsRetryBase = participantsRetryDelay,
+    @visibleForTesting this._contactRow2Delay = contactRow2Wait,
     this._accountStore,
     @visibleForTesting bool ensureAvatarPermission = true,
     @visibleForTesting DateTime Function()? now,
@@ -261,6 +269,10 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   /// Kontakt-Einzelchats (#119, K3a-2): Zustand in einem Halter, Logik in `gateway/contact_chats.dart`.
   @override
   final _ContactState _contacts = _ContactState();
+
+  /// Gruppen mit Personen außerhalb der Familie (#119, K4-2a): eigener Zustand, Logik in `gateway/contact_groups.dart`.
+  @override
+  final _GroupState _groups = _GroupState();
   @override
   List<ChatThread> _threads = const <ChatThread>[];
 
@@ -317,6 +329,205 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   bool _syncedOnce = false;
   @override
   Family? _family;
+
+  // ------------------------------------------------- Kontakte ohne Familie (K3c-1)
+
+  /// Wartezeit für ein Zeiger-Relikt (Zeile 2 der Wahrheitstabelle, [ContactScope.familyResolved]); eine zweite Bedingung
+  /// sind [contactRow2Syncs] zählende Syncs.
+  static const Duration contactRow2Wait = Duration(seconds: 60);
+  static const int contactRow2Syncs = 3;
+  final Duration _contactRow2Delay;
+
+  /// Die erste Antwort des Servers dieser Sitzung ist über `client.onSync` eingetroffen (die lokale Datenbank löst `onSync` nicht
+  /// aus). Gesetzt als erste Anweisung im Listener, zurückgesetzt in [_resetLocal] und beim Anlegen eines Clients, **nicht**
+  /// beim Familienwechsel (Kontodaten gehören dem Konto). Bewusst weder `syncNeedsRefresh` (filtert leere Antworten) noch
+  /// `_syncedOnce` (auch nach Zeitüberschreitung und für lokale Daten wahr).
+  bool _accountDataFresh = false;
+
+  /// Epoche des Kontaktpfads: steigt nur beim Abmelden und Kontowechsel ([_resetLocal]). Ein Familienwechsel bricht keine
+  /// Kontakt-Operation ab; die Nachprüfung mit [_contactMembersComplete] entscheidet nach jedem `await` (fail-closed).
+  @override
+  int _contactEpoch = 0;
+
+  /// Zeile 2: Zeiger (Eintrittsmerkmal), Eintrittszeit, zählende Syncs seit Eintritt und der einmalige Timer.
+  String? _row2Pointer;
+  DateTime? _row2Since;
+  int _row2Count = 0;
+  Timer? _row2Timer;
+
+  /// Verlauf der Kontaktsignale, getrennt vom übrigen: Ohne Familie füllt der Replay des privaten Raums (Termine, Jubiläen,
+  /// Kassenbücher) sonst `_signalHistory` und verdrängte Kontaktdatensätze.
+  final List<CalendarSignal> _contactSignalHistory = <CalendarSignal>[];
+
+  /// Verlauf der Sperren durch Moderatoren (#119, K5): getrennt, sonst verdrängen bis zu 5000 andere Signale eine Sperre
+  /// (fail-open). Je (Raum, Absender, Ziel) nur die neueste Fassung, Grenzen aus [MemberPolicyLimits]. Geleert beim
+  /// Abmelden und beim Familienwechsel.
+  final List<MemberPolicySignal> _memberPolicyHistory = <MemberPolicySignal>[];
+
+  /// Nur für Tests: Länge des Verlaufs der Sperren.
+  @visibleForTesting
+  int get debugMemberPolicyHistoryLength => _memberPolicyHistory.length;
+
+  /// Nur für Tests: legt ein Signal in den Verlauf und an die Zuhörer (Verlauf und Kappung prüfen).
+  @visibleForTesting
+  void debugEmit(CalendarSignal s) => _emit(s);
+
+  /// Nur für Tests: die offene Zeitleiste eines Kontakt-Gesprächs (`null` ohne).
+  @visibleForTesting
+  Timeline? debugContactTimeline(String threadId) => _contacts.timelines[threadId];
+
+  /// Nur für Tests: Epoche des Kontaktpfads (steigt nur beim Abmelden und Kontowechsel).
+  @visibleForTesting
+  int get debugContactEpoch => _contactEpoch;
+
+  /// Nur für Tests: Einträge im Zwischenspeicher der Personenprüfung.
+  @visibleForTesting
+  int get debugProbeCacheLength => _contacts.probeCache.length;
+
+  /// Nur für Tests: Anzahl der Kontaktsignale im eigenen Verlauf.
+  @visibleForTesting
+  int get debugContactSignalHistoryLength => _contactSignalHistory.length;
+
+  /// Nur für Tests: läuft gerade der Timer für ein Zeiger-Relikt (Zeile 2)?
+  @visibleForTesting
+  bool get debugContactRow2TimerPending => _row2Timer != null;
+
+  /// Nur für Tests: die Zeitleiste des Familienraums (Abo), `null` ohne.
+  @visibleForTesting
+  Timeline? get debugFamilyTimeline => _timeline;
+
+  /// Nur für Tests: die Zeitleiste des privaten Raums (Abo), `null` ohne.
+  @visibleForTesting
+  Timeline? get debugPrivateTimeline => _privateTimeline;
+
+  /// Nur für Tests: gesicherte „keine Familie“ nach [ContactScope.familyResolved] mit dem jetzigen Stand.
+  @visibleForTesting
+  bool get debugContactFamilyResolved => _contactFamilyResolved();
+
+  /// Nur für Tests: die Mitgliederliste ist für Kontaktentscheidungen vollständig ([ContactScope.membersComplete]).
+  @visibleForTesting
+  bool get debugContactMembersComplete => _contactMembersComplete();
+
+  /// Kennung des Familienraums laut Kontodaten (Zeiger), unabhängig davon, ob der Raum dem Client bekannt ist.
+  String? _familyPointerId() {
+    final client = _client;
+    if (client == null || !client.isLogged()) return null;
+    final id = client.accountData[familyAccountData]?.content['room_id'];
+    return id is String && MatrixIds.isRoomId(id) ? id : null;
+  }
+
+  /// Ist „keine Familie“ gesichert? Liest nur; die Tabelle steht in [ContactScope.familyResolved].
+  bool _contactFamilyResolved() {
+    final client = _client;
+    if (client == null || !client.isLogged()) return false;
+    final id = _familyPointerId();
+    final room = id == null ? null : client.getRoomById(id);
+    return ContactScope.familyResolved(
+      pointerSet: id != null,
+      roomKnown: room != null,
+      membership: room == null
+          ? null
+          : switch (room.membership) {
+              Membership.join => RoomMembership.join,
+              Membership.invite => RoomMembership.invite,
+              _ => RoomMembership.other,
+            },
+      familyBuilt: _family != null,
+      accountDataFresh: _accountDataFresh,
+      row2Settled: id != null &&
+          _row2Pointer == id &&
+          _row2Since != null &&
+          _row2Count >= contactRow2Syncs &&
+          DateTime.now().difference(_row2Since!) >= _contactRow2Delay,
+    );
+  }
+
+  /// Ist die Mitgliederliste für Kontaktentscheidungen vollständig? Mit Familie ihre Liste, ohne Familie erst nach der
+  /// Erstsynchronisation **und** gesicherter „keine Familie“ (nie „noch nicht ermittelt“, I2).
+  @override
+  bool _contactMembersComplete() => ContactScope.membersComplete(
+        hasFamily: _family != null,
+        participantsLoaded: _participantsLoaded,
+        syncedOnce: _syncedOnce,
+        familyResolved: _contactFamilyResolved(),
+      );
+
+  @override
+  bool _isFamilyId(String userId) => _family?.member(userId) != null;
+
+  /// Kontext der Einstufung für Kontakte, mit und ohne Familie. `me` kommt vom Client. Ohne Familie zählt der Zeiger-Raum auch
+  /// unbeigetreten als Familienraum (nie ein Kontakt-Raum), der private Raum behält den Vorrang; Mitglieder gibt es nicht.
+  @override
+  PolicyContext _contactPolicyContext() {
+    final f = _family;
+    if (f != null) return _policyContext(f, f.roomId);
+    return PolicyContext(
+      myUserId: _client?.userID ?? '',
+      familyRoomId: _familyRoomAnyState()?.id,
+      privateRoomId: _privateRoom()?.id,
+      membersLoaded: _contactMembersComplete(),
+      identityChanged: _identityChanged,
+      contactsEnabled: _contactPolicy.enabled,
+      contacts: _contactPolicy.contacts,
+      blockedUsers: _contactPolicy.blocked,
+      groups: _contactPolicy.groups,
+    );
+  }
+
+  /// Kontaktpfad **ohne Familie** (K3c-1, nur bei eingeschaltetem Bereich, aufgerufen im Abgleich): Räume und Anfragen,
+  /// Einladungen eigener Kontakte annehmen, privaten Raum abonnieren und nach Kontaktdatensätzen absuchen, `threads` nur aus
+  /// Kontakten. Liefert `false`, wenn der Client unterwegs gewechselt hat (der Abgleich bricht dann ab).
+  Future<bool> _syncContactsOnly(Client client) async {
+    await _syncContactChats(client);
+    if (_client != client) return false;
+    _acceptContactInvites(client);
+    await _ensurePrivateTimeline(client);
+    if (_client != client) return false;
+    final private = _privateTimeline;
+    if (private != null && !await _repairEchoes(client, private)) return false;
+    _scanForSignals(_privateTimeline, shared: false);
+    _threads = _contactThreads();
+    return true;
+  }
+
+  /// Zeile 2 beobachten (nur bei eingeschaltetem Bereich und erster Serverantwort): Eintritt merken (Zeit, Zähler 0, einmaliger
+  /// Timer, der einen Abgleich auslöst) und, wenn [countSync], einen zählenden Sync verbuchen (der Eintritts-Sync zählt nicht).
+  /// Außerhalb von Zeile 2 wird alles abgebrochen. Aufgerufen im `onSync`-Listener (zählt) und im Abgleich (zählt nie).
+  void _trackContactRow2({bool countSync = false}) {
+    final client = _client;
+    final id = _familyPointerId();
+    final inRow2 = _contactPolicy.enabled &&
+        _accountDataFresh &&
+        client != null &&
+        id != null &&
+        _family == null &&
+        client.getRoomById(id) == null;
+    if (!inRow2) {
+      _cancelContactRow2();
+      return;
+    }
+    if (_row2Pointer != id || _row2Since == null) {
+      _row2Timer?.cancel();
+      _row2Pointer = id;
+      _row2Since = DateTime.now();
+      _row2Count = 0;
+      _row2Timer = Timer(_contactRow2Delay, () {
+        _row2Timer = null;
+        if (!_disposed) _scheduleRefresh();
+      });
+      return;
+    }
+    if (countSync) _row2Count++;
+  }
+
+  @override
+  void _cancelContactRow2() {
+    _row2Timer?.cancel();
+    _row2Timer = null;
+    _row2Pointer = null;
+    _row2Since = null;
+    _row2Count = 0;
+  }
 
   // ------------------------------------------------- Grundlinie für Meldungen (#254, E-88)
 
@@ -435,6 +646,99 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   /// Nur für Tests: die Räume der geöffneten Kontakt-Zeitleisten.
   @visibleForTesting
   Set<String> get debugContactTimelines => _contacts.timelines.keys.toSet();
+
+  /// Nur für Tests: ersetzt den Zugriff auf die Außensitzung des SDK (Harness ohne vodozemac, `test/support/fake_outbound_session_port.dart`).
+  @visibleForTesting
+  OutboundSessionPort? debugOutboundPort;
+
+  @override
+  OutboundSessionPort? get _outboundPort {
+    final seam = debugOutboundPort;
+    if (seam != null) return seam;
+    final c = _client;
+    return c == null ? null : SdkOutboundSessionPort(c);
+  }
+
+  /// Nur Tests: `true`, wenn nichts mehr läuft, was von selbst endet und den Zustand noch ändert: kein entprellter und kein
+  /// laufender Abgleich, kein laufender Teilnehmerabruf der Familie, kein Mitgliederabruf, kein Öffnen (Kontaktraum, Gruppe)
+  /// und kein Wechsel/Wisch einer Gruppe. Ein geschlossenes Gateway ist ruhig.
+  @visibleForTesting
+  bool get debugQuiet =>
+      _disposed ||
+      (!(_debounce?.isActive ?? false) &&
+          _refreshRun == null &&
+          !(_participantsRequested && !_participantsLoaded) &&
+          _contacts.opening.isEmpty &&
+          _groups.fetching.isEmpty &&
+          _groups.opening.isEmpty &&
+          _groups.groupOps.isEmpty);
+
+  /// Nur für Tests: Räume mit laufendem Wechsel, fälligem oder gescheitertem Wisch.
+  @visibleForTesting
+  Set<String> get debugGroupOps => Set<String>.of(_groups.groupOps);
+
+  @visibleForTesting
+  Set<String> get debugPendingWipe => Set<String>.of(_groups.pendingWipe);
+
+  /// Nur für Tests: macht die Mitgliederliste [age] alt (Gate Zeile 4, Frische 10 Minuten).
+  @visibleForTesting
+  void debugAgeGroupMembers(String roomId, Duration age) => _groups.membersAt[roomId] = DateTime.now().subtract(age);
+
+  /// Nur für Tests: die eingestuften Gruppen (Raum-ID → Titel).
+  @visibleForTesting
+  Map<String, String> get debugGroups => Map<String, String>.of(_groups.groups);
+
+  /// Nur für Tests: die Räume der geöffneten Gruppen-Zeitleisten.
+  @visibleForTesting
+  Set<String> get debugGroupTimelines => _groups.timelines.keys.toSet();
+
+  /// Nur für Tests: die offene Zeitleiste einer Gruppe (`null` ohne).
+  @visibleForTesting
+  Timeline? debugGroupTimeline(String threadId) => _groups.timelines[threadId];
+
+  /// Nur für Tests: Räume, die diese Sitzung angelegt hat und die noch keinen sichtbaren Datensatz haben.
+  @visibleForTesting
+  Set<String> get debugCreatingGroups => Set<String>.of(_groups.creatingGroups);
+
+  /// Nur für Tests: bekannte Mitglieder (beigetreten und eingeladen) je Gruppe aus dem Zwischenspeicher.
+  @visibleForTesting
+  Map<String, Map<String, GroupMembership>> get debugGroupMembers => <String, Map<String, GroupMembership>>{
+        for (final e in _groups.members.entries) e.key: Map<String, GroupMembership>.of(e.value),
+      };
+
+  /// Nur für Tests: Räume mit laufender Verwaltungsoperation (Einladen, Entfernen, Admin ändern, K4-3).
+  @visibleForTesting
+  Set<String> get debugAdminOps => Set<String>.of(_groups.adminOps);
+
+  /// Nur für Tests: laufende Entfernungen (Raum-ID → Ziele, K4-3).
+  @visibleForTesting
+  Map<String, Set<String>> get debugRemoving => <String, Set<String>>{
+        for (final e in _groups.removing.entries) e.key: e.value.keys.toSet(),
+      };
+
+  /// Nur für Tests: macht die Einträge eines Entfernens [age] alt (Obergrenze von 10 Minuten).
+  @visibleForTesting
+  void debugAgeRemoving(String roomId, Duration age) {
+    for (final e in (_groups.removing[roomId] ?? const <String, _Removal>{}).values) {
+      e.since = DateTime.now().subtract(age);
+    }
+  }
+
+  /// Nur für Tests: Identität der fremden Gruppenmitglieder aus dem letzten Lauf (K4-3).
+  @visibleForTesting
+  Map<String, IdentityStatus> get debugGroupIdentity => Map<String, IdentityStatus>.of(_groups.identity);
+
+  /// Nur für Tests: legt Sitzungs-Pins für [ids] an (Pin-Bestand füllen, Obergrenze K4-3).
+  @visibleForTesting
+  void debugSeedSessionPins(Iterable<String> ids) {
+    for (final id in ids) {
+      _contactSessionPins[id] = 'SEED$id';
+    }
+  }
+
+  /// Nur für Tests: lokale Pins und Sitzungs-Pins (Schlüssel) zum Prüfen der Obergrenze und des Nichtlöschens (K4-3).
+  @visibleForTesting
+  Set<String> get debugContactSessionPinIds => _contactSessionPins.keys.toSet();
 
   /// Nur für Tests: verlässt den Familienbereich wie bei einem Familienwechsel; die Kontaktrichtlinie bleibt dabei stehen.
   @visibleForTesting
@@ -570,6 +874,9 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   Family? get family => _family;
 
   @override
+  bool get noFamilyConfirmed => _family == null && _contactFamilyResolved();
+
+  @override
   List<ChatMessage> get messages => _messages;
 
   @override
@@ -577,7 +884,9 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
 
   @override
   List<ChatMessage> messagesIn(String threadId) =>
-      threadId == ChatThread.familyId ? _messages : (_dmMessages[threadId] ?? _contacts.messages[threadId] ?? const <ChatMessage>[]);
+      threadId == ChatThread.familyId
+          ? _messages
+          : (_dmMessages[threadId] ?? _contacts.messages[threadId] ?? _groups.messages[threadId] ?? const <ChatMessage>[]);
 
   @override
   bool get initialSyncDone => _syncedOnce;
@@ -590,14 +899,68 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
 
   @override
   void _emit(CalendarSignal s) {
-    if (_signalHistory.length >= maxSignalHistory) _signalHistory.removeAt(0);
-    _signalHistory.add(s);
+    if (s is MemberPolicySignal) {
+      _rememberMemberPolicy(s);
+    } else if (s is ContactSignal) {
+      // Eigener Verlauf, Kappung zählt Ereignisse (nicht Datensätze), ältestes zuerst (K3c-1).
+      if (_contactSignalHistory.length >= ContactLimits.maxRecords) _contactSignalHistory.removeAt(0);
+      _contactSignalHistory.add(s);
+    } else {
+      if (_signalHistory.length >= maxSignalHistory) _signalHistory.removeAt(0);
+      _signalHistory.add(s);
+    }
     _signals.add(s);
+  }
+
+  static String _policyTarget(MemberPolicySignal s) {
+    final t = s.content['userId'];
+    return t is String ? t : '';
+  }
+
+  static int _policyVer(MemberPolicySignal s) {
+    final v = s.content['ver'];
+    return v is int ? v : 0;
+  }
+
+  /// Legt eine Sperre im eigenen Verlauf ab: je (Raum, Absender, Ziel) die neueste Fassung (nach `ver`, dann Zeit); bei
+  /// Überlauf fällt der älteste Eintrag des Absenders mit den meisten Einträgen (nie der eines Absenders mit wenigen).
+  void _rememberMemberPolicy(MemberPolicySignal s) {
+    final target = _policyTarget(s);
+    final i = _memberPolicyHistory.indexWhere((o) => o.roomId == s.roomId && o.sender == s.sender && _policyTarget(o) == target);
+    if (i >= 0) {
+      final o = _memberPolicyHistory[i];
+      final newer = _policyVer(s) > _policyVer(o) || (_policyVer(s) == _policyVer(o) && !s.timestamp.isBefore(o.timestamp));
+      if (!newer) return;
+      _memberPolicyHistory.removeAt(i);
+    } else {
+      final mine = _memberPolicyHistory.where((o) => o.roomId == s.roomId && o.sender == s.sender).toList();
+      final inRoom = _memberPolicyHistory.where((o) => o.roomId == s.roomId).toList();
+      if (mine.length >= MemberPolicyLimits.maxHistoryPerSender) {
+        _memberPolicyHistory.remove(mine.first);
+      } else if (inRoom.length >= MemberPolicyLimits.maxHistoryPerRoom) {
+        final counts = <String, int>{};
+        for (final o in inRoom) {
+          counts[o.sender] = (counts[o.sender] ?? 0) + 1;
+        }
+        var best = inRoom.first.sender;
+        for (final o in inRoom) {
+          if (counts[o.sender]! > counts[best]!) best = o.sender;
+        }
+        _memberPolicyHistory.remove(inRoom.firstWhere((o) => o.sender == best));
+      }
+    }
+    _memberPolicyHistory.add(s);
   }
 
   @override
   Stream<CalendarSignal> get calendarSignals => Stream<CalendarSignal>.multi((controller) {
         for (final s in List<CalendarSignal>.of(_signalHistory)) {
+          controller.add(s);
+        }
+        for (final s in List<CalendarSignal>.of(_contactSignalHistory)) {
+          controller.add(s);
+        }
+        for (final s in List<CalendarSignal>.of(_memberPolicyHistory)) {
           controller.add(s);
         }
         final sub = _signals.stream.listen(controller.add);
@@ -606,7 +969,9 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
 
   @override
   int get unreadCount =>
-      familyUnreadCount + _contacts.peers.keys.where((id) => !_dmTimelines.containsKey(id)).fold<int>(0, (a, id) => a + unreadIn(id));
+      familyUnreadCount +
+      _contacts.peers.keys.where((id) => !_dmTimelines.containsKey(id)).fold<int>(0, (a, id) => a + unreadIn(id)) +
+      _groups.groups.keys.fold<int>(0, (a, id) => a + unreadIn(id));
 
   /// Nur der Bereich Familie (Familienchat und Einzelchats mit Mitgliedern), nie Kontakte (B7).
   @override
@@ -715,8 +1080,17 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     // `m.room.join_rules` bleibt im Speicher (#119, B1): Sonst fehlt der Einladungszustand eines Raums nach einem
     // Neustart, und eine Gruppe fremder Clients erschiene wieder als Familieneinladung.
     client.importantStateEvents.add(EventTypes.RoomJoinRules);
+    // Auch der Verlauf (K4-2a, §3.6): Sonst fehlt `m.room.history_visibility` nach einem Neustart, und `GroupHealth` hielte
+    // eine Gruppe mit geöffnetem Verlauf für unverdächtig (unbekannt zählt zwar als geöffnet, die Gruppe bliebe aber gesperrt).
+    client.importantStateEvents.add(EventTypes.HistoryVisibility);
     _client = client;
+    // Neuer Client: noch keine Antwort des Servers in dieser Sitzung (K3c-1).
+    _accountDataFresh = false;
     _syncSub = client.onSync.stream.listen((update) {
+      // Erste Anweisung (vor `_firstRefresh()` und `_scheduleRefresh()`): Die Kontodaten, also der Zeiger auf die Familie, sind
+      // jetzt auf dem Stand des Servers (auch bei leerer Antwort).
+      final firstAnswer = !_accountDataFresh;
+      _accountDataFresh = true;
       _trackLive(client, update);
       if (!_syncedOnce) {
         // „Abgeglichen“ gilt erst, wenn Familie und Sicherheitsstatus aus den ersten Daten berechnet
@@ -726,7 +1100,14 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
       _onSyncForJoinRequest(update);
       _retryFailedSends();
       // Leere Long-Poll-Antworten ändern nichts: kein voller Abgleich samt Neuaufbau aller Tabs (#150).
-      if (!_syncedOnce || syncNeedsRefresh(update)) _scheduleRefresh();
+      final relevant = syncNeedsRefresh(update);
+      if (_contactPolicy.enabled) {
+        // Nur bei eingeschaltetem Bereich (I1): Zähler für Zeile 2 hier im Listener (ein Sync, ein Zählschritt; der entprellte
+        // Abgleich fasst mehrere Syncs zusammen) und der Abgleich nach der ersten Antwort, auch wenn sie leer ist.
+        _trackContactRow2(countSync: relevant);
+        if (firstAnswer) _scheduleRefresh();
+      }
+      if (!_syncedOnce || relevant) _scheduleRefresh();
     });
     _loginSub = client.onLoginStateChanged.stream.listen(
       (_) => _scheduleRefresh(),
@@ -878,6 +1259,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     }
     _dmTimelines.clear();
     _contacts.clearAll();
+    _groups.clearAll();
     _dropOAuth();
     final c = _client;
     _client = null;
@@ -1005,13 +1387,19 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     _privateTimeline?.cancelSubscriptions();
     _privateTimeline = null;
     _privateTimelineRoomId = null;
-    _resetDirectChats();
+    _resetFamilyChats();
+    _resetContacts(full: true);
+    _contactEpoch++;
+    _cancelContactRow2();
+    _accountDataFresh = false;
     // Nur hier (Abmelden, Kontowechsel), nicht beim Familienwechsel: Kontakte gehören zum Konto (E-114).
     _contactPolicy = ContactPolicy.off;
     _presence.clear();
     _presenceRoomId = null;
     _signaled.clear();
     _signalHistory.clear();
+    _contactSignalHistory.clear();
+    _memberPolicyHistory.clear();
     _roomTickets.clear();
     _usedTickets.clear();
     _privateRoomIdCache = null;
@@ -1055,6 +1443,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   void _leaveFamilyScope() {
     _avatarPauseUntil = null;
     _signalHistory.clear();
+    _memberPolicyHistory.clear();
     _signaled.clear();
     _roomTickets.clear();
     _usedTickets.clear();
@@ -1062,7 +1451,11 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     _participantsLoaded = false;
     _participantsRequested = false;
     _cancelParticipantsRetry();
-    _resetDirectChats();
+    _resetFamilyChats();
+    // Nur was an der Familie hängt; verlassene Räume, laufende Anlagen und Pins bleiben (K3c-1, E-114). Der Verlauf der
+    // Kontaktsignale bleibt ebenfalls (nur `_resetLocal`).
+    _resetContacts(full: false);
+    _cancelContactRow2();
     _resetBooks();
     _bookReconciler.clear();
   }
@@ -1386,6 +1779,8 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
       final live = _liveSince;
       if (live != null) _liveSince = _capLive(_later(live, _maxServerTs)!);
     }
+    // Zeile 2 beobachten oder abbrechen (nur bei eingeschaltetem Bereich); der Abgleich zählt nie (das tut der Listener).
+    _trackContactRow2();
     if (room == null) {
       _timeline?.cancelSubscriptions();
       _timeline = null;
@@ -1395,9 +1790,22 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
       _family = null;
       _updateAvatarSnapshot();
       _messages = const <ChatMessage>[];
-      _resetDirectChats();
+      _resetFamilyChats();
       _presence.clear();
       _presenceRoomId = null;
+      if (_contactPolicy.enabled) {
+        // Kontakte ohne Familie (K3c-1): nur bei eingeschaltetem Bereich; der Zustand bleibt (Familie war nie Voraussetzung).
+        _threads = _contactThreads();
+        if (!await _syncContactsOnly(client)) return;
+      } else {
+        // Wie bisher: kein Abo des privaten Raums, kein Signalverbuchen, keine Kontakt-Threads. Der Teilreset räumt auch,
+        // was beim Ausschalten ohne Familie noch stand (Räume, Zeitleisten, Anfragen, `unreadCount`).
+        _resetContacts(full: false);
+        _contacts.inviteMeta.clear();
+        _privateTimeline?.cancelSubscriptions();
+        _privateTimeline = null;
+        _privateTimelineRoomId = null;
+      }
       // Offene Anfrage nach einem Neustart: weiter auf eine Ablehnung achten, die erste Abfrage sofort.
       // Nicht aus `_knock` heraus: Dort läge noch der alte Vermerk vor.
       if (_joinRequest() != null && !_joinRejected && _rejectionTimer == null) {
@@ -1463,7 +1871,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     await _syncDirectChats(client, _family!, room);
     if (stale()) return;
     _acceptDirectInvites(client, _family!);
-    _acceptContactInvites(client, _family!);
+    _acceptContactInvites(client);
     // Erst nach vollständig geladener Mitgliederliste als Basis (Lazy Loading liefert anfangs nur Teile).
     if (_participantsLoaded) _emitMemberJoins(_family!);
     await _ensurePrivateTimeline(client);
@@ -1591,6 +1999,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     _disposed = true;
     _participantsRetry?.cancel();
     _participantsRetry = null;
+    _cancelContactRow2();
     _debounce?.cancel();
     _stopWatchingJoinRequest();
     _joinRequestGeneration++;
@@ -1606,6 +2015,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
       t.cancelSubscriptions();
     }
     _contacts.cancelTimelines();
+    _groups.cancelTimelines();
     _signals.close().ignore();
     _disposeBooks();
     _presenceAsks.close().ignore();

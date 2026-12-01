@@ -3,6 +3,9 @@ import 'dart:io';
 import 'package:family_nexus/data/db/app_database.dart';
 import 'package:family_nexus/data/db/sql_data_inventory.dart';
 import 'package:family_nexus/domain/data_inventory.dart';
+import 'package:family_nexus/features/settings/data_report.dart';
+import 'package:family_nexus/l10n/gen/app_localizations.dart';
+import 'package:flutter/widgets.dart' show Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -68,6 +71,18 @@ void main() {
     expect(rows.firstWhere((r) => r['owner'] == '@a:t')['data'], '[JPEG, 300 Byte]');
     expect(rows.firstWhere((r) => r['owner'] == '@b:t')['data'], '', reason: 'Löschmarke ohne Bild');
     expect(rows.toString(), isNot(contains(data)));
+  });
+
+  test('#119 K5 (Abnahme 12): die Sperren der Moderatoren stehen im lokalen Bericht (Tabelle, Zeilen), de und en', () async {
+    await db.insert('member_policies', <String, Object?>{'room_id': '!f:t', 'target': '@kind:t', 'contacts': 'blocked', 'version': 2, 'updated_ms': 5, 'sender': '@mod:t'});
+    final inv = await inventory().read();
+    final table = inv.tables.firstWhere((t) => t.name == 'member_policies');
+    expect(table.rows.single['target'], '@kind:t');
+    for (final locale in <String>['de', 'en']) {
+      final report = DataReport.local(l: lookupAppLocalizations(Locale(locale)), inventory: inv, matrix: null, now: DateTime(2026, 11, 29), version: '1.2.1');
+      expect(report, contains('-- member_policies: '), reason: locale);
+      expect(report, contains('target=@kind:t'), reason: locale);
+    }
   });
 
   test('liefert Pfade, Zeilen, Dateigrößen und nur das Vorhandensein der Schlüssel', () async {

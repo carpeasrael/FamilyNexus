@@ -8,7 +8,13 @@ import '../../domain/chat.dart' show ThreadKind;
 import '../../domain/contact_service.dart';
 import '../../domain/contact_store.dart';
 import '../../domain/contacts.dart';
+import '../../domain/family.dart' show Role;
+import '../../domain/member_policy.dart';
+import '../../domain/member_policy_buffer.dart';
+import '../../domain/member_policy_service.dart';
 import '../../domain/moderation.dart';
+import '../../domain/permissions.dart';
+import '../../domain/server.dart' show MatrixIds;
 import '../matrix/matrix_gateway.dart';
 import 'send_backoff.dart';
 
@@ -37,16 +43,22 @@ class ContactSync {
     required this.service,
     required this.store,
     this.blockedList,
+    this.memberPolicies,
     this.retryInterval = const Duration(seconds: 60),
     DateTime Function()? clock,
     Duration backoffBase = const Duration(seconds: 5),
     Duration backoffMax = const Duration(seconds: 60),
-  }) : _backoff = SendBackoff(clock: clock, base: backoffBase, max: backoffMax);
+  }) : _backoff = SendBackoff(clock: clock, base: backoffBase, max: backoffMax),
+       _buffer = MemberPolicyBuffer(clock: clock),
+       _resender = MemberPolicyResender(clock: clock);
 
   final MatrixGateway gateway;
   final ContactService service;
   final ContactStore store;
   final BlockedListPort? blockedList;
+
+  /// Sperre durch Moderatoren (K5); `null` ⇒ Verhalten wie bisher (keine Sperre, nichts wird gesendet oder angenommen).
+  final MemberPolicyService? memberPolicies;
   final Duration retryInterval;
   final SendBackoff _backoff;
 
@@ -61,6 +73,31 @@ class ContactSync {
 
   /// Verworfene (ungültige) Ereignisse.
   int rejected = 0;
+
+  /// Verworfene Sperren der Moderatoren (nur Zähler, nie Kennungen oder Inhalte im Log).
+  int rejectedMemberPolicies = 0;
+
+  // Sperre durch Moderatoren (K5): Puffer der nicht entscheidbaren Ereignisse, Drosselung der Wiederholung, Stand für die
+  // synchronen Leser der Oberfläche (Wert des letzten Aufbaus der Richtlinie).
+  final MemberPolicyBuffer _buffer;
+  final MemberPolicyResender _resender;
+  Timer? _resendTimer;
+  bool _moderatorLocked = false;
+  Set<String> _memberBlocked = const <String>{};
+  String? _lastFamilyKey;
+  Future<void> _memberQueue = Future<void>.value();
+
+  /// Gilt gerade eine Sperre durch Moderatoren für dieses Konto (Wert aus dem letzten Aufbau der Richtlinie)?
+  bool get moderatorLocked => _moderatorLocked;
+
+  /// Ist [userId] in der aktuellen Familie von einem Moderator gesperrt (letzter Aufbau der Richtlinie)?
+  bool memberContactsBlocked(String userId) => _memberBlocked.contains(userId);
+
+  /// Alle gesperrten Mitglieder der aktuellen Familie (letzter Aufbau der Richtlinie; für die Änderungserkennung der Oberfläche).
+  Set<String> get memberBlockedTargets => _memberBlocked;
+
+  /// Verfallene gepufferte Sperren (Zähler).
+  int get expiredMemberPolicies => _buffer.expired;
 
   StreamSubscription<CalendarSignal>? _sub;
   Timer? _timer;
@@ -184,7 +221,13 @@ class ContactSync {
         _policyAgain = false;
         final local = blockedList?.blocked ?? const <String>{};
         _lastLocalBlocked = <String>{...local};
-        final policy = ContactPolicy.of(await store.all(), localBlocked: local);
+        final records = await store.all();
+        final family = gateway.family;
+        final mp = memberPolicies;
+        final locked = mp != null && await mp.locked(knowledge: _knowledge(), family: family, me: _me);
+        _memberBlocked = mp != null && family != null ? await mp.blockedTargets(family.roomId) : const <String>{};
+        final policy = ContactPolicy.of(records, localBlocked: local, moderatorLocked: locked);
+        _moderatorLocked = locked;
         if (_disposed) break;
         gateway.setContactPolicy(policy);
         _scheduleReconcile();
@@ -208,10 +251,134 @@ class ContactSync {
       gateway.addListener(_onGatewayChanged);
     }
     reconcileBlocked().ignore();
+    _lastFamilyKey = _familyKey();
     _schedulePolicy();
     _scheduleReconcile();
+    _resender.trigger(); // einmal je Sitzungsstart (D10)
+    _armResend();
     kick();
   }
+
+  FamilyKnowledge _knowledge() => gateway.family != null
+      ? FamilyKnowledge.known
+      : (gateway.noFamilyConfirmed ? FamilyKnowledge.confirmedNone : FamilyKnowledge.unconfirmed);
+
+  /// Familienstand (D5): Raum, meine Rolle, Moderatoren, Mitgliederzahlen und das Wissen über „keine Familie“. Bewusst
+  /// nicht [_gatewayState]: dessen Änderung hebt das Sendefenster des Backoffs auf.
+  String _familyKey() {
+    final f = gateway.family;
+    if (f == null) return 'none:${gateway.noFamilyConfirmed}';
+    final mods = <String>[
+      for (final m in f.joined)
+        if (m.role == Role.moderator) m.userId,
+    ]..sort();
+    return '${f.roomId}|${Permissions.roleOf(f, _me)?.name}|${mods.join(',')}|${f.members.length}|${f.joined.length}';
+  }
+
+  Future<T> _memberSerial<T>(Future<T> Function() op) {
+    final next = _memberQueue.then((_) => op());
+    _memberQueue = next.then<void>((_) {}, onError: (Object _) {});
+    return next;
+  }
+
+  /// Entscheidet ein Ereignis der Sperre endgültig; zurückgestellte kommen in den Puffer.
+  Future<void> _applyMemberPolicy(String sender, MemberPolicy policy, String roomId) async {
+    final mp = memberPolicies;
+    if (mp == null) return;
+    final verdict = await mp.apply(incoming: policy, sender: sender, signalRoomId: roomId, family: gateway.family);
+    switch (verdict) {
+      case MemberPolicyVerdict.apply:
+        _schedulePolicy();
+        _bump();
+        onChanged?.call();
+      case MemberPolicyVerdict.deferred:
+        _buffer.add(sender: sender, policy: policy, roomId: roomId);
+      case MemberPolicyVerdict.stale:
+        break;
+      case MemberPolicyVerdict.notModerator:
+      case MemberPolicyVerdict.badTarget:
+      case MemberPolicyVerdict.badSender:
+      case MemberPolicyVerdict.badVersion:
+      case MemberPolicyVerdict.otherFamily:
+      case MemberPolicyVerdict.limit:
+        rejectedMemberPolicies++;
+        AppLog.w('contacts', 'Sperre verworfen (${verdict.name})');
+    }
+  }
+
+  /// Bewertet den Puffer neu (Änderung des Familienstands).
+  Future<void> _reevaluateMemberPolicies() async {
+    for (final e in _buffer.reevaluate(gateway.family)) {
+      await _applyMemberPolicy(e.sender, e.policy, e.roomId);
+    }
+  }
+
+  void _armResend() {
+    if (_disposed || memberPolicies == null) return;
+    final at = _resender.dueAt;
+    if (at == null || _resendTimer != null) return;
+    final wait = _resender.due ? retryInterval : MemberPolicyLimits.resendCoalesce;
+    _resendTimer = Timer(wait, () {
+      _resendTimer = null;
+      runResend().ignore();
+    });
+  }
+
+  /// Sendet erneut, was dieses Konto selbst gesperrt hat (D10): ein Lauf, je Ziel höchstens ein Ereignis je Stunde, mit
+  /// frischem `ts` und unveränderter `ver`; nur solange ich Moderator bin. Fehler lassen das Ziel vorgemerkt.
+  Future<void> runResend() => _memberSerial(() async {
+    final mp = memberPolicies;
+    if (_disposed || mp == null || !_resender.due) {
+      _armResend();
+      return;
+    }
+    final family = gateway.family;
+    if (family == null || !_canPublish || _backoff.blocked) {
+      _armResend();
+      return;
+    }
+    try {
+      final byTarget = <String, MemberPolicy>{
+        for (final p in await mp.resendable(me: _me, family: family)) p.userId: p,
+      };
+      for (final t in _resender.plan(byTarget.keys)) {
+        if (_disposed || !_canPublish) break;
+        final fresh = mp.restamp(byTarget[t]!);
+        try {
+          await gateway.publishMemberPolicy(fresh);
+        } on GatewayException catch (err) {
+          AppLog.w('contacts', 'Wiederholung der Sperre verschoben (${err.error.name})');
+          _backoff.failure();
+          break;
+        }
+        await mp.applyLocal(family.roomId, fresh);
+        _resender.sent(t);
+        _backoff.success();
+      }
+    } catch (e) {
+      AppLog.e('contacts', 'Wiederholung der Sperre gescheitert (${e.runtimeType})', null);
+      _backoff.failure();
+    }
+    _armResend();
+  });
+
+  /// Sperrt oder erlaubt Kontakte außerhalb der Familie für [target] (nur Moderatoren, nie für sich oder einen Moderator).
+  /// Senden zuerst, Ablage nach Erfolg; bei Fehler keine lokale Änderung, kein Warteschlangen-Eintrag. `stale`, wenn
+  /// inzwischen eine neuere Fassung gespeichert ist.
+  Future<void> setMemberContacts(String target, {required bool blocked}) => _memberSerial(() async {
+    final mp = memberPolicies;
+    final family = gateway.family;
+    if (!MatrixIds.isUserId(target)) throw const ContactException(ContactError.invalid);
+    if (mp == null || !MemberPolicyRules.canSet(family, target, _me)) throw const ContactException(ContactError.notAllowed);
+    final current = await mp.stored(family!.roomId, target);
+    if (current != null && current.blocked == blocked) return; // schon so gesetzt (Doppeltipp): kein weiteres Ereignis
+    final record = await mp.next(roomId: family.roomId, me: _me, target: target, blocked: blocked);
+    await gateway.publishMemberPolicy(record);
+    if (!await mp.applyLocal(family.roomId, record)) throw const ContactException(ContactError.stale);
+    _schedulePolicy();
+    await _policyDone;
+    _bump();
+  });
 
   Object _gatewayState() => (gateway.session, gateway.userId, gateway.server, gateway.initialSyncDone);
 
@@ -224,6 +391,16 @@ class ContactSync {
     if (state != _lastState || list.length != _lastLocalBlocked.length || !list.containsAll(_lastLocalBlocked)) {
       _lastState = state;
       _schedulePolicy();
+    }
+    final familyKey = _familyKey();
+    if (familyKey != _lastFamilyKey) {
+      final oldRoom = _lastFamilyKey?.split('|').first;
+      _lastFamilyKey = familyKey;
+      if (oldRoom != null && oldRoom != familyKey.split('|').first) _resender.reset();
+      _schedulePolicy();
+      _queue = _queue.then((_) => _reevaluateMemberPolicies()).catchError((Object e) {
+        AppLog.e('contacts', 'Sperren konnten nicht neu bewertet werden (${e.runtimeType})', null);
+      });
     }
     _scheduleReconcile();
     final changed = _backoff.changed(state);
@@ -238,11 +415,13 @@ class ContactSync {
       gateway.setContactPolicy(ContactPolicy.off);
     } catch (e) {
       // Ein bereits zerstörtes Gateway nimmt nichts mehr an; das ist hier gewollt und ohne Folgen.
-      AppLog.w('contacts', 'Richtlinie beim Beenden nicht zurückgesetzt ($e)');
+      AppLog.w('contacts', 'Richtlinie beim Beenden nicht zurückgesetzt (${e.runtimeType})');
     }
     _sub?.cancel().ignore();
     _timer?.cancel();
     _debounce?.cancel();
+    _resendTimer?.cancel();
+    _resendTimer = null;
     if (_listening) {
       _listening = false;
       gateway.removeListener(_onGatewayChanged);
@@ -266,6 +445,27 @@ class ContactSync {
   Future<void> debugDeliver(CalendarSignal s) => _onSignal(s);
 
   Future<void> _onSignal(CalendarSignal s) async {
+    if (s is MemberPolicySignal) {
+      try {
+        final policy = MemberPolicyCodec.decode(s.content, sender: s.sender, serverTime: s.timestamp);
+        if (policy == null) {
+          rejectedMemberPolicies++;
+          AppLog.w('contacts', 'Ungültige Sperre verworfen');
+          return;
+        }
+        await _applyMemberPolicy(s.sender, policy, s.roomId);
+      } catch (e) {
+        AppLog.e('contacts', 'Sperre konnte nicht verarbeitet werden', e);
+      }
+      return;
+    }
+    if (s is MemberJoinedSignal) {
+      if (memberPolicies != null) {
+        _resender.trigger(); // neues Mitglied: ein Lauf, zusammengefasst (D10)
+        _armResend();
+      }
+      return;
+    }
     if (s is! ContactSignal) return;
     try {
       final record = ContactCodec.decode(s.content, sender: s.sender, me: _me, serverTime: s.timestamp);
@@ -338,6 +538,28 @@ class ContactSync {
         _schedulePolicy();
         _bump();
         return true;
+      });
+
+  /// Blockiert eine Person **nur lokal** (#119, K4-4): Eintrag in der lokalen Blockierliste, **kein** Kontakt-Datensatz. Der Weg
+  /// für Familienmitglieder (die nie einen Kontakt-Datensatz bekommen) und gilt app-weit. Reihenfolge: ungültige Kennung ⇒
+  /// `invalid`; keine Liste ⇒ `notAllowed` (kein stilles Gelingen); schon enthalten ⇒ Erfolg ohne Wirkung; Liste voll ⇒ `limit`;
+  /// Eintragen (Fehler werden durchgereicht: es ist eine Nutzeraktion); danach Kontrolle, sonst `notAllowed`.
+  Future<void> blockLocal(String id) => _blockedSerial(() async {
+        if (!MatrixIds.isUserId(id)) throw const ContactException(ContactError.invalid);
+        final port = blockedList;
+        if (port == null) throw const ContactException(ContactError.notAllowed);
+        final current = port.blocked;
+        if (current.contains(id)) return;
+        if (current.length >= BlockedUsers.maxEntries) throw const ContactException(ContactError.limit);
+        try {
+          await port.add(<String>[id]);
+        } catch (e) {
+          AppLog.e('contacts', 'Blockierliste konnte nicht erweitert werden (${e.runtimeType})', null);
+          rethrow;
+        }
+        if (!port.blocked.contains(id)) throw const ContactException(ContactError.notAllowed);
+        _schedulePolicy();
+        _bump();
       });
 
   bool get _canPublish => gateway.session == SessionState.ready && gateway.initialSyncDone;

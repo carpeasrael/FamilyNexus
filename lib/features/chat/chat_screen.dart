@@ -26,6 +26,7 @@ import '../calendar/formatting.dart';
 import '../common/error_text.dart';
 import '../contacts/contact_text.dart';
 import '../contacts/contacts_screen.dart';
+import '../contacts/group_info_screen.dart';
 import '../contacts/not_your_family_warning.dart';
 import '../family/member_avatar_view.dart';
 import '../moderation/moderation_actions.dart';
@@ -46,10 +47,13 @@ part 'widgets/thread_list.dart';
 const List<String> _quickReactions = <String>['👍', '❤️', '😂', '🎉', '😮', '🙏'];
 
 class ChatScreen extends StatefulWidget {
-  const ChatScreen({super.key, this.active = true});
+  const ChatScreen({super.key, this.active = true, this.contactsOnly = false});
 
   /// Der Chat ist gerade sichtbar: Nachrichten gelten dann als gelesen.
   final bool active;
+
+  /// Nur der Kontakte-Bereich, ohne Umschalter und ohne Familien-Bereich (#119, K3c-3: `ContactsHome` ohne Familie).
+  final bool contactsOnly;
 
   @override
   State<ChatScreen> createState() => _ChatScreenState();
@@ -167,6 +171,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     _services = AppScope.read(context);
+    if (widget.contactsOnly) _scope = ChatScope.contacts;
     _services.chatRequest.addListener(_openRequested);
     WidgetsBinding.instance.addObserver(this);
     _foreground = _isForeground(WidgetsBinding.instance.lifecycleState);
@@ -199,7 +204,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
 
   /// Ein bekanntes Kontakt-Gespräch öffnet den Kontakte-Bereich, alles andere läuft wie bisher.
   void _selectAny(String id) {
-    final cc = _services.calendar?.contactController;
+    final cc = _services.contacts?.controller;
     final known = (cc?.enabled ?? false) && _services.gateway.threads.any((t) => t.id == id && t.isOutside);
     if (known) {
       _selectContact(id);
@@ -277,14 +282,24 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _blockContact(String userId, String name) async {
-    final cc = _services.calendar?.contactController;
+    final cc = _services.contacts?.controller;
     if (cc == null) return;
     final l = AppLocalizations.of(context);
+    // In einer Gruppe blockiert man den Absender, nicht die Gruppe: der Dialog sagt, dass man bleibt. Ein Familienmitglied steht nur
+    // in der lokalen Liste, die in der ganzen App gilt (K4-4).
+    final shown = _shown;
+    final inGroup = _services.gateway.threads.any((t) => t.id == shown && t.kind == ThreadKind.group);
+    final family = cc.isFamily(userId);
+    final body = <String>[
+      l.contactsBlockBody(isolateText(name), isolateText(userId)),
+      if (inGroup) l.groupBlockHint(isolateText(name)),
+      if (family) l.groupBlockFamilyHint(isolateText(name)),
+    ].join('\n\n');
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
         title: Text(l.contactsBlockTitle),
-        content: Text(l.contactsBlockBody(isolateText(name), isolateText(userId))),
+        content: SingleChildScrollView(child: Text(body)),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.contactsBlock)),
@@ -333,8 +348,15 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     }
   }
 
+  /// Öffnet die Gruppeninfo (Verwaltung läuft dort, nie hier).
+  void _groupInfo(String roomId) {
+    final cc = _services.contacts?.controller;
+    if (cc == null) return;
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => GroupInfoScreen(controller: cc, roomId: roomId)));
+  }
+
   void _manageContacts() {
-    final cc = _services.calendar?.contactController;
+    final cc = _services.contacts?.controller;
     if (cc == null) return;
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ContactsScreen(controller: cc)));
   }
@@ -630,7 +652,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final services = AppScope.of(context);
     final g = services.gateway;
-    final cc = services.calendar?.contactController;
+    final cc = services.contacts?.controller;
     return ListenableBuilder(
       listenable: Listenable.merge(<Listenable>[g, services.settings, services.lock, ?cc]),
       builder: (context, _) {
@@ -646,7 +668,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             for (final t in visible)
               if (t.isOutside) t,
         ];
-        if (!enabled && (_scope == ChatScope.contacts || _openContact != null)) {
+        if (!enabled && !widget.contactsOnly && (_scope == ChatScope.contacts || _openContact != null)) {
           // Kontakte ausgeschaltet: zurück zur Familie, Kontakt-Gespräche verworfen.
           if (_openContact != null) _dropContact(_openContact!);
           _scope = ChatScope.family;
@@ -657,7 +679,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             : _familyContent(services, threads);
         return Column(
           children: <Widget>[
-            if (enabled)
+            if (enabled && !widget.contactsOnly)
               _ScopeSwitcher(
                 scope: _scope,
                 familyUnread: g.familyUnreadCount,
@@ -765,19 +787,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final current = view.current;
     if (outside && current != null) _ensureContactOpen(g, current);
     final contactOpen = !outside || g.isThreadOpen(view.shownId!);
-    final cc = services.calendar?.contactController;
+    final cc = services.contacts?.controller;
     // Eingabe gesperrt, solange das Gespräch nicht benutzbar ist (wartend, nicht erreichbar, öffnet, fehlgeschlagen).
-    final String? composerNote = !outside || current == null
-        ? null
-        : current.identity == IdentityStatus.changed && !current.pending
-        ? l.contactIdentityChangedComposer
-        : current.pending
-        ? l.chatContactWaiting
-        : !current.reachable
-        ? l.errPeerNotReachable
-        : !contactOpen
-        ? (_contactFailed.contains(current.id) ? l.chatContactOpenFailed : l.chatContactOpening)
-        : null;
+    // Gruppen: zuerst der Sperrgrund aus dem Raumzustand in Worten (Text, Antwort und Anhang sind dann gesperrt).
+    final groupLock = outside && current != null && current.kind == ThreadKind.group ? groupLockText(l, current.sendLock) : null;
+    final String? composerNote = groupLock ??
+        (!outside || current == null
+            ? null
+            : current.identity == IdentityStatus.changed && !current.pending
+            ? l.contactIdentityChangedComposer
+            : current.pending
+            ? l.chatContactWaiting
+            : !current.reachable
+            ? l.errPeerNotReachable
+            : !contactOpen
+            ? (_contactFailed.contains(current.id) ? l.chatContactOpenFailed : l.chatContactOpening)
+            : null);
     final blocked = services.settings.settings.blockedUsers;
     final threadId = view.shownId!;
     final all = g.messagesIn(threadId);
@@ -803,20 +828,23 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   child: Column(
                     children: <Widget>[
                       if (view.showHeader && !tight) _ThreadHeader(thread: view.current, onBack: _backToContacts),
-                      _OutsideBanner(
-                        name: ContactNames.title(current.peerName, current.peerId ?? ''),
-                        userId: current.peerId ?? '',
-                        collides: cc?.collides(current.peerName) ?? false,
-                        onBlock: () => _blockContact(
-                          current.peerId ?? '',
-                          ContactNames.title(current.peerName, current.peerId ?? ''),
+                      if (current.kind == ThreadKind.group)
+                        _GroupBanner(thread: current, onInfo: () => _groupInfo(current.id))
+                      else
+                        _OutsideBanner(
+                          name: ContactNames.title(current.peerName, current.peerId ?? ''),
+                          userId: current.peerId ?? '',
+                          collides: cc?.collides(current.peerName) ?? false,
+                          onBlock: () => _blockContact(
+                            current.peerId ?? '',
+                            ContactNames.title(current.peerName, current.peerId ?? ''),
+                          ),
+                          onManage: _manageContacts,
+                          identity: current.identity,
+                          pending: current.pending,
+                          onVerify: () => _verifyContact(g, current.peerId ?? ''),
+                          onAccept: () => _acceptContactChange(g, current.peerId ?? ''),
                         ),
-                        onManage: _manageContacts,
-                        identity: current.identity,
-                        pending: current.pending,
-                        onVerify: () => _verifyContact(g, current.peerId ?? ''),
-                        onAccept: () => _acceptContactChange(g, current.peerId ?? ''),
-                      ),
                     ],
                   ),
                 ),

@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:family_nexus/data/matrix/contact_group_spec.dart';
 import 'package:family_nexus/data/matrix/matrix_gateway.dart';
+import 'package:family_nexus/data/matrix/sdk_matrix_gateway.dart' show groupSendLockError;
 import 'package:family_nexus/domain/account_deletion.dart';
 import 'package:family_nexus/domain/anniversaries.dart';
 import 'package:family_nexus/domain/anniversary_codec.dart';
@@ -21,8 +23,10 @@ import 'package:family_nexus/domain/event_theme_codec.dart';
 import 'package:family_nexus/domain/event_themes.dart';
 import 'package:family_nexus/domain/family.dart';
 import 'package:family_nexus/domain/family_code.dart';
+import 'package:family_nexus/domain/group_rights.dart';
 import 'package:family_nexus/domain/invite_link.dart';
 import 'package:family_nexus/domain/member_avatars.dart';
+import 'package:family_nexus/domain/member_policy.dart';
 import 'package:family_nexus/domain/moderation.dart';
 import 'package:family_nexus/domain/password_change.dart';
 import 'package:family_nexus/domain/permissions.dart';
@@ -35,6 +39,8 @@ import 'package:family_nexus/domain/tasks.dart';
 import 'package:family_nexus/domain/username_suggestion.dart';
 import 'package:family_nexus/domain/verification_policy.dart';
 import 'package:flutter/foundation.dart';
+
+import 'fake_outbound_session_port.dart';
 
 /// Ereignis im Fake-Server (entspricht einem verschlüsselten Raumereignis).
 class FakeEvent {
@@ -84,6 +90,13 @@ class FakeRoom {
 
   /// Nur Kontakt-Räume (#119): Beteiligte, die nur eingeladen sind (noch nicht beigetreten).
   final Set<String> invitedUsers = <String>{};
+
+  /// Nur Gruppen (#119, K4-2a): Einladender, Regel, Verlauf, Verschlüsselung und Stufen. Alle Beteiligten (beigetreten und
+  /// eingeladen) stehen in [dmMembers], die nur eingeladenen zusätzlich in [invitedUsers].
+  String? groupInviter;
+  String? joinRule = 'invite';
+  String? history = 'invited';
+  bool groupEncrypted = true;
 }
 
 class _Account {
@@ -126,6 +139,20 @@ class FakeMatrixServer {
     final room = FakeRoom('${nextId('!ct')}:$host', 'ct')..dmMembers.addAll(<String>[from, to]);
     if (!toJoined) room.invitedUsers.add(to);
     contactRooms[room.id] = room;
+    notifyAll();
+    return room;
+  }
+
+  /// Gruppen mit Personen außerhalb der Familie (#119, K4-2a).
+  final Map<String, FakeRoom> groupRooms = <String, FakeRoom>{};
+
+  /// Legt eine Gruppe an: [joined] sind beigetreten (der Ersteller [creator] zuerst), [invited] nur eingeladen, [inviter] lädt ein.
+  FakeRoom createGroupRoom(String creator, String name, {List<String> joined = const <String>[], List<String> invited = const <String>[], String? inviter}) {
+    final room = FakeRoom('${nextId('!gr')}:$host', name)
+      ..dmMembers.addAll(<String>[creator, ...joined, ...invited])
+      ..invitedUsers.addAll(invited)
+      ..groupInviter = inviter;
+    groupRooms[room.id] = room;
     notifyAll();
     return room;
   }
@@ -277,6 +304,7 @@ class FakeMatrixServer {
           AnniversaryCodec.type => AnniversarySignal(e.sender, e.time, e.content),
           AvatarPhotoCodec.type => AvatarPhotoSignal(e.sender, e.time, e.content, eventId: e.id),
           AvatarResetCodec.type => AvatarResetSignal(e.sender, e.time, e.content),
+          MemberPolicyCodec.type => MemberPolicySignal(e.sender, e.time, e.content, roomId: room.id),
           _ => null,
         };
       }
@@ -724,7 +752,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   /// Raum eines Gesprächs aus Sicht dieses Nutzers (Einzelchats nur mit aktuellen Familienmitgliedern).
   FakeRoom? _roomOf(String threadId) {
     if (threadId == ChatThread.familyId) return familyRoom;
-    if (!fake.dmRooms.containsKey(threadId)) return _contactRoomOf(threadId);
+    if (!fake.dmRooms.containsKey(threadId)) return _contactRoomOf(threadId) ?? _groupRoomOf(threadId);
     final room = fake.dmRooms[threadId];
     final me = _userId;
     if (room == null || me == null || !room.dmMembers.contains(me)) return null;
@@ -735,7 +763,8 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   @override
   List<ChatThread> get threads {
     final f = family;
-    if (f == null) return const <ChatThread>[];
+    // Wie das Gateway seit K3c-1: ohne Familie nur Kontakt-Gespräche.
+    if (f == null) return <ChatThread>[..._contactThreads(), ..._groupThreads()];
     final dms = <ChatThread>[
       for (final r in fake.dmRooms.values)
         if (_roomOf(r.id) != null && !hiddenThreads.contains(r.id))
@@ -751,6 +780,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
       ChatThread(id: ChatThread.familyId, kind: ThreadKind.family, title: f.name, unread: unreadIn(ChatThread.familyId)),
       ...dms,
       ..._contactThreads(),
+      ..._groupThreads(),
     ];
   }
 
@@ -759,7 +789,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     final room = _roomOf(threadId);
     if (room == null) return const <ChatMessage>[];
     // Kontakt-Zeitleisten gibt es erst nach `openThread` (Konzept §7.1).
-    if (fake.contactRooms.containsKey(threadId) && !_opened.contains(threadId)) return const <ChatMessage>[];
+    if ((fake.contactRooms.containsKey(threadId) || fake.groupRooms.containsKey(threadId)) && !_opened.contains(threadId)) return const <ChatMessage>[];
     final reactions = <String, Map<String, Set<String>>>{};
     for (final e in room.events.where((e) => e.type == 'm.reaction')) {
       final target = e.content['target']! as String;
@@ -854,7 +884,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   @override
   int unreadIn(String threadId) {
     // Wie die Raum-Zähler des SDK: Auch ein Kontakt-Gespräch ohne geöffnete Zeitleiste hat Ungelesenes.
-    final cr = fake.contactRooms[threadId];
+    final cr = fake.contactRooms[threadId] ?? fake.groupRooms[threadId];
     if (cr != null && !_opened.contains(threadId)) {
       return cr.events.where((e) => e.type == 'm.room.message' && e.sender != _userId).length;
     }
@@ -1746,6 +1776,8 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     final room = _roomOf(threadId);
     if (room == null) throw const GatewayException(GatewayError.notFound);
+    // Gruppen (K4-2b): das Tor wie im Gateway (§3.3), auf dem für das Gateway sichtbaren Mitgliederstand.
+    if (fake.groupRooms.containsKey(threadId)) _requireGroupGate(room, threadId);
     // Kontakt-Räume: Senden nur nach `openThread` und bei beigetretenem Gegenüber (nie in wartenden Räumen).
     if (fake.contactRooms.containsKey(threadId)) {
       final peer = room.dmMembers.firstWhere((m) => m != _userId);
@@ -1774,9 +1806,15 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
 
   @override
   Future<void> sendReaction(String messageId, String emoji, {String threadId = ChatThread.familyId}) async {
-    if (fake.contactRooms.containsKey(threadId)) throw const GatewayException(GatewayError.notAllowed);
+    // Seit K4-2b (§3.5) auch in Kontakt- und Gruppenräumen, über dieselben Tore wie der Text; kein Ziel eines Blockierten.
     final room = _chatRoom(threadId);
     if (emoji.isEmpty || emoji.length > 16) throw const GatewayException(GatewayError.invalidInput);
+    final target = room.events.where((e) => e.id == messageId).firstOrNull;
+    if (target != null &&
+        (fake.contactRooms.containsKey(threadId) || fake.groupRooms.containsKey(threadId)) &&
+        contactPolicy.blocked.contains(target.sender)) {
+      throw const GatewayException(GatewayError.notAllowed);
+    }
     fake.post(room, _userId!, 'm.reaction', <String, Object?>{'target': messageId, 'emoji': emoji});
   }
 
@@ -2015,6 +2053,35 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     fake.post(room, _userId!, AvatarResetCodec.type, content);
   }
 
+  /// Gesendete Sperren (Tests) und die Zahl der Aufrufe.
+  final List<MemberPolicy> publishedMemberPolicies = <MemberPolicy>[];
+  int memberPolicyAttempts = 0;
+
+  @override
+  Future<void> publishMemberPolicy(MemberPolicy policy) async {
+    _requireSession();
+    _require();
+    memberPolicyAttempts++;
+    if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
+    final room = familyRoom;
+    if (room == null) throw const GatewayException(GatewayError.notFound);
+    if (!MemberPolicyRules.canSet(family, policy.userId, _userId!)) throw const GatewayException(GatewayError.notAllowed);
+    final Map<String, Object?> content;
+    try {
+      content = MemberPolicyCodec.encode(policy);
+    } on StateError {
+      throw const GatewayException(GatewayError.invalidInput);
+    }
+    publishedMemberPolicies.add(policy);
+    fake.post(room, _userId!, MemberPolicyCodec.type, content);
+  }
+
+  /// „Keine Familie“ gesichert (Tests): standardmäßig, sobald angemeldet und ohne Familienraum; abschaltbar für den Kaltstart.
+  bool coldStartUnconfirmed = false;
+
+  @override
+  bool get noFamilyConfirmed => !coldStartUnconfirmed && _userId != null && family == null;
+
   @override
   Future<void> redactOwnEvent(String eventId) async {
     _requireSession();
@@ -2063,18 +2130,20 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
 
   /// Dieselbe reine Einstufung wie im echten Gateway ([ConversationPolicy]), damit beide nicht auseinanderlaufen.
   PolicyContext? _contactContext() {
+    // Wie das Gateway seit K3c-1: Der Kontext braucht keine Familie (das Konto genügt).
     final f = family;
     final me = _userId;
-    if (f == null || me == null) return null;
+    if (me == null) return null;
     return PolicyContext(
       myUserId: me,
-      familyRoomId: f.roomId,
-      joinedMembers: <String>{for (final m in f.joined) m.userId},
+      familyRoomId: f?.roomId,
+      joinedMembers: <String>{for (final m in f?.joined ?? const <FamilyMember>[]) m.userId},
       membersLoaded: true,
       contactsEnabled: contactPolicy.enabled,
       contacts: contactPolicy.contacts,
       blockedUsers: contactPolicy.blocked,
-      familyIds: <String>{for (final m in f.members) m.userId},
+      familyIds: <String>{for (final m in f?.members ?? const <FamilyMember>[]) m.userId},
+      groups: contactPolicy.groups,
     );
   }
 
@@ -2151,10 +2220,335 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     }
   }
 
+  // ------------------------------------------------ Gruppen (#119, K4-2a)
+
+  /// Test: `createGroup` scheitert mit diesem Fehler; `acceptGroupInvite` scheitert beim Beitritt mit diesem Fehler.
+  GatewayError? createGroupError;
+  GatewayError? acceptGroupError;
+  final Set<String> _createdGroups = <String>{};
+  final Set<String> _leftGroups = <String>{};
+  /// Test: simuliert eine laufende Anlage (die zweite ergibt `alreadyExists`).
+  bool groupCreationRunning = false;
+
+  /// Test: Zahl der Aufrufe von `createGroup` und `acceptGroupInvite`.
+  int createGroupCalls = 0;
+  int acceptGroupCalls = 0;
+
+  RoomFacts? _groupFacts(FakeRoom r) {
+    final me = _userId;
+    if (me == null || !r.dmMembers.contains(me)) return null;
+    final invited = r.invitedUsers.length;
+    final joined = r.dmMembers.length - invited;
+    if (r.invitedUsers.contains(me)) {
+      return RoomFacts(id: r.id, membership: RoomMembership.invite, inviterId: r.groupInviter, joinRule: r.joinRule, joinedCount: joined, invitedCount: invited);
+    }
+    return RoomFacts(id: r.id, membership: RoomMembership.join, megolm: r.groupEncrypted, joinedCount: joined, invitedCount: invited);
+  }
+
+  RoomClass _groupClass(FakeRoom r) {
+    final ctx = _contactContext();
+    final facts = _groupFacts(r);
+    if (ctx == null || facts == null) return RoomClass.ignored;
+    return ConversationPolicy.classify(facts, ctx);
+  }
+
+  FakeRoom? _groupRoomOf(String threadId) {
+    final r = fake.groupRooms[threadId];
+    return r != null && _groupClass(r) == RoomClass.contactGroup ? r : null;
+  }
+
+  // ---- Gruppen: Mitgliederwechsel, Zustandsverzögerung und Wisch (K4-2b)
+
+  /// Außensitzung der Gruppen (Fake des SDK-Verhaltens, `fake_outbound_session_port.dart`).
+  final FakeOutboundSessionPort outboundPort = FakeOutboundSessionPort();
+  final Map<String, Set<String>> _lastGroupMembers = <String, Set<String>>{};
+  final Map<String, Set<String>> _laggedMembers = <String, Set<String>>{};
+
+  /// Räume mit fälligem oder gescheitertem Wisch: Senden `groupBusy`.
+  final Set<String> groupPendingWipe = <String>{};
+
+  /// Mitglieder (beigetreten und eingeladen), wie das Gateway sie sieht; mit [lagGroupState] bleibt der alte Stand sichtbar.
+  Set<String> _visibleMembers(FakeRoom r) => _laggedMembers[r.id] ?? r.dmMembers.toSet();
+
+  /// Test: das Gateway sieht Änderungen der Mitglieder dieser Gruppe erst nach [releaseGroupState] (Zustandsverzögerung).
+  void lagGroupState(String roomId) => _laggedMembers[roomId] = fake.groupRooms[roomId]!.dmMembers.toSet();
+
+  Future<void> releaseGroupState(String roomId) async {
+    _laggedMembers.remove(roomId);
+    await syncGroups();
+  }
+
+  /// Test: ein Mitglied verlässt die Gruppe oder wird entfernt (auch ein nur Eingeladener).
+  void removeGroupMember(String roomId, String userId) {
+    final r = fake.groupRooms[roomId]!;
+    r.dmMembers.remove(userId);
+    r.invitedUsers.remove(userId);
+    fake.notifyAll();
+  }
+
+  /// Der Mitgliederabgleich des Gateways (je Sync): Weggang ⇒ Laden, Wisch, Beleg; ohne Beleg bleibt der Raum gesperrt.
+  Future<void> syncGroups() async {
+    for (final r in fake.groupRooms.values.toList()) {
+      if (_groupClass(r) != RoomClass.contactGroup) continue;
+      final cur = _visibleMembers(r);
+      final base = _lastGroupMembers[r.id];
+      final lost = base != null && base.difference(cur).isNotEmpty;
+      if (lost || groupPendingWipe.contains(r.id)) {
+        await outboundPort.load(r.id);
+        if (outboundPort.recipients(r.id) != null) await outboundPort.wipe(r.id);
+        if (outboundPort.recipients(r.id) == null) {
+          groupPendingWipe.remove(r.id);
+        } else {
+          groupPendingWipe.add(r.id);
+        }
+      }
+      _lastGroupMembers[r.id] = cur;
+    }
+    fake.notifyAll();
+  }
+
+  void _requireGroupGate(FakeRoom room, String threadId) {
+    final me = _userId;
+    if (!_opened.contains(threadId)) throw const GatewayException(GatewayError.notAllowed);
+    if (groupPendingWipe.contains(threadId) || _removingGroups.contains(threadId)) throw GatewayException(groupSendLockError(GroupSendLock.wechsel)!);
+    final lock = _groupLock(room);
+    final e = groupSendLockError(lock);
+    if (e != null) throw GatewayException(e);
+    final others = _visibleMembers(room).where((m) => m != me).toList();
+    if (others.isEmpty) throw GatewayException(groupSendLockError(GroupSendLock.keineMitglieder)!);
+    var reachable = 0;
+    var unreachable = 0;
+    for (final m in others) {
+      final r = fake.identityChangedUsers.contains(m) ? ContactReachability.identityChanged : _reachOf(m);
+      if (r == ContactReachability.reachable) {
+        reachable++;
+      } else if (r != ContactReachability.unknown) {
+        unreachable++;
+      }
+    }
+    if (reachable == 0) throw GatewayException(unreachable > 0 ? GatewayError.peerNotReachable : GatewayError.serverUnreachable);
+  }
+
+  GroupSendLock _groupLock(FakeRoom r) {
+    if (groupPendingWipe.contains(r.id) || _removingGroups.contains(r.id)) return GroupSendLock.wechsel;
+    final health = GroupHealth.evaluate(
+      megolm: r.groupEncrypted,
+      joinRule: r.joinRule,
+      historyVisibility: r.history,
+      joined: _visibleMembers(r).length,
+      invited: 0,
+    );
+    if (health != GroupSendLock.keiner) return health;
+    return _visibleMembers(r).where((m) => m != _userId).isEmpty ? GroupSendLock.keineMitglieder : GroupSendLock.keiner;
+  }
+
+  List<ChatThread> _groupThreads() {
+    for (final r in fake.groupRooms.values) {
+      if (_groupClass(r) == RoomClass.contactGroup) _lastGroupMembers.putIfAbsent(r.id, () => _visibleMembers(r));
+    }
+    return <ChatThread>[
+      for (final r in fake.groupRooms.values)
+        if (_groupClass(r) == RoomClass.contactGroup)
+          groupThreadTweak(
+            ChatThread(
+              id: r.id,
+              kind: ThreadKind.group,
+              title: ContactNames.groupTitle(r.name),
+              unread: unreadIn(r.id),
+              memberCount: _visibleMembers(r).length,
+              sendLock: _groupLock(r),
+            ),
+          ),
+    ];
+  }
+
+  /// Test (K4-4): verändert den Gruppen-Thread (z. B. unbekannte Zahl `memberCount: 0`, Ausgelassene, Schlüsselwechsel).
+  ChatThread Function(ChatThread t) groupThreadTweak = (t) => t;
+
+  // ---- Gruppen: Verwaltung (K4-3)
+
+  /// Räume mit laufendem Entfernen: das Senden ist `groupBusy`, bis der Test [completeRemoval] ruft (der Weggang ist dann im
+  /// Zustand angekommen und der Abgleich gelaufen).
+  final Set<String> _removingGroups = <String>{};
+
+  /// Test: die nächste Verwaltungsoperation (Einladen, Entfernen, Admin ändern, Mitglieder) scheitert mit diesem Fehler.
+  GatewayError? groupAdminError;
+
+  /// Test: wird zu Beginn von `inviteToGroup` bzw. `acceptGroupInvite` gerufen (Reihenfolge und Wettläufe prüfen).
+  Future<void> Function(String roomId, String userId)? onInviteToGroup;
+  Future<void> Function(String roomId)? beforeAcceptGroup;
+
+  /// Zahl der Aufrufe je Operation (Einladen, Entfernen, Admin ändern).
+  int inviteToGroupCalls = 0;
+  int removeFromGroupCalls = 0;
+  int setGroupAdminCalls = 0;
+
+  /// Test: der Weggang des Entfernten ist angekommen; der Abgleich wischt, danach ist das Senden wieder frei.
+  Future<void> completeRemoval(String roomId) async {
+    _removingGroups.remove(roomId);
+    await syncGroups();
+  }
+
+  FakeRoom _adminRoom(String roomId) {
+    _requireSession();
+    final r = _groupRoomOf(roomId);
+    if (r == null || !contactPolicy.enabled) throw const GatewayException(GatewayError.notAllowed);
+    final e = groupAdminError;
+    if (e != null) throw GatewayException(e);
+    return r;
+  }
+
+  GroupRights _myRights(FakeRoom r) => GroupRights(myUserId: _userId!, myLevel: r.power[_userId] ?? 0);
+
+  @override
+  Future<List<GroupMember>> groupMembers(String roomId) async {
+    final r = _adminRoom(roomId);
+    final me = _userId!;
+    return <GroupMember>[
+      for (final m in _visibleMembers(r))
+        GroupMember(
+          userId: m,
+          displayName: ContactNames.title(fake.displayNameOf(m), m),
+          membership: r.invitedUsers.contains(m) ? GroupMembership.invite : GroupMembership.join,
+          power: r.power[m] ?? 0,
+          reachability: m == me ? ContactReachability.unknown : _reachOf(m),
+          isFamily: m != me && family?.member(m) != null,
+          identity: m != me && (fake.identityChangedUsers.contains(m) || family?.member(m)?.identity == IdentityStatus.changed) ? IdentityStatus.changed : IdentityStatus.unknown,
+          isMe: m == me,
+        ),
+    ]..sort((a, b) => a.isMe != b.isMe ? (a.isMe ? -1 : 1) : a.userId.compareTo(b.userId));
+  }
+
+  @override
+  Future<void> inviteToGroup(String roomId, String userId) async {
+    inviteToGroupCalls++;
+    await onInviteToGroup?.call(roomId, userId);
+    final r = _adminRoom(roomId);
+    final me = _userId!;
+    if (!_myRights(r).canInvite) throw const GatewayException(GatewayError.notAllowed);
+    if (userId == me || contactPolicy.blocked.contains(userId)) throw const GatewayException(GatewayError.notAllowed);
+    if (family?.member(userId) == null && contactPolicy.contacts[userId] != ContactState.accepted) throw const GatewayException(GatewayError.notAllowed);
+    if (r.dmMembers.contains(userId)) throw const GatewayException(GatewayError.alreadyExists);
+    if (r.dmMembers.length >= ContactGroupSpec.maxMembers) throw const GatewayException(GatewayError.groupFull);
+    final reach = fake.identityChangedUsers.contains(userId) ? ContactReachability.identityChanged : _reachOf(userId);
+    switch (reach) {
+      case ContactReachability.reachable:
+        break;
+      case ContactReachability.notReachable:
+        throw const GatewayException(GatewayError.peerNotReachable);
+      case ContactReachability.unknown:
+        throw const GatewayException(GatewayError.serverUnreachable);
+      case ContactReachability.identityChanged:
+        throw const GatewayException(GatewayError.notAllowed);
+    }
+    r.dmMembers.add(userId);
+    r.invitedUsers.add(userId);
+    fake.notifyAll();
+  }
+
+  @override
+  Future<void> removeFromGroup(String roomId, String userId) async {
+    removeFromGroupCalls++;
+    final r = _adminRoom(roomId);
+    if (!r.dmMembers.contains(userId)) throw const GatewayException(GatewayError.notFound);
+    if (!_myRights(r).canRemove(userId, r.power[userId] ?? 0)) throw const GatewayException(GatewayError.notAllowed);
+    _removingGroups.add(roomId);
+    r.dmMembers.remove(userId);
+    r.invitedUsers.remove(userId);
+    fake.notifyAll();
+  }
+
+  @override
+  Future<void> setGroupAdmin(String roomId, String userId, {required bool admin}) async {
+    setGroupAdminCalls++;
+    final r = _adminRoom(roomId);
+    final me = _userId!;
+    final target = r.power[userId] ?? 0;
+    if (!_myRights(r).canSetAdmin(userId, target, admin: admin)) throw const GatewayException(GatewayError.notAllowed);
+    if (userId != me && (!r.dmMembers.contains(userId) || r.invitedUsers.contains(userId))) throw const GatewayException(GatewayError.notFound);
+    if (userId == me && !admin) {
+      final members = <GroupMember>[
+        for (final m in r.dmMembers)
+          GroupMember(userId: m, displayName: '', membership: r.invitedUsers.contains(m) ? GroupMembership.invite : GroupMembership.join, power: r.power[m] ?? 0, isMe: m == me),
+      ];
+      if (GroupRights.isLastAdmin(members)) throw const GatewayException(GatewayError.notAllowed);
+    }
+    if (admin) {
+      r.power[userId] = GroupRights.levelFor(admin: true);
+    } else {
+      r.power.remove(userId);
+    }
+    fake.notifyAll();
+  }
+
+  @override
+  Future<String> createGroup(String name) async {
+    createGroupCalls++;
+    final title = ContactNames.groupTitle(name);
+    if (title.isEmpty || name.trim().length > ContactGroupSpec.nameMax) throw const GatewayException(GatewayError.invalidInput);
+    _requireSession();
+    final me = _userId;
+    if (me == null || !contactPolicy.enabled || contactPolicy.groups.length >= ContactLimits.maxGroups) throw const GatewayException(GatewayError.notAllowed);
+    if (groupCreationRunning) throw const GatewayException(GatewayError.alreadyExists);
+    final failure = createGroupError;
+    if (failure != null) throw GatewayException(failure);
+    final room = fake.createGroupRoom(me, title);
+    room.power[me] = PowerLevels.admin;
+    _createdGroups.add(room.id);
+    return room.id;
+  }
+
+  @override
+  Future<void> acceptGroupInvite(String roomId) async {
+    acceptGroupCalls++;
+    await beforeAcceptGroup?.call(roomId);
+    final r = fake.groupRooms[roomId];
+    final me = _userId;
+    if (r == null || me == null) throw const GatewayException(GatewayError.notFound);
+    if (_groupClass(r) == RoomClass.contactGroup) return; // idempotent
+    if (_groupClass(r) != RoomClass.contactRequest) throw const GatewayException(GatewayError.notAllowed);
+    final failure = acceptGroupError;
+    if (failure != null) throw GatewayException(failure);
+    r.invitedUsers.remove(me);
+    final ok = ContactGroupSpec.verifyJoined(
+      encryptionAlgorithm: r.groupEncrypted ? ContactGroupSpec.megolm : null,
+      joinRule: r.joinRule,
+      historyVisibility: r.history,
+      joined: r.dmMembers.length - r.invitedUsers.length,
+      invited: r.invitedUsers.length,
+    );
+    if (!ok) {
+      r.dmMembers.remove(me);
+      _leftGroups.add(roomId);
+      fake.notifyAll();
+      throw const GatewayException(GatewayError.notAllowed);
+    }
+    fake.notifyAll();
+  }
+
+  @override
+  Set<String> get leftGroupRooms => <String>{
+        for (final id in contactPolicy.groups)
+          if (_leftGroups.contains(id) || (fake.groupRooms[id] != null && !fake.groupRooms[id]!.dmMembers.contains(_userId))) id,
+      };
+
   @override
   List<ContactRequest> get contactRequests {
     final ctx = _contactContext();
     if (ctx == null) return const <ContactRequest>[];
+    final groupRequests = <ContactRequest>[
+      for (final r in fake.groupRooms.values)
+        if (_groupClass(r) == RoomClass.contactRequest && r.groupInviter != null)
+          ContactRequest(
+            roomId: r.id,
+            fromUserId: r.groupInviter!,
+            fromName: ContactNames.title(fake.displayNameOf(r.groupInviter!), r.groupInviter!),
+            name: ContactNames.cleanName(fake.displayNameOf(r.groupInviter!)),
+            groupName: ContactNames.groupTitle(r.name),
+            isGroup: true,
+            inviterIsFamily: family?.member(r.groupInviter!) != null,
+          ),
+    ];
     final bySender = <String, FakeRoom>{};
     for (final r in fake.contactRooms.values) {
       final facts = _contactFacts(r);
@@ -2170,6 +2564,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
           fromName: ContactNames.title(fake.displayNameOf(e.key), e.key),
           name: ContactNames.cleanName(fake.displayNameOf(e.key)),
         ),
+      ...groupRequests,
     ]..sort((a, b) => a.roomId.compareTo(b.roomId));
   }
 
@@ -2192,8 +2587,8 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
 
   void _requireProbeable(String userId) {
     _requireSession();
-    final f = family;
-    if (f == null || _userId == null) throw const GatewayException(GatewayError.notAllowed);
+    // Wie das Gateway seit K3c-1: Kontakte brauchen keine Familie (das Konto genügt).
+    if (_userId == null) throw const GatewayException(GatewayError.notAllowed);
     if (!MatrixIds.isUserId(userId)) throw const GatewayException(GatewayError.invalidInput);
     if (userId == _userId || !contactPolicy.enabled || contactPolicy.blocked.contains(userId)) {
       throw const GatewayException(GatewayError.notAllowed);
@@ -2209,7 +2604,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   @override
   Future<ContactProbe> probeContact(String userId) async {
     _requireProbeable(userId);
-    if (family!.member(userId) != null) {
+    if (family?.member(userId) != null) {
       return ContactProbe(userId: userId, existence: ContactExistence.unknown, displayName: '', reachability: ContactReachability.unknown, isFamilyMember: true);
     }
     final failure = fake.probeError;
@@ -2227,7 +2622,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   @override
   Future<String> startContactChat(String userId) async {
     _requireProbeable(userId);
-    if (family!.member(userId) != null || contactPolicy.contacts[userId] != ContactState.outgoing) {
+    if (family?.member(userId) != null || contactPolicy.contacts[userId] != ContactState.outgoing) {
       throw const GatewayException(GatewayError.notAllowed);
     }
     for (final r in fake.contactRooms.values) {
@@ -2237,7 +2632,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     final reach = _reachOf(userId);
     if (reach == ContactReachability.notReachable) throw const GatewayException(GatewayError.peerNotReachable);
     if (reach == ContactReachability.unknown) throw const GatewayException(GatewayError.serverUnreachable);
-    if (reach == ContactReachability.identityChanged) throw const GatewayException(GatewayError.notAllowed);
+    // Pin-Sackgasse (K3c-1): Bei geändertem Schlüssel oder gesperrten Geräten entsteht der Raum trotzdem, Senden bleibt gesperrt.
     final failure = startError;
     if (failure != null && !startFailsAfterCreate) throw GatewayException(failure);
     final room = fake.createContactRoom(_userId!, userId);
@@ -2248,6 +2643,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   @override
   bool isThreadOpen(String threadId) {
     if (threadId == ChatThread.familyId || fake.dmRooms.containsKey(threadId)) return true;
+    if (fake.groupRooms.containsKey(threadId)) return _opened.contains(threadId) && _groupRoomOf(threadId) != null;
     final r = fake.contactRooms[threadId];
     // Wie das SDK: wartende Räume bekommen nie eine Zeitleiste.
     return r != null && _opened.contains(threadId) && _contactRoomOf(threadId) != null && !r.invitedUsers.contains(r.dmMembers.firstWhere((m) => m != _userId));
@@ -2261,6 +2657,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   Future<void> openThread(String threadId) async {
     openCalls.update(threadId, (n) => n + 1, ifAbsent: () => 1);
     if (failOpenThread) return;
+    if (_groupRoomOf(threadId) != null) {
+      _opened.add(threadId);
+      return;
+    }
     final r = _contactRoomOf(threadId);
     if (r != null && !r.invitedUsers.contains(r.dmMembers.firstWhere((m) => m != _userId))) _opened.add(threadId);
   }
@@ -2269,6 +2669,15 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   Future<void> declineContactRequest(String roomId) async {
     final failure = declineError;
     if (failure != null) throw GatewayException(failure);
+    final g = fake.groupRooms[roomId];
+    if (g != null) {
+      if (_groupClass(g) != RoomClass.contactRequest) throw const GatewayException(GatewayError.notAllowed);
+      g.dmMembers.remove(_userId);
+      g.invitedUsers.remove(_userId);
+      _leftGroups.add(roomId);
+      fake.notifyAll();
+      return;
+    }
     final r = fake.contactRooms[roomId];
     if (r == null || _contactClass(r) != RoomClass.contactRequest) throw const GatewayException(GatewayError.notAllowed);
     r.dmMembers.remove(_userId);
@@ -2279,6 +2688,18 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   @override
   Future<void> leaveConversation(String threadId) async {
     if (failLeaveConversation) throw const GatewayException(GatewayError.serverUnreachable);
+    final grp = fake.groupRooms[threadId];
+    if (grp != null) {
+      // Eine Gruppe lässt sich immer verlassen (auch unverschlüsselt, zu groß), nie ohne Beitritt.
+      if (_groupClass(grp) != RoomClass.contactGroup && !_createdGroups.contains(threadId)) throw const GatewayException(GatewayError.notAllowed);
+      grp.dmMembers.remove(_userId);
+      grp.invitedUsers.remove(_userId);
+      _createdGroups.remove(threadId);
+      _leftGroups.add(threadId);
+      _opened.remove(threadId);
+      fake.notifyAll();
+      return;
+    }
     final r = _contactRoomOf(threadId);
     if (r == null) throw const GatewayException(GatewayError.notAllowed);
     r.dmMembers.remove(_userId);

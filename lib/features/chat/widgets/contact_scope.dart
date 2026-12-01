@@ -134,6 +134,67 @@ class _OutsideBanner extends StatelessWidget {
   }
 }
 
+/// Dauerhafter Hinweis einer Gruppe außerhalb der Familie (#119, K4-4): Symbol, Rand **und** Text, dazu Zahl (nur wenn bekannt),
+/// Ausgelassene und Schlüsselwechsel je mit Symbol und Text. Das Menü kennt nur „Gruppeninfo“: die Gruppe wird nie blockiert
+/// und nie als Person geprüft (Blockieren gilt je Nachricht, Verwaltung in der Gruppeninfo).
+class _GroupBanner extends StatelessWidget {
+  const _GroupBanner({required this.thread, required this.onInfo});
+
+  final ChatThread thread;
+  final VoidCallback onInfo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final t = AuroraTokens.of(context);
+    final text = l.chatGroupBanner(isolateText(thread.title));
+    final lock = groupLockText(l, thread.sendLock);
+    final lines = <(IconData, String, Color)>[
+      if (thread.memberCount > 0) (Icons.groups_2_outlined, l.chatGroupMembers(thread.memberCount), t.textSecondary),
+      // Ohne bekannte Zahl steht statt des Zählers die Sperrzeile.
+      if (thread.memberCount == 0 && lock != null) (Icons.lock_outline, lock, t.textSecondary),
+      if (thread.unreachableCount > 0) (Icons.mail_lock_outlined, l.chatGroupUnreachable(thread.unreachableCount), t.warning),
+      if (thread.identityChangedCount > 0) (Icons.gpp_maybe_outlined, l.chatGroupIdentityChanged(thread.identityChangedCount), t.danger),
+    ];
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: DecoratedBox(
+        decoration: BoxDecoration(border: Border.all(color: thread.identityChangedCount > 0 ? t.danger : t.warning), borderRadius: BorderRadius.circular(8)),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 8),
+          child: Row(children: <Widget>[
+            Icon(Icons.groups_2_outlined, size: 18, color: t.warning),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Semantics(
+                container: true,
+                label: <String>[text, for (final x in lines) x.$2].join(' '),
+                excludeSemantics: true,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                  Text(text, maxLines: 2, overflow: TextOverflow.ellipsis, style: Theme.of(context).textTheme.labelSmall),
+                  for (final x in lines)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: <Widget>[
+                        Icon(x.$1, size: 16, color: x.$3),
+                        Text(x.$2, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: x.$3)),
+                      ]),
+                    ),
+                ]),
+              ),
+            ),
+            PopupMenuButton<int>(
+              tooltip: l.chatGroupInfo,
+              onSelected: (_) => onInfo(),
+              itemBuilder: (_) => <PopupMenuEntry<int>>[PopupMenuItem<int>(value: 0, child: Text(l.chatGroupInfo))],
+            ),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 /// Leere Kontakte-Liste mit den Wegen „Kontakte verwalten“ (dort: Hinzufügen).
 class _ContactsEmpty extends StatelessWidget {
   const _ContactsEmpty({required this.onManage});

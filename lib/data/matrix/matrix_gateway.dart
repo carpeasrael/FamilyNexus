@@ -16,6 +16,7 @@ import '../../domain/event_themes.dart';
 import '../../domain/family.dart';
 import '../../domain/invite_link.dart';
 import '../../domain/member_avatars.dart';
+import '../../domain/member_policy.dart';
 import '../../domain/moderation.dart';
 import '../../domain/password_change.dart';
 import '../../domain/presence.dart';
@@ -66,6 +67,17 @@ enum GatewayError {
 
   /// Das Gegenüber hat keine Schlüssel, mit denen es Nachrichten lesen könnte (Cross-Signing fehlt, #119, §8.3).
   peerNotReachable,
+
+  /// In der Gruppe ist außer mir niemand beigetreten oder eingeladen (#119, K4-2b, §3.3 Zeile 6): Senden gesperrt.
+  groupNoOtherMembers,
+
+  /// Die Gruppe wird gerade aktualisiert (Schlüsselwechsel nach einem Weggang läuft oder ist gescheitert, #119, K4-2b,
+  /// §3.3 Zeile 1): Senden vorübergehend gesperrt.
+  groupBusy,
+
+  /// Die Gruppe hat die Höchstgröße erreicht: mit einer weiteren Person wären es mehr als 50 (beigetreten und eingeladen
+  /// zusammen, #119, K4-3, §8.5). Es wird nicht eingeladen.
+  groupFull,
   unknown,
 }
 
@@ -106,6 +118,10 @@ abstract class MatrixGateway implements Listenable {
 
   /// Die Familie des Nutzers oder `null`, solange keine gegründet/beigetreten ist.
   Family? get family;
+
+  /// Ist „keine Familie“ **gesichert** (keine Familie gebaut und der Zeiger auf den Familienraum bestätigt das)? Gegenstück
+  /// zu [family] == `null` im Kaltstart, wo die Familie nur noch nicht geladen sein kann (#119, K5, D10a).
+  bool get noFamilyConfirmed;
 
   /// Nachrichten des Familienchats, älteste zuerst (Kurzform für `messagesIn(ChatThread.familyId)`).
   List<ChatMessage> get messages;
@@ -496,6 +512,11 @@ abstract class MatrixGateway implements Listenable {
   /// Sendet das Zurücksetzen eines Avatar-Fotos (nur Moderatoren sind für Empfänger gültig) in den Familienraum.
   Future<void> publishAvatarReset(AvatarReset reset);
 
+  /// Sendet die Sperre der Kontakte außerhalb der Familie für ein Mitglied verschlüsselt in den Familienraum (#119, K5,
+  /// E-114). Es gibt keinen Weg, eine Raum-ID anzugeben; nur ein Moderator darf, nie für sich selbst oder einen
+  /// Moderator (`notAllowed`); ungültige Werte liefern `invalidInput`. Nur der `ContactSync` ruft das.
+  Future<void> publishMemberPolicy(MemberPolicy policy);
+
   /// Schwärzt ein **eigenes** Ereignis des Familienraums (Aufräumen nach bestem Bemühen, E-111). Der Server lehnt
   /// fremde Ereignisse ab, solange das Konto kein Moderator ist; die App ruft es nur mit eigenen Ereignis-IDs auf.
   Future<void> redactOwnEvent(String eventId);
@@ -543,8 +564,44 @@ abstract class MatrixGateway implements Listenable {
   /// Blockierte; nicht erreichbare Personen ergeben `peerNotReachable`, ein Abfragefehler `serverUnreachable`.
   Future<String> startContactChat(String userId);
 
-  /// Verlässt ein Kontakt-Gespräch; nie den Familienchat und nie einen Einzelchat mit einem Mitglied (`notAllowed`).
+  /// Verlässt ein Kontakt-Gespräch oder eine Gruppe; nie den Familienchat und nie einen Einzelchat mit einem Mitglied
+  /// (`notAllowed`). Eine Gruppe lässt sich immer verlassen, auch eine überfüllte, sendegesperrte oder unverschlüsselte (K4).
   Future<void> leaveConversation(String threadId);
+
+  /// Legt eine Gruppe mit Personen außerhalb der Familie **ohne Mitglieder** an und gibt die Raum-ID zurück (#119, K4,
+  /// D3). Verlangt eingeschalteten Bereich, vollständige Mitgliederliste und Verschlüsselung; höchstens 50 Gruppen, Name
+  /// 1 bis 60 Zeichen (`invalidInput`); eine zweite Anlage zugleich ergibt `alreadyExists`. Schreibt **keinen** Datensatz
+  /// (das tut der Controller) und lädt niemanden ein.
+  Future<String> createGroup(String name);
+
+  /// Nimmt die Einladung in eine Gruppe an (nach Tipp, nie automatisch) und prüft nach dem Beitritt Verschlüsselung, Regel,
+  /// Verlauf und Größe vom Server; ein Verstoß verlässt den Raum (`notAllowed`). Nur für eine Gruppenanfrage
+  /// (`contactRequest`, kein Einzelchat), sonst `notAllowed`. Schreibt keinen Datensatz und nie die Familienzuordnung.
+  Future<void> acceptGroupInvite(String roomId);
+
+  /// Gruppen mit Datensatz, die verlassen, abgelehnt oder vom Server entfernt wurden (Mitgliedschaft `leave`/`ban` oder
+  /// bewusst verlassen): Quelle für das Aufräumen der Datensätze durch den Controller (K4-3). Nie unbekannte Räume.
+  Set<String> get leftGroupRooms;
+
+  /// Die Mitglieder einer Gruppe für die Verwaltung (#119, K4-3): beigetretene und eingeladene, mit Stufe aus dem Raumzustand,
+  /// Erreichbarkeit (Zwischenspeicher, kein Netz), Familienkennzeichen und Identität. Bei einer Gruppe mit mehr als 50 oder
+  /// unbekannter Größe nur die lokal bekannten Einträge: **möglicherweise unvollständig, nie ein Beleg für „leer“**. Nur für
+  /// eine beigetretene, eingestufte Gruppe, sonst `notAllowed`.
+  Future<List<GroupMember>> groupMembers(String roomId);
+
+  /// Lädt eine Person in eine Gruppe ein (nur Admin, Stufe ≥ Schwelle `invite`). Zulässig nur für einen bestätigten Kontakt
+  /// oder ein Familienmitglied (sonst `notAllowed`); bei G + 1 > 50 `groupFull` (ohne Abruf), bei unbekannter Größe
+  /// `serverUnreachable`; schon Mitglied oder eingeladen ⇒ `alreadyExists`; nicht erreichbar ⇒ `peerNotReachable`.
+  Future<void> inviteToGroup(String roomId, String userId);
+
+  /// Entfernt ein Mitglied (kick; nur Admin, nie ich selbst, nie Stufe ≥ meiner). Das Ziel muss im lokalen Raumzustand
+  /// beigetreten oder eingeladen sein (`notFound`). Bis der Weggang im Zustand sichtbar ist, ist das Senden in der Gruppe
+  /// gesperrt (`groupBusy`).
+  Future<void> removeFromGroup(String roomId, String userId);
+
+  /// Ernennt ein Mitglied zum Admin (Stufe 50, nie 100) oder entzieht ihm die Stufe (Stufe 0). Die Stufen werden frisch vom
+  /// Server gelesen. Die Selbstabstufung ist für den einzigen Admin gesperrt (`notAllowed`).
+  Future<void> setGroupAdmin(String roomId, String userId, {required bool admin});
 
   // ------------------------------------------------------------ Avatare
 

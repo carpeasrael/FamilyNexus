@@ -15,11 +15,15 @@ import '../../ui/widgets/length_limit.dart';
 import '../calendar/themes_screen.dart';
 import '../common/error_text.dart';
 import '../common/prompt_dialog.dart';
+import '../contacts/contact_controller.dart';
+import '../contacts/contact_text.dart';
 import '../moderation/moderation_actions.dart';
 import '../presence/presence_view.dart';
 import 'avatar_screen.dart';
 import 'invite_dialog.dart';
 import 'member_avatar_view.dart';
+
+part 'member_contacts_lock.dart';
 
 class FamilyScreen extends StatelessWidget {
   const FamilyScreen({super.key});
@@ -155,6 +159,8 @@ class _MemberTile extends StatelessWidget {
     final services = AppScope.of(context);
     final blocked = ModerationActions.isBlocked(services, m.userId);
     final canWrite = canVerify && m.identity != IdentityStatus.changed && !blocked;
+    final contacts = services.contacts?.controller;
+    final canLock = MemberContactsLock.canOffer(contacts, family, m);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: GlassCard(
@@ -180,6 +186,7 @@ class _MemberTile extends StatelessWidget {
                   Text(l.memberBlockedBadge, style: Theme.of(context).textTheme.labelSmall),
                 ]),
               ],
+              MemberContactsLockBadge(controller: contacts, userId: m.userId),
               if (m.status == MemberStatus.joined) ...<Widget>[
                 const SizedBox(height: 4),
                 PresenceStatusText(userId: m.userId),
@@ -216,7 +223,7 @@ class _MemberTile extends StatelessWidget {
               icon: const Icon(Icons.chat_bubble_outline),
               onPressed: () => _writeTo(context),
             ),
-          if (canPromote || canRemove || canVerify)
+          if (canPromote || canRemove || canVerify || canLock)
             PopupMenuButton<String>(
               tooltip: l.memberActionsTooltip(m.displayName),
               onSelected: (v) async {
@@ -238,6 +245,10 @@ class _MemberTile extends StatelessWidget {
                         calendar.avatarPhotoSync?.kick();
                       }, success: l.familyResetPhotoDone);
                     }
+                  case MemberContactsLock.blockValue:
+                    await MemberContactsLock.run(context, contacts!, m, block: true);
+                  case MemberContactsLock.allowValue:
+                    await MemberContactsLock.run(context, contacts!, m, block: false);
                   case 'block':
                     await ModerationActions.block(context, services, userId: m.userId, name: m.displayName);
                   case 'unblock':
@@ -257,6 +268,7 @@ class _MemberTile extends StatelessWidget {
                 if (canRemove) PopupMenuItem<String>(value: 'remove', child: Text(l.familyMemberRemove)),
                 // Foto zurücksetzen (#434): nur Moderatoren, nur wenn das Foto des Mitglieds gerade sichtbar ist.
                 if (canVerify && _canResetPhoto(services)) PopupMenuItem<String>(value: 'resetphoto', child: Text(l.familyResetPhoto)),
+                if (canLock) MemberContactsLock.menuItem(l, blocked: contacts!.memberContactsBlocked(m.userId)),
                 if (canVerify)
                   PopupMenuItem<String>(
                     value: blocked ? 'unblock' : 'block',

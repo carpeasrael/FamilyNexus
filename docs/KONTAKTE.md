@@ -1,7 +1,7 @@
 # Kontakte und Gruppen außerhalb der Familie (Release V1.4)
 
-Stand: 2026-10-31 · **Hinweis 2026-11-25:** E-75 und SA-11 sind inzwischen anderweitig vergeben; die Entscheidung zu diesem Konzept ist **E-114** (Phase K1 umgesetzt, Rest offen) · Status: **Entwurf zur Abstimmung, nicht umgesetzt** · Basis: Version 1.2.1 (22) · Entscheidung: E-75
-(vorgeschlagen) · Sicherheitsabweichung: SA-11 (vorgeschlagen) · ändert E-39, ergänzt E-11, E-41, E-47, E-48
+Stand: 2026-10-31 · **Hinweis 2026-11-25:** E-75 und SA-11 sind inzwischen anderweitig vergeben; die Entscheidung zu diesem Konzept ist **E-114** (Phase K1 umgesetzt, Rest offen) · Status: **umgesetzt in K1 bis K6, im Code freigegeben (`ContactFlags.enabled == true`, Freigabe-PR als Draft); Herausgeber-Entscheidungen (Altersfreigabe, Datensicherheit, Richtlinie 1.2) und Release stehen aus** · Basis: Version 1.2.1 (22) · Entscheidung: E-114
+· Sicherheitsabweichung: SA-14 (statt des vorgeschlagenen SA-11) · ändert E-39, ergänzt E-11, E-41, E-47, E-48
 
 ## 1. Ziel und Abgrenzung
 
@@ -88,7 +88,7 @@ Person ausdrücklich als Kontakt hinzufügt und sie zustimmt.
 | Gruppe | Privater Raum nach neuer `ContactGroupSpec`: Raumversion 10, `private_chat`, nicht im Verzeichnis, `join_rules: invite`, Megolm, Verlauf `invited`. Bis 50 Mitglieder. |
 | Rechte in Gruppen | Wie `FamilyRoomSpec.powerLevels`: Ersteller 100, Schwellen 50 für `invite`, `kick`, `ban`, `redact`, Zustände; Tombstone und Server-ACL unerreichbar. In der App: **Gruppen-Admin** (ab 50) und Mitglied. |
 | Kontaktliste | Datensätze im **privaten Raum** (E-09) als `de.inneso.familynexus.contact`, Megolm, nur eigene Geräte; lokal in SQLCipher. Nie im Familienraum. |
-| Familie im Raum | Kontakträume tragen keinerlei Familienbezug (kein Name, keine Familien-ID, keine eigenen Ereignistypen). |
+| Familie im Raum | Kontakträume tragen keinerlei Familienbezug (kein Name, keine Familien-ID, keine eigenen Ereignistypen **außer der verschlüsselten Reaktion `de.inneso.familynexus.reaction`**, K4-2b: nur Anzeige, keine Signale; Element zeigt sie nicht). |
 | Klartext-Metadaten | Gruppenname (`m.room.name`) ist wie der Familienname für Server lesbar. Die App sagt das beim Anlegen. Im Familienraum ist zusätzlich die Avatar-Wahl sichtbar (E-101); Kontakt- und Gruppenräume tragen sie nicht. |
 
 `invited` als Verlauf: Neu Hinzugefügte sehen nichts aus der Zeit vor ihrer Einladung. Das SDK verteilt neue
@@ -107,6 +107,18 @@ Einladung mitlesen. Deshalb weist der Dialog darauf hin (wie Abschnitt „Einlad
 
 Regeln wie E-40: strikte Prüfung, unbekanntes `v` wird verworfen, Konfliktlösung nach `ver`, dann `ts`. Annahme nur, wenn
 verschlüsselt angekommen und Absender das eigene Konto.
+
+Die Sperre durch Moderatoren (K5, §9.4) ist ein eigenes Ereignis im **Familienraum** (Zeitleiste, Megolm, nie Klartext, nie
+Raumzustand), kein Kontaktdatensatz:
+
+```jsonc
+// de.inneso.familynexus.member_policy, nur im Familienraum, nur von Moderatoren annehmbar
+{ "v": 1, "userId": "@kind:example.org", "contacts": "blocked", "ver": 3, "ts": 1793000000000 }
+```
+
+Genau diese fünf Felder (fremde Felder ⇒ verworfen), `contacts` ist `blocked` oder `allowed`, Inhalt höchstens 2 KiB, `ts` höchstens
+2 Tage neben der Serverzeit. `ver` und `ts` kommen gegenüber dem ursprünglichen Entwurf hinzu (Reihenfolge und Wiederholung);
+Konfliktlösung nach `(ver, ts, kanonische Darstellung)` wie bei den Kontaktdatensätzen.
 
 ## 6. Einstufung der Räume (Kern der Umsetzung)
 
@@ -147,13 +159,47 @@ Kontakte und bestätigte Gruppen, Blockierliste und den Schalter `enabled`.
 | Sonstige Einladung | Liste geladen, Bereich eingeschaltet, nicht blockiert, Obergrenze nicht erreicht | `contactRequest` |
 | Alles andere | – | `ignored` |
 
+**Stand K4-1 (Domäne, ohne Wirkung bis zur Freigabe; Anhang A der Planung, Test über alle Zeilen in `conversation_policy_test`):**
+`contactGroup` gilt für jeden **beigetretenen** Raum mit aktivem `group`-Datensatz (`PolicyContext.groups`, aus `ContactPolicy.groups`),
+bei eingeschaltetem Bereich und geladener Liste, **unabhängig von Größe, Regel, Verlauf und Verschlüsselung** und vor den
+Einzelchat-Zeilen (der Datensatz gewinnt gegen `m.direct`). Ob eine Gruppe sendefähig ist, entscheidet nicht die Einstufung,
+sondern `GroupHealth` (Megolm, Regel `invite`, Verlauf `invited`, Größe G = beigetreten + eingeladen höchstens 50): eine
+unsichere Gruppe bleibt sichtbar, sendegesperrt und verlassbar. Eine **Gruppenanfrage** ist jede nicht direkte Einladung mit
+`join_rule == invite` (Einladender bekannt, nicht ich, nicht blockiert, Liste geladen, Bereich an; auch von einem
+Familienmitglied); ein vorhandener Datensatz ändert bei Einladungen nichts (Absturzfall: bleibt Anfrage). Gruppen nimmt die App
+nie automatisch an.
+
+**Stand K4-2a (Gateway lesen, anfragen, anlegen, beitreten, verlassen; Senden in Gruppen gesperrt, ohne Wirkung bis zur Freigabe):**
+Das Gateway stuft Gruppen über `contactGroup` ein und hält sie in einem eigenen Zustand (`_GroupState`), nie in `peers`.
+`createGroup(name)` legt den Raum nur über `ContactGroupSpec` an, ohne Mitglieder und ohne Datensatz (§7.2 weicht ab: kein
+`members`-Parameter, der Controller schreibt zuerst den Datensatz und lädt dann ein). `acceptGroupInvite(roomId)` nimmt eine
+Gruppenanfrage nach Tipp an und prüft nach dem Beitritt vom Server Megolm, Regel `invite`, Verlauf `invited` und G ≤ 50 (§8.4),
+sonst verlässt es den Raum; es schreibt nie einen Datensatz und nie die Familienzuordnung. Gruppenanfragen (§8.4) erscheinen
+mit Gruppenname, Einladendem und dem Kennzeichen „Einladender ist Familie“ (nur Anzeige), je Raum eine, je Einladendem
+höchstens 3, je Server höchstens 5, gesamt 50; sie werden nie automatisch angenommen. `leaveConversation` verlässt auch
+überfüllte, sendegesperrte und unverschlüsselte Gruppen. Die Mitgliederliste wird nur abgerufen, wenn die Größe G bekannt und
+höchstens 50 ist (nie bei G > 50 oder unbekannter Größe), je Raum höchstens alle 10 Minuten. **Senden in Gruppen ist bis K4-2b
+gesperrt** (`notAllowed`); die Reaktionssperre für Kontakt-Räume bleibt.
+
+**Stand K4-2b (Senden in Gruppen, Schlüsselwisch bei Weggang, Reaktionen; ohne Wirkung bis zur Freigabe):** Das Senden in einer
+Gruppe (Text, Antwort, Anhang, Reaktion, Wiederholen) läuft durch ein fail-closed Tor (`_requireGroupRoom`): Zeitleiste offen und
+kein Wechsel im Gang (`groupBusy`), Verschlüsselung, Einstufung und `GroupHealth` (zu groß ab G > 50, Größe unbekannt, Regel,
+Verlauf), eine höchstens 10 Minuten alte Mitgliederliste (das Senden ruft sie selbst ab, nur bei G ≤ 50), niemand außer mir
+(`groupNoOtherMembers`), mindestens ein anderes Mitglied erreichbar. Bei einem Weggang eines Mitglieds, auch eines nur
+Eingeladenen, wischt die App die Außensitzung (Megolm): erst **laden**, dann wischen, dann **belegen** (der Rückgabewert des SDK
+zählt nie); bis zum Beleg ist das Senden gesperrt. §8.5 „Entfernen lässt das SDK die Sitzung rotieren“ gilt damit nicht mehr nur
+lazy: die App rotiert eager und sperrt bis zum Beleg. Reaktionen (Abnahme 7) gehen in Kontakt- und Gruppenräumen als eigener
+verschlüsselter Typ zwischen App-Nutzern; die Pauschalsperre ist entfallen. Die Bedienung folgt in K4-3/K4-4.
+
 ### 6.3 Familieneinladungen sicher erkennen (B1)
 - Familienräume haben immer `join_rules: knock` (E-12), Gruppen `invite`. Der Wert gehört zum Zustand, den Server
   Eingeladenen mitliefern.
 - **Noch nachzuweisen (K0):** dass Synapse und matrix.org `m.room.join_rules` im Einladungszustand liefern und das SDK ihn
   über `getState` bereitstellt.
-- Fehlt der Wert, bleibt für Konten ohne Familie das heutige Verhalten mit Warnkarte (E-49), damit der Beitritt nicht
-  bricht. Für Konten mit Familie gilt die Einladung als `contactRequest`.
+- Fehlt der Wert, bleibt das heutige Verhalten mit Warnkarte (E-49), damit der Beitritt nicht bricht. **Geändert in K4
+  (Nutzerentscheidung, Stand K4-1):** Auch für Konten **mit** Familie bleibt die Einladung ohne `join_rules` eine
+  `familyInvite` (nicht `contactRequest`); die frühere Regel „mit Familie `contactRequest`“ wird bewusst nicht umgesetzt. Sie
+  bleibt nie annehmbar, weil `acceptInvitation` den Wert vom Server fail-closed prüft.
 - `acceptInvitation` prüft dieselbe Einstufung. Ein Raum ohne `knock` wird nie zur Familie (zusätzlich zur Prüfung auf
   Verschlüsselung nach dem Beitritt).
 - Bösartig gesetztes `knock` auf einer Gruppe führt nur zum Zustand von heute: Warnkarte und ausdrückliche Annahme.
@@ -166,14 +212,21 @@ domain/contacts.dart               Contact, GroupRecord, ContactPrefs, ContactCo
 domain/conversation_policy.dart    RoomFacts, PolicyContext, RoomClass, ConversationPolicy
 domain/contact_service.dart        Regeln, Versionen, Grenzen, Wechselwirkung mit Blockierliste
 domain/contact_store.dart          Schnittstelle
-domain/chat.dart                   ThreadKind + contact, group; ChatThread.scope, memberCount, verified
-domain/permissions.dart            canManageGroup(thread), canAddContacts(family, me)
+domain/chat.dart                   ThreadKind + contact, group; ChatThread.memberCount, unreachableCount, identityChangedCount, sendLock (kein canManage: Rechte aus GroupMember.power)
+domain/permissions.dart            canAddContacts(family, me); Gruppenrechte: domain/group_rights.dart (GroupRights aus GroupMember.power, K4-1)
 data/db/sql_contact_store.dart     SQLCipher, Migration (nächste freie Version, heute 5)
 data/matrix/contact_group_spec.dart  Reine Raumbeschreibung analog FamilyRoomSpec
 data/matrix/matrix_gateway.dart    neue Methoden, Abschnitt 7.2
 data/sync/contact_sync.dart        ContactSignal ↔ ContactService ↔ Gateway, Warteschlange, Resync
-features/contacts/                 ContactsScreen, AddContactDialog, RequestCard, GroupEditor, GroupInfoScreen
+features/contacts/                 ContactsScreen (Anfragekarte, Abschnitt Gruppen), AddContactScreen, CreateGroupScreen, GroupInfoScreen, ContactController (+ contact_controller_groups.dart)
 features/chat/chat_screen.dart     Bereichsumschalter, Kennzeichnung, Entwürfe je Gespräch
+domain/member_policy.dart          MemberPolicy, MemberPolicyCodec (v1), MemberPolicyRules (decide, canSet, locksContacts), Grenzen (K5)
+domain/member_policy_service.dart  Ablage-Logik der Sperre (Fassungen, Wirkung, Wiederholung); kein Gateway-Zugriff (K5)
+domain/member_policy_buffer.dart   Puffer nicht entscheidbarer Ereignisse, Drosselung der Wiederholung; rein (K5)
+domain/member_policy_store.dart    Schnittstelle der Ablage (K5)
+data/db/sql_member_policy_store.dart  SQLCipher, Tabelle member_policies, Migration 10 (K5)
+features/contacts/contact_controller_members.dart  Sperre im Controller (part, nur Methoden), ContactsLockedView (K5)
+features/family/member_contacts_lock.dart  Menüeintrag und Kennzeichen der Moderatoren in der Mitgliederkarte (part, K5)
 ```
 Schichtenregeln gelten unverändert (Architekturtest). Damit die 3 192 Zeilen von `sdk_matrix_gateway.dart` nicht weiter
 wachsen, kommt die Raumlogik in `data/matrix/contact_rooms.dart` (intern vom Gateway gehalten).
@@ -191,8 +244,25 @@ wachsen, kommt die Raumlogik in `data/matrix/contact_rooms.dart` (intern vom Gat
 - Bestehende Prüfungen bleiben unverändert: `startDirectChat` nur für Mitglieder, `announcePresence` und `_onToDevice`
   nur für `f.joined`, `_scanForSignals` nur auf Familien- und privater Zeitleiste, `shareEventInChat` nur Familienraum.
   Das sichert I3 und I4 ohne neuen Code; Tests halten es fest.
-- `_resetDirectChats` setzt auch die Kontaktzustände zurück. Ohne Familie ist die App auf die Einrichtung beschränkt
-  (`AppRoot`), damit sind auch Kontakte nicht erreichbar; die Räume bleiben auf dem Server erhalten.
+- **K3c-1:** `_resetDirectChats` ist geteilt: `_resetFamilyChats()` räumt nur Familien-Einzelchats,
+  `_resetContacts(full:)` den Kontaktzustand (`full: false` beim Familienwechsel: nur Räume, Zeitleisten, Anfragen und die
+  Zwischenspeicher der Prüfung, `failed` und `creating` bleiben; `full: true` beim Abmelden). Der Kontaktpfad (Räume,
+  Anfragen, Auto-Annahme, privater Raum, Probe, Anlegen, Akzeptieren) läuft bei eingeschaltetem Bereich **auch ohne Familie**;
+  `me` kommt vom Client. „Keine Familie“ gilt erst als gesichert (`ContactScope.familyResolved`, `_accountDataFresh`, Rückfall
+  für ein Zeiger-Relikt nach 60 s und 3 zählenden Syncs), sonst keine Kontakt-Threads und keine Anfragen (fail-closed).
+  Die Kontakt-Epoche (`_contactEpoch`) steigt nur beim Abmelden, die Nachprüfung entscheidet nach jedem `await`.
+- **K3c-3:** Die App-Hülle ohne Familie ist die schlanke `ContactsHome` (`lib/features/contacts/contacts_home.dart`), nicht
+  `HomeShell` mit ausgeblendeten Tabs. `AppRoot` zeigt sie nur nach dem **ausdrücklichen Knopf** „Ohne Familie fortfahren (nur
+  Kontakte)“ im Familienschritt der Einrichtung (`AppSettings.contactsOnly`, lokal, nur bei freigeschalteten Kontakten
+  `services.contacts != null` und ohne Familie), nie automatisch; eine **Familie gewinnt immer** (`HomeShell`) und hebt die Wahl
+  auf. Die Hülle zeigt Gespräche mit Kontakten (`ChatScreen(contactsOnly: true)`), Anfragen, „Kontakt hinzufügen“, Einstellungen
+  (mit Abmelden) und Karten für Familieneinladung, Beitrittsanfrage und „Familie gründen oder beitreten“. **Sie nimmt keine
+  Einladung und keine Beitrittsanfrage an**, sie führt nur in die Einrichtung (E-49). Abmelden und lokale Löschung beenden die
+  Wahl. Siehe ENTSCHEIDUNGEN K3c-3.
+- **K3c-2:** Die Kontakt-Dienste (`ContactSync`, `ContactController`) hängen nicht mehr am Kalender: `AppServices.contacts`
+  (`openContacts`/`closeContacts`), Bündel `ContactServices` in `lib/app/contact_factory.dart`. Sie überleben den Familienwechsel,
+  schließen beim Abmelden vor dem Löschen der lokalen Daten und stellen die Blockierliste nach dem Anspruch der Familiendaten aus
+  den `blocked`-Datensätzen wieder her, auch ohne Familie. Verhalten unverändert, `ContactFlags.enabled` bleibt `false`.
 - `dataInventory`: `InventoryRoomKind` + `contact`, `group`.
 
 ### 7.2 Neue Schnittstelle
@@ -226,6 +296,11 @@ Menü → **Kontakte**. Beim ersten Öffnen erklärt eine Seite, was sich änder
 Standard ist **aus** (I1). Der Zustand gilt fürs Konto (`rec: prefs`). Ausschalten verbirgt die Bereiche und ignoriert neue
 Anfragen; Räume und Datensätze bleiben, nichts wird gelöscht.
 
+**Ohne Familie (K3c-3):** Wer kein Mitglied einer Familie ist, erreicht die Kontakte über den ausdrücklichen Knopf „Ohne Familie
+fortfahren (nur Kontakte)“ am Ende der Einrichtung (nur bei freigeschalteten Kontakten). Die Wahl ist lokal (`contactsOnly`) und
+endet mit Abmelden oder lokaler Löschung. Die Hülle (`ContactsHome`) zeigt als erstes die Erklärseite, solange der Bereich aus ist;
+„Familie gründen oder beitreten“ führt jederzeit zurück in die Einrichtung.
+
 ### 8.2 Kontakt hinzufügen
 1. Eingabe `@name:server` oder `matrix.to`-Link (`ContactId`); zusätzlich „Meine Kontakt-ID“ zum Kopieren.
 2. `probeContact`: Konto vorhanden, Schlüssel vorhanden. Ist die ID ein Familienmitglied: Hinweis, Weg über „Nachricht
@@ -242,7 +317,18 @@ Anfragen; Räume und Datensätze bleiben, nichts wird gelöscht.
 | nicht erreichbar | keine Schlüssel oder kein cross-signiertes Gerät | Senden gesperrt (neuer Fehler `peerNotReachable`), Hinweis „Diese Person muss in ihrer App die Sicherheitsprüfung einrichten“ |
 | Identität geändert | `_identityChanged` | Geräte gesperrt wie bei Mitgliedern, Warnung, Auflösung über Emoji-Vergleich; **K3b-2b:** hat Vorrang vor „nicht erreichbar“, Senden (Text und Anhänge) mit `notAllowed` gesperrt, Banner und Eingabeleiste nennen den Grund, Menü „Person prüfen“ und „Änderung akzeptieren“ (mit Bestätigung) |
 
-**Pinning von Kontakten (K3b-2b):** Der erste gesehene Hauptschlüssel gilt lokal (verschlüsselte Ablage dieses Geräts) und als Sitzungs-Pin im Speicher (kein Fail-open bei inaktiver Ablage). Kontakt-Pins stehen **nie** im Konto-Spiegel `identity_pins`. Akzeptieren schreibt keine Kontodaten, sondern setzt einen Vorrang-Eintrag im Speicher und ersetzt den lokalen Pin. Wartende Räume werden nicht gepinnt. **Restrisiken:** Fenster, bis die Schlüssel erstmals bekannt sind (TOFU); auf einem zweiten Gerät beginnt TOFU neu; Kontakt-Pins bleiben nach dem Entfernen des Kontakts bis zum Abmelden lokal; ein später zum Mitglied gewordener Kontakt hat keinen Kontodaten-Eintrag; das Sendefenster zwischen Schlüsselwechsel und nächster Auswertung (nicht Code-testbar); bei falschem Raum sendet der Abbruch `m.user` ein Ereignis in diesen Raum; der Familienpfad von `startVerification` ohne `deviceId` nutzt weiter die SDK-Raumwahl; die Sackgasse bei entferntem Kontakt im Zustand „geändert“ löst K3c.
+**Pin-Sackgasse (K3c-1, Gateway-Seite, Revision der K3b-1-Regel „kein Raum bei geändertem Schlüssel“):** Ein Raum zum Kontakt
+darf auch bei `identityChanged` oder von der App gesperrten Geräten **angelegt** (A: Wiederhinzufügen nach Entfernen; C: Neustart,
+Sperre bleibt in der SDK-Datenbank, Sitzungsvermerk leer) oder **beigetreten** werden (B: Einladung der Gegenseite). Er entsteht
+`pending` mit Banner `changed`; **Senden bleibt gesperrt**, solange `changed` oder gesperrt (`_requireContactRoom`), Akzeptieren
+nach dem Beitritt des Gegenübers über das Banner. Beim bloßen Prüfen einer Person ohne Sperre und ohne Pin entsteht kein Pin.
+**Gelöst in K3c-3 (Oberfläche):** „Kontakt hinzufügen“ zeigt bei einer Prüfung mit dem Ergebnis `identityChanged` (Schlüssel geändert
+**oder** von der App gesperrte Geräte) die Taste **„Trotzdem hinzufügen“** mit Name, voller Kennung, Bestätigung bei Namensgleichheit
+und einem Dialog mit eigenem Hinweistext. Der Controller erlaubt diesen Weg nur für eine so geprüfte Kennung (`addAnyway`); bei nicht
+erreichbar, nicht gefunden, Familienmitglied oder ungeprüft nie, und der normale Weg „Hinzufügen“ bleibt für sie gesperrt.
+**Restrisiko B:** Das Gegenüber kann nach der automatischen Annahme Nachrichten in den Thread schreiben (sichtbar, Senden gesperrt).
+
+**Pinning von Kontakten (K3b-2b):** Der erste gesehene Hauptschlüssel gilt lokal (verschlüsselte Ablage dieses Geräts) und als Sitzungs-Pin im Speicher (kein Fail-open bei inaktiver Ablage). Kontakt-Pins stehen **nie** im Konto-Spiegel `identity_pins`. Akzeptieren schreibt keine Kontodaten, sondern setzt einen Vorrang-Eintrag im Speicher und ersetzt den lokalen Pin. Wartende Räume werden nicht gepinnt. **Restrisiken:** Fenster, bis die Schlüssel erstmals bekannt sind (TOFU); auf einem zweiten Gerät beginnt TOFU neu; Kontakt-Pins bleiben nach dem Entfernen des Kontakts bis zum Abmelden lokal; ein später zum Mitglied gewordener Kontakt hat keinen Kontodaten-Eintrag; das Sendefenster zwischen Schlüsselwechsel und nächster Auswertung (nicht Code-testbar); bei falschem Raum sendet der Abbruch `m.user` ein Ereignis in diesen Raum; der Familienpfad von `startVerification` ohne `deviceId` nutzt weiter die SDK-Raumwahl; die Sackgasse bei entferntem Kontakt im Zustand „geändert“ ist gelöst (K3c-1 Gateway, K3c-3 Taste).
 
 In Gruppen zeigt die Mitgliederliste die nicht erreichbaren Personen; Senden bleibt möglich, sobald mindestens eine Person
 erreichbar ist, und der Sendebereich nennt die Zahl der Ausgelassenen.
@@ -250,15 +336,71 @@ erreichbar ist, und der Sendebereich nennt die Zahl der Ausgelassenen.
 ### 8.4 Anfrage erhalten
 Im Bereich **Anfragen** stehen Name, volle ID, Server, „Gruppe: <Name>“ und bei Gruppen der Einladende. Vor der Annahme ist
 kein Nachrichteninhalt verfügbar. Aktionen: **Annehmen**, **Ablehnen**, **Blockieren**. Nach dem Beitritt prüft die App
-Megolm und Größe; sonst verlässt sie den Raum sofort (wie `_joinDirect`). Höchstens 50 offene Anfragen werden angezeigt,
+Megolm und Größe; sonst verlässt sie den Raum sofort (wie `_joinDirect`). **Geändert in K4-1 (`ContactGroupSpec.verifyJoined`):**
+Größe ist G = beigetreten + eingeladen; bei G > 50 mit bekannter Beitrittszahl verlässt sie den Raum, bei **unbekannter**
+Beitrittszahl bleibt die Gruppe sichtbar und sendegesperrt (Nutzerentscheidung 7); verlassen wird außerdem bei Regel ≠ `invite`
+und Verlauf ≠ `invited`. Höchstens 50 offene Anfragen werden angezeigt,
 ältere bleiben unbeantwortet liegen.
+
+**Stand K4-4 (Anfragekarte einer Gruppe):** Eine Gruppenanfrage hat eine eigene Karte: „Gruppe: <Name>“, „Eingeladen von <Name · Server>“,
+die Kennung und ein **vierstufiges Kennzeichen** mit Symbol und Text: *Familie* (Einladender ist Familienmitglied; Hinweis: die Gruppe
+ist nicht Teil der Familie), *Dein Kontakt* (bestätigt), *Dieser Kontakt ist noch nicht bestätigt* (wartend, gesucht, nicht gesendet),
+*Du hast mit dieser Person noch keinen Kontakt* (sonst; bewusst nicht „Fremder“: ohne geladene Familie wäre „nicht in deiner Familie“
+falsch). Das Kennzeichen kommt nur aus dem Zustand, nie aus einem Namen; Gruppen- und Anzeigename stehen isoliert in eigenen Zeilen. Aktionen:
+**Annehmen** (Dialog: alle Mitglieder, bis zu 50, sehen Anzeigenamen und Kennung; Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt,
+frühere nicht lesbar; ruft `acceptGroup`, nie `accept`), **Ablehnen**, **Blockieren** (bei einem Familienmitglied nennt der Dialog die
+app-weite Wirkung, §9.3). Gruppenanfragen zählen im gemeinsamen Zähler der Kontaktanfragen.
 
 ### 8.5 Gruppe gründen und verwalten
 Kontakte → **Neue Gruppe**: Name (1–60, Hinweis „für Server sichtbar“), Mitglieder aus den bestätigten Kontakten. Auch
 Familienmitglieder sind wählbar, der Raum bleibt im Bereich Außerhalb; sie entscheiden wie jeder andere selbst über die
 Einladung. Ältere App-Versionen ignorieren solche Einladungen. `GroupInfoScreen`: Mitglieder, Hinzufügen, Entfernen,
-Umbenennen (Admin), Verlassen, Blockieren einzelner Personen. Entfernen lässt das SDK die Sitzung rotieren. Verlässt der
-letzte Admin die Gruppe, warnt die App vorher.
+Admin ernennen und entziehen, Änderung akzeptieren, Verlassen. Es gibt in K4 **kein Umbenennen**, und einzelne Personen werden nicht in
+der Gruppeninfo blockiert (Blockieren geschieht je Nachricht, §9.3). Entfernen lässt das SDK die Sitzung rotieren. Verlässt der
+letzte Admin die Gruppe, warnt die App vorher (nur Text, keine Sperre).
+
+**Stand K4-3 (Verwaltung im Gateway und Controller; ohne Oberfläche, ohne Wirkung bis zur Freigabe):**
+- **Einladen** nur bestätigte Kontakte und Familienmitglieder (Nutzerentscheidung), nur mit dem Recht aus dem Raumzustand (Schwelle
+  `invite`), nur in eine gesunde Gruppe (Megolm, Regel `invite`, Verlauf `invited`); Größe G + 1 ≤ 50 (beigetreten und eingeladen
+  zusammen), sonst `groupFull`, bei unbekannter Größe `serverUnreachable`, beides ohne Abruf der Mitgliederliste; die
+  Erreichbarkeit wird frisch geprüft (`peerNotReachable`, geänderter Schlüssel ⇒ `notAllowed`). Es entsteht weder ein Datensatz
+  noch ein Pin (der Pin erst beim Beitritt).
+- **Entfernen** (kick) nur für Personen, die im lokalen Raumzustand beigetreten oder eingeladen sind, nie ich selbst, nie Stufe ≥
+  meiner. Danach ist das Senden in der Gruppe gesperrt („Die Gruppe wird gerade aktualisiert“), bis der Weggang im Zustand belegt
+  ist und die Außensitzung gewischt wurde (K4-2b); kam der `kick` nicht an, fällt die Sperre spätestens nach 10 Minuten. Die
+  entfernte Person wird nicht blockiert.
+- **Admin ernennen und abstufen:** Stufe 50 (nie 100) oder 0, die Stufen kommen frisch vom Server; der **einzige Admin kann sich nicht
+  abstufen**. Verlassen bleibt für den letzten Admin eine Warnung der Oberfläche (K4-4), keine Sperre.
+- **Gruppenanfragen** macht der Controller nie zu Kontakten: Annehmen legt den Gruppen-Datensatz an (nie `addAccepted`), der
+  Einladende bleibt ein Fremder.
+- **Aufräumen:** Der Datensatz einer verlassenen oder entfernten Gruppe wird erst nach 3 Läufen und 10 Minuten gelöscht
+  (Entprellung im Controller). Auch ein Entfernen durch andere bereinigt den Datensatz damit erst nach etwa 10 Minuten; das
+  Löschen gilt für alle Geräte.
+- **Identität:** Fremde in Gruppen werden wie Kontakte gepinnt (nur lokal, nie in den Kontodaten, nie Familienmitglieder), bis zu
+  500 Pins; darüber bleiben **neue** Fremde ungepinnt, bestehende Pins gelten weiter. Pins werden beim Verlassen oder Entfernen
+  **nicht** gelöscht (sonst ließe ein Wiederbeitritt mit neuem Schlüssel den Wechsel unbemerkt). Eine Schlüsseländerung eines
+  Gruppenmitglieds lässt sich akzeptieren, auch ohne Kontakt-Datensatz.
+
+**Stand K4-4 (Oberfläche der Gruppen; `ContactFlags.enabled` bleibt `false`):**
+- **Neue Gruppe** (`CreateGroupScreen`): Name 1 bis 60 Zeichen (Zähler, Hinweis „für Server sichtbar“), der Datenschutzhinweis (alle
+  Mitglieder sehen gegenseitig Anzeigenamen und Kennung, auch Familienmitglieder und Personen außerhalb der Familie voneinander) steht
+  dauerhaft über der Auswahl; Mehrfachauswahl aus bestätigten Kontakten und Familienmitgliedern (mit Kennzeichen und Zusatzzeile), höchstens
+  49 Einladungen, lokal blockierte Personen fehlen. Teilfehler bleiben sichtbar („x von y eingeladen“ mit Grund je Person), die Gruppe bleibt.
+  Ab 50 Gruppen ist „Neue Gruppe“ gesperrt (Text der Höchstzahl).
+- **Gruppeninfo** (`GroupInfoScreen`): Mitglieder mit Name, Kennung, Zustand, Admin, Familie, Ich, Erreichbarkeit und Schlüsselwechsel, alles als
+  Text. Die **Rechte** kommen aus `GroupMember.power` (Standard-Schwellen 50; das Gateway prüft mit den echten Raumschwellen): Einladen (bei 50
+  Mitgliedern gesperrt), Entfernen (Dialog nennt die Folgen, die Person wird nicht blockiert), Admin ernennen oder entziehen (der einzige Admin
+  kann sich nicht abstufen), **Änderung akzeptieren** (bei einem Familienmitglied zusätzlich der Hinweis auf den Konto-Pin, der auf allen
+  Geräten gilt; bei Fremden nur lokal), **Verlassen** (immer möglich, auch bei Sperrgrund; Warnung „letzter Admin“ nur bei weiteren
+  Mitgliedern). `groupBusy` und andere Fehler sind Fehler, nie ein Erfolgshinweis.
+- **Rückfallregel:** ist die Liste unvollständig (Größe unbekannt oder über 50, oder der Eintrag „Ich“ fehlt), gibt es nur die Liste, den Hinweis
+  „Liste möglicherweise unvollständig“ und Verlassen, keine Verwaltung und keine „Änderung akzeptieren“.
+- **Schlüsselwechsel in Gruppen:** Der Familienzweig von `acceptIdentityChange` schreibt den Konto-Pin und prüft die Gruppenliste nicht; der
+  Fremden-Zweig verlangt eine eingestufte Gruppe mit geladener Liste (G ≤ 50), nicht blockiert, Bereich an. Bei G ≤ 50 mit vollständiger Liste
+  bleibt die Aktion angeboten, auch wenn das Gateway ablehnt (dann „Die Änderung konnte nicht akzeptiert werden“).
+- **Öffnen und Verlassen:** Öffnen eines Gruppengesprächs setzt `chatRequest` und schließt alle Routen bis zur ersten (Shell oder `ContactsHome`);
+  Verlassen schließt genau die Info-Route. Ist die Gruppe nicht mehr in der Liste, zeigt die Info „Gruppe nicht mehr verfügbar“; ein
+  Ladefehler (auch `notAllowed`) ist ein Ladefehler mit „Erneut versuchen“, nie „verschwunden“.
 
 ### 8.6 Chat-Oberfläche
 - *Hinweis: Chip-Leiste durch Liste ersetzt (E-100, #423); der Umschalter wäre jetzt über der Gesprächsliste anzuordnen.* Der Chat-Tab zeigt über der Gesprächsliste den Umschalter **Familie | Kontakte** mit getrennten Abzeichen, nur wenn
@@ -268,6 +410,12 @@ letzte Admin die Gruppe, warnt die App vorher.
 - Name stets mit Server, z. B. „Anna · example.org“. Gleicht ein Name einem Familienmitglied, erscheint „Nicht deine
   Familie: <ID>“ (Schutz vor Namensgleichheit).
 - „Heute“ und die Familienansicht zeigen keine Kontakte. Dort bleibt alles wie bisher.
+- **Gruppen (K4-4):** In der Chatliste mit Symbol `groups_2_outlined`, Beschriftung „Gruppe außerhalb der Familie: <Name>“ und der Mitgliederzahl
+  (nur wenn bekannt, sonst „Noch keine Nachrichten“), ohne Vorschau und **ohne Sperrangabe** (bewusst: die Sperre erklärt das Gespräch). Im
+  Gespräch steht statt des Personen-Banners ein Gruppen-Banner (Symbol, Rand und Text, Menü nur „Gruppeninfo“; nie Blockieren der Gruppe, nie
+  „Person prüfen“), dazu Zeilen zu Ausgelassenen und Schlüsselwechseln. Ist das Senden gesperrt, steht der Grund in Worten statt der
+  Eingabe (zu groß, Größe unbekannt, unverschlüsselt, Regel geändert, Verlauf geöffnet, noch niemand in der Gruppe, Gruppe wird gerade
+  aktualisiert); Text, Antwort und Anhang sind dann gesperrt.
 
 Die IDs der Form `@name:server` sind hier gewollt und nötig. Die Vorgabe aus Phase 8 (keine IDs auf dem normalen Weg) gilt
 weiter für die Einrichtung; TP-L10N-01 bleibt unverändert.
@@ -288,7 +436,7 @@ weiter für die Einrichtung; TP-L10N-01 bleibt unverändert.
 | Föderation | Inhalte E2EE | Fremde Server sehen Metadaten und Klartext-Gruppennamen (im Familienraum auch die Avatar-Wahl, E-101) |
 | Großräume als Ressourcenangriff | Obergrenze 50, Prüfung nach Beitritt, Zeitleisten bei Bedarf | Beitritt kurzzeitig nötig, um die Größe sicher zu kennen |
 
-### 9.2 Abweichung SA-11 (vorgeschlagen)
+### 9.2 Abweichung SA-14 (eingetragen in `docs/ENTSCHEIDUNGEN.md`, ersetzt den vorgeschlagenen SA-11)
 Kontaktbeziehungen sind dem eigenen und dem fremden Homeserver als Raummitgliedschaft bekannt und lassen sich anders als
 die Liste selbst nicht verschlüsseln. Das Concept-Versprechen „nur die Familie“ gilt für diese Gespräche nicht. Inhalt
 bleibt Ende-zu-Ende-verschlüsselt, die Familie selbst bleibt unsichtbar.
@@ -303,6 +451,11 @@ bleibt Ende-zu-Ende-verschlüsselt, die Familie selbst bleibt unsichtbar.
 
 Mitglieder der Familie blockiert man weiter nur auf dem jeweiligen Gerät wie bisher.
 
+**Stand K4-4 (Blockieren in Gruppen):** Gemeint ist der **Absender** (je Nachricht, Meldedialog oder Anfragekarte), nicht die Gruppe: man bleibt in der
+Gruppe, Nachrichten der Person werden ausgeblendet, sie erfährt nichts. Ein **Familienmitglied** bekommt dabei nie einen Kontakt-Datensatz, es steht
+nur in der lokalen Blockierliste; sie gilt **app-weit** (auch im Familienchat und in Einzelchats) und wird unter Einstellungen → Blockierte
+Personen aufgehoben, im Kontakte-Bereich ist Familie nicht entsperrbar (E-48). Jeder Dialog, der Familie blockiert, sagt das.
+
 ### 9.4 Minderjährige
 E-11 kennt keine technische Einschränkung, das war vertretbar, solange nur Eingeladene der Familie schreiben konnten. Mit
 Kontakten erreicht ein Kind Fremde. Deshalb neu: **Moderatoren können Kontakte je Mitglied sperren.**
@@ -311,6 +464,15 @@ Kontakten erreicht ein Kind Fremde. Deshalb neu: **Moderatoren können Kontakte 
 - Die App des Mitglieds schaltet den Bereich ab, solange die Sperre gilt. Das Mitglied sieht den Grund als Text.
 - **Grenze:** Das setzt nur die App durch. Mit einem anderen Matrix-Client lässt sich das Konto weiter nutzen.
 - Hinweis beim Einschalten für alle: Die App prüft kein Alter. Beides ist Teil der Abstimmung (Abschnitt 15).
+
+**Stand K5 (umgesetzt, E-114):** Die Sperre wirkt **nur** über `ContactPolicy.moderatorLocked` (der Bereich ist dann aus, die
+Einstellung der Person bleibt, Aufheben stellt alles her; nichts wird gelöscht, kein Raum verlassen). Angenommen wird nur von
+Moderatoren, die Rolle des Absenders kommt aus dem Raumzustand, nie aus dem Inhalt; Moderatoren sind nie gesperrt und nie
+sperrbar. Die Moderatoren setzen die Sperre in der Mitgliederkarte (Bestätigung mit Folgen); das Mitglied sieht eine Sperransicht
+mit dem Grund als Text, ohne Namen des Moderators. Grenzen: nur App-Durchsetzung; die Sperre gilt nur, solange das Mitglied in
+dieser Familie ist (Austritt und eigene Familie machen frei); ein neues Gerät des Kindes ist bis zur Wiederholung durch den
+sperrenden Moderator (bei dessen App-Start oder beim Beitritt neuer Mitglieder) ungeschützt; ein herabgestufter Moderator
+wirkt nur auf Geräten mit gespeicherter Zeile weiter. Einzelheiten: `docs/ENTSCHEIDUNGEN.md` E-114, Eintrag K5.
 
 ## 10. Datenhaltung
 
@@ -337,13 +499,13 @@ Kontakten erreicht ein Kind Fremde. Deshalb neu: **Moderatoren können Kontakte 
 
 Diese Punkte sind Voraussetzung für das Release, nicht Nacharbeit.
 
-| Datei | Änderung |
-|---|---|
-| `store/metadata/{ios,macos}/review_notes.txt` | „messages only go to invited family members“ ersetzen; Prüfweg für Anfrage, Melden, Blockieren ergänzen. `test/store/review_notes_test.dart` beachten. |
-| `Apple-Feedback/`, `docs/STORE.md` | Aussagen zu nutzergenerierten Inhalten, Altersfreigabe und Zielgruppe neu bewerten. **Vom Herausgeber zu entscheiden:** Kontakt mit Fremden kann eine andere Altersfreigabe, sichtbare Kontaktstelle für Beschwerden und Auflagen zu Inhalten nach Apple-Richtlinie 1.2 nach sich ziehen. „Kontakte: nein“ in der Datensicherheit prüfen; das Adressbuch wird weiter nicht gelesen. |
-| `store/privacy/privacy-policy.{de,en}.md` | Kontakte und Gruppen, Empfänger außerhalb der Familie, fremde Homeserver, Daten Dritter, Hinweis für Kinder. Die Datei hat gerade lokale Änderungen, also darauf aufsetzen. |
-| `Concept.md`, `docs/ARCHITEKTUR.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/OFFEN.md`, `README.md` | E-75 und SA-11 eintragen, E-39 als geändert markieren, „Gruppenchats außer dem Familienchat“ aus `OFFEN.md` entfernen, neue Grenzen aufnehmen. |
-| `pubspec.yaml`, `lib/app/app_version.dart` | Version 1.4.0, Test `app_version_test.dart`. |
+| Datei | Änderung | Stand (K6) |
+|---|---|---|
+| `store/metadata/{ios,macos}/review_notes.txt` | „messages only go to invited family members“ ersetzen; Prüfweg für Anfrage, Melden, Blockieren ergänzen. `test/store/review_notes_test.dart` beachten. | Entwurf `store/drafts/1.3.0-kontakte/review_notes.{ios,macos}.txt`, **wirkt erst im Freigabe-PR**; die Zeile `review_notes.txt` selbst ist unverändert |
+| `Apple-Feedback/`, `docs/STORE.md` | Aussagen zu nutzergenerierten Inhalten, Altersfreigabe und Zielgruppe neu bewerten. **Vom Herausgeber zu entscheiden:** Kontakt mit Fremden kann eine andere Altersfreigabe, sichtbare Kontaktstelle für Beschwerden und Auflagen zu Inhalten nach Apple-Richtlinie 1.2 nach sich ziehen. „Kontakte: nein“ in der Datensicherheit prüfen; das Adressbuch wird weiter nicht gelesen. | Entwurf `STORE.md.contacts.md` und Abschnitt „Kontakte (V1.4, vor Veröffentlichung zu entscheiden)“ in `docs/STORE.md`; **Entscheidung beim Herausgeber**, bestehende Aussagen unverändert; `Apple-Feedback/` gibt es nicht |
+| `store/privacy/privacy-policy.{de,en}.md` | Kontakte und Gruppen, Empfänger außerhalb der Familie, fremde Homeserver, Daten Dritter, Hinweis für Kinder. Die Datei hat gerade lokale Änderungen, also darauf aufsetzen. | Entwurf der Einfügungen E1 bis E5 (`privacy-policy.{de,en}.contacts.md`), **wirkt erst im Freigabe-PR**; die In-App-Erklärung hat die Sektion schon, nur bei eingeschaltetem Bereich (K6-2) |
+| `Concept.md`, `docs/ARCHITEKTUR.md`, `docs/ENTSCHEIDUNGEN.md`, `docs/OFFEN.md`, `README.md` | E-75 und SA-11 eintragen, E-39 als geändert markieren, „Gruppenchats außer dem Familienchat“ aus `OFFEN.md` entfernen, neue Grenzen aufnehmen. | erledigt in K6-5: E-114 (ohne E-75), SA-14 statt SA-11, E-39-Nachtrag, `OFFEN.md` (Zeile „umgesetzt, ausgeschaltet“, **Streichung erst mit der Freigabe**), `README.md`, `Concept.md`, `ARCHITEKTUR.md` |
+| `pubspec.yaml`, `lib/app/app_version.dart` | Version 1.3.0, Test `app_version_test.dart`. | **Release-Handlung, nicht K6** (Freigabe-PR) |
 
 ## 13. Tests
 
@@ -352,7 +514,7 @@ Diese Punkte sind Voraussetzung für das Release, nicht Nacharbeit.
 | Domäne | `ConversationPolicy`: vollständige Entscheidungstabelle inkl. teilweise geladener Liste; `ContactCodec`, Konfliktregel, `ContactId`, Grenzen |
 | Daten | `SqlContactStore`, Migration von Version 4, `ContactSync`, Löschung bei Abmelden |
 | Widget | Kontakte aus: Chat-Tab unverändert (I1); Umschalter, Kennzeichnung, Anfragen, Entwurf je Gespräch (B4), kein Status für Kontakte, Abzeichen ohne Blockierte |
-| Sicherheit (`penetration_test.dart`) | `event_ref` im Kontaktraum, Kalender-, Einkaufs-, Aufgaben- und Presence-Ereignisse von Kontakten, gefälschter `contact`-Datensatz, unverschlüsselter Raum, nachträglich vergrößerter Zweierraum, Gruppeneinladung ohne Familie, ungültige Kontakt-IDs |
+| Sicherheit (`test/security/contact_penetration_test.dart`, `test/security/contact_log_test.dart`, `test/architecture_i3_test.dart`; Familie weiter `penetration_test.dart`) | `event_ref` im Kontaktraum, Kalender-, Einkaufs-, Aufgaben- und Presence-Ereignisse von Kontakten, gefälschter `contact`-Datensatz, unverschlüsselter Raum, nachträglich vergrößerter Zweierraum, Gruppeneinladung ohne Familie, ungültige Kontakt-IDs |
 | Bestand | Vorhandene Tests zur Isolation bleiben unverändert grün, insbesondere „Einzelchat-Einladung von Fremden wird weder angenommen noch als Familieneinladung gezeigt“ bei ausgeschaltetem Bereich |
 | E2E (`gateway_contacts_e2e_test.dart`) | Synapse: Kontakt ohne Familie auf zweitem Konto; Einzelchat und Gruppe verschlüsselt, Server sieht keinen Klartext; Status und Termine kommen nicht an; Kontakt ohne Cross-Signing; Entfernen rotiert die Sitzung; zwei Homeserver für Föderation, falls `tool/synapse` erweiterbar |
 | Interop | Manuell mit Element gegenüber: Anfrage, Antwort, Gruppe, Emoji-Vergleich |
@@ -368,9 +530,9 @@ Gate-Regeln aus `docs/PLAN.md` gelten je Phase.
 | **K1** | **Härtung ohne neue Funktion:** B1, B2, B3, B4, B7. Kann als Zwischenversion ausgeliefert werden | M | Alle Bestandstests grün, neue Pen-Tests grün, keine sichtbare Änderung außer behobenen Fehlern |
 | **K2** | Domäne, `ConversationPolicy`, Überführung der Bestandsregeln, Store, Migration, `ContactSync`, Fake | L | Einzelchats mit Mitgliedern unverändert, Lücke aus `OFFEN.md` geschlossen, Liste synchron über zwei Geräte |
 | **K3** | Einzelchats: Hinzufügen, Anfragen, Erreichbarkeit, Verifizierung, Melden/Blockieren, Oberfläche | L | Kontakt auf fremdem Konto chattet verschlüsselt; Abnahme 1–6 unten |
-| **K4** | Gruppen: `ContactGroupSpec`, Anlage, Verwaltung, Mitgliederwechsel | M | Abnahme 7–9 unten |
-| **K5** | Sperre durch Moderatoren (`member_policy`), Datenauskunft, Grenzen, Barrierefreiheit | S | Abnahme 10–11 unten |
-| **K6** | Store-Texte, Datenschutz, Doku, Testplan, Pen-Test, Review durch separaten Agenten, Interop | M | Abschnitt 12 erledigt, Gates grün, Release 1.4.0 |
+| **K4** | Gruppen: `ContactGroupSpec`, Anlage, Verwaltung, Mitgliederwechsel | M | Abnahme 7–9 unten. **Stand:** K4-1 bis K4-4 umgesetzt (Domäne, Gateway, Controller, Oberfläche), `ContactFlags.enabled` bleibt `false`; Abnahme 7 bis 9 stehen im Release-Gate aus |
+| **K5** | Sperre durch Moderatoren (`member_policy`), Datenauskunft, Grenzen, Barrierefreiheit | M | Abnahme 10–12 unten. **Stand:** K5-1 bis K5-5 umgesetzt (Domäne und Ablage, Puffer, Gateway, Synchronisation, Controller, Oberfläche, Datenauskunft, Log-Wächter, Marke `K5 abgeschlossen`), `ContactFlags.enabled` bleibt `false`; das echte Zusammenspiel zweier Geräte steht im Release-Gate aus |
+| **K6** | Store-Texte, Datenschutz, Doku, Testplan, Pen-Test, Review durch separaten Agenten, Interop | M | Abschnitt 12 erledigt, Gates grün, Release 1.3.0. **Stand:** Entwürfe und Übernahmetest, Pen-Tests, In-App-Datenschutz, E2E-Datei (nicht ausgeführt), Testplan `docs/TESTPLAN_KONTAKTE.md` und Doku umgesetzt; §12 wirkt **erst im Freigabe-PR**; Interop, E2E-Lauf, Release 1.3.0 und die Freigabe stehen aus (`ContactFlags.enabled` bleibt `false`) |
 
 ### Abnahmekriterien V1.4
 1. Nach dem Update ohne Einschalten: Oberfläche, Einladungsverhalten und gesendete Ereignisse wie 1.2.1 (bis auf die
@@ -381,13 +543,16 @@ Gate-Regeln aus `docs/PLAN.md` gelten je Phase.
    Angaben zur Familie (E2E am Empfängerkonto).
 5. Ereignisse von Kontakten erzeugen keine Änderung an Kalender, Einkaufszettel, Aufgaben oder Status (Pen-Test).
 6. Unverschlüsselte Räume werden nie genutzt, Kontakte ohne Cross-Signing werden als nicht erreichbar gemeldet.
-7. Eine Gruppe mit mindestens drei Konten auf zwei Servern funktioniert mit Text, Antworten, Reaktionen und Anhängen.
+7. Eine Gruppe mit mindestens drei Konten auf zwei Servern funktioniert mit Text, Antworten, Reaktionen und Anhängen. *(Stand K4-4:
+   Oberfläche und Harness-Tests da; das echte Zusammenspiel mit drei Konten auf zwei Servern ist Plattform-Pflichtschritt im Release-Gate.)*
 8. Eine entfernte Person kann danach gesendete Nachrichten nicht entschlüsseln; neu Eingeladene lesen nichts aus der Zeit
-   vor der Einladung.
-9. Eine Gruppeneinladung wird nie als Familieneinladung gezeigt und kann nie zur Familie werden.
-10. Eine Sperre durch Moderatoren schaltet den Bereich beim Mitglied ab und ist nur von Moderatoren annehmbar.
-11. Entwürfe bleiben je Gespräch getrennt, Kennzeichnung ist in beiden Sprachen und für Screenreader vorhanden.
-12. Keine Matrix-IDs von Kontakten oder Inhalte im Log (`AppLog`), Datenauskunft nennt die neuen Räume.
+   vor der Einladung. *(Stand K4-4: Plattform-Pflichtschritt im Release-Gate, nicht Code-testbar.)*
+9. Eine Gruppeneinladung wird nie als Familieneinladung gezeigt und kann nie zur Familie werden. **Präzisiert (K4-1):** „nie
+   gezeigt“ gilt, wenn der Server `join_rules` im Einladungszustand liefert (Beleg im E2E, Plattform-Pflichtschritt); liefert er
+   ihn nicht, wird die Einladung wie bisher angezeigt, bleibt aber nie annehmbar. *(Stand K4-4: Gruppeneinladungen zeigt die Oberfläche als eigene Gruppenkarte, nie als Familieneinladung; der Beleg gegen echte Server bleibt im Release-Gate.)*
+10. Eine Sperre durch Moderatoren schaltet den Bereich beim Mitglied ab und ist nur von Moderatoren annehmbar. *(Stand K5: Domänen-, Sync-, Gateway-, Controller- und UI-Tests; echte Zustellung zwischen zwei Geräten ist Plattform-Pflichtschritt im Release-Gate.)*
+11. Entwürfe bleiben je Gespräch getrennt, Kennzeichnung ist in beiden Sprachen und für Screenreader vorhanden. *(Stand K5: Matrix-Test de und en mit Semantik und Symbol, Alters-Hinweis gepinnt; TalkBack und VoiceOver auf Geräten im Release-Gate.)*
+12. Keine Matrix-IDs von Kontakten oder Inhalte im Log (`AppLog`), Datenauskunft nennt die neuen Räume. *(Stand K5: Quelltextwächter über alle Kontaktpfade, Laufzeittest für Inhalte, Datenauskunft mit Ereignisarten und Tabelle `member_policies`.)*
 
 ## 15. Entscheidungen zur Abstimmung
 

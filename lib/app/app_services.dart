@@ -10,6 +10,7 @@ import '../data/db/sql_cash_book_store.dart';
 import '../data/db/sql_contact_store.dart';
 import '../data/db/sql_event_store.dart';
 import '../data/db/sql_event_theme_store.dart';
+import '../data/db/sql_member_policy_store.dart';
 import '../data/db/sql_shopping_store.dart';
 import '../data/db/sql_task_store.dart';
 import '../data/matrix/matrix_gateway.dart';
@@ -36,6 +37,8 @@ import '../features/settings/settings_controller.dart';
 import '../features/shopping/shopping_controller.dart';
 import '../features/tasks/tasks_controller.dart';
 
+import 'contact_factory.dart';
+
 export 'app_scope.dart';
 
 /// Erzeugt den Kalender für den angemeldeten Nutzer (inkl. lokaler Ablage) und dessen Familie [familyRoom].
@@ -46,6 +49,9 @@ typedef ShoppingBuilder = Future<ShoppingController> Function(String userId, Str
 
 /// Erzeugt die Aufgabenlisten für den angemeldeten Nutzer (inkl. lokaler Ablage) und dessen Familie [familyRoom].
 typedef TasksBuilder = Future<TasksController> Function(String userId, String? familyRoom);
+
+/// Erzeugt die Kontakt-Dienste für den angemeldeten Nutzer (#119, K3c-2); `null`, wenn keine entstehen (gesperrte Freigabe).
+typedef ContactsBuilder = ContactServices? Function(String userId);
 
 /// Gemeinsame Dienste der App; wird über [AppScope] bereitgestellt.
 class AppServices {
@@ -63,6 +69,7 @@ class AppServices {
     this.calendarBuilder,
     this.shoppingBuilder,
     this.tasksBuilder,
+    this.contactsBuilder,
     this.familyDataClaim,
     this.scheduler,
     this.activityPlatform,
@@ -133,6 +140,9 @@ class AppServices {
   final ShoppingBuilder? shoppingBuilder;
   final TasksBuilder? tasksBuilder;
 
+  /// Baut die Kontakt-Dienste (#119, K3c-2); `null` in Widget-Tests ohne Kontakte.
+  final ContactsBuilder? contactsBuilder;
+
   /// Beansprucht die lokalen Familiendaten für `<Nutzer>|<Raum>`, vor dem Aufbau der Dienste (#140);
   /// siehe [claimFamilyData]. `null` in Widget-Tests ohne Datenbank.
   final Future<void> Function(String owner)? familyDataClaim;
@@ -156,6 +166,20 @@ class AppServices {
   }
 
   CalendarController? calendar;
+
+  /// Kontakt-Dienste des Kontos (#119, K3c-2): offen von [openContacts] bis [closeContacts], also über Familienwechsel
+  /// hinweg (nicht an den Kalender gebunden). `null` ohne Freigabe (`ContactFlags.enabled`) oder ohne Sitzung.
+  ContactServices? contacts;
+  String? _contactsUser;
+
+  /// Zählt jedes Öffnen und Schließen der Kontakt-Dienste, damit `AppRoot` neu aufbaut (#119, K3c-3).
+  final ValueNotifier<int> contactsRevision = ValueNotifier<int>(0);
+
+  /// Meldet die Änderung erst nach dem aktuellen Aufbau (die Dienste öffnen und schließen auch aus `initState` heraus).
+  void _bumpContacts() => Future<void>.microtask(() => contactsRevision.value++);
+
+  /// Wartet auf die Warteschlange der geschlossenen Kontakt-Dienste, bevor etwas die Ablage der Kontakte löscht.
+  Future<void> _contactsClosing = Future<void>.value();
   ShoppingController? shopping;
   TasksController? tasks;
   PresenceSync? presence;
@@ -200,17 +224,15 @@ class AppServices {
     final room = gateway.family?.roomId;
     if (calendar != null && _calendarUser == uid && _calendarRoom == room) return;
     closeCalendar();
+    if (_contactsUser != uid) closeContacts(); // anderes Konto: nie mit fremden Kontakt-Diensten weiterlaufen
     final attempt = _openAttempt;
     _calendarRoom = room;
     try {
-      await _closing;
+      await Future.wait<void>(<Future<void>>[_closing, _contactsClosing]);
       if (attempt != _openAttempt) return;
       final claim = familyDataClaim;
       if (claim != null) {
-        final owner = '$uid|${room ?? ''}';
-        final run = _claimRun.then((_) => claim(owner));
-        _claimRun = run.then<void>((_) {}, onError: (Object _) {});
-        await run;
+        await _claim(claim, '$uid|${room ?? ''}');
         if (attempt != _openAttempt) return;
       }
       final c = await build(uid, room);
@@ -221,6 +243,7 @@ class AppServices {
       calendar = c;
       _calendarUser = uid;
       c.start(familyRoom: room);
+      openContacts(uid);
       final ap = activityPlatform;
       final a = ap == null
           ? null
@@ -280,6 +303,98 @@ class AppServices {
     }
   }
 
+  /// Reiht den Anspruch [claim] auf die lokalen Daten für [owner] in die Kette ein ([_claimRun]).
+  ///
+  /// [unless] wird erst in der Kette geprüft, unmittelbar vor dem Schreiben des Besitzers: Wartet der Anspruch hinter einem
+  /// anderen (etwa dem der Familiendienste), kann sich die Lage bis dahin geändert haben. `true` ⇒ kein Anspruch; das
+  /// Ergebnis ist `true`, wenn der Anspruch ausgeführt wurde.
+  Future<bool> _claim(Future<void> Function(String owner) claim, String owner, {bool Function()? unless}) {
+    final run = _claimRun.then((_) async {
+      if (unless != null && unless()) return false;
+      await claim(owner);
+      return true;
+    });
+    _claimRun = run.then<void>((_) {}, onError: (Object _) {});
+    return run;
+  }
+
+  /// Kennung der laufenden Eröffnung der Kontakt-Dienste ohne Familie (#119, K3c-3); `null` = keine.
+  Future<void>? _contactsAccountOpening;
+
+  /// Öffnet die Kontakt-Dienste des angemeldeten Kontos **ohne Familie** (#119, K3c-3): Ohne Freigabe baut die Fabrik nichts,
+  /// dann bleibt alles unberührt (kein Anspruch, keine Ablage). Sonst zuerst der Anspruch auf die lokalen Daten für das
+  /// Konto ohne Familie (Besitzerschlüssel `'$uid|'`, K3c-2), dann der Start. Idempotent; mit Familie öffnet
+  /// [openCalendar] die Dienste.
+  Future<void> openContactsAccount() {
+    final uid = gateway.userId;
+    final build = contactsBuilder;
+    if (uid == null || build == null) return Future<void>.value();
+    if (contacts != null && _contactsUser == uid) return Future<void>.value();
+    return _contactsAccountOpening ??= _openContactsAccount(uid, build).whenComplete(() => _contactsAccountOpening = null);
+  }
+
+  Future<void> _openContactsAccount(String uid, ContactsBuilder build) async {
+    final built = build(uid);
+    if (built == null) return; // keine Freigabe: nichts anfassen
+    await Future.wait<void>(<Future<void>>[_closing, _contactsClosing]);
+    final claim = familyDataClaim;
+    // Die Familie gewinnt: Der Anspruch für ein Konto ohne Familie (`'$uid|'`) liefe sonst über die Familiendaten einer
+    // inzwischen laufenden HomeShell (Rennen mit `openCalendar`), darum erst in der Kette geprüft.
+    if (gateway.family != null) return;
+    if (claim != null && !await _claim(claim, '$uid|', unless: () => gateway.family != null || gateway.userId != uid)) return;
+    if (gateway.family != null) return;
+    // Währenddessen anderes Konto, Abmelden oder die Familiendienste haben die Dienste geöffnet: nicht doppelt öffnen. Die
+    // ungestartet verworfenen Dienste halten nichts (kein `dispose`: es setzte die Richtlinie der offenen Dienste zurück).
+    if (gateway.userId != uid || gateway.session != SessionState.ready || (contacts != null && _contactsUser == uid)) return;
+    closeContacts();
+    contacts = built;
+    _contactsUser = uid;
+    built.start();
+    _bumpContacts();
+  }
+
+  /// Der ausdrückliche Weg „Ohne Familie fortfahren (nur Kontakte)“ (#119, K3c-3, Entscheidung des Nutzers): braucht
+  /// geöffnete Kontakt-Dienste (Freigabe), beansprucht die lokalen Daten für das Konto ohne Familie (Daten einer früheren
+  /// Familie werden entfernt) und merkt die Wahl lokal. `false`, wenn nichts gemerkt wurde.
+  Future<bool> enterContactsOnly() async {
+    final uid = gateway.userId;
+    if (uid == null || contacts == null || _contactsUser != uid || gateway.family != null) return false;
+    final claim = familyDataClaim;
+    if (claim != null && !await _claim(claim, '$uid|', unless: () => gateway.family != null || gateway.userId != uid)) return false;
+    if (gateway.family != null || gateway.userId != uid) return false; // die Familie gewinnt, auch während des Anspruchs
+    return settings.update((c) => c.copyWith(onboardingDone: true, contactsOnly: true));
+  }
+
+  /// Nimmt die Wahl „nur Kontakte“ zurück (Karte „Familie gründen oder beitreten“): `AppRoot` zeigt dann die Einrichtung.
+  Future<bool> leaveContactsOnly() => settings.update((c) => c.copyWith(contactsOnly: false));
+
+  /// Öffnet die Kontakt-Dienste des Kontos [uid] (idempotent je Konto). Sie hängen nicht an der Familie: Ein Familienwechsel
+  /// ([closeCalendar], [openCalendar]) baut sie nicht neu auf. Ohne Freigabe entsteht nichts.
+  void openContacts(String uid) {
+    final build = contactsBuilder;
+    if (build == null) return;
+    if (contacts != null && _contactsUser == uid) return;
+    closeContacts();
+    final s = build(uid);
+    if (s == null) return;
+    contacts = s;
+    _contactsUser = uid;
+    s.start();
+    _bumpContacts();
+  }
+
+  /// Beendet die Kontakt-Dienste des Kontos: Abmelden, Konto wechseln, lokale Löschung. Zuerst der Controller, dann die
+  /// Synchronisation; deren Warteschlange läuft aus ([wipeAccountData] und [openCalendar] warten darauf).
+  void closeContacts() {
+    final s = contacts;
+    _contactsUser = null;
+    if (s == null) return;
+    contacts = null;
+    _bumpContacts();
+    _contactsClosing = Future.wait<void>(<Future<void>>[_contactsClosing, s.idle()]).then<void>((_) {}, onError: (Object _) {});
+    s.dispose();
+  }
+
   /// Zählt jedes Schließen: Ein Öffnungslauf, der das bemerkt, ist veraltet.
   int _openAttempt = 0;
 
@@ -294,6 +409,9 @@ class AppServices {
   /// Abmelden hieß bisher nur „Sitzung beenden“; die Daten blieben bis zur Anmeldung eines anderen Kontos liegen
   /// (Pen-Test F-02).
   Future<void> wipeAccountData() async {
+    // Kontakte gehören zum Konto: erst die Dienste schließen und auslaufen lassen, dann löschen (#119, K3c-2).
+    closeContacts();
+    await _contactsClosing;
     // Zuerst lesen: Der Vermerk (#134) darf nicht hinter die Rundreise des Aufräumens rücken.
     final keep = keepAccountData;
     final wipe = debugWipeAccountData;
@@ -308,7 +426,7 @@ class AppServices {
     // Blockierliste (#450) und gemerktes Gespräch (E-107) gehören zu den lokalen Familiendaten. Gezielt und ohne Neulesen: `AppRoot` ruft diese
     // Methode bei jedem Aufbau ohne Sitzung auf, auch in der Einrichtung; ein Neulesen überschriebe dort einen eben
     // gesetzten Einladungslink. Bei leerer Liste ändert sich nichts und niemand wird benachrichtigt.
-    await settings.update((c) => c.copyWith(blockedUsers: const <String>[], lastChatThread: null));
+    await settings.update((c) => c.copyWith(blockedUsers: const <String>[], lastChatThread: null, contactsOnly: false));
   }
 
   /// Verwirft den vorgemerkten Einladungslink (Ablage und Speicher). Nur beim Ende einer Sitzung (#450): Der Link
@@ -350,6 +468,10 @@ class AppServices {
     // Kontakte gehören zum Konto (#119, E-114): Sie werden **immer** entfernt, auch ohne gesetzten Besitzer (der frühe
     // Rückgabepunkt unten gilt nur den Familiendaten).
     await SqlContactStore(db).wipe();
+    // Die Sperre durch Moderatoren gehört zur Familie und endet mit der Sitzung, ebenfalls ohne Besitzer (K5).
+    await SqlMemberPolicyStore(db).wipe();
+    // Die Wahl „nur Kontakte“ (K3c-3) gehört zum Konto auf diesem Gerät und endet mit der Sitzung, auch ohne Besitzer.
+    await kv.apply(deletes: <String>[AppSettings.contactsOnlyKey]);
     if ((await kv.readAll())[calendarOwnerKey] == null) return;
     await SqlEventStore(db).wipe();
     await SqlShoppingStore(db).wipe();
@@ -383,13 +505,23 @@ class AppServices {
       await SqlCashBookStore(db).wipe();
       // Kontakte gehören zum Konto, nicht zur Familie (#119, E-114): Ein Familienwechsel desselben Kontos lässt sie
       // stehen, ein Kontowechsel (auch ein unlesbarer alter Besitzer, fail-closed) entfernt sie.
-      if (!previous.contains('|') || accountOf(previous) != accountOf(owner)) await SqlContactStore(db).wipe();
+      final sameAccount = previous.contains('|') && accountOf(previous) == accountOf(owner);
+      if (!sameAccount) await SqlContactStore(db).wipe();
+      // Die Sperre gehört zur Familie (K5, D4): Zeilen der neuen Familie können schon vor dem Anspruch gespeichert sein
+      // (ContactSync ist an das Konto gebunden), nur fremde Räume entfallen; bei anderem Konto alles.
+      await SqlMemberPolicyStore(db).wipeExcept(sameAccount ? ownerRoom(owner) : null);
       await kv.apply(deletes: <String>[ReminderCoordinator.acknowledgedKey, AppSettings.blockedUsersKey, AppSettings.lastChatThreadKey]);
       await onWiped?.call();
       wiped = true;
     }
     await kv.write(calendarOwnerKey, owner);
     return wiped;
+  }
+
+  /// Raum im Besitzerschlüssel `'$uid|$room'` (Teil nach dem ersten `|`); leer, wenn keiner.
+  static String ownerRoom(String owner) {
+    final i = owner.indexOf('|');
+    return i < 0 ? '' : owner.substring(i + 1);
   }
 
   /// Konto im Besitzerschlüssel `'$uid|$room'` (Teil vor dem **ersten** `|`; ohne `|` der ganze Text, damit ein unlesbarer

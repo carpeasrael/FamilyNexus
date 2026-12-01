@@ -36,6 +36,37 @@ void main() {
     expect(errorText(en, e), isNot(en.errUnknown));
   });
 
+  test('groupNoOtherMembers und groupBusy (#119, K4-2b): eigene Texte, de und en, nie der allgemeine, nie der Servertext', () {
+    final de = AppLocalizationsDe();
+    final en = AppLocalizationsEn();
+    const none = GatewayException(GatewayError.groupNoOtherMembers);
+    const busy = GatewayException(GatewayError.groupBusy);
+    expect(errorText(de, none), 'In dieser Gruppe ist noch niemand. Lade zuerst jemanden ein.');
+    expect(errorText(en, none), 'Nobody else is in this group yet. Invite someone first.');
+    expect(errorText(de, busy), 'Die Gruppe wird gerade aktualisiert. Bitte warte einen Moment.');
+    expect(errorText(en, busy), 'The group is being updated. Please wait a moment.');
+    for (final e in <GatewayException>[none, busy]) {
+      for (final l in <AppLocalizations>[de, en]) {
+        expect(errorText(l, e), isNot(l.errUnknown));
+        expect(errorText(l, e), isNot(l.errServerUnreachable));
+        expect(errorText(l, e), isNot(l.errPeerNotReachable));
+      }
+    }
+  });
+
+  test('groupFull (#119, K4-3): eigener Text, de und en, nie der allgemeine, nie der Servertext', () {
+    final de = AppLocalizationsDe();
+    final en = AppLocalizationsEn();
+    const full = GatewayException(GatewayError.groupFull);
+    expect(errorText(de, full), 'Die Gruppe ist voll: Sie hat höchstens 50 Mitglieder, eingeladene mitgezählt.');
+    expect(errorText(en, full), 'The group is full: it has at most 50 members, invited people included.');
+    for (final l in <AppLocalizations>[de, en]) {
+      expect(errorText(l, full), isNot(l.errUnknown));
+      expect(errorText(l, full), isNot(l.errServerUnreachable));
+      expect(errorText(l, full), isNot(l.errPeerNotReachable));
+    }
+  });
+
   test('ContactException (#119, K3b-1): jeder Fall hat seinen eigenen Text, de und en', () {
     final de = AppLocalizationsDe();
     final en = AppLocalizationsEn();
@@ -45,6 +76,7 @@ void main() {
       ContactError.notFound: 'Der Kontakt wurde nicht gefunden.',
       ContactError.limit: 'Die Grenze für Kontakte ist erreicht.',
       ContactError.duplicate: 'Diese Person ist schon in deiner Liste.',
+      ContactError.stale: 'Ein anderer Moderator hat diese Einstellung inzwischen geändert. Bitte versuche es noch einmal.',
     };
     final expectedEn = <ContactError, String>{
       ContactError.invalid: 'The entry is invalid.',
@@ -52,6 +84,7 @@ void main() {
       ContactError.notFound: 'The contact was not found.',
       ContactError.limit: 'The limit for contacts has been reached.',
       ContactError.duplicate: 'This person is already in your list.',
+      ContactError.stale: 'Another moderator has changed this setting in the meantime. Please try again.',
     };
     for (final e in ContactError.values) {
       expect(errorText(de, ContactException(e)), expectedDe[e], reason: 'de ${e.name}');

@@ -11,7 +11,7 @@ void main() {
   late Database db;
   const annaA = '@anna:example.org|!a:example.org';
   const annaB = '@anna:example.org|!b:example.org';
-  const tables = <String>['events', 'event_history', 'rsvps', 'event_reminders', 'person_colors', 'shopping_items', 'task_lists', 'task_log', 'event_themes', 'anniversaries', 'avatar_photos', 'avatar_resets', 'cash_books', 'cash_entries'];
+  const tables = <String>['events', 'event_history', 'rsvps', 'event_reminders', 'person_colors', 'shopping_items', 'task_lists', 'task_log', 'event_themes', 'anniversaries', 'avatar_photos', 'avatar_resets', 'cash_books', 'cash_entries', 'member_policies'];
 
   setUpAll(sqfliteFfiInit);
 
@@ -23,6 +23,8 @@ void main() {
   });
 
   tearDown(() => db.close());
+
+  Map<String, Object?> policy(String room) => <String, Object?>{'room_id': room, 'target': '@anna:example.org', 'contacts': 'blocked', 'version': 1, 'updated_ms': 1, 'sender': '@mod:example.org'};
 
   Future<void> fill() async {
     await db.insert('settings', <String, Object?>{'key': 'languageCode', 'value': 'de'});
@@ -40,6 +42,7 @@ void main() {
     await db.insert('avatar_resets', <String, Object?>{'room_id': '!f:example.org', 'target': '@anna:example.org', 'photo_id': '00000000-0000-4000-8000-000000000002', 'photo_created_at': 1});
     await db.insert('cash_books', <String, Object?>{'room_id': '!b:example.org', 'title': 'Haushalt', 'currency': 'EUR', 'owner': '@anna:example.org', 'version': 1});
     await db.insert('cash_entries', <String, Object?>{'room_id': '!b:example.org', 'author': '@anna:example.org', 'id': '11111111-1111-4111-8111-111111111111', 'version': 1, 'deleted': 0, 'data': '{}'});
+    await db.insert('member_policies', policy('!a:example.org'));
   }
 
   Future<void> own(String owner) => db.insert('settings', <String, Object?>{'key': AppServices.calendarOwnerKey, 'value': owner}, conflictAlgorithm: ConflictAlgorithm.replace);
@@ -268,5 +271,33 @@ void main() {
       await expectLater(AppServices.claimFamilyData(db, '@ben:example.org|!a:example.org'), throwsA(anything));
       expect(await owner(), annaA);
     });
+  });
+
+  test('#119 K5: Familienwechsel desselben Kontos löscht Sperren fremder Räume, Zeilen der neuen Familie und Kontakte bleiben', () async {
+    await own(annaA);
+    await db.insert('member_policies', policy('!a:example.org'));
+    await db.insert('member_policies', policy('!b:example.org')); // ContactSync (kontogebunden) speicherte sie vor dem Anspruch
+    await db.insert('contact_records', <String, Object?>{'rec': 'contact', 'id': '@carla:example.org', 'version': 1, 'updated_ms': 1, 'deleted': 0, 'data': '{}'});
+    await AppServices.claimFamilyData(db, annaB);
+    final left = await db.query('member_policies');
+    expect(left.map((r) => r['room_id']), <Object?>['!b:example.org']);
+    expect(await rows('contact_records'), 1);
+  });
+
+  test('#119 K5: anderes Konto löscht Sperren aller Räume und die Kontakte', () async {
+    await own(annaA);
+    await db.insert('member_policies', policy('!a:example.org'));
+    await db.insert('member_policies', policy('!b:example.org'));
+    await db.insert('contact_records', <String, Object?>{'rec': 'contact', 'id': '@carla:example.org', 'version': 1, 'updated_ms': 1, 'deleted': 0, 'data': '{}'});
+    await AppServices.claimFamilyData(db, '@ben:example.org|!b:example.org');
+    expect(await rows('member_policies'), 0);
+    expect(await rows('contact_records'), 0);
+  });
+
+  test('#119 K5: gleicher Besitzer löscht keine Sperre', () async {
+    await own(annaA);
+    await db.insert('member_policies', policy('!a:example.org'));
+    await AppServices.claimFamilyData(db, annaA);
+    expect(await rows('member_policies'), 1);
   });
 }

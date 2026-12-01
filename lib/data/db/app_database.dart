@@ -208,6 +208,20 @@ class AppDatabase {
           PRIMARY KEY (rec, id)
         )''');
     },
+    // v10: Sperre der Kontakte außerhalb der Familie durch Moderatoren (#119, K5, E-114): je (Familienraum, Ziel) die
+    // aktuelle Fassung. Eigene Tabelle, weil die Sperre zur Familie gehört (Familienwechsel löscht), nicht zum Konto.
+    (db) async {
+      await db.execute('''
+        CREATE TABLE member_policies (
+          room_id TEXT NOT NULL,
+          target TEXT NOT NULL,
+          contacts TEXT NOT NULL,
+          version INTEGER NOT NULL,
+          updated_ms INTEGER NOT NULL,
+          sender TEXT NOT NULL,
+          PRIMARY KEY (room_id, target)
+        )''');
+    },
   ];
 
   static int get schemaVersion => migrations.length;

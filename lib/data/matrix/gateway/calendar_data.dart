@@ -4,6 +4,7 @@ part of '../sdk_matrix_gateway.dart';
 /// `_privateRoomIdCache` und `_privateVerified` liegen hier, die Klasse setzt sie in `_resetLocal` zurück.
 mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
   _AppClient? get _client;
+  bool? get _encryptionOverride;
   Future<void>? get _creatingPrivateRoom;
   set _creatingPrivateRoom(Future<void>? value);
   void _emit(CalendarSignal s);
@@ -122,6 +123,10 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
         _emit(AvatarPhotoSignal(e.senderId, e.originServerTs, c, eventId: e.eventId));
       } else if (shared && e.type == AvatarResetCodec.type) {
         _emit(AvatarResetSignal(e.senderId, e.originServerTs, c));
+      } else if (shared && e.type == MemberPolicyCodec.type) {
+        // Sperre durch Moderatoren (#119, K5): nur im Familienraum; die Raum-ID kommt aus der **gescannten** Zeitleiste,
+        // nicht aus `_familyRoom()` (das zeigt beim Familienwechsel schon auf den neuen Raum, D8).
+        _emit(MemberPolicySignal(e.senderId, e.originServerTs, c, roomId: t.room.id));
       } else if (!shared && e.type == EventCodec.privateType) {
         _emit(PrivateEventSignal(e.senderId, e.originServerTs, c));
       } else if (e.type == ContactCodec.type) {
@@ -149,6 +154,7 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
     AnniversaryCodec.type,
     AvatarPhotoCodec.type,
     AvatarResetCodec.type,
+    MemberPolicyCodec.type,
     ContactCodec.type,
     InviteTicket.type,
   };
@@ -223,7 +229,8 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
   }
 
   Future<String?> _sendCalendar(Room room, String type, Map<String, Object?> content, {String? txid}) async {
-    if (!(_client?.encryptionEnabled ?? false) || room.encryptionAlgorithm != FamilyRoomSpec.megolm) {
+    // Test-Naht `encryptionAvailable` (null in der Produktion = `client.encryptionEnabled`), wie `_canEncryptIn`.
+    if (!(_encryptionOverride ?? _client?.encryptionEnabled ?? false) || room.encryptionAlgorithm != FamilyRoomSpec.megolm) {
       throw const GatewayException(GatewayError.encryptionUnavailable);
     }
     final id = await room.sendEvent(content, type: type, txid: txid);
@@ -446,6 +453,28 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
       rethrow;
     } catch (e) {
       AppLog.e('gateway', 'Zurücksetzen eines Avatar-Fotos konnte nicht gesendet werden', e);
+      throw _map(e);
+    }
+  }
+
+  @override
+  Future<void> publishMemberPolicy(MemberPolicy policy) async {
+    // Die Rollenprüfung zuerst (fail-closed, ohne Verschlüsselung zu verraten), dann der verschlüsselte Familienraum.
+    final me = _client?.userID;
+    if (me == null || !MemberPolicyRules.canSet(family, policy.userId, me)) throw const GatewayException(GatewayError.notAllowed);
+    final room = _requireEncryptedRoom();
+    final Map<String, Object?> content;
+    try {
+      content = MemberPolicyCodec.encode(policy);
+    } on StateError {
+      throw const GatewayException(GatewayError.invalidInput);
+    }
+    try {
+      await _sendCalendar(room, MemberPolicyCodec.type, content);
+    } on GatewayException {
+      rethrow;
+    } catch (e) {
+      AppLog.e('gateway', 'Sperre konnte nicht gesendet werden', e);
       throw _map(e);
     }
   }

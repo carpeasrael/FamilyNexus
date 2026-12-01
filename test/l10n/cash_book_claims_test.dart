@@ -133,7 +133,7 @@ void main() {
         for (final n in store[lang]!) {
           expect(texts[lang]!, contains(_flat(n)), reason: n);
         }
-        expect(texts[lang]!, contains(lang == 'de' ? '**Stand: 24. November 2026**' : '**Last updated: 24 November 2026**'));
+        expect(texts[lang]!, contains(lang == 'de' ? '**Stand: 30. November 2026**' : '**Last updated: 30 November 2026**'));
       });
     }
     test('Wortlisten (store_wording_test): „Einkaufszettel“ statt „Einkaufsliste“, „Datenübersicht“ statt „Datenprotokoll“', () {
@@ -182,6 +182,7 @@ void main() {
       'task_log', // Protokoll der Aufgaben
       'event_themes', // Themen der Termine
       'avatar_resets', // Rücksetzungen der Avatar-Fotos
+      'member_policies', // Sperren der Moderatoren je Familie (Zubehör des Kontakt-Bereichs, kein eigenes Stichwort)
     };
     for (final t in SqlDataInventory.tables) {
       expect(named.containsKey(t) || accessory.contains(t), isTrue, reason: 'neue Tabelle „$t“: in logoutBody nennen oder als Zubehör begründen');

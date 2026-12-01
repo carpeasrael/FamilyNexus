@@ -47,12 +47,19 @@ mixin _PresenceModule on ChangeNotifier implements MatrixGateway {
   }
 
   void _onToDevice(ToDeviceEvent e) {
-    if (e.type != PresenceCodec.type) return;
-    // Nur Ende-zu-Ende-verschlüsselt Angekommenes zählt: ein unverschlüsseltes Ereignis könnte
-    // der Server im Namen eines Mitglieds erzeugen.
-    if (e.encryptedContent == null) return;
     final f = _family;
-    if (f == null || e.sender == f.myUserId || f.member(e.sender)?.status != MemberStatus.joined) return;
+    // Entscheidung in `PresenceIntake` (K6): nur verschlüsselt, nur von einem beigetretenen Familienmitglied.
+    if (!PresenceIntake.accepts(
+      type: e.type,
+      expectedType: PresenceCodec.type,
+      encrypted: e.encryptedContent != null,
+      familyKnown: f != null,
+      sender: e.sender,
+      me: f?.myUserId,
+      senderIsJoinedMember: f?.member(e.sender)?.status == MemberStatus.joined,
+    )) {
+      return;
+    }
     final d = PresenceCodec.decode(Map<String, Object?>.from(e.content), now: DateTime.now().toUtc());
     if (d == null) return;
     // Je Gerät führen (Schlüssel des sendenden Geräts): ein Mitglied gilt als online, solange

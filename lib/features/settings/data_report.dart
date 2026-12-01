@@ -3,11 +3,13 @@ import 'dart:convert';
 import '../../domain/anniversary_codec.dart';
 import '../../domain/avatar_photo.dart';
 import '../../domain/cash_book.dart';
+import '../../domain/contacts.dart' show ContactCodec;
 import '../../domain/data_inventory.dart';
 import '../../domain/event_codec.dart';
 import '../../domain/event_theme_codec.dart';
 import '../../domain/family.dart';
 import '../../domain/member_avatars.dart';
+import '../../domain/member_policy.dart' show MemberPolicyCodec;
 import '../../domain/reaction_codec.dart';
 import '../../domain/server.dart';
 import '../../domain/shopping.dart';
@@ -33,6 +35,7 @@ class DataReport {
         InventoryRoomKind.private => l.roomKindPrivate,
         InventoryRoomKind.direct => l.roomKindDirect,
         InventoryRoomKind.contact => l.roomKindContact,
+        InventoryRoomKind.group => l.roomKindGroup,
         InventoryRoomKind.book => l.roomKindBook,
         InventoryRoomKind.other => l.roomKindOther,
       };
@@ -70,6 +73,8 @@ class DataReport {
       AvatarPresets.type => l.eventTypeAvatar,
       AvatarPhotoCodec.type => l.eventTypeAvatarPhoto,
       AvatarResetCodec.type => l.eventTypeAvatarPhoto,
+      ContactCodec.type => l.eventTypeContactRecord,
+      MemberPolicyCodec.type => l.eventTypeMemberPolicy,
       CashBookCodec.metaType => l.eventTypeBookMeta,
       CashBookCodec.entryType => l.eventTypeCashEntry,
       _ => null,
@@ -113,9 +118,9 @@ class DataReport {
     if (rooms.isEmpty) b.writeln(l.reportNone);
     for (final r in rooms) {
       // Raum-IDs stehen nicht in der Übersicht (#555, E-109): Die des Familienraums ist der Familien-Code (E-65). Nur
-      // unbekannte Räume tragen sie, sonst wären sie nicht zu unterscheiden. Namen der Gegenseite nur online (E-89).
+      // unbekannte Räume tragen sie, sonst wären sie nicht zu unterscheiden. Namen der Gegenseite und Gruppennamen nur online (E-89).
       // Ein Kassenbuch trägt nur den festen Raumnamen der App, er sagt nichts (#311, E-113).
-      final name = ((r.kind == InventoryRoomKind.direct || r.kind == InventoryRoomKind.contact) && !withMembers) || r.kind == InventoryRoomKind.book
+      final name = ((r.kind == InventoryRoomKind.direct || r.kind == InventoryRoomKind.contact || r.kind == InventoryRoomKind.group) && !withMembers) || r.kind == InventoryRoomKind.book
           ? ''
           : r.name;
       b
