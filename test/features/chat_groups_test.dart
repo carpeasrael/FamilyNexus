@@ -227,6 +227,32 @@ void main() {
     await end(tester);
   });
 
+  for (final (label, status) in <(String, MemberStatus)>[('angeklopft', MemberStatus.requested), ('eingeladen', MemberStatus.invited)]) {
+    testWidgetsApp('#653: Blockieren in der Gruppe, Absender nur $label in der Familie: neutraler Hinweis, nie „gehört zu deiner Familie“; nur die lokale Liste', (tester) async {
+      await setup(tester, members: <String>[carla]);
+      const klopf = '@klopf:fake.test';
+      app.server.addAccount('klopf', 'pw-klopf', displayName: 'Klopf');
+      app.server.rooms.values.first.membership[klopf] = status;
+      room.dmMembers.add(klopf);
+      app.server.post(room, klopf, 'm.room.message', <String, Object?>{'body': 'Hallo von Klopf'});
+      app.server.notifyAll();
+      await tester.pumpAndSettle();
+      await openGroup(tester);
+      await tester.longPress(find.textContaining('Hallo von Klopf'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('blockieren'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Du bleibst in der Gruppe'), findsOneWidget);
+      expect(find.textContaining(AppLocalizationsDe().groupBlockLocalHint), findsOneWidget, reason: 'die Wirkung (lokale Liste, app-weit) wird genannt');
+      expect(find.textContaining('gehört zu deiner Familie'), findsNothing, reason: '$label ist nicht Familie');
+      await tester.tap(find.widgetWithText(FilledButton, 'Blockieren'));
+      await tester.pumpAndSettle();
+      expect(app.contactBlockedList!.list, contains(klopf), reason: 'Weiche unverändert: lokale Liste');
+      expect(await app.services.contacts!.sync.service.contact(klopf), isNull, reason: 'kein Kontakt-Datensatz');
+      await end(tester);
+    });
+  }
+
   group('#119 K5, Abnahme 11: Kennzeichnung außerhalb der Familie (de und en, Semantik)', () {
     const carla = '@carla:fake.test';
 

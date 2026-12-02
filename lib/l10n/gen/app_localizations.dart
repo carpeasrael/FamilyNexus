@@ -1034,6 +1034,12 @@ abstract class AppLocalizations {
   /// **'Das ist ein Mitglied deiner Familie. Schreibe der Person über den Chat der Familie.'**
   String get contactsCheckFamily;
 
+  /// No description provided for @contactsCheckFamilyPending.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Person ist in deine Familie eingeladen oder möchte beitreten, gehört aber noch nicht dazu. Als Kontakt kannst du sie nicht hinzufügen.'**
+  String get contactsCheckFamilyPending;
+
   /// No description provided for @contactsCheckNotFound.
   ///
   /// In de, this message translates to:
@@ -7754,6 +7760,12 @@ abstract class AppLocalizations {
   /// **'Für Familienmitglieder gilt deine Bestätigung auf allen deinen Geräten.'**
   String get contactsGroupAcceptChangeFamilyNote;
 
+  /// No description provided for @contactsGroupAcceptChangeAllDevicesNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Bestätigung gilt auf allen deinen Geräten.'**
+  String get contactsGroupAcceptChangeAllDevicesNote;
+
   /// No description provided for @contactsGroupLoadFailed.
   ///
   /// In de, this message translates to:
@@ -7819,6 +7831,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Du bleibst in der Gruppe. Nachrichten von {name} werden bei dir ausgeblendet; die Person erfährt nichts davon.'**
   String groupBlockHint(String name);
+
+  /// No description provided for @groupBlockLocalHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Blockierung gilt in der ganzen App und wird unter Einstellungen → Blockierte Mitglieder aufgehoben.'**
+  String get groupBlockLocalHint;
 
   /// No description provided for @groupBlockFamilyHint.
   ///

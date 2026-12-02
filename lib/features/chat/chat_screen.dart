@@ -286,14 +286,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (cc == null) return;
     final l = AppLocalizations.of(context);
     // In einer Gruppe blockiert man den Absender, nicht die Gruppe: der Dialog sagt, dass man bleibt. Ein Familienmitglied steht nur
-    // in der lokalen Liste, die in der ganzen App gilt (K4-4).
+    // in der lokalen Liste, die in der ganzen App gilt (K4-4). Wer nur eingeladen ist oder angeklopft hat, landet ebenso in der
+    // lokalen Liste, heißt aber nicht „Familie“ (#653).
     final shown = _shown;
     final inGroup = _services.gateway.threads.any((t) => t.id == shown && t.kind == ThreadKind.group);
-    final family = cc.isFamily(userId);
+    final family = cc.isJoinedFamily(userId);
+    final inFamilyRoom = cc.isFamily(userId);
     final body = <String>[
       l.contactsBlockBody(isolateText(name), isolateText(userId)),
       if (inGroup) l.groupBlockHint(isolateText(name)),
-      if (family) l.groupBlockFamilyHint(isolateText(name)),
+      if (family) l.groupBlockFamilyHint(isolateText(name)) else if (inFamilyRoom) l.groupBlockLocalHint,
     ].join('\n\n');
     final ok = await showDialog<bool>(
       context: context,

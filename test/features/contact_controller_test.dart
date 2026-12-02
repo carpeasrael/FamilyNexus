@@ -271,6 +271,31 @@ void main() {
       expect(server.contactRooms, hasLength(1));
     });
 
+    test('#653: angeklopft oder eingeladen ⇒ familyPending (kein Hinzufügen, nicht „Familienmitglied“); beigetreten familyMember', () async {
+      await on();
+      const klopf = '@klopf:fake.test';
+      const geladen = '@geladen:fake.test';
+      server.addAccount('klopf', 'pw-klopf', displayName: 'Klopf');
+      server.addAccount('geladen', 'pw-geladen', displayName: 'Geladen');
+      final family = server.rooms.values.first;
+      family.membership[klopf] = MemberStatus.requested;
+      family.membership[geladen] = MemberStatus.invited;
+      expect((await c.check(klopf)).outcome, ContactCheckOutcome.familyPending);
+      expect((await c.check(geladen)).outcome, ContactCheckOutcome.familyPending);
+      expect((await c.check(emil)).outcome, ContactCheckOutcome.familyMember);
+      expect((c.isFamily(klopf), c.isJoinedFamily(klopf)), (true, false), reason: 'Weiche breit, Anzeige nur beigetreten');
+      expect((c.isFamily(emil), c.isJoinedFamily(emil)), (true, true));
+      expect((c.isFamily(carla), c.isJoinedFamily(carla)), (false, false));
+      await expectLater(c.add(klopf), fails(ContactError.notAllowed), reason: 'der Ausschluss gilt weiter');
+      // Weiche beim Blockieren unverändert: nur die lokale Liste, kein Kontakt-Datensatz.
+      await c.block(klopf);
+      await c.idle();
+      expect(await peer.service.contact(klopf), isNull);
+      expect(peer.blockedList.list, contains(klopf));
+      family.membership[geladen] = MemberStatus.joined;
+      expect((await c.check(geladen)).outcome, ContactCheckOutcome.familyMember, reason: 'nach dem Beitritt');
+    });
+
     test('lokal blockiertes Familienmitglied: „Familienmitglied“, nicht „lokal blockiert“', () async {
       await on();
       peer.blockedList.list.add(emil);

@@ -455,6 +455,11 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   @override
   bool _isFamilyId(String userId) => _family?.member(userId) != null;
 
+  /// Nur **beigetretene** Familienmitglieder (#653): Grundlage der Anzeige „Familie“ (Vertrauensmerkmal). Eingeladene und
+  /// Anklopfende stehen zwar im Familienraum ([_isFamilyId], Weiche und Ausschluss), gelten in der Anzeige aber nicht als Familie.
+  @override
+  bool _isJoinedFamilyId(String userId) => _family?.member(userId)?.status == MemberStatus.joined;
+
   /// Kontext der Einstufung für Kontakte, mit und ohne Familie. `me` kommt vom Client. Ohne Familie zählt der Zeiger-Raum auch
   /// unbeigetreten als Familienraum (nie ein Kontakt-Raum), der private Raum behält den Vorrang; Mitglieder gibt es nicht.
   @override

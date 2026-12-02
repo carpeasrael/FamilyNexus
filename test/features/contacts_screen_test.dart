@@ -349,6 +349,42 @@ void main() {
     });
   });
 
+  group('#653: Kontakt hinzufügen, Kennung nur angeklopft oder eingeladen', () {
+    const klopf = '@klopf:fake.test';
+
+    Future<void> checkId(WidgetTester tester, String id, {String lang = 'de'}) async {
+      await show(tester, lang: lang);
+      await c.setEnabled(true);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), id);
+      await tester.tap(find.byType(FilledButton).first);
+      await tester.pumpAndSettle();
+    }
+
+    for (final (label, status) in <(String, MemberStatus)>[('angeklopft', MemberStatus.requested), ('eingeladen', MemberStatus.invited)]) {
+      for (final lang in <String>['de', 'en']) {
+        ctest('$label ($lang): eigener Text ohne „Mitglied deiner Familie“, kein Hinzufügen', (tester) async {
+          server.addAccount('klopf', 'pw-klopf', displayName: 'Klopf');
+          server.rooms.values.first.membership[klopf] = status;
+          await checkId(tester, klopf, lang: lang);
+          final l = lookupAppLocalizations(Locale(lang));
+          expect(find.text(l.contactsCheckFamilyPending), findsOneWidget);
+          expect(find.text(l.contactsCheckFamily), findsNothing);
+          expect(find.text(l.contactsAddConfirm), findsNothing);
+          expect(find.text(l.contactsAddAnyway), findsNothing);
+        });
+      }
+    }
+
+    ctest('Gegenprobe: beigetretenes Mitglied weiter „Mitglied deiner Familie“', (tester) async {
+      await checkId(tester, emil);
+      expect(find.textContaining('Mitglied deiner Familie'), findsOneWidget);
+      expect(find.text(lookupAppLocalizations(const Locale('de')).contactsCheckFamilyPending), findsNothing);
+    });
+  });
+
   group('Anfragen', () {
     ctest('Anfrage: Name und volle Kennung; Annehmen verlangt Bestätigung mit der Kennung; danach bestätigt', (tester) async {
       await show(tester);

@@ -114,6 +114,7 @@ class _AddContactScreenState extends State<AddContactScreen> {
         ContactCheckOutcome.blockedRecord => l.contactsCheckBlockedRecord,
         ContactCheckOutcome.blockedLocal => l.contactsCheckBlockedLocal,
         ContactCheckOutcome.familyMember => l.contactsCheckFamily,
+        ContactCheckOutcome.familyPending => l.contactsCheckFamilyPending,
         ContactCheckOutcome.notFound => l.contactsCheckNotFound,
         ContactCheckOutcome.notReachable => l.contactsCheckNotReachable,
         ContactCheckOutcome.identityChanged => l.contactsCheckIdentity,

@@ -80,6 +80,31 @@ void main() {
     expect(gw.contactRequests.map((r) => r.roomId), <String>[b.id]);
   });
 
+  test('#653: angeklopft oder eingeladen ⇒ kein Kennzeichen „Familie“ (Anfrage und Mitgliederliste), aber im Familienraum', () async {
+    const klopf = '@klopf:fake.test';
+    const geladen = '@geladen:fake.test';
+    app.server.addAccount('klopf', 'pw-klopf', displayName: 'Klopf');
+    app.server.addAccount('geladen', 'pw-geladen', displayName: 'Geladen');
+    app.gateway.familyRoom!.membership[klopf] = MemberStatus.requested;
+    app.gateway.familyRoom!.membership[geladen] = MemberStatus.invited;
+    final k = app.server.createGroupRoom(klopf, 'Skat', invited: <String>[me], inviter: klopf);
+    final d = app.server.createGroupRoom(geladen, 'Ausflug', invited: <String>[me], inviter: geladen);
+    final grp = app.server.createGroupRoom(carla, 'Runde', joined: <String>[me, emil, klopf, geladen]);
+    gw.setContactPolicy(policy(groups: <String>{grp.id}));
+    final byRoom = {for (final r in gw.contactRequests) r.roomId: r};
+    expect(byRoom[k.id]!.inviterIsFamily, isFalse, reason: 'angeklopft');
+    expect(byRoom[d.id]!.inviterIsFamily, isFalse, reason: 'eingeladen');
+    final byId = {for (final m in await gw.groupMembers(grp.id)) m.userId: m};
+    expect((byId[emil]!.isFamily, byId[emil]!.inFamilyRoom), (true, true), reason: 'beigetreten');
+    expect((byId[klopf]!.isFamily, byId[klopf]!.inFamilyRoom), (false, true), reason: 'angeklopft');
+    expect((byId[geladen]!.isFamily, byId[geladen]!.inFamilyRoom), (false, true), reason: 'eingeladen');
+    expect((byId[carla]!.isFamily, byId[carla]!.inFamilyRoom), (false, false), reason: 'fremd');
+    // Beitritt: das Kennzeichen zieht nach.
+    app.gateway.familyRoom!.membership[klopf] = MemberStatus.joined;
+    expect({for (final r in gw.contactRequests) r.roomId: r}[k.id]!.inviterIsFamily, isTrue);
+    expect({for (final m in await gw.groupMembers(grp.id)) m.userId: m}[klopf]!.isFamily, isTrue);
+  });
+
   test('acceptGroupInvite: Beitritt mit Nachprüfung; Verstoß verlässt den Raum (notAllowed); idempotent', () async {
     final ok = app.server.createGroupRoom(carla, 'Skat', invited: <String>[me], inviter: carla);
     final bad = app.server.createGroupRoom(carla, 'Offen', invited: <String>[me], inviter: carla)..history = 'shared';

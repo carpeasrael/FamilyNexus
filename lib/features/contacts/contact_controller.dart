@@ -61,6 +61,10 @@ enum ContactCheckOutcome {
   blockedRecord,
   blockedLocal,
   familyMember,
+
+  /// Die Kennung steht im Familienraum, ist aber nicht beigetreten (eingeladen oder angeklopft, #653): wie [familyMember] kein
+  /// Hinzufügen, aber ohne die Aussage „Mitglied deiner Familie“.
+  familyPending,
   notFound,
   notReachable,
   identityChanged,
@@ -338,8 +342,12 @@ class ContactController extends ChangeNotifier {
 
   // ---------------------------------------------------------------------- Prüfen
 
-  /// Ist [id] ein Familienmitglied? Live aus der Familie des Gateways.
+  /// Steht [id] im Familienraum, in irgendeinem Status (beigetreten, eingeladen, angeklopft)? Live aus der Familie des Gateways.
+  /// Grundlage der **Weichen** (kein Kontakt-Datensatz, lokale Blockierliste), nie der Anzeige „Familie“ (#653).
   bool isFamily(String id) => gateway.family?.member(id) != null;
+
+  /// Ist [id] ein **beigetretenes** Familienmitglied? Grundlage der Anzeige „Familie“ (Vertrauensmerkmal, #653).
+  bool isJoinedFamily(String id) => gateway.family?.member(id)?.status == MemberStatus.joined;
 
   /// Prüft eine Eingabe. **Nur auf ausdrücklichen Tipp aufrufen** (nie je Tastendruck): Vor der Netzabfrage laufen die lokalen
   /// Prüfungen (ungültig, eigene Kennung, schon Kontakt, blockiert); erst dann fragt das Gateway den eigenen und den
@@ -379,7 +387,8 @@ class ContactController extends ChangeNotifier {
       final title = ContactNames.title(probe.displayName, id);
       ContactCheck result(ContactCheckOutcome o) =>
           ContactCheck(o, userId: id, displayName: probe.displayName, title: title, collides: collides(probe.displayName));
-      if (probe.isFamilyMember) return result(ContactCheckOutcome.familyMember);
+      // Ausschluss für jede Kennung im Familienraum; „Mitglied deiner Familie“ nur für Beigetretene, im Zweifel neutral (#653).
+      if (probe.isFamilyMember) return result(isJoinedFamily(id) ? ContactCheckOutcome.familyMember : ContactCheckOutcome.familyPending);
       if (probe.existence == ContactExistence.no) return result(ContactCheckOutcome.notFound);
       return switch (probe.reachability) {
         ContactReachability.reachable => result(ContactCheckOutcome.ready),
