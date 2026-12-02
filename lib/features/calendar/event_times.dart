@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart' show TimeOfDay;
+import 'package:material_ui/material_ui.dart' show TimeOfDay;
 import 'package:timezone/timezone.dart' as tz;
 
 import '../../domain/calendar_event.dart';

@@ -210,7 +210,7 @@ class _History extends StatelessWidget {
           padding: const EdgeInsets.only(top: 12),
           child: GlassCard(
             padding: EdgeInsets.zero,
-            child: ExpansionTile(
+            child: ExpansionSiblings(child: ExpansionTile(
               title: Text('${l.eventHistory} (${list.length})'),
               children: <Widget>[
                 for (final h in list)
@@ -223,7 +223,7 @@ class _History extends StatelessWidget {
                     ]),
                   ),
               ],
-            ),
+            )),
           ),
         );
       },

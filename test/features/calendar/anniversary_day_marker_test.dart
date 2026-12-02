@@ -1,8 +1,8 @@
 import 'package:family_nexus/domain/anniversary_calc.dart';
 import 'package:family_nexus/features/calendar/widgets/anniversary_day_marker.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// #579 (E-104): Der Marker zeichnet je Art ein Symbol, in fester Reihenfolge Torte, dann Blume.
 void main() {

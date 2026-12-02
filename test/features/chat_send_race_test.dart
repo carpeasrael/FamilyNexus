@@ -6,8 +6,8 @@ import 'package:family_nexus/data/platform/file_access.dart';
 import 'package:family_nexus/domain/chat.dart';
 import 'package:family_nexus/domain/family.dart';
 import 'package:family_nexus/domain/server.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/fake_matrix.dart';

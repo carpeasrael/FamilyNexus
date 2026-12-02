@@ -9,8 +9,8 @@ import 'package:family_nexus/app/startup_loading.dart';
 import 'package:family_nexus/core/app_log.dart';
 import 'package:family_nexus/data/platform/key_store.dart';
 import 'package:family_nexus/ui/widgets/glass.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/test_app.dart';
 

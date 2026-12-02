@@ -1,9 +1,9 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
 import 'package:family_nexus/ui/theme/app_theme.dart';
 import 'package:family_nexus/ui/theme/page_transitions.dart';
 import 'package:family_nexus/ui/widgets/glass.dart';
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// #525: Beim Seitenwechsel (iOS-Wischgeste) schien die Seite darunter durch, weil alle Seiten durchsichtig sind.
 /// Jede Seite liegt jetzt auf einem eigenen deckenden Hintergrund; der Übergang selbst bleibt der des Frameworks.

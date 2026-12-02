@@ -1,11 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_services.dart';
 import '../../data/matrix/matrix_gateway.dart';
 import '../../domain/server.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../ui/widgets/expansion_siblings.dart';
 import '../common/error_text.dart';
 import 'browser_sign_in.dart';
 import 'provider_controller.dart';
@@ -147,7 +148,7 @@ class _LoginStepState extends State<LoginStep> {
             ),
           ];
         }
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        return ExpansionSiblings(active: !_waitingForBrowser, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
           // Der Server hat die Sitzung beendet (z. B. Konto gelöscht), die Person hat sich nicht abgemeldet (#556).
           if (_s.gateway.sessionEndedByServer) OnboardingMessage(text: l.loginSessionEndedNotice, notice: true),
           ...main,
@@ -161,7 +162,7 @@ class _LoginStepState extends State<LoginStep> {
             const Divider(),
             ProviderSection(controller: p),
           ],
-        ]);
+        ]));
       },
     );
   }

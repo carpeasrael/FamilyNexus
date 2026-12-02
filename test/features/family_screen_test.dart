@@ -9,11 +9,12 @@ import 'package:family_nexus/domain/invite_link.dart';
 import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/features/contacts/contact_text.dart';
 import 'package:family_nexus/features/family/family_screen.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/nav.dart';
 import '../support/test_app.dart';
@@ -418,7 +419,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('de'),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       theme: buildTheme(Brightness.light),
       home: AppScope(services: app.services, child: const Scaffold(body: FamilyScreen())),
     ));
@@ -434,7 +435,7 @@ void main() {
           child: MaterialApp(
             locale: const Locale('de'),
             supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             theme: buildTheme(Brightness.light),
             home: Builder(
               builder: (context) => Scaffold(

@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_services.dart';
 import '../../data/platform/element_launcher.dart';
 import '../../domain/registration.dart';
 import '../../l10n/gen/app_localizations.dart';
+import '../../ui/widgets/expansion_siblings.dart';
 import 'account_create_controller.dart';
 import 'browser_sign_in.dart';
 import 'provider_controller.dart';
@@ -140,7 +141,7 @@ class _AccountCreateStepState extends State<AccountCreateStep> {
           ];
         }
         final errorLine = _c.errorLine(l);
-        return Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        return ExpansionSiblings(active: stage == null && !_c.waitingForBrowser, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
           ...main,
           if (errorLine != null) OnboardingMessage(text: errorLine, notice: _c.errorIsNotice),
           if (stage == null && !_c.waitingForBrowser) ...<Widget>[
@@ -151,7 +152,7 @@ class _AccountCreateStepState extends State<AccountCreateStep> {
             const Divider(),
             ProviderSection(controller: p),
           ],
-        ]);
+        ]));
       },
     );
   }

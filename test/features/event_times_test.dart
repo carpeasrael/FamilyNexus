@@ -3,8 +3,8 @@ import 'dart:math';
 import 'package:family_nexus/domain/calendar_event.dart';
 import 'package:family_nexus/domain/time_zones.dart';
 import 'package:family_nexus/features/calendar/event_times.dart';
-import 'package:flutter/material.dart' show TimeOfDay;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show TimeOfDay;
 import 'package:timezone/timezone.dart' as tz;
 
 /// AP-6a: Beginn und Ende des Termin-Editors ohne Widget. Die Zeitregeln (#34, #56, #264) wurden aus dem State

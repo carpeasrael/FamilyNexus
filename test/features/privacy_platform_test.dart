@@ -1,7 +1,7 @@
 import 'package:family_nexus/features/settings/privacy_screen.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// #160: Die Datenschutzerklärung beschreibt je Plattform den richtigen Schlüsselspeicher, die richtigen
 /// Berechtigungen und die richtige Backup-Aussage. Geprüft wird je Abschnitt (2, 6, 7), nicht die ganze Seite.

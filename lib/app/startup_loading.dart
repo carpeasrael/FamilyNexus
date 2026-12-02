@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../l10n/app_delegates.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../ui/theme/app_theme.dart';
 import '../ui/widgets/glass.dart';
@@ -14,12 +14,7 @@ class StartupLoadingApp extends StatelessWidget {
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: appLocalizationsDelegates,
         theme: buildTheme(WidgetsBinding.instance.platformDispatcher.platformBrightness),
         builder: (context, child) => AuroraBackground(child: child ?? const SizedBox.shrink()),
         home: Builder(builder: (context) {

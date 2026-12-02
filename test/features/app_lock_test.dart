@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:family_nexus/app/app.dart';
 import 'package:family_nexus/features/lock/app_lock_controller.dart';
 import 'package:family_nexus/features/settings/settings_controller.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/fake_device_auth.dart';

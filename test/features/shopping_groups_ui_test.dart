@@ -1,8 +1,8 @@
 import 'package:family_nexus/app/app.dart';
 import 'package:family_nexus/features/shopping/shopping_screen.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/test_app.dart';

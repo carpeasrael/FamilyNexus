@@ -7,9 +7,9 @@ import 'package:family_nexus/domain/calendar_event.dart';
 import 'package:family_nexus/domain/family.dart';
 import 'package:family_nexus/domain/recurrence.dart';
 import 'package:family_nexus/domain/server.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../test/helpers/shell_finders.dart';
 import '../../test/support/nav.dart';

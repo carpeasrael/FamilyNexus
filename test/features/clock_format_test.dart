@@ -1,10 +1,11 @@
 import 'package:family_nexus/features/calendar/formatting.dart';
 import 'package:family_nexus/features/security/security_panel.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// #162: Uhrzeiten folgen überall Gerät (12/24 h) und App-Sprache.
 void main() {
@@ -22,7 +23,7 @@ void main() {
       child: MaterialApp(
         locale: locale,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: appLocalizationsDelegates,
         home: Builder(builder: (context) {
           out = formatClock(context, hour, minute);
           return const SizedBox();

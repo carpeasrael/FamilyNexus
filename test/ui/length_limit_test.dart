@@ -1,7 +1,7 @@
 import 'package:family_nexus/ui/widgets/length_limit.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// #221: Längenbegrenzung der Eingabefelder nach Codepunkten bzw. UTF-16-Einheiten.
 const String _family = '👨‍👩‍👧‍👦'; // 1 Graphem, 7 Codepunkte, 11 UTF-16-Einheiten

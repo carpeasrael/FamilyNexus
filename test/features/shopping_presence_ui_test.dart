@@ -5,9 +5,9 @@ import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/domain/shopping.dart';
 import 'package:family_nexus/features/family/avatar_presets_ui.dart';
 import 'package:family_nexus/features/presence/presence_view.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/fake_matrix.dart';

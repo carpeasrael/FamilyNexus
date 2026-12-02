@@ -1,0 +1,1568 @@
+== 1 termin-detail, verlauf zu [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Zurück T=Zurück button tap
+            L=Termin header
+            T=Termin bearbeiten button tap
+            T=Termin löschen button tap
+          (leer)
+            (leer)
+              L=Zahnarzt neu | 15:00 – 16:00 | Freitag, 20. März 2026 | Privat | Von dir header
+              (leer)
+              L=Deine Erinnerungen
+                L=Zur Startzeit button tap
+                L=5 Minuten vorher button tap
+                L=10 Minuten vorher button selected tap
+                L=15 Minuten vorher button tap
+                L=30 Minuten vorher button tap
+                L=1 Stunde vorher button tap
+                L=2 Stunden vorher button tap
+                L=1 Tag vorher button tap
+                L=2 Tage vorher button tap
+              (leer)
+                L=Minimiert live
+                  L=Letzte Änderungen auf diesem Gerät (1) H=Minimiert tap
+== 1 termin-detail, verlauf auf [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Zurück T=Zurück button tap
+            L=Termin header
+            T=Termin bearbeiten button tap
+            T=Termin löschen button tap
+          (leer)
+            (leer)
+              L=Zahnarzt neu | 15:00 – 16:00 | Freitag, 20. März 2026 | Privat | Von dir header
+              (leer)
+              L=Deine Erinnerungen
+                L=Zur Startzeit button tap
+                L=5 Minuten vorher button tap
+                L=10 Minuten vorher button selected tap
+                L=15 Minuten vorher button tap
+                L=30 Minuten vorher button tap
+                L=1 Stunde vorher button tap
+                L=2 Stunden vorher button tap
+                L=1 Tag vorher button tap
+                L=2 Tage vorher button tap
+              (leer)
+                L=Maximiert live
+                  L=Letzte Änderungen auf diesem Gerät (1) H=Maximiert tap
+                L=Zahnarzt | Du · 20. März 2026 11:00 (laut Absender) | Version 1
+== 1 termin-detail, verlauf zu [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            T=Zurück button tap
+            L=Termin header
+            T=Termin bearbeiten button tap
+            T=Termin löschen button tap
+          (leer)
+            (leer)
+              L=Zahnarzt neu | 15:00 – 16:00 | Freitag, 20. März 2026 | Privat | Von dir header
+              (leer)
+              L=Deine Erinnerungen
+                L=Zur Startzeit button tap
+                L=5 Minuten vorher button tap
+                L=10 Minuten vorher button selected tap
+                L=15 Minuten vorher button tap
+                L=30 Minuten vorher button tap
+                L=1 Stunde vorher button tap
+                L=2 Stunden vorher button tap
+                L=1 Tag vorher button tap
+                L=2 Tage vorher button tap
+              L=Letzte Änderungen auf diesem Gerät (1) H=Minimiert
+ Zum Maximieren doppeltippen tap
+== 1 termin-detail, verlauf auf [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            T=Zurück button tap
+            L=Termin header
+            T=Termin bearbeiten button tap
+            T=Termin löschen button tap
+          (leer)
+            (leer)
+              L=Zahnarzt neu | 15:00 – 16:00 | Freitag, 20. März 2026 | Privat | Von dir header
+              (leer)
+              L=Deine Erinnerungen
+                L=Zur Startzeit button tap
+                L=5 Minuten vorher button tap
+                L=10 Minuten vorher button selected tap
+                L=15 Minuten vorher button tap
+                L=30 Minuten vorher button tap
+                L=1 Stunde vorher button tap
+                L=2 Stunden vorher button tap
+                L=1 Tag vorher button tap
+                L=2 Tage vorher button tap
+              (leer)
+                L=Letzte Änderungen auf diesem Gerät (1) H=Maximiert
+ Zum Minimieren doppeltippen tap
+                L=Zahnarzt | Du · 20. März 2026 11:00 (laut Absender) | Version 1
+== 1 termin-detail, verlauf zu [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            T=Zurück button tap
+            L=Termin header
+            T=Termin bearbeiten button tap
+            T=Termin löschen button tap
+          (leer)
+            (leer)
+              L=Zahnarzt neu | 15:00 – 16:00 | Freitag, 20. März 2026 | Privat | Von dir header
+              (leer)
+              L=Deine Erinnerungen
+                L=Zur Startzeit button tap
+                L=5 Minuten vorher button tap
+                L=10 Minuten vorher button selected tap
+                L=15 Minuten vorher button tap
+                L=30 Minuten vorher button tap
+                L=1 Stunde vorher button tap
+                L=2 Stunden vorher button tap
+                L=1 Tag vorher button tap
+                L=2 Tage vorher button tap
+              L=Letzte Änderungen auf diesem Gerät (1) H=Minimiert
+ Zum Maximieren doppeltippen tap
+== 1 termin-detail, verlauf auf [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            T=Zurück button tap
+            L=Termin header
+            T=Termin bearbeiten button tap
+            T=Termin löschen button tap
+          (leer)
+            (leer)
+              L=Zahnarzt neu | 15:00 – 16:00 | Freitag, 20. März 2026 | Privat | Von dir header
+              (leer)
+              L=Deine Erinnerungen
+                L=Zur Startzeit button tap
+                L=5 Minuten vorher button tap
+                L=10 Minuten vorher button selected tap
+                L=15 Minuten vorher button tap
+                L=30 Minuten vorher button tap
+                L=1 Stunde vorher button tap
+                L=2 Stunden vorher button tap
+                L=1 Tag vorher button tap
+                L=2 Tage vorher button tap
+              (leer)
+                L=Letzte Änderungen auf diesem Gerät (1) H=Maximiert
+ Zum Minimieren doppeltippen tap
+                L=Zahnarzt | Du · 20. März 2026 11:00 (laut Absender) | Version 1
+== 2 familie, erweitert zu [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Zurück T=Zurück button tap
+            L=Familie header
+          (leer)
+            (leer)
+              L=Familie Test | Empfehlung: Ernenne einen zweiten Moderator. header
+                T=Familienname ändern button tap
+              (leer)
+              (leer)
+                L=Mitglied einladen header
+                L=Lade Familienmitglieder ein. Sie bekommen einen Link oder QR-Code und schicken dir eine Anfrage, die du bestätigst.
+                L=Familien-Code
+                L=Wer deiner Familie ohne Link beitreten will, gibt diesen Code ein. Du musst die Anfrage danach ausdrücklich bestätigen.
+                V=!room2:fake.test textfield
+                T=Code kopieren button tap
+                L=Jemanden einladen button tap
+                L=Minimiert live
+                  L=Erweitert H=Minimiert tap
+              (leer)
+              L=Kalender-Themen | Themen geben geteilten Terminen eine Farbe, z. B. Lila für Schule. button tap
+              (leer)
+              L=Mitglieder header
+              (leer)
+              L=Anna | @anna:fake.test | Moderator
+                L=Du bist online
+                T=Avatar ändern button tap
+== 2 familie, erweitert auf [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Zurück T=Zurück button tap
+            L=Familie header
+          (leer)
+            (leer)
+              L=Familie Test | Empfehlung: Ernenne einen zweiten Moderator. header
+                T=Familienname ändern button tap
+              (leer)
+              (leer)
+                L=Mitglied einladen header
+                L=Lade Familienmitglieder ein. Sie bekommen einen Link oder QR-Code und schicken dir eine Anfrage, die du bestätigst.
+                L=Familien-Code
+                L=Wer deiner Familie ohne Link beitreten will, gibt diesen Code ein. Du musst die Anfrage danach ausdrücklich bestätigen.
+                V=!room2:fake.test textfield
+                T=Code kopieren button tap
+                L=Jemanden einladen button tap
+                L=Maximiert live
+                  L=Erweitert H=Maximiert tap
+                L=Per Benutzer-ID einladen textfield tap
+                L=Einladen button tap
+              (leer)
+              L=Kalender-Themen | Themen geben geteilten Terminen eine Farbe, z. B. Lila für Schule. button tap
+              (leer)
+              L=Mitglieder header
+              (leer)
+              L=Anna | @anna:fake.test | Moderator
+                L=Du bist online
+                T=Avatar ändern button tap
+== 2 familie, erweitert zu [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            T=Zurück button tap
+            L=Familie header
+          (leer)
+            (leer)
+              L=Familie Test | Empfehlung: Ernenne einen zweiten Moderator. header
+                T=Familienname ändern button tap
+              (leer)
+              L=Mitglied einladen | Lade Familienmitglieder ein. Sie bekommen einen Link oder QR-Code und schicken dir eine Anfrage, die du bestätigst. | Familien-Code | Wer deiner Familie ohne Link beitreten will, gibt diesen Code ein. Du musst die Anfrage danach ausdrücklich bestätigen. header
+                V=!room2:fake.test textfield
+                T=Code kopieren button tap
+                L=Jemanden einladen button tap
+                L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+              (leer)
+              L=Kalender-Themen | Themen geben geteilten Terminen eine Farbe, z. B. Lila für Schule. button tap
+              (leer)
+              L=Mitglieder header
+              (leer)
+              L=Anna | @anna:fake.test | Moderator
+                L=Du bist online
+                T=Avatar ändern button tap
+== 2 familie, erweitert auf [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            T=Zurück button tap
+            L=Familie header
+          (leer)
+            (leer)
+              L=Familie Test | Empfehlung: Ernenne einen zweiten Moderator. header
+                T=Familienname ändern button tap
+              (leer)
+              L=Mitglied einladen | Lade Familienmitglieder ein. Sie bekommen einen Link oder QR-Code und schicken dir eine Anfrage, die du bestätigst. | Familien-Code | Wer deiner Familie ohne Link beitreten will, gibt diesen Code ein. Du musst die Anfrage danach ausdrücklich bestätigen. header
+                V=!room2:fake.test textfield
+                T=Code kopieren button tap
+                L=Jemanden einladen button tap
+                L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+                L=Per Benutzer-ID einladen textfield tap
+                L=Einladen button tap
+              (leer)
+              L=Kalender-Themen | Themen geben geteilten Terminen eine Farbe, z. B. Lila für Schule. button tap
+              (leer)
+              L=Mitglieder header
+              (leer)
+              L=Anna | @anna:fake.test | Moderator
+                L=Du bist online
+                T=Avatar ändern button tap
+== 2 familie, erweitert zu [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            T=Zurück button tap
+            L=Familie header
+          (leer)
+            (leer)
+              L=Familie Test | Empfehlung: Ernenne einen zweiten Moderator. header
+                T=Familienname ändern button tap
+              (leer)
+              L=Mitglied einladen | Lade Familienmitglieder ein. Sie bekommen einen Link oder QR-Code und schicken dir eine Anfrage, die du bestätigst. | Familien-Code | Wer deiner Familie ohne Link beitreten will, gibt diesen Code ein. Du musst die Anfrage danach ausdrücklich bestätigen. header
+                V=!room2:fake.test textfield
+                T=Code kopieren button tap
+                L=Jemanden einladen button tap
+                L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+              (leer)
+              L=Kalender-Themen | Themen geben geteilten Terminen eine Farbe, z. B. Lila für Schule. button tap
+              (leer)
+              L=Mitglieder header
+              (leer)
+              L=Anna | @anna:fake.test | Moderator
+                L=Du bist online
+                T=Avatar ändern button tap
+== 2 familie, erweitert auf [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            T=Zurück button tap
+            L=Familie header
+          (leer)
+            (leer)
+              L=Familie Test | Empfehlung: Ernenne einen zweiten Moderator. header
+                T=Familienname ändern button tap
+              (leer)
+              L=Mitglied einladen | Lade Familienmitglieder ein. Sie bekommen einen Link oder QR-Code und schicken dir eine Anfrage, die du bestätigst. | Familien-Code | Wer deiner Familie ohne Link beitreten will, gibt diesen Code ein. Du musst die Anfrage danach ausdrücklich bestätigen. header
+                V=!room2:fake.test textfield
+                T=Code kopieren button tap
+                L=Jemanden einladen button tap
+                L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+                L=Per Benutzer-ID einladen textfield tap
+                L=Einladen button tap
+              (leer)
+              L=Kalender-Themen | Themen geben geteilten Terminen eine Farbe, z. B. Lila für Schule. button tap
+              (leer)
+              L=Mitglieder header
+              (leer)
+              L=Anna | @anna:fake.test | Moderator
+                L=Du bist online
+                T=Avatar ändern button tap
+== 3 einladungsdialog, erweitert zu [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            (leer)
+              L=Benachrichtigung
+                L=Jemanden einladen
+                (leer)
+                  (leer)
+                    L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
+                    L=QR-Code anzeigen
+                    L=Gültig für
+                    L=1 Tag button tap
+                      L=1 Tag button tap
+                    L=3 Tage button selected tap
+                      L=3 Tage button tap
+                    L=7 Tage button tap
+                      L=7 Tage button tap
+                    L=Minimiert live
+                      L=Erweitert H=Minimiert tap
+                    L=Per E-Mail senden button tap
+                    L=Link kopieren button tap
+                    L=Der Link ist 3 Tage gültig und nur einmal verwendbar. Ein Moderator bestätigt die Anfrage, bevor die Person aufgenommen wird; auch die Bestätigung muss in diese Zeit fallen. Gib ihn nur der Person, die du einladen willst.
+                L=Schließen button tap
+      L=Schließen tap
+== 3 einladungsdialog, erweitert auf [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            (leer)
+              L=Benachrichtigung
+                L=Jemanden einladen
+                (leer)
+                  (leer)
+                    L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
+                    L=QR-Code anzeigen
+                    L=Gültig für
+                    L=1 Tag button tap
+                      L=1 Tag button tap
+                    L=3 Tage button selected tap
+                      L=3 Tage button tap
+                    L=7 Tage button tap
+                      L=7 Tage button tap
+                    L=Maximiert live
+                      L=Erweitert H=Maximiert tap
+                    L=Auf diesem Server legen Neulinge ihr Konto an und melden sich an. Leer lassen = dein Server. Der Familienraum bleibt, wo er ist.
+                    L=Konto-Server für Neue textfield tap
+                    L=Neuen Link erzeugen button tap
+                    L=Per E-Mail senden button tap
+                    L=Link kopieren button tap
+                    L=Der Link ist 3 Tage gültig und nur einmal verwendbar. Ein Moderator bestätigt die Anfrage, bevor die Person aufgenommen wird; auch die Bestätigung muss in diese Zeit fallen. Gib ihn nur der Person, die du einladen willst.
+                L=Schließen button tap
+      L=Schließen tap
+== 3 einladungsdialog, erweitert zu [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            (leer)
+              L=Jemanden einladen
+              (leer)
+                (leer)
+                  L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
+                  L=QR-Code anzeigen
+                  L=Gültig für
+                  L=1 Tag button tap
+                    L=1 Tag button tap
+                  L=3 Tage button selected tap
+                    L=3 Tage button tap
+                  L=7 Tage button tap
+                    L=7 Tage button tap
+                  L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+                  L=Per E-Mail senden button tap
+                  L=Link kopieren button tap
+                  L=Der Link ist 3 Tage gültig und nur einmal verwendbar. Ein Moderator bestätigt die Anfrage, bevor die Person aufgenommen wird; auch die Bestätigung muss in diese Zeit fallen. Gib ihn nur der Person, die du einladen willst.
+              L=Schließen button tap
+      L=Schließen tap
+== 3 einladungsdialog, erweitert auf [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            (leer)
+              L=Jemanden einladen
+              (leer)
+                (leer)
+                  L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
+                  L=QR-Code anzeigen
+                  L=Gültig für
+                  L=1 Tag button tap
+                    L=1 Tag button tap
+                  L=3 Tage button selected tap
+                    L=3 Tage button tap
+                  L=7 Tage button tap
+                    L=7 Tage button tap
+                  L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+                  L=Auf diesem Server legen Neulinge ihr Konto an und melden sich an. Leer lassen = dein Server. Der Familienraum bleibt, wo er ist.
+                  L=Konto-Server für Neue textfield tap
+                  L=Neuen Link erzeugen button tap
+                  L=Per E-Mail senden button tap
+                  L=Link kopieren button tap
+                  L=Der Link ist 3 Tage gültig und nur einmal verwendbar. Ein Moderator bestätigt die Anfrage, bevor die Person aufgenommen wird; auch die Bestätigung muss in diese Zeit fallen. Gib ihn nur der Person, die du einladen willst.
+              L=Schließen button tap
+      L=Schließen tap
+== 3 einladungsdialog, erweitert zu [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            (leer)
+              L=Jemanden einladen
+              (leer)
+                (leer)
+                  L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
+                  L=QR-Code anzeigen
+                  L=Gültig für
+                  L=1 Tag button tap
+                    L=1 Tag button tap
+                  L=3 Tage button selected tap
+                    L=3 Tage button tap
+                  L=7 Tage button tap
+                    L=7 Tage button tap
+                  L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+                  L=Per E-Mail senden button tap
+                  L=Link kopieren button tap
+                  L=Der Link ist 3 Tage gültig und nur einmal verwendbar. Ein Moderator bestätigt die Anfrage, bevor die Person aufgenommen wird; auch die Bestätigung muss in diese Zeit fallen. Gib ihn nur der Person, die du einladen willst.
+              L=Schließen button tap
+      L=Schließen tap
+== 3 einladungsdialog, erweitert auf [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            (leer)
+              L=Jemanden einladen
+              (leer)
+                (leer)
+                  L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
+                  L=QR-Code anzeigen
+                  L=Gültig für
+                  L=1 Tag button tap
+                    L=1 Tag button tap
+                  L=3 Tage button selected tap
+                    L=3 Tage button tap
+                  L=7 Tage button tap
+                    L=7 Tage button tap
+                  L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+                  L=Auf diesem Server legen Neulinge ihr Konto an und melden sich an. Leer lassen = dein Server. Der Familienraum bleibt, wo er ist.
+                  L=Konto-Server für Neue textfield tap
+                  L=Neuen Link erzeugen button tap
+                  L=Per E-Mail senden button tap
+                  L=Link kopieren button tap
+                  L=Der Link ist 3 Tage gültig und nur einmal verwendbar. Ein Moderator bestätigt die Anfrage, bevor die Person aufgenommen wird; auch die Bestätigung muss in diese Zeit fallen. Gib ihn nur der Person, die du einladen willst.
+              L=Schließen button tap
+      L=Schließen tap
+== 4 beitrittskarte, details zu [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              (leer)
+                L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test).
+                L=Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst.
+                L=Minimiert live
+                  L=Details H=Minimiert tap
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+== 4 beitrittskarte, details auf [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              (leer)
+                L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test).
+                L=Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst.
+                L=Maximiert live
+                  L=Details H=Maximiert tap
+                L=Benutzer-ID der einladenden Person
+                V=@anna:fake.test textfield
+                L=Server der Familie
+                V=fake.test textfield
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+== 4 beitrittskarte, details zu [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test). | Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst. | Details H=Minimiert
+ Zum Maximieren doppeltippen tap
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+== 4 beitrittskarte, details auf [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test). | Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst. | Benutzer-ID der einladenden Person | Server der Familie
+                L=Details H=Maximiert
+ Zum Minimieren doppeltippen tap
+                V=@anna:fake.test textfield
+                V=fake.test textfield
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+== 4 beitrittskarte, details zu [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test). | Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst. | Details H=Minimiert
+ Zum Maximieren doppeltippen tap
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+== 4 beitrittskarte, details auf [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test). | Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst. | Benutzer-ID der einladenden Person | Server der Familie
+                L=Details H=Maximiert
+ Zum Minimieren doppeltippen tap
+                V=@anna:fake.test textfield
+                V=fake.test textfield
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+== 5 beitreten, familien-code zu [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              (leer)
+                L=Gründe eine neue Familie oder tritt einer bestehenden bei.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App.
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Minimiert live
+                  L=Ohne Link beitreten (Familien-Code) H=Minimiert tap
+== 5 beitreten, familien-code auf [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              (leer)
+                L=Gründe eine neue Familie oder tritt einer bestehenden bei.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App.
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Maximiert live
+                  L=Ohne Link beitreten (Familien-Code) H=Maximiert tap
+                L=Frag einen Moderator nach dem Familien-Code. Er muss deine Anfrage bestätigen.
+                L=Familien-Code textfield tap
+                L=Beitritt anfragen button tap
+== 5 beitreten, familien-code zu [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Gründe eine neue Familie oder tritt einer bestehenden bei. | Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Ohne Link beitreten (Familien-Code) H=Minimiert
+ Zum Maximieren doppeltippen tap
+== 5 beitreten, familien-code auf [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Gründe eine neue Familie oder tritt einer bestehenden bei. | Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App. | Frag einen Moderator nach dem Familien-Code. Er muss deine Anfrage bestätigen.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Ohne Link beitreten (Familien-Code) H=Maximiert
+ Zum Minimieren doppeltippen tap
+                L=Familien-Code textfield tap
+                L=Beitritt anfragen button tap
+== 5 beitreten, familien-code zu [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Gründe eine neue Familie oder tritt einer bestehenden bei. | Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Ohne Link beitreten (Familien-Code) H=Minimiert
+ Zum Maximieren doppeltippen tap
+== 5 beitreten, familien-code auf [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Gründe eine neue Familie oder tritt einer bestehenden bei. | Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App. | Frag einen Moderator nach dem Familien-Code. Er muss deine Anfrage bestätigen.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Ohne Link beitreten (Familien-Code) H=Maximiert
+ Zum Minimieren doppeltippen tap
+                L=Familien-Code textfield tap
+                L=Beitritt anfragen button tap
+== 6 kontakte, auswahl gründen (kein ExpansionTile) [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Gründe eine neue Familie oder tritt einer bestehenden bei. | Du wirst Moderator. Lade später einen zweiten Moderator ein, damit die Familie bei Geräteverlust handlungsfähig bleibt. | Kinder können Mitglied werden. Bitte hole dafür die Einwilligung der Sorgeberechtigten ein. | Name der Familie | Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie. textfield tap
+                L=Gründen button selected tap
+                  L=Gründen button tap
+                L=Beitreten button tap
+                  L=Beitreten button tap
+                L=Noch 60 Zeichen
+                L=Familie gründen button disabled
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 6 kontakte, beitreten, familien-code zu [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              (leer)
+                L=Gründe eine neue Familie oder tritt einer bestehenden bei.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App.
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Minimiert live
+                  L=Ohne Link beitreten (Familien-Code) H=Minimiert tap
+                L=Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie.
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 6 kontakte, beitreten, familien-code auf [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              (leer)
+                L=Gründe eine neue Familie oder tritt einer bestehenden bei.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App.
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Maximiert live
+                  L=Ohne Link beitreten (Familien-Code) H=Maximiert tap
+                L=Frag einen Moderator nach dem Familien-Code. Er muss deine Anfrage bestätigen.
+                L=Familien-Code textfield tap
+                L=Beitritt anfragen button tap
+                L=Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie.
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 6 kontakte, auswahl gründen (kein ExpansionTile) [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Gründe eine neue Familie oder tritt einer bestehenden bei. | Du wirst Moderator. Lade später einen zweiten Moderator ein, damit die Familie bei Geräteverlust handlungsfähig bleibt. | Kinder können Mitglied werden. Bitte hole dafür die Einwilligung der Sorgeberechtigten ein. | Name der Familie | Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie. textfield tap
+                L=Gründen button selected tap
+                  L=Gründen button tap
+                L=Beitreten button tap
+                  L=Beitreten button tap
+                L=Noch 60 Zeichen
+                L=Familie gründen button disabled
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 6 kontakte, beitreten, familien-code zu [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Gründe eine neue Familie oder tritt einer bestehenden bei. | Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App. | Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Ohne Link beitreten (Familien-Code) H=Minimiert
+ Zum Maximieren doppeltippen tap
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 6 kontakte, beitreten, familien-code auf [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Gründe eine neue Familie oder tritt einer bestehenden bei. | Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App. | Frag einen Moderator nach dem Familien-Code. Er muss deine Anfrage bestätigen. | Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Ohne Link beitreten (Familien-Code) H=Maximiert
+ Zum Minimieren doppeltippen tap
+                L=Familien-Code textfield tap
+                L=Beitritt anfragen button tap
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 6 kontakte, auswahl gründen (kein ExpansionTile) [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Gründe eine neue Familie oder tritt einer bestehenden bei. | Du wirst Moderator. Lade später einen zweiten Moderator ein, damit die Familie bei Geräteverlust handlungsfähig bleibt. | Kinder können Mitglied werden. Bitte hole dafür die Einwilligung der Sorgeberechtigten ein. | Name der Familie | Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie. textfield tap
+                L=Gründen button selected tap
+                  L=Gründen button tap
+                L=Beitreten button tap
+                  L=Beitreten button tap
+                L=Noch 60 Zeichen
+                L=Familie gründen button disabled
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 6 kontakte, beitreten, familien-code zu [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Gründe eine neue Familie oder tritt einer bestehenden bei. | Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App. | Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Ohne Link beitreten (Familien-Code) H=Minimiert
+ Zum Maximieren doppeltippen tap
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 6 kontakte, beitreten, familien-code auf [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Gründe eine neue Familie oder tritt einer bestehenden bei. | Füge den Einladungslink ein oder öffne den Link bzw. QR-Code mit der Kamera-App. | Frag einen Moderator nach dem Familien-Code. Er muss deine Anfrage bestätigen. | Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie.
+                L=Gründen button tap
+                  L=Gründen button tap
+                L=Beitreten button selected tap
+                  L=Beitreten button tap
+                L=Einladungslink textfield tap
+                L=Weiter button tap
+                L=Ohne Link beitreten (Familien-Code) H=Maximiert
+ Zum Minimieren doppeltippen tap
+                L=Familien-Code textfield tap
+                L=Beitritt anfragen button tap
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 7 kontakte, beitrittskarte, details zu [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              (leer)
+                L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test).
+                L=Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst.
+                L=Minimiert live
+                  L=Details H=Minimiert tap
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+                L=Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie.
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 7 kontakte, beitrittskarte, details auf [android]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              (leer)
+                L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test).
+                L=Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst.
+                L=Maximiert live
+                  L=Details H=Maximiert tap
+                L=Benutzer-ID der einladenden Person
+                V=@anna:fake.test textfield
+                L=Server der Familie
+                V=fake.test textfield
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+                L=Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie.
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 7 kontakte, beitrittskarte, details zu [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test). | Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst. | Details | Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie. H=Minimiert
+ Zum Maximieren doppeltippen tap
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 7 kontakte, beitrittskarte, details auf [iOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test). | Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst. | Benutzer-ID der einladenden Person | Server der Familie | Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie.
+                L=Details H=Maximiert
+ Zum Minimieren doppeltippen tap
+                V=@anna:fake.test textfield
+                V=fake.test textfield
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 7 kontakte, beitrittskarte, details zu [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test). | Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst. | Details | Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie. H=Minimiert
+ Zum Maximieren doppeltippen tap
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== 7 kontakte, beitrittskarte, details auf [macOS]
+  (leer)
+    (leer)
+      (leer)
+        (leer)
+          (leer)
+            L=Familie header
+          (leer)
+            (leer)
+              L=Schritt 3 von 3 live
+              (leer)
+              V=100
+              (leer)
+              L=Du trittst einer Familie bei. Eingeladen hat dich Anna (Konto bei fake.test). | Angaben laut Einladung. Ein Moderator muss deine Anfrage bestätigen, bevor du aufgenommen wirst. | Benutzer-ID der einladenden Person | Server der Familie | Du kannst später jederzeit eine Familie gründen oder beitreten. Bis dahin gibt es nur Kontakte außerhalb der Familie.
+                L=Details H=Maximiert
+ Zum Minimieren doppeltippen tap
+                V=@anna:fake.test textfield
+                V=fake.test textfield
+                L=Verwerfen button tap
+                L=Beitritt anfragen button tap
+                L=Ohne Familie fortfahren (nur Kontakte) button tap
+== login leer [android]
+  (leer)
+    L=Benutzername textfield tap
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button disabled
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Dein Konto liegt bei fake.test. live
+    L=Minimiert live
+      L=Erweitert H=Minimiert tap
+== login falsches passwort [android]
+  (leer)
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button tap
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Dein Konto liegt bei fake.test. live
+    L=Minimiert live
+      L=Erweitert H=Minimiert tap
+== login erweitert [android]
+  (leer)
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button tap
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Dein Konto liegt bei fake.test. live
+    L=Maximiert live
+      L=Erweitert H=Maximiert tap
+    L=FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server.
+    (leer)
+      L=fake.test (empfohlen) tap
+        tap
+      L=Anderen Anbieter verwenden tap
+        tap
+    L=Betreiber: fake.test
+    L=Kontakt: Fake-Betreiber
+    L=Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht.
+== login erweitert, server "nicht erreichbar.test" [android]
+  (leer)
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button disabled
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Bitte eine gültige https-Adresse eingeben. live
+    L=Maximiert live
+      L=Erweitert H=Maximiert tap
+    L=FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server.
+    (leer)
+      L=fake.test (empfohlen) tap
+        tap
+      L=Anderen Anbieter verwenden tap
+        tap
+    L=Adresse des Anbieters V=nicht erreichbar.test textfield tap
+    L=Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht.
+== login erweitert, server "anderswo.test" [android]
+  (leer)
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button disabled
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=anderswo.test ist gerade nicht erreichbar. Prüfe deine Internetverbindung. live
+      L=Erneut versuchen button tap
+    L=Maximiert live
+      L=Erweitert H=Maximiert tap
+    L=FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server.
+    (leer)
+      L=fake.test (empfohlen) tap
+        tap
+      L=Anderen Anbieter verwenden tap
+        tap
+    L=Adresse des Anbieters V=anderswo.test textfield tap
+    L=Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht.
+== login leer [iOS]
+  L=Dein Konto liegt bei fake.test. live
+    L=Benutzername textfield tap
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button disabled
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+== login falsches passwort [iOS]
+  L=Dein Konto liegt bei fake.test. live
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button tap
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+== login erweitert [iOS]
+  L=Dein Konto liegt bei fake.test. | FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server. | Betreiber: fake.test | Kontakt: Fake-Betreiber | Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht. live
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button tap
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+    (leer)
+      L=fake.test (empfohlen) selected tap
+        selected tap
+      L=Anderen Anbieter verwenden H=Nicht ausgewählt tap
+        H=Nicht ausgewählt tap
+== login erweitert, server "nicht erreichbar.test" [iOS]
+  L=Bitte eine gültige https-Adresse eingeben. | FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server. | Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht. live
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button disabled
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+    (leer)
+      L=fake.test (empfohlen) H=Nicht ausgewählt tap
+        H=Nicht ausgewählt tap
+      L=Anderen Anbieter verwenden selected tap
+        selected tap
+    L=Adresse des Anbieters V=nicht erreichbar.test textfield tap
+== login erweitert, server "anderswo.test" [iOS]
+  L=anderswo.test ist gerade nicht erreichbar. Prüfe deine Internetverbindung. | FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server. | Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht. live
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button disabled
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Erneut versuchen button tap
+    L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+    (leer)
+      L=fake.test (empfohlen) H=Nicht ausgewählt tap
+        H=Nicht ausgewählt tap
+      L=Anderen Anbieter verwenden selected tap
+        selected tap
+    L=Adresse des Anbieters V=anderswo.test textfield tap
+== login leer [macOS]
+  L=Dein Konto liegt bei fake.test. live
+    L=Benutzername textfield tap
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button disabled
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+== login falsches passwort [macOS]
+  L=Dein Konto liegt bei fake.test. live
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button tap
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+== login erweitert [macOS]
+  L=Dein Konto liegt bei fake.test. | FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server. | Betreiber: fake.test | Kontakt: Fake-Betreiber | Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht. live
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button tap
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+    (leer)
+      L=fake.test (empfohlen) selected tap
+        selected tap
+      L=Anderen Anbieter verwenden H=Nicht ausgewählt tap
+        H=Nicht ausgewählt tap
+== login erweitert, server "nicht erreichbar.test" [macOS]
+  L=Bitte eine gültige https-Adresse eingeben. | FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server. | Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht. live
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button disabled
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+    (leer)
+      L=fake.test (empfohlen) H=Nicht ausgewählt tap
+        H=Nicht ausgewählt tap
+      L=Anderen Anbieter verwenden selected tap
+        selected tap
+    L=Adresse des Anbieters V=nicht erreichbar.test textfield tap
+== login erweitert, server "anderswo.test" [macOS]
+  L=anderswo.test ist gerade nicht erreichbar. Prüfe deine Internetverbindung. | FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server. | Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht. live
+    L=Benutzername V=anna textfield tap
+    L=Passwort V=•••••• textfield tap
+      T=Passwort anzeigen button tap
+    L=Anmelden button disabled
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Erneut versuchen button tap
+    L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+    (leer)
+      L=fake.test (empfohlen) H=Nicht ausgewählt tap
+        H=Nicht ausgewählt tap
+      L=Anderen Anbieter verwenden selected tap
+        selected tap
+    L=Adresse des Anbieters V=anderswo.test textfield tap
+== login oauth [android]
+  (leer)
+    L=Bei fake.test meldest du dich auf der Seite des Anbieters an. Danach kommst du automatisch hierher zurück.
+    L=Bei fake.test anmelden button tap
+    L=Noch kein Konto? Jetzt erstellen button tap
+    L=Dein Konto liegt bei fake.test. live
+    L=Minimiert live
+      L=Erweitert H=Minimiert tap
+== login oauth [iOS]
+  L=Bei fake.test meldest du dich auf der Seite des Anbieters an. Danach kommst du automatisch hierher zurück. | Dein Konto liegt bei fake.test. | Erweitert H=Minimiert
+ Zum Maximieren doppeltippen live tap
+    L=Bei fake.test anmelden button tap
+    L=Noch kein Konto? Jetzt erstellen button tap
+== login oauth [macOS]
+  L=Bei fake.test meldest du dich auf der Seite des Anbieters an. Danach kommst du automatisch hierher zurück. | Dein Konto liegt bei fake.test. | Erweitert H=Minimiert
+ Zum Maximieren doppeltippen live tap
+    L=Bei fake.test anmelden button tap
+    L=Noch kein Konto? Jetzt erstellen button tap
+== konto leer [android]
+  (leer)
+    L=Wie heißt du? textfield tap
+    L=Dein Benutzername textfield tap
+      L=Damit meldest du dich an. 3 bis 32 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich.
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+      L=Mindestens 8 Zeichen. Mit Benutzername und Passwort meldest du dich später auch auf einem neuen Gerät an.
+    L=Passwort wiederholen textfield tap
+    L=Konto erstellen button disabled
+    L=Ich habe schon ein Konto button tap
+    L=Dein Konto liegt bei fake.test. live
+    L=Minimiert live
+      L=Erweitert H=Minimiert tap
+== konto erweitert [android]
+  (leer)
+    L=Wie heißt du? textfield tap
+    L=Dein Benutzername textfield tap
+      L=Damit meldest du dich an. 3 bis 32 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich.
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+      L=Mindestens 8 Zeichen. Mit Benutzername und Passwort meldest du dich später auch auf einem neuen Gerät an.
+    L=Passwort wiederholen textfield tap
+    L=Konto erstellen button disabled
+    L=Ich habe schon ein Konto button tap
+    L=Dein Konto liegt bei fake.test. live
+    L=Maximiert live
+      L=Erweitert H=Maximiert tap
+    L=FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server.
+    (leer)
+      L=fake.test (empfohlen) tap
+        tap
+      L=Anderen Anbieter verwenden tap
+        tap
+    L=Betreiber: fake.test
+    L=Kontakt: Fake-Betreiber
+    L=Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht.
+== konto erweitert, server "anderswo.test" [android]
+  (leer)
+    L=Wie heißt du? textfield tap
+    L=Dein Benutzername textfield tap
+      L=Damit meldest du dich an. 3 bis 32 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich.
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+      L=Mindestens 8 Zeichen. Mit Benutzername und Passwort meldest du dich später auch auf einem neuen Gerät an.
+    L=Passwort wiederholen textfield tap
+    L=Konto erstellen button disabled
+    L=Ich habe schon ein Konto button tap
+    L=anderswo.test ist gerade nicht erreichbar. Prüfe deine Internetverbindung. live
+      L=Erneut versuchen button tap
+    L=Maximiert live
+      L=Erweitert H=Maximiert tap
+    L=FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server.
+    (leer)
+      L=fake.test (empfohlen) tap
+        tap
+      L=Anderen Anbieter verwenden tap
+        tap
+    L=Adresse des Anbieters V=anderswo.test textfield tap
+    L=Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht.
+== konto leer [iOS]
+  L=Dein Konto liegt bei fake.test. live
+    L=Wie heißt du? textfield tap
+    L=Dein Benutzername textfield tap
+      L=Damit meldest du dich an. 3 bis 32 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich.
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+      L=Mindestens 8 Zeichen. Mit Benutzername und Passwort meldest du dich später auch auf einem neuen Gerät an.
+    L=Passwort wiederholen textfield tap
+    L=Konto erstellen button disabled
+    L=Ich habe schon ein Konto button tap
+    L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+== konto erweitert [iOS]
+  L=Dein Konto liegt bei fake.test. | FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server. | Betreiber: fake.test | Kontakt: Fake-Betreiber | Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht. live
+    L=Wie heißt du? textfield tap
+    L=Dein Benutzername textfield tap
+      L=Damit meldest du dich an. 3 bis 32 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich.
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+      L=Mindestens 8 Zeichen. Mit Benutzername und Passwort meldest du dich später auch auf einem neuen Gerät an.
+    L=Passwort wiederholen textfield tap
+    L=Konto erstellen button disabled
+    L=Ich habe schon ein Konto button tap
+    L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+    (leer)
+      L=fake.test (empfohlen) selected tap
+        selected tap
+      L=Anderen Anbieter verwenden H=Nicht ausgewählt tap
+        H=Nicht ausgewählt tap
+== konto erweitert, server "anderswo.test" [iOS]
+  L=anderswo.test ist gerade nicht erreichbar. Prüfe deine Internetverbindung. | FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server. | Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht. live
+    L=Wie heißt du? textfield tap
+    L=Dein Benutzername textfield tap
+      L=Damit meldest du dich an. 3 bis 32 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich.
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+      L=Mindestens 8 Zeichen. Mit Benutzername und Passwort meldest du dich später auch auf einem neuen Gerät an.
+    L=Passwort wiederholen textfield tap
+    L=Konto erstellen button disabled
+    L=Ich habe schon ein Konto button tap
+    L=Erneut versuchen button tap
+    L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+    (leer)
+      L=fake.test (empfohlen) H=Nicht ausgewählt tap
+        H=Nicht ausgewählt tap
+      L=Anderen Anbieter verwenden selected tap
+        selected tap
+    L=Adresse des Anbieters V=anderswo.test textfield tap
+== konto leer [macOS]
+  L=Dein Konto liegt bei fake.test. live
+    L=Wie heißt du? textfield tap
+    L=Dein Benutzername textfield tap
+      L=Damit meldest du dich an. 3 bis 32 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich.
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+      L=Mindestens 8 Zeichen. Mit Benutzername und Passwort meldest du dich später auch auf einem neuen Gerät an.
+    L=Passwort wiederholen textfield tap
+    L=Konto erstellen button disabled
+    L=Ich habe schon ein Konto button tap
+    L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+== konto erweitert [macOS]
+  L=Dein Konto liegt bei fake.test. | FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server. | Betreiber: fake.test | Kontakt: Fake-Betreiber | Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht. live
+    L=Wie heißt du? textfield tap
+    L=Dein Benutzername textfield tap
+      L=Damit meldest du dich an. 3 bis 32 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich.
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+      L=Mindestens 8 Zeichen. Mit Benutzername und Passwort meldest du dich später auch auf einem neuen Gerät an.
+    L=Passwort wiederholen textfield tap
+    L=Konto erstellen button disabled
+    L=Ich habe schon ein Konto button tap
+    L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+    (leer)
+      L=fake.test (empfohlen) selected tap
+        selected tap
+      L=Anderen Anbieter verwenden H=Nicht ausgewählt tap
+        H=Nicht ausgewählt tap
+== konto erweitert, server "anderswo.test" [macOS]
+  L=anderswo.test ist gerade nicht erreichbar. Prüfe deine Internetverbindung. | FamilyNexus nutzt das offene Matrix-Netz. Dein Konto liegt bei einem Anbieter deiner Wahl – oder auf einem eigenen Server. | Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht. live
+    L=Wie heißt du? textfield tap
+    L=Dein Benutzername textfield tap
+      L=Damit meldest du dich an. 3 bis 32 Zeichen: Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich.
+    L=Passwort textfield tap
+      T=Passwort anzeigen button tap
+      L=Mindestens 8 Zeichen. Mit Benutzername und Passwort meldest du dich später auch auf einem neuen Gerät an.
+    L=Passwort wiederholen textfield tap
+    L=Konto erstellen button disabled
+    L=Ich habe schon ein Konto button tap
+    L=Erneut versuchen button tap
+    L=Erweitert H=Maximiert
+ Zum Minimieren doppeltippen tap
+    (leer)
+      L=fake.test (empfohlen) H=Nicht ausgewählt tap
+        H=Nicht ausgewählt tap
+      L=Anderen Anbieter verwenden selected tap
+        selected tap
+    L=Adresse des Anbieters V=anderswo.test textfield tap
+== konto oauth [android]
+  (leer)
+    L=Bei fake.test legst du dein Konto auf der Seite des Anbieters an. Danach kommst du automatisch hierher zurück.
+    L=Wie heißt du? textfield tap
+    L=Konto bei fake.test erstellen button tap
+    L=Ich habe schon ein Konto button tap
+    L=Dein Konto liegt bei fake.test. live
+    L=Minimiert live
+      L=Erweitert H=Minimiert tap
+== konto oauth [iOS]
+  L=Bei fake.test legst du dein Konto auf der Seite des Anbieters an. Danach kommst du automatisch hierher zurück. | Dein Konto liegt bei fake.test. live
+    L=Wie heißt du? textfield tap
+    L=Konto bei fake.test erstellen button tap
+    L=Ich habe schon ein Konto button tap
+    L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+== konto oauth [macOS]
+  L=Bei fake.test legst du dein Konto auf der Seite des Anbieters an. Danach kommst du automatisch hierher zurück. | Dein Konto liegt bei fake.test. live
+    L=Wie heißt du? textfield tap
+    L=Konto bei fake.test erstellen button tap
+    L=Ich habe schon ein Konto button tap
+    L=Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+== konto extern [android]
+  (leer)
+    L=Bei fake.test kann die App kein Konto anlegen. Erstelle es auf der Webseite des Anbieters und melde dich danach hier an.
+    L=Webseite öffnen button tap
+    L=Element starten button tap
+    L=Ich habe ein Konto – anmelden button tap
+    L=Ich habe schon ein Konto button tap
+    L=Dein Konto liegt bei fake.test. live
+    L=Minimiert live
+      L=Erweitert H=Minimiert tap
+== konto extern, element fehlt [android]
+  (leer)
+    L=Bei fake.test kann die App kein Konto anlegen. Erstelle es auf der Webseite des Anbieters und melde dich danach hier an.
+    L=Webseite öffnen button tap
+    L=Element starten button tap
+    L=Ich habe ein Konto – anmelden button tap
+    L=Element ist nicht installiert. Du kannst es hier laden und dort ein Konto beim Server fake.test anlegen. Danach hier „Ich habe ein Konto – anmelden“ wählen. live
+    L=Element laden button tap
+    L=Ich habe schon ein Konto button tap
+    L=Dein Konto liegt bei fake.test. live
+    L=Minimiert live
+      L=Erweitert H=Minimiert tap
+== konto extern [iOS]
+  L=Bei fake.test kann die App kein Konto anlegen. Erstelle es auf der Webseite des Anbieters und melde dich danach hier an. | Dein Konto liegt bei fake.test. | Erweitert H=Minimiert
+ Zum Maximieren doppeltippen live tap
+    L=Webseite öffnen button tap
+    L=Element starten button tap
+    L=Ich habe ein Konto – anmelden button tap
+    L=Ich habe schon ein Konto button tap
+== konto extern, element fehlt [iOS]
+  L=Bei fake.test kann die App kein Konto anlegen. Erstelle es auf der Webseite des Anbieters und melde dich danach hier an. | Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+    L=Webseite öffnen button tap
+    L=Element starten button tap
+    L=Ich habe ein Konto – anmelden button tap
+    L=Element ist nicht installiert. Du kannst es hier laden und dort ein Konto beim Server fake.test anlegen. Danach hier „Ich habe ein Konto – anmelden“ wählen. live
+    L=Element laden button tap
+    L=Ich habe schon ein Konto button tap
+    L=Dein Konto liegt bei fake.test. live
+== konto extern [macOS]
+  L=Bei fake.test kann die App kein Konto anlegen. Erstelle es auf der Webseite des Anbieters und melde dich danach hier an. | Dein Konto liegt bei fake.test. | Erweitert H=Minimiert
+ Zum Maximieren doppeltippen live tap
+    L=Webseite öffnen button tap
+    L=Element starten button tap
+    L=Ich habe ein Konto – anmelden button tap
+    L=Ich habe schon ein Konto button tap
+== konto extern, element fehlt [macOS]
+  L=Bei fake.test kann die App kein Konto anlegen. Erstelle es auf der Webseite des Anbieters und melde dich danach hier an. | Erweitert H=Minimiert
+ Zum Maximieren doppeltippen tap
+    L=Webseite öffnen button tap
+    L=Element starten button tap
+    L=Ich habe ein Konto – anmelden button tap
+    L=Element ist nicht installiert. Du kannst es hier laden und dort ein Konto beim Server fake.test anlegen. Danach hier „Ich habe ein Konto – anmelden“ wählen. live
+    L=Element laden button tap
+    L=Ich habe schon ein Konto button tap
+    L=Dein Konto liegt bei fake.test. live

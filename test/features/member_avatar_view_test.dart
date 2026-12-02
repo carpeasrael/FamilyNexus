@@ -5,11 +5,12 @@ import 'package:family_nexus/domain/member_avatars.dart';
 import 'package:family_nexus/features/family/avatar_presets_ui.dart';
 import 'package:family_nexus/features/family/member_avatar_view.dart';
 import 'package:family_nexus/features/presence/presence_view.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
 import 'package:family_nexus/ui/theme/tokens.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/test_app.dart';
 
@@ -20,7 +21,7 @@ Widget _host(Widget child, {TestApp? app, String lang = 'de'}) {
   return MaterialApp(
     locale: Locale(lang),
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     theme: buildTheme(Brightness.light),
     home: app == null ? body : AppScope(services: app.services, child: body),
   );

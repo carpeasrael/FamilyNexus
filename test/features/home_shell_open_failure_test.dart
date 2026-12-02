@@ -5,9 +5,10 @@ import 'package:family_nexus/app/app_services.dart';
 import 'package:family_nexus/domain/family.dart';
 import 'package:family_nexus/domain/permissions.dart';
 import 'package:family_nexus/features/shell/home_shell.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/test_app.dart';
@@ -125,7 +126,7 @@ void main() {
   testWidgets('ohne Anmeldung (openCalendar kehrt ohne Fehler zurück) erscheint keine Fehleransicht', (tester) async {
     final app = await buildTestApp(loggedIn: false);
     await tester.pumpWidget(MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: const Locale('de'),
       home: AppScope(services: app.services, child: const HomeShell()),

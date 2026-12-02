@@ -14,11 +14,12 @@ import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/features/family/avatar_photo_crop_screen.dart';
 import 'package:family_nexus/features/family/avatar_screen.dart';
 import 'package:family_nexus/features/family/member_avatar_view.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:material_ui/material_ui.dart';
 
 import '../support/avatar_photo_fixtures.dart';
 import '../support/memory_avatar_photo_store.dart';
@@ -72,7 +73,7 @@ Widget _screen(TestApp app, _Prepare prepare) => AppScope(
   child: MaterialApp(
     locale: const Locale('de'),
     supportedLocales: AppLocalizations.supportedLocales,
-    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    localizationsDelegates: appLocalizationsDelegates,
     theme: buildTheme(Brightness.light),
     home: AvatarScreen(services: app.services, photoPreview: _preview, photoPrepare: prepare.call),
   ),
@@ -456,7 +457,7 @@ void main() {
           child: MaterialApp(
             locale: const Locale('de'),
             supportedLocales: AppLocalizations.supportedLocales,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            localizationsDelegates: appLocalizationsDelegates,
             theme: buildTheme(Brightness.light),
             home: Scaffold(
               body: MemberAvatarView(userId: ghost, size: 40, colorIndex: 0, fallbackName: 'Gast'),

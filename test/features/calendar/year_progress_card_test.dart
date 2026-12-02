@@ -1,14 +1,15 @@
 import 'package:family_nexus/features/calendar/year_progress_card.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// #337: Die Karte nennt Tag, verbleibende Tage und Prozent (de und en) und hat einen grafischen Balken.
 Widget _app(Locale locale) => MaterialApp(
       locale: locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       theme: buildTheme(Brightness.light),
       home: Scaffold(body: YearProgressCard(today: DateTime.utc(2026, 7, 2))),
     );

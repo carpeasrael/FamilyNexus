@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../core/app_log.dart';
 import '../data/platform/key_store.dart';
 import '../data/platform/tab_lock.dart';
 import '../data/platform/vault_key_store.dart';
+import '../l10n/app_delegates.dart';
 import '../l10n/gen/app_localizations.dart';
 import '../ui/theme/app_theme.dart';
 import '../ui/widgets/glass.dart';
@@ -134,12 +134,7 @@ class _WebUnlockAppState extends State<WebUnlockApp> {
   Widget build(BuildContext context) => MaterialApp(
         debugShowCheckedModeBanner: false,
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: const <LocalizationsDelegate<dynamic>>[
-          AppLocalizations.delegate,
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
+        localizationsDelegates: appLocalizationsDelegates,
         theme: buildTheme(Brightness.dark),
         builder: (context, child) => AuroraBackground(child: child ?? const SizedBox.shrink()),
         home: Builder(builder: (context) {

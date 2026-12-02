@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../app/app_services.dart';
 import '../../data/matrix/family_room_spec.dart';
@@ -10,6 +10,7 @@ import '../../domain/server.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/theme/tokens.dart';
+import '../../ui/widgets/expansion_siblings.dart';
 import '../../ui/widgets/glass.dart';
 import '../../ui/widgets/length_limit.dart';
 import '../calendar/themes_screen.dart';
@@ -440,7 +441,7 @@ class _InvitePanelState extends State<_InvitePanel> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return GlassCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+      child: ExpansionSiblings(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
         Semantics(header: true, child: Text(l.familyInvite, style: Theme.of(context).textTheme.titleLarge)),
         const SizedBox(height: 8),
         Text(l.familyInviteIntro),
@@ -482,7 +483,7 @@ class _InvitePanelState extends State<_InvitePanel> {
             Align(alignment: Alignment.centerRight, child: FilledButton(onPressed: _inviteById, child: Text(l.familyInviteSend))),
           ],
         ),
-      ]),
+      ])),
     );
   }
 }

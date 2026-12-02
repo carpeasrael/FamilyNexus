@@ -1,8 +1,8 @@
 import 'package:family_nexus/domain/contacts.dart' show ContactFlags;
 import 'package:family_nexus/features/settings/privacy_screen.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// #145: Im Browser (`kIsWeb` ist im Test konstant false, daher der Parameter) beschreibt die Datenschutzseite
 /// keine Erinnerungen und Berechtigungen, die es dort nicht gibt.

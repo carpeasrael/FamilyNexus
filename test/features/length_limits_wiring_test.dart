@@ -9,11 +9,12 @@ import 'package:family_nexus/domain/shopping.dart';
 import 'package:family_nexus/domain/tasks.dart';
 import 'package:family_nexus/features/common/prompt_dialog.dart';
 import 'package:family_nexus/features/onboarding/family_step.dart';
+import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
 import 'package:family_nexus/ui/widgets/length_limit.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
 import '../support/nav.dart';
@@ -142,7 +143,7 @@ void main() {
     await tester.pumpWidget(MaterialApp(
       locale: const Locale('de'),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       theme: buildTheme(Brightness.light),
       home: AppScope(
         services: app.services,
@@ -193,7 +194,7 @@ void main() {
 
   testWidgets('TextPromptDialog ohne lengthMeasure bleibt ohne Formatter (#461)', (tester) async {
     await tester.pumpWidget(const MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       locale: Locale('de'),
       home: Scaffold(body: TextPromptDialog(title: 'T', label: 'L', confirmLabel: 'OK', obscure: true)),
