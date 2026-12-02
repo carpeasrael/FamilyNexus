@@ -161,7 +161,7 @@ void main() {
     expect((await store.photo(_room, _anna))!.eventId, r'$ev');
   });
 
-  test('markPublished wirkt nur auf das Foto, das die Zeile noch hält', () async {
+  test('markPublished vermerkt nur das Foto als gesendet, das die Zeile noch hält; ein überholtes Ereignis wird Schwärz-Auftrag (#650)', () async {
     await store.putPhoto(_room, _stored());
     await store.putPhoto(_room, _stored(id: _id2, createdAt: 2000));
     await store.markPublished(_room, _anna, _id1, r'$alt');
@@ -169,6 +169,63 @@ void main() {
     expect(s.photo.id, _id2);
     expect(s.published, isFalse);
     expect(s.eventId, isEmpty);
+    expect(s.redactIds, <String>[r'$alt'], reason: 'das Ereignis des ersetzten Fotos ging verloren');
+  });
+
+  group('#650: Foto während des Sendens ersetzt oder entfernt', () {
+    test('ersetzt (wie setOwn): das gesendete Ereignis wird Schwärz-Auftrag der neuen Zeile, die sonst unverändert bleibt', () async {
+      await store.putPhoto(_room, _stored());
+      await store.putPhoto(_room, _stored(id: _id2, createdAt: 2000), queueRedactOfPrevious: true);
+      await store.putPhoto(_room, _stored(owner: _ben, id: _id2));
+      await store.putPhoto(_other, _stored(id: _id2));
+      await store.markPublished(_room, _anna, _id1, r'$evA');
+      final s = (await store.photo(_room, _anna))!;
+      expect(s.photo.id, _id2);
+      expect(s.redactIds, <String>[r'$evA']);
+      expect(s.published, isFalse);
+      expect(s.eventId, isEmpty);
+      expect((await store.photo(_room, _ben))!.redactIds, isEmpty, reason: 'der Auftrag gehört nur zur Zeile des Eigentümers');
+      expect((await store.photo(_other, _anna))!.redactIds, isEmpty, reason: 'der Auftrag gehört nur zu diesem Raum');
+      expect((await store.redactQueue(_room)).single.photo.id, _id2, reason: 'der Sendedurchlauf findet den Auftrag');
+      expect((await store.pendingPhotos(_room)).where((p) => p.photo.owner == _anna).single.photo.id, _id2, reason: 'das neue Foto bleibt zum Senden vorgemerkt');
+    });
+
+    test('entfernt (Löschmarke): das gesendete Ereignis wird Schwärz-Auftrag der Löschmarke', () async {
+      await store.putPhoto(_room, _stored());
+      final marker = StoredAvatarPhoto(photo: AvatarPhoto.clearedMarker(owner: _anna, id: _id2, createdAt: 2000));
+      await store.putPhoto(_room, marker, queueRedactOfPrevious: true);
+      await store.markPublished(_room, _anna, _id1, r'$evA');
+      final s = (await store.photo(_room, _anna))!;
+      expect(s.photo.cleared, isTrue);
+      expect(s.redactIds, <String>[r'$evA']);
+    });
+
+    test('offene Aufträge bleiben, derselbe Vermerk zweimal trägt die Ereignis-ID nur einmal ein', () async {
+      await store.putPhoto(_room, _stored(eventId: r'$evA1', published: true));
+      await store.putPhoto(_room, _stored(id: _id2, createdAt: 2000), queueRedactOfPrevious: true);
+      await store.markPublished(_room, _anna, _id1, r'$evA2');
+      await store.markPublished(_room, _anna, _id1, r'$evA2');
+      expect((await store.photo(_room, _anna))!.redactIds, <String>[r'$evA1', r'$evA2']);
+    });
+
+    test('nie das gültige Ereignis der aktuellen Zeile, nie eine leere Ereignis-ID', () async {
+      await store.putPhoto(_room, _stored(id: _id2, createdAt: 2000, eventId: r'$evB', published: true));
+      await store.markPublished(_room, _anna, _id1, r'$evB');
+      await store.markPublished(_room, _anna, _id1, '');
+      final s = (await store.photo(_room, _anna))!;
+      expect(s.redactIds, isEmpty, reason: 'das sichtbare Foto würde geschwärzt');
+      expect(s.eventId, r'$evB');
+      expect(s.published, isTrue);
+    });
+
+    test('ohne Zeile des Eigentümers: kein Fehler, keine Zeile entsteht; andere Eigentümer und Räume bleiben unberührt', () async {
+      await store.putPhoto(_room, _stored(owner: _ben, id: _id2));
+      await store.putPhoto(_other, _stored(id: _id2));
+      await store.markPublished(_room, _anna, _id1, r'$evA');
+      expect(await store.photo(_room, _anna), isNull);
+      expect((await store.photo(_room, _ben))!.redactIds, isEmpty);
+      expect((await store.photo(_other, _anna))!.redactIds, isEmpty);
+    });
   });
 
   group('Resync (Teil 2)', () {
