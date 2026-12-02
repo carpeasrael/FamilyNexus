@@ -102,7 +102,10 @@ void main() {
       ben.gateway.publishGate = gate;
       await ben.service.setOwn(jpegBytes(width: 40, height: 40));
       final run = ben.sync.publishPending();
-      await pumpEventQueue();
+      // Vor dem Sendeaufruf liegen echte Datenbankzugriffe: warten, bis der Aufruf wirklich am Tor steht.
+      for (var i = 0; i < 200 && ben.gateway.heldPublishes == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
       expect(ben.gateway.heldPublishes, 1, reason: 'das Senden des ersten Fotos läuft');
       await change();
       ben.gateway.publishGate = null;

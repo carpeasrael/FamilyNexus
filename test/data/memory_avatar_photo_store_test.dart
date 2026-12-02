@@ -33,6 +33,13 @@ void main() {
     expect(s.eventId, isEmpty);
   });
 
+  test('offene Aufträge der aktuellen Zeile bleiben erhalten', () async {
+    await store.putPhoto(_room, _stored('a', 1000, eventId: r'$evA1', published: true));
+    await store.putPhoto(_room, _stored('b', 2000), queueRedactOfPrevious: true);
+    await store.markPublished(_room, _anna, 'a', r'$evA2');
+    expect((await store.photo(_room, _anna))!.redactIds, <String>[r'$evA1', r'$evA2']);
+  });
+
   test('nie das gültige Ereignis der aktuellen Zeile, nie eine leere Ereignis-ID, ohne Zeile nichts', () async {
     await store.markPublished(_room, _anna, 'a', r'$evA');
     expect(await store.photo(_room, _anna), isNull);

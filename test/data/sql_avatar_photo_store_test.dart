@@ -208,6 +208,18 @@ void main() {
       expect((await store.photo(_room, _anna))!.redactIds, <String>[r'$evA1', r'$evA2']);
     });
 
+    test('die aktuelle Zeile wird über Raum und Eigentümer gesucht, auch wenn andere Zeilen davor liegen', () async {
+      // Zeilen, die eine Suche nur über den Raum oder nur über den Eigentümer zuerst fände.
+      await store.putPhoto(_other, _stored(id: _id2, eventId: r'$fremderRaum', published: true));
+      await store.putPhoto(_room, _stored(owner: '@aaron:fake.test', id: _id2, eventId: r'$aaron', published: true));
+      await store.putPhoto(_room, _stored(eventId: r'$evA1', published: true));
+      await store.putPhoto(_room, _stored(id: _id2, createdAt: 2000), queueRedactOfPrevious: true);
+      await store.markPublished(_room, _anna, _id1, r'$evA2');
+      expect((await store.photo(_room, _anna))!.redactIds, <String>[r'$evA1', r'$evA2']);
+      expect((await store.photo(_room, '@aaron:fake.test'))!.redactIds, isEmpty);
+      expect((await store.photo(_other, _anna))!.redactIds, isEmpty);
+    });
+
     test('nie das gültige Ereignis der aktuellen Zeile, nie eine leere Ereignis-ID', () async {
       await store.putPhoto(_room, _stored(id: _id2, createdAt: 2000, eventId: r'$evB', published: true));
       await store.markPublished(_room, _anna, _id1, r'$evB');
