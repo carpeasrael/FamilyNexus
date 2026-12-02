@@ -571,6 +571,8 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   Future<Set<String>> bookKnownMembers(String roomId) async {
     bookCalls++;
     knownMembersCalls++;
+    final held = knownMembersGate;
+    if (held != null) await held.future;
     final e = knownMembersError;
     if (e != null) throw e;
     return knownMembers[roomId] ?? const <String>{};
@@ -579,6 +581,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   @override
   Future<List<BookSendResult>> publishBookEvents(String roomId, List<BookOutgoing> events) async {
     bookCalls++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     final e = publishError;
     if (e != null) throw e;
     bookPublished.add((roomId: roomId, events: events));
@@ -1346,6 +1352,16 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   /// Test-Hook: Zahl der Sendeversuche (`publish*`), auch der fehlgeschlagenen (#132).
   int publishAttempts = 0;
 
+  /// Test-Hook (#671): Hält jeden Sendeaufruf (`publish*`, `publishBookEvents`, `redactOwnEvent`) nach dem Zählen und
+  /// vor dem Senden an, bis der Completer erfüllt ist. Ohne Angabe wartet kein Aufruf (kein zusätzlicher `await`).
+  Completer<void>? publishGate;
+
+  /// Zahl der Sendeaufrufe, die [publishGate] angehalten hat (Test: der Durchlauf hat den Aufruf erreicht).
+  int heldPublishes = 0;
+
+  /// Test-Hook (#671): Hält [bookKnownMembers] an, bis der Completer erfüllt ist.
+  Completer<void>? knownMembersGate;
+
   FakeRoom _privateRoom() => fake.privateRooms.putIfAbsent(
         _userId!,
         () => FakeRoom('${fake.nextId('!private')}:${fake.host}', 'privat')..membership[_userId!] = MemberStatus.joined,
@@ -1356,6 +1372,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     _require();
     publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
     final room = familyRoom;
     if (room == null) throw const GatewayException(GatewayError.notFound);
@@ -1373,6 +1393,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     _require();
     publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
     final Map<String, Object?> content;
     try {
@@ -1388,6 +1412,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     _require();
     publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
     final room = familyRoom;
     if (room == null) throw const GatewayException(GatewayError.notFound);
@@ -1952,6 +1980,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     _require();
     publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
     final room = familyRoom;
     if (room == null) throw const GatewayException(GatewayError.notFound);
@@ -1972,6 +2004,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     _require();
     publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
     final room = familyRoom;
     if (room == null) throw const GatewayException(GatewayError.notFound);
@@ -1992,6 +2028,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     _require();
     publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
     final room = familyRoom;
     if (room == null) throw const GatewayException(GatewayError.notFound);
@@ -2021,6 +2061,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     _require();
     publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
     final avatarError = publishAvatarError;
     if (avatarError != null) throw GatewayException(avatarError);
@@ -2041,6 +2085,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     _require();
     publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
     final room = familyRoom;
     if (room == null) throw const GatewayException(GatewayError.notFound);
@@ -2086,6 +2134,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   Future<void> redactOwnEvent(String eventId) async {
     _requireSession();
     _require();
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     final err = redactError;
     if (err != null) throw GatewayException(err);
     redactedEvents.add(eventId);
@@ -2098,6 +2150,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     _require();
     publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
     final room = familyRoom;
     if (room == null) throw const GatewayException(GatewayError.notFound);
@@ -2713,6 +2769,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     _require();
     publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
     final Map<String, Object?> content;
     try {
@@ -2728,6 +2788,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     _requireSession();
     _require();
     publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
     if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
     final room = familyRoom;
     if (room == null) throw const GatewayException(GatewayError.notFound);

@@ -52,6 +52,10 @@ class AvatarPhotoSync {
   bool _publishing = false;
   bool _again = false;
 
+  /// Geschlossen (#671): Der Sendeweg ([kick], [publishPending]) sendet und schreibt nichts mehr. Die Warteschlange der
+  /// eingegangenen Signale prüft den Vermerk bewusst nicht, sie läuft aus (`AppServices.wipeAccountData` wartet darauf).
+  bool _disposed = false;
+
   String get _me => service.myUserId;
   String get _room => service.roomId;
 
@@ -79,6 +83,7 @@ class AvatarPhotoSync {
 
   void start() {
     if (!enabled) return;
+    _disposed = false;
     _sub ??= gateway.calendarSignals.listen(_enqueue);
     _timer ??= Timer.periodic(retryInterval, (_) => kick());
     _backoff.changed(_gatewayState()); // Ausgangszustand merken, erst spätere Wechsel heben das Fenster auf
@@ -97,6 +102,7 @@ class AvatarPhotoSync {
   }
 
   void dispose() {
+    _disposed = true;
     _sub?.cancel().ignore();
     _sub = null;
     _timer?.cancel();
@@ -107,6 +113,7 @@ class AvatarPhotoSync {
 
   void kick() {
     if (!enabled) return;
+    if (_disposed) return; // nach dispose entsteht kein neuer Timer mehr (#671)
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () => publishPending().ignore());
   }
@@ -162,6 +169,7 @@ class AvatarPhotoSync {
   Future<void> _pruneMembers() async {
     var changed = false;
     for (final st in await store.photos(_room)) {
+      if (_disposed) break; // nach dispose räumt der Sendeweg nichts mehr ab (#671)
       if (!service.isMember(st.photo.owner)) {
         await service.removeMember(st.photo.owner);
         changed = true;
@@ -178,6 +186,7 @@ class AvatarPhotoSync {
   /// Fehler werden protokolliert und zählen als Fehlversuch. Der sichtbare Stand hängt nie vom Ausgang ab.
   Future<void> publishPending() async {
     if (!enabled) return;
+    if (_disposed) return; // kein neuer Durchlauf nach dispose (#671)
     if (_publishing) {
       _again = true;
       return;
@@ -186,13 +195,14 @@ class AvatarPhotoSync {
     try {
       do {
         _again = false;
-        if (!_canPublish) break;
+        if (_disposed || !_canPublish) break;
         await _pruneMembers();
 
         // 1. eigenes Foto oder eigene Löschmarke
         for (final st in await store.pendingPhotos(_room)) {
           if (st.photo.owner != _me) continue;
-          if (!_canPublish) return; // Abbruch (#140): zählt weder als Erfolg noch als Fehler
+          // Abbruch (#140, nach dispose #671): zählt weder als Erfolg noch als Fehler; kein weiterer Eintrag geht hinaus.
+          if (_disposed || !_canPublish) return;
           final photo = st.photo;
           if (!photo.cleared && await service.isResetFor(_me)) {
             // Ein zurückgesetztes Foto wird nie erneut gesendet (auch nicht im Resync).
@@ -216,7 +226,7 @@ class AvatarPhotoSync {
 
         // 2. Zurücksetzen (nur Moderatoren; für Empfänger entscheidet deren Prüfung)
         for (final r in await store.pendingResets(_room)) {
-          if (!_canPublish) return;
+          if (_disposed || !_canPublish) return;
           if (!service.isModerator(_me)) {
             await store.markResetPublished(_room, r.reset.target, r.reset.photoId);
             continue;
@@ -240,7 +250,7 @@ class AvatarPhotoSync {
         for (final st in await store.redactQueue(_room)) {
           if (st.photo.owner != _me) continue;
           for (final id in List<String>.of(st.redactIds)) {
-            if (!_canPublish) return;
+            if (_disposed || !_canPublish) return;
             try {
               await gateway.redactOwnEvent(id);
               await store.clearRedacted(_room, st.photo.owner, id);

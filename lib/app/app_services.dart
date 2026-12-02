@@ -207,7 +207,9 @@ class AppServices {
   /// Wartet auf die Warteschlangen der geschlossenen Dienste: Danach schreibt keiner von ihnen mehr in die Ablage.
   Future<void> _closing = Future<void>.value();
 
-  /// Kette der Ansprüche ([familyDataClaim]): Der nächste wartet auf den vorigen, ein Fehler bleibt beim Aufrufer.
+  /// Kette der Ansprüche ([familyDataClaim]) und der Löschläufe ([wipeAccountData], #671): Der nächste wartet auf den
+  /// vorigen, ein Fehler bleibt beim Aufrufer. Ein Löschlauf ist so vollständig fertig, bevor der nächste Anspruch liest,
+  /// und läuft nie neben einem Anspruch.
   Future<void> _claimRun = Future<void>.value();
 
   /// Öffnet die Familiendienste des angemeldeten Nutzers (idempotent je Nutzer und Familie): Kalender samt
@@ -408,25 +410,37 @@ class AppServices {
   /// diesem Gerät; App-Einstellungen bleiben. Ohne vorherige Anmeldung (`calendarOwner` fehlt) geschieht nichts.
   /// Abmelden hieß bisher nur „Sitzung beenden“; die Daten blieben bis zur Anmeldung eines anderen Kontos liegen
   /// (Pen-Test F-02).
+  ///
+  /// Der Lauf ist ein Glied der Kette [_claimRun] (#671) und wird beim Aufruf synchron eingereiht. Er wartet zuerst auf
+  /// die Warteschlangen der geschlossenen Familien- und Kontakt-Dienste ([_closing], [_contactsClosing]): Was dort noch
+  /// eingereiht ist, schreibt vor dem Löschen, nicht danach. Das Warten ist unbegrenzt, wie in [openCalendar]; hängt eine
+  /// Warteschlange, bleibt der Besitzer stehen und der nächste Start ohne Sitzung löscht. Ein Fehler erreicht den
+  /// Aufrufer und hält die folgenden Glieder nicht auf.
   Future<void> wipeAccountData() async {
+    // Alles bis zum Einreihen läuft synchron beim Aufruf, vor dem ersten `await` (#671).
     // Kontakte gehören zum Konto: erst die Dienste schließen und auslaufen lassen, dann löschen (#119, K3c-2).
     closeContacts();
-    await _contactsClosing;
     // Zuerst lesen: Der Vermerk (#134) darf nicht hinter die Rundreise des Aufräumens rücken.
     final keep = keepAccountData;
     final wipe = debugWipeAccountData;
     final db = database?.db;
-    await files.clearTemporary(); // auch bei `keep`: Temp-Dateien sind keine Familiendaten (#141)
-    if (keep) return;
-    if (wipe != null) {
-      await wipe();
-    } else if (db != null) {
-      await wipeAccountDataIn(db);
-    }
-    // Blockierliste (#450) und gemerktes Gespräch (E-107) gehören zu den lokalen Familiendaten. Gezielt und ohne Neulesen: `AppRoot` ruft diese
-    // Methode bei jedem Aufbau ohne Sitzung auf, auch in der Einrichtung; ein Neulesen überschriebe dort einen eben
-    // gesetzten Einladungslink. Bei leerer Liste ändert sich nichts und niemand wird benachrichtigt.
-    await settings.update((c) => c.copyWith(blockedUsers: const <String>[], lastChatThread: null, contactsOnly: false));
+    final run = _claimRun.then((_) async {
+      // Erst hier lesen (#671): Maßgeblich ist, was bis zur Ausführung des Glieds geschlossen wurde.
+      await Future.wait<void>(<Future<void>>[_closing, _contactsClosing]);
+      await files.clearTemporary(); // auch bei `keep`: Temp-Dateien sind keine Familiendaten (#141)
+      if (keep) return;
+      if (wipe != null) {
+        await wipe();
+      } else if (db != null) {
+        await wipeAccountDataIn(db);
+      }
+      // Blockierliste (#450) und gemerktes Gespräch (E-107) gehören zu den lokalen Familiendaten. Gezielt und ohne Neulesen: `AppRoot` ruft diese
+      // Methode bei jedem Aufbau ohne Sitzung auf, auch in der Einrichtung; ein Neulesen überschriebe dort einen eben
+      // gesetzten Einladungslink. Bei leerer Liste ändert sich nichts und niemand wird benachrichtigt.
+      await settings.update((c) => c.copyWith(blockedUsers: const <String>[], lastChatThread: null, contactsOnly: false));
+    });
+    _claimRun = run.then<void>((_) {}, onError: (Object _) {});
+    await run;
   }
 
   /// Verwirft den vorgemerkten Einladungslink (Ablage und Speicher). Nur beim Ende einer Sitzung (#450): Der Link
@@ -491,11 +505,32 @@ class AppServices {
   ///
   /// Liefert `true`, wenn Daten einer anderen Familie entfernt wurden; die Blockierliste gehört dazu (#450) und ist
   /// dann ebenfalls aus der Ablage entfernt (der Aufrufer bereinigt den Speicher der Einstellungen).
+  ///
+  /// Ohne gespeicherten Besitzer gilt der Bestand als fremd (fail-closed, #671): Er ist der Rest eines anderen Kontos,
+  /// denn die Dienste, die diese Tabellen füllen, entstehen erst nach dem Anspruch. Familientabellen, bestätigte
+  /// Erinnerungen, Blockierliste und gemerktes Gespräch werden entfernt; Kontakte und Sperren bleiben (sie gehören zum
+  /// Konto, das Sitzungsende löscht sie auch ohne Besitzer). `true` und [onWiped] nur, wenn tatsächlich etwas da war: Die
+  /// Erstanmeldung auf leerer Ablage liefert `false`.
   static Future<bool> claimFamilyData(Database db, String owner, {Future<void> Function()? onWiped}) async {
     final kv = SqlKeyValueStore(db);
-    final previous = (await kv.readAll())[calendarOwnerKey];
+    final stored = await kv.readAll();
+    final previous = stored[calendarOwnerKey];
     var wiped = false;
-    if (previous != null && previous != owner) {
+    if (previous == null) {
+      final found = _ownerlessKeys.any(stored.containsKey) || await _hasFamilyRows(db);
+      // Vor dem Leeren: Scheitert [onWiped], steht der Bestand noch, und der nächste Anspruch findet und meldet ihn erneut
+      // (ein Besitzer, an dem sich die Wiederholung sonst festmacht, fehlt hier).
+      if (found) await onWiped?.call();
+      await SqlEventStore(db).wipe();
+      await SqlShoppingStore(db).wipe();
+      await SqlTaskStore(db).wipe();
+      await SqlEventThemeStore(db).wipe();
+      await SqlAnniversaryStore(db).wipe();
+      await SqlAvatarPhotoStore(db).wipe();
+      await SqlCashBookStore(db).wipe();
+      await kv.apply(deletes: _ownerlessKeys);
+      wiped = found;
+    } else if (previous != owner) {
       await SqlEventStore(db).wipe();
       await SqlShoppingStore(db).wipe();
       await SqlTaskStore(db).wipe();
@@ -516,6 +551,36 @@ class AppServices {
     }
     await kv.write(calendarOwnerKey, owner);
     return wiped;
+  }
+
+  /// Schlüssel, die [claimFamilyData] auch ohne gespeicherten Besitzer entfernt (#671): bestätigte Erinnerungen (E-87),
+  /// Blockierliste (#450), gemerktes Gespräch (E-107).
+  static const List<String> _ownerlessKeys = <String>[ReminderCoordinator.acknowledgedKey, AppSettings.blockedUsersKey, AppSettings.lastChatThreadKey];
+
+  /// Haupt- und Nebentabellen der sieben Familien-Ablagen, also alles, was deren `wipe()` leert (#671).
+  static const List<String> _familyTables = <String>[
+    'events',
+    'event_history',
+    'rsvps',
+    'event_reminders',
+    'person_colors',
+    'shopping_items',
+    'task_lists',
+    'task_log',
+    'event_themes',
+    'anniversaries',
+    'avatar_photos',
+    'avatar_resets',
+    'cash_books',
+    'cash_entries',
+  ];
+
+  /// `true`, wenn in einer der Familientabellen ([_familyTables]) eine Zeile steht.
+  static Future<bool> _hasFamilyRows(Database db) async {
+    for (final table in _familyTables) {
+      if ((await db.rawQuery('SELECT 1 FROM $table LIMIT 1')).isNotEmpty) return true;
+    }
+    return false;
   }
 
   /// Raum im Besitzerschlüssel `'$uid|$room'` (Teil nach dem ersten `|`); leer, wenn keiner.

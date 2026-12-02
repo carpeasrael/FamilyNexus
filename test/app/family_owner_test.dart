@@ -94,13 +94,122 @@ void main() {
     await expectEmpty();
   });
 
-  test('kein Vorbesitzer: nichts gelöscht, kein onWiped, Besitzer gesetzt', () async {
+  // #671: Bestand ohne Besitzer ist der Rest eines anderen Kontos. Bisher blieb er stehen und fiel dem neuen Konto zu.
+  test('kein Vorbesitzer, aber Bestand (#671): Familiendaten gelöscht, Kontakte und Sperren bleiben, onWiped einmal, Besitzer gesetzt', () async {
     await fill();
+    await db.insert('contact_records', <String, Object?>{'rec': 'contact', 'id': '@carla:example.org', 'version': 1, 'updated_ms': 1, 'deleted': 0, 'data': '{}'});
     var wiped = 0;
-    await AppServices.claimFamilyData(db, annaA, onWiped: () async => wiped++);
-    await expectFilled();
-    expect(wiped, 0);
+    expect(await AppServices.claimFamilyData(db, annaA, onWiped: () async => wiped++), isTrue);
+    for (final t in tables.where((t) => t != 'member_policies')) {
+      expect(await rows(t), 0, reason: t);
+    }
+    expect(await rows('member_policies'), 1, reason: 'Sperren gehören zum Konto, das Sitzungsende löscht sie');
+    expect(await rows('contact_records'), 1, reason: 'Kontakte gehören zum Konto, das Sitzungsende löscht sie');
+    expect((await db.query('settings', where: 'key = ?', whereArgs: <Object>['languageCode'])).single['value'], 'de', reason: 'Einstellungen bleiben');
+    expect(wiped, 1);
     expect(await owner(), annaA);
+  });
+
+  group('#671 Anspruch ohne gespeicherten Besitzer (fail-closed)', () {
+    /// Je Tabelle der Familien-Ablagen eine Zeile, wie in `fill`.
+    final single = <String, Map<String, Object?>>{
+      'events': <String, Object?>{'id': 'e1', 'owner': '@anna:example.org', 'visibility': 'private', 'version': 1, 'deleted': 0, 'data': '{"title":"Arzt"}'},
+      'event_history': <String, Object?>{'id': 'e1', 'version': 1, 'updated_ms': 1, 'owner': '@anna:example.org', 'visibility': 'private', 'data': '{}'},
+      'rsvps': <String, Object?>{'event_id': 'e1', 'user_id': '@anna:example.org', 'status': 'yes', 'ts': 1},
+      'event_reminders': <String, Object?>{'event_id': 'e1', 'minutes': '15'},
+      'person_colors': <String, Object?>{'user_id': '@anna:example.org', 'color': 1},
+      'shopping_items': <String, Object?>{'id': 's1', 'version': 1, 'deleted': 0, 'author': '@anna:example.org', 'data': '{}'},
+      'task_lists': <String, Object?>{'id': 't1', 'version': 1, 'deleted': 0, 'author': '@anna:example.org', 'data': '{}'},
+      'task_log': <String, Object?>{'id': 'l1', 'list_id': 't1', 'at_ms': 1, 'author': '@anna:example.org', 'data': '{}'},
+      'event_themes': <String, Object?>{'id': 'th1', 'version': 1, 'deleted': 0, 'author': '@anna:example.org', 'data': '{}'},
+      'anniversaries': <String, Object?>{'id': 'an1', 'version': 1, 'deleted': 0, 'author': '@anna:example.org', 'data': '{}'},
+      'avatar_photos': <String, Object?>{'room_id': '!f:example.org', 'owner': '@anna:example.org', 'photo_id': '00000000-0000-4000-8000-000000000001', 'created_at': 1, 'cleared': 1},
+      'avatar_resets': <String, Object?>{'room_id': '!f:example.org', 'target': '@anna:example.org', 'photo_id': '00000000-0000-4000-8000-000000000002', 'photo_created_at': 1},
+      'cash_books': <String, Object?>{'room_id': '!b:example.org', 'title': 'Haushalt', 'currency': 'EUR', 'owner': '@anna:example.org', 'version': 1},
+      'cash_entries': <String, Object?>{'room_id': '!b:example.org', 'author': '@anna:example.org', 'id': '11111111-1111-4111-8111-111111111111', 'version': 1, 'deleted': 0, 'data': '{}'},
+    };
+
+    Future<bool> has(String key) async => (await db.query('settings', where: 'key = ?', whereArgs: <Object>[key])).isNotEmpty;
+
+    test('die Liste deckt alle Familientabellen des Tests ab', () {
+      expect(single.keys.toSet(), tables.toSet()..remove('member_policies'));
+    });
+
+    test('Erstanmeldung auf leerer Ablage: Rückgabe false, kein onWiped, Besitzer gesetzt', () async {
+      await db.insert('settings', <String, Object?>{'key': 'languageCode', 'value': 'de'});
+      var wiped = 0;
+      expect(await AppServices.claimFamilyData(db, annaA, onWiped: () async => wiped++), isFalse);
+      expect(wiped, 0);
+      expect(await owner(), annaA);
+      expect(await has('languageCode'), isTrue);
+    });
+
+    test('eine einzige Zeile in einer Haupt- oder Nebentabelle genügt: gelöscht, Rückgabe true, onWiped einmal', () async {
+      for (final table in single.keys) {
+        await db.delete('settings', where: 'key = ?', whereArgs: <Object>[AppServices.calendarOwnerKey]);
+        await db.insert(table, single[table]!);
+        var wiped = 0;
+        expect(await AppServices.claimFamilyData(db, annaA, onWiped: () async => wiped++), isTrue, reason: table);
+        expect(await rows(table), 0, reason: table);
+        expect(wiped, 1, reason: table);
+        expect(await owner(), annaA, reason: table);
+      }
+    });
+
+    test('nur das gemerkte Gespräch vorhanden: entfernt, Rückgabe true', () async {
+      await db.insert('settings', <String, Object?>{'key': AppSettings.lastChatThreadKey, 'value': '!dm:example.org'});
+      var wiped = 0;
+      expect(await AppServices.claimFamilyData(db, annaA, onWiped: () async => wiped++), isTrue);
+      expect(await has(AppSettings.lastChatThreadKey), isFalse);
+      expect(wiped, 1);
+    });
+
+    test('nur bestätigte Erinnerungen vorhanden: entfernt, Rückgabe true', () async {
+      await db.insert('settings', <String, Object?>{'key': ReminderCoordinator.acknowledgedKey, 'value': '{"1":9999999999999}'});
+      expect(await AppServices.claimFamilyData(db, annaA), isTrue);
+      expect(await has(ReminderCoordinator.acknowledgedKey), isFalse);
+    });
+
+    test('nur Kontakte und Sperren vorhanden: bleiben, Rückgabe false, kein onWiped', () async {
+      await db.insert('contact_records', <String, Object?>{'rec': 'contact', 'id': '@carla:example.org', 'version': 1, 'updated_ms': 1, 'deleted': 0, 'data': '{}'});
+      await db.insert('member_policies', policy('!a:example.org'));
+      var wiped = 0;
+      expect(await AppServices.claimFamilyData(db, annaA, onWiped: () async => wiped++), isFalse);
+      expect(await rows('contact_records'), 1);
+      expect(await rows('member_policies'), 1);
+      expect(wiped, 0);
+    });
+
+    test('Fehler in onWiped: kein Besitzer, der nächste Anspruch löscht und meldet erneut', () async {
+      await fill();
+      await expectLater(
+        AppServices.claimFamilyData(db, annaA, onWiped: () async => throw StateError('Planung nicht erreichbar')),
+        throwsStateError,
+      );
+      expect(await owner(), isNull, reason: 'sonst gälte der Rest als Bestand von Anna');
+      var wiped = 0;
+      expect(await AppServices.claimFamilyData(db, annaA, onWiped: () async => wiped++), isTrue);
+      expect(await rows('events'), 0);
+      expect(await rows('cash_entries'), 0);
+      expect(wiped, 1);
+      expect(await owner(), annaA);
+    });
+
+    test('Fehler in einer Tabelle: kein Besitzer geschrieben', () async {
+      await fill();
+      await db.execute('DROP TABLE task_log');
+      await expectLater(AppServices.claimFamilyData(db, annaA), throwsA(anything));
+      expect(await owner(), isNull);
+    });
+
+    test('der zweite Anspruch desselben Besitzers löscht nicht mehr', () async {
+      await AppServices.claimFamilyData(db, annaA);
+      await fill();
+      var wiped = 0;
+      expect(await AppServices.claimFamilyData(db, annaA, onWiped: () async => wiped++), isFalse);
+      await expectFilled();
+      expect(wiped, 0);
+    });
   });
 
   test('Fehler im Löschen: Besitzer unverändert, der nächste Aufruf löscht', () async {
@@ -182,10 +291,11 @@ void main() {
       expect(await blocked(), isTrue);
     });
 
-    test('erster Anspruch ohne früheren Besitzer: Blockierliste bleibt, Rückgabe false', () async {
+    // #671: Ohne Besitzer ist die Liste der Rest eines anderen Kontos; bliebe sie, stünde sie dem neuen Konto offen.
+    test('erster Anspruch ohne früheren Besitzer (#671): Blockierliste entfernt, Rückgabe true', () async {
       await block();
-      expect(await AppServices.claimFamilyData(db, annaA), isFalse);
-      expect(await blocked(), isTrue);
+      expect(await AppServices.claimFamilyData(db, annaA), isTrue);
+      expect(await blocked(), isFalse);
     });
 
     Future<void> lastChat() => db.insert('settings', <String, Object?>{'key': AppSettings.lastChatThreadKey, 'value': '!dm:example.org'}, conflictAlgorithm: ConflictAlgorithm.replace);

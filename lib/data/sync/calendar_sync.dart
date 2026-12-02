@@ -52,6 +52,10 @@ class CalendarSync {
   Timer? _debounce;
   bool _publishing = false;
   bool _again = false;
+
+  /// Geschlossen (#671): Der Sendeweg ([kick], [publishPending]) sendet und schreibt nichts mehr. Die Warteschlange der
+  /// eingegangenen Signale prüft den Vermerk bewusst nicht, sie läuft aus (`AppServices.wipeAccountData` wartet darauf).
+  bool _disposed = false;
   int rejected = 0;
   DateTime? _lastRsvpTs;
 
@@ -86,6 +90,7 @@ class CalendarSync {
 
   /// [familyRoom]: Familie, für die `AppServices.openCalendar` den lokalen Bestand beansprucht hat.
   void start({String? familyRoom}) {
+    _disposed = false;
     _room ??= familyRoom;
     _sub ??= gateway.calendarSignals.listen(_enqueue);
     _timer ??= Timer.periodic(retryInterval, (_) => kick());
@@ -132,6 +137,7 @@ class CalendarSync {
   }
 
   void dispose() {
+    _disposed = true;
     _sub?.cancel().ignore();
     _timer?.cancel();
     _reconcileTimer?.cancel();
@@ -149,6 +155,7 @@ class CalendarSync {
 
   /// Plant einen Sendeversuch (entprellt).
   void kick() {
+    if (_disposed) return; // nach dispose entsteht kein neuer Timer mehr (#671)
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () => publishPending().ignore());
   }
@@ -232,6 +239,7 @@ class CalendarSync {
   /// Sendet alle noch nicht veröffentlichten eigenen Termine und Zusagen.
   /// Läuft nie parallel; bei Fehlern bleibt alles für den nächsten Versuch erhalten.
   Future<void> publishPending() async {
+    if (_disposed) return; // kein neuer Durchlauf nach dispose (#671)
     if (_publishing) {
       _again = true;
       return;
@@ -240,13 +248,13 @@ class CalendarSync {
     try {
       do {
         _again = false;
-        if (!_canPublish) break;
+        if (_disposed || !_canPublish) break;
         // Beide Teile laufen bei Sendefehlern immer; der Durchlauf zählt höchstens einen Fehler (#132). Eine
         // unerwartete Ausnahme beendet ihn sofort und wird unten gezählt (#444).
         final eventsOk = await _publishEvents();
         final rsvpsOk = await _publishRsvps();
-        // Abgebrochen (#140): zählt weder als Erfolg noch als Fehler.
-        if (!_canPublish) break;
+        // Abgebrochen (#140, nach dispose #671): zählt weder als Erfolg noch als Fehler.
+        if (_disposed || !_canPublish) break;
         if (eventsOk && rsvpsOk) {
           _backoff.success();
         } else {
@@ -270,7 +278,9 @@ class CalendarSync {
     final pending = (await store.pendingPublish()).where((e) => e.ownerId == _me || e.editorId == _me).toList()
       ..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
     for (var e in pending) {
-      if (!_canPublish) return false;
+      // Nach dispose (#671) geht kein weiterer Termin hinaus, und das Neustempeln unten (`store.put`, das Einzige im
+      // Sendeweg, das eine Zeile anlegen kann) entfällt: Zwischen dieser Abfrage und `store.put` liegt kein `await`.
+      if (_disposed || !_canPublish) return false;
       if (e.ownerId != _me) {
         // Moderatorfassung: Ist die Rolle sicher `member` (herabgestuft), wird sie nicht gesendet und gilt als
         // erledigt; bei unbekannter Familie oder Rolle bleibt sie in der Warteschlange.
@@ -315,6 +325,7 @@ class CalendarSync {
   Future<bool> _publishRsvps() async {
     if (gateway.family == null) return true;
     for (final r in await store.pendingRsvps(_me)) {
+      if (_disposed) return false; // nach dispose keine weitere Zusage (#671)
       final target = await store.get(r.eventId);
       if (target == null || !target.isShared || target.deleted) {
         await store.markRsvpPublished(r.eventId, _me, r.timestamp);
