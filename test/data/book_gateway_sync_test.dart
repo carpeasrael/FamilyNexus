@@ -216,6 +216,9 @@ class _Hs {
   /// der Wert beim Eintreffen der Anfrage; Fehler und Inhalt der Antwort gelten beim Freigeben.
   Completer<void>? holdMembers;
 
+  /// Beantwortete `GET …/members` für Räume außer der Familie (nach [holdMembers]), um das Ende eines Abrufs abzuwarten.
+  int membersAnswered = 0;
+
   /// Antwort auf `/messages`: `create` (das Raum-Ereignis, Ende des Verlaufs), `endless` (immer eine weitere Seite).
   String messagesMode = 'create';
   int messagesCalls = 0;
@@ -282,7 +285,10 @@ class _Hs {
           return _json(<String, Object?>{'room_id': join.group(1)});
         }
         if (path.endsWith('/members')) {
-          if (!path.contains(_familyRoom)) await holdMembers?.future;
+          if (!path.contains(_familyRoom)) {
+            await holdMembers?.future;
+            membersAnswered++;
+          }
           if (familyMembersFail && path.contains(_familyRoom)) return _json(<String, Object?>{'errcode': 'M_UNKNOWN', 'error': 'Fehler'}, 500);
           if (membersFail && !path.contains(_familyRoom)) return _json(<String, Object?>{'errcode': 'M_UNKNOWN', 'error': 'Fehler'}, 500);
           if (emptyMembers && !path.contains(_familyRoom)) return _json(<String, Object?>{'chunk': <Object?>[]});
@@ -3532,6 +3538,56 @@ void main() {
       await _settled();
       expect(fetches(hs), 3, reason: 'der alte Abruf hat den Vermerk nicht erneuert: Neuversuch fällig');
       expect(joins(live), <String>[_cara], reason: 'später Basisstand der neuen Generation');
+    });
+
+    test('Wechsel: ein Abruf der alten Generation, der nach dem Fehlversuch der neuen GELINGT, setzt keinen Basisstand und sendet kein Signal; Vermerk und Sperre bleiben', () async {
+      final (hs, g) = await _signedIn();
+      hs.members = <String>[_me, _cara];
+      final old = Completer<void>();
+      final retry = Completer<void>();
+      addTearDown(() {
+        if (!old.isCompleted) old.complete();
+        if (!retry.isCompleted) retry.complete();
+      });
+      hs.holdMembers = old;
+      final live = <BookSignal>[];
+      g.bookSignals.listen(live.add);
+      await _syncJoined(g, _bookJoin(_book, members: <String>[_cara]));
+      await _settled(until: () => fetches(hs) == 1);
+      await _settled();
+      hs.holdMembers = null;
+      hs.membersFail = true;
+      await switchAwayAndBack(g);
+      await _settled(until: () => g.debugBookBaselineFailed.contains(_book));
+      await _settled();
+      expect(fetches(hs), 2, reason: 'Fehlversuch der neuen Generation, der alte Abruf hängt noch');
+      expect(g.debugBookBaselined, isEmpty);
+      // Neuversuch der neuen Generation hängt (Sperre mit der neuen Generation).
+      hs.holdMembers = retry;
+      hs.membersFail = false;
+      g.debugAgeBookBaseline(_book, aged);
+      await _syncJoined(g, kick());
+      await _settled(until: () => fetches(hs) == 3);
+      await _settled();
+      hs.holdMembers = null;
+      // Der alte Abruf kehrt jetzt ERFOLGREICH zurück (Server antwortet mit mir und Cara).
+      final answered = hs.membersAnswered;
+      old.complete();
+      await _settled(until: () => hs.membersAnswered > answered || g.debugBookBaselined.isNotEmpty);
+      await _settled();
+      expect(hs.membersAnswered, answered + 1, reason: 'der alte Abruf ist beantwortet');
+      expect(g.debugBookBaselined, isEmpty, reason: 'kein Basisstand aus der alten Generation');
+      expect(joins(live), isEmpty, reason: 'kein Signal aus der alten Generation');
+      expect(g.debugBookBaselineFailed, <String>{_book}, reason: 'Vermerk der neuen Generation unverändert');
+      await _syncJoined(g, kick());
+      await _settled();
+      expect(fetches(hs), 3, reason: 'Sperre der neuen Generation besteht weiter: kein paralleler Abruf');
+      retry.complete();
+      await _settled(until: () => g.debugBookBaselined.contains(_book));
+      await _settled();
+      expect(g.debugBookBaselineFailed, isEmpty);
+      expect(fetches(hs), 3);
+      expect(joins(live), <String>[_cara], reason: 'genau ein Signal nach dem späten Basisstand der neuen Generation');
     });
 
     test('Wechsel: ein Abruf der alten Generation, der während des Neuversuchs der neuen endet, löst deren Sperre nicht; der späte Erfolg sendet das Signal', () async {

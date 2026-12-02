@@ -353,8 +353,9 @@ mixin _BookSyncModule on ChangeNotifier implements MatrixGateway {
     _baselineBookMembers(room, generation).ignore();
   }
 
-  /// Basisstand der beigetretenen Mitglieder eines Buchs (vom Server, einmal je Raum und Generation erfolgreich). Ein
-  /// Fehlversuch wird vermerkt, der Abgleich versucht es gedrosselt erneut ([_retryBookBaseline], #649).
+  /// Basisstand der beigetretenen Mitglieder eines Buchs (vom Server, einmal erfolgreich je Zeitleiste des Buchs; der
+  /// Abbau löscht Basisstand und Vermerk). Ein Fehlversuch wird vermerkt, der Abgleich versucht es gedrosselt erneut
+  /// ([_retryBookBaseline], #649).
   ///
   /// Die Sperre gegen parallele Abrufe trägt die Generation: Ein veralteter Abruf (Familienwechsel, Abmelden) verändert
   /// über Generationsgrenzen hinweg weder Sperre noch Vermerk, Basisstand oder Signale der laufenden Generation; sind die
