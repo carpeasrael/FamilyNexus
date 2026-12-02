@@ -52,6 +52,10 @@ class ShoppingSync {
   bool _publishing = false;
   bool _again = false;
 
+  /// Geschlossen (#671): Der Sendeweg ([kick], [publishPending]) sendet und schreibt nichts mehr. Die Warteschlange der
+  /// eingegangenen Signale prüft den Vermerk bewusst nicht, sie läuft aus (`AppServices.wipeAccountData` wartet darauf).
+  bool _disposed = false;
+
   String get _me => service.myUserId;
 
   /// Fehlerstand der Warteschlange (Tests).
@@ -82,6 +86,7 @@ class ShoppingSync {
 
   /// [familyRoom]: Familie, für die `AppServices.openCalendar` den lokalen Bestand beansprucht hat.
   void start({String? familyRoom}) {
+    _disposed = false;
     _room ??= familyRoom;
     _sub ??= gateway.calendarSignals.listen(_enqueue);
     _timer ??= Timer.periodic(retryInterval, (_) => kick());
@@ -100,6 +105,7 @@ class ShoppingSync {
   }
 
   void dispose() {
+    _disposed = true;
     _sub?.cancel().ignore();
     _timer?.cancel();
     _debounce?.cancel();
@@ -108,6 +114,7 @@ class ShoppingSync {
 
   /// Plant einen Sendeversuch (entprellt).
   void kick() {
+    if (_disposed) return; // nach dispose entsteht kein neuer Timer mehr (#671)
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () => publishPending().ignore());
   }
@@ -150,6 +157,7 @@ class ShoppingSync {
   /// Sendet alle noch nicht gesendeten eigenen Änderungen. Läuft nie parallel; bei Fehlern bleibt
   /// alles für den nächsten Versuch erhalten. Unerwartete Fehler werden protokolliert und zählen als Fehlversuch (#459).
   Future<void> publishPending() async {
+    if (_disposed) return; // kein neuer Durchlauf nach dispose (#671)
     if (_publishing) {
       _again = true;
       return;
@@ -158,11 +166,12 @@ class ShoppingSync {
     try {
       do {
         _again = false;
-        if (!_canPublish) break;
+        if (_disposed || !_canPublish) break;
         final pending = (await store.pendingPublish()).where((i) => i.by == _me).toList()
           ..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
         for (final i in pending) {
-          if (!_canPublish) return; // Abbruch (#140): zählt weder als Erfolg noch als Fehler
+          // Abbruch (#140, nach dispose #671): zählt weder als Erfolg noch als Fehler; kein weiterer Eintrag geht hinaus.
+          if (_disposed || !_canPublish) return;
           try {
             await gateway.publishShoppingItem(i);
             await store.markPublished(i.id, i.version);

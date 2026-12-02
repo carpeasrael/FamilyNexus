@@ -73,6 +73,11 @@ class CashBookSync {
   Timer? _debounce;
   bool _publishing = false;
   bool _again = false;
+
+  /// Geschlossen (#671): Der Sendeweg ([kick], [publishPending]) sendet und schreibt nichts mehr. Die Warteschlange
+  /// ([_onSignal], die Schritte von [tick]) prüft den Vermerk bewusst nicht, sie läuft aus
+  /// (`AppServices.wipeAccountData` wartet darauf).
+  bool _disposed = false;
   Future<void> _queue = Future<void>.value();
 
   final Map<String, Set<String>> _members = <String, Set<String>>{};
@@ -116,6 +121,7 @@ class CashBookSync {
 
   void start() {
     if (!enabled) return;
+    _disposed = false;
     _sub ??= gateway.bookSignals.listen((s) => _enqueue(() => _onSignal(s)));
     _timer ??= Timer.periodic(retryInterval, (_) => tick().ignore());
     _backoff.changed(_gatewayState());
@@ -134,6 +140,7 @@ class CashBookSync {
   }
 
   void dispose() {
+    _disposed = true;
     _stale.clear();
     _sub?.cancel().ignore();
     _sub = null;
@@ -145,6 +152,7 @@ class CashBookSync {
 
   void kick() {
     if (!enabled) return;
+    if (_disposed) return; // nach dispose entsteht kein neuer Timer mehr (#671)
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 200), () => publishPending().ignore());
   }
@@ -201,7 +209,9 @@ class CashBookSync {
     }
   }
 
-  Future<void> _deliver(_Held h) async {
+  /// [sending]: Aufruf aus dem Sendeweg ([publishPending]). Nur dann gilt der Vermerk [_disposed] (#671): Der Eintrag
+  /// wartet weiter, statt nach dem Schließen noch in die Ablage zu gelangen. Aus der Warteschlange unverändert.
+  Future<void> _deliver(_Held h, {bool sending = false}) async {
     final known = await _knownSender(h.roomId, h.entry.author);
     if (known == null) {
       _hold(h);
@@ -213,6 +223,10 @@ class CashBookSync {
       return;
     }
     if (await store.getBook(h.roomId) == null) {
+      _hold(h);
+      return;
+    }
+    if (sending && _disposed) {
       _hold(h);
       return;
     }
@@ -238,11 +252,13 @@ class CashBookSync {
     }
   }
 
-  Future<void> _retryHeld() async {
+  /// [sending]: wie bei [_deliver]; nach dem Schließen bleibt der Rest der Wartenden unangetastet (#671).
+  Future<void> _retryHeld({bool sending = false}) async {
     if (_held.isEmpty) return;
     for (final h in List<_Held>.of(_held.values)) {
+      if (sending && _disposed) return;
       _held.remove(h.key);
-      await _deliver(h);
+      await _deliver(h, sending: sending);
     }
   }
 
@@ -252,6 +268,7 @@ class CashBookSync {
   /// und zählen als Fehlversuch. Der sichtbare Stand hängt nie vom Ausgang ab.
   Future<void> publishPending() async {
     if (!enabled) return;
+    if (_disposed) return; // kein neuer Durchlauf nach dispose (#671)
     if (_publishing) {
       _again = true;
       return;
@@ -260,8 +277,9 @@ class CashBookSync {
     try {
       do {
         _again = false;
-        if (!_canPublish) break;
-        await _retryHeld();
+        if (_disposed || !_canPublish) break;
+        await _retryHeld(sending: true);
+        if (_disposed) break; // während des Wartens geschlossen (#671): nichts mehr senden
         final books = <String, BookRoomInfo>{for (final b in gateway.books) b.roomId: b};
         _seenInBooks.addAll(books.keys);
         if (!await _publishMetas(books)) return;
@@ -281,7 +299,7 @@ class CashBookSync {
   Future<bool> _publishMetas(Map<String, BookRoomInfo> books) async {
     for (final meta in await store.pendingBooks(_me)) {
       if (!books.containsKey(meta.roomId)) continue;
-      if (!_canPublish) return false;
+      if (_disposed || !_canPublish) return false; // nach dispose keine weiteren Metadaten (#671)
       final Map<String, Object?> content;
       try {
         content = CashBookCodec.encodeMeta(meta);
@@ -311,11 +329,13 @@ class CashBookSync {
       if (books.containsKey(p.roomId)) byRoom.putIfAbsent(p.roomId, () => <CashEntry>[]).add(p.entry);
     }
     for (final room in byRoom.keys) {
-      if (!_canPublish) return false;
+      if (_disposed || !_canPublish) return false;
       final queued = byRoom[room]!..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
       final batch = <CashEntry>[];
       final out = <BookOutgoing>[];
       for (final e in queued.take(maxBatch)) {
+        // Nach dispose (#671) wird nicht mehr neu gestempelt (`restamp` schreibt) und nichts mehr gesendet.
+        if (_disposed) return false;
         // Neu lesen und gegebenenfalls neu stempeln: nie die Kopie aus der Warteschlange senden.
         final fresh = await service.restamp(room, e.id, expectedVersion: e.version, expectedDeleted: e.deleted);
         if (fresh == null) continue;
