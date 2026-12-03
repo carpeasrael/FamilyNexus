@@ -1,6 +1,6 @@
 # Code-Testplan der offenen Issues (TP-FN-CODE-OFFEN v02)
 
-Stand: 2026-12-02 (Einträge #671, #637, #651, #650, #649, #671 und #653), zuvor 2026-11-18 (Einträge #528, #545) und 2026-11-15, `main` + Branch `fix/497-einladung-server-mit-port`, 1.2.3+30. Regel: `CLAUDE.md`, Abschnitt „Abnahme und Schließen (Code-Test)“, Entscheidung E-103.
+Stand: 2026-12-02 (Einträge #671, #637, #651, #650, #649, #653), zuvor 2026-11-18 (Einträge #528, #545) und 2026-11-15, `main` + Branch `fix/497-einladung-server-mit-port`, 1.2.3+30. Regel: `CLAUDE.md`, Abschnitt „Abnahme und Schließen (Code-Test)“, Entscheidung E-103.
 
 **Grundsatz:** Ist der Code-Test eines Issues positiv, darf das Issue schließen (PR mit `Closes`, Merge durch den Nutzer). Was nur auf dem Gerät belegbar ist, steht in der Spalte „Plattform-Pflichtschritt“ und wird im Release-Test je Plattform mit Screenshots geführt (`docs/release-e2e/<Version>.md`, Gate in `release.yml`), nicht mehr am Issue.
 
