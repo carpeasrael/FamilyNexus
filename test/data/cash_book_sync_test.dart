@@ -646,6 +646,101 @@ void main() {
     });
   });
 
+  group('#645: onChanged nach jeder sichtbaren Bestandsänderung', () {
+    var changed = 0;
+    setUp(() {
+      changed = 0;
+      sync.onChanged = () => changed++;
+    });
+
+    BookSignal joined(String sender) =>
+        BookSignal(roomId: kBookRoom, creatorId: kBookOwner, kind: BookSignalKind.memberJoined, sender: sender, timestamp: now);
+
+    test('S1: gesendeter Eintrag wird markiert und gemeldet', () async {
+      await store.putBook(bookMeta());
+      await store.putEntry(kBookRoom, fresh(), publishedVersion: 0);
+      await sync.publishPending();
+      expect(await store.pending(kBookOwner), isEmpty);
+      expect(changed, 1);
+    });
+
+    test('S2: zwei Räume mit je einem ungesendeten Eintrag: eine Meldung je Raum', () async {
+      await store.putBook(bookMeta());
+      await store.putBook(bookMeta(room: _room2));
+      gw.fakeBooks = <BookRoomInfo>[book(), book(_room2)];
+      await store.putEntry(kBookRoom, fresh(), publishedVersion: 0);
+      await store.putEntry(_room2, fresh(id: kEntryId2), publishedVersion: 0);
+      await sync.publishPending();
+      expect(await store.pending(kBookOwner), isEmpty);
+      expect(changed, 2);
+    });
+
+    test('S3: nichts Ungesendetes: keine Meldung', () async {
+      await store.putBook(bookMeta());
+      await store.putEntry(kBookRoom, fresh(), publishedVersion: 1);
+      await sync.publishPending();
+      expect(gw.bookPublished, isEmpty);
+      expect(changed, 0);
+    });
+
+    test('S4: Senden scheitert (failed): nichts markiert, keine Meldung', () async {
+      await store.putBook(bookMeta());
+      await store.putEntry(kBookRoom, fresh(), publishedVersion: 0);
+      gw.publishHandler = (_, ev) => List<BookSendResult>.filled(ev.length, BookSendResult.failed);
+      await sync.publishPending();
+      expect(await store.pending(kBookOwner), hasLength(1));
+      expect(changed, 0);
+    });
+
+    test('S5: Beitritt eines anderen Mitglieds merkt die eigenen Einträge vor und meldet', () async {
+      await store.putBook(bookMeta());
+      await store.putEntry(kBookRoom, fresh(), publishedVersion: 1);
+      await feed(<BookSignal>[joined('@neu:fake.test')]);
+      expect(await store.pending(kBookOwner), hasLength(1));
+      expect(changed, 1);
+    });
+
+    test('S6: eigener Beitritt: nichts vorgemerkt, keine Meldung', () async {
+      await store.putBook(bookMeta());
+      await store.putEntry(kBookRoom, fresh(), publishedVersion: 1);
+      await feed(<BookSignal>[joined(kBookOwner)]);
+      expect(await store.pending(kBookOwner), isEmpty);
+      expect(changed, 0);
+    });
+
+    test('S7: Überlauf der Warteliste: das Buch gilt als unvollständig und das wird gemeldet', () async {
+      await store.putBook(bookMeta());
+      await store.setComplete(kBookRoom, true);
+      gw.knownMembersError = const GatewayException(GatewayError.serverUnreachable);
+      String id(int i) => '10000000-0000-4000-8000-${i.toString().padLeft(12, '0')}';
+      await feed(<BookSignal>[for (var i = 0; i <= CashBookSync.maxHeld; i++) entrySignal(fresh(id: id(i), author: kBookMember))]);
+      await Future<void>.delayed(Duration.zero); // die Meldung kommt erst nach dem `then` von `setComplete`
+      expect(sync.heldCount, CashBookSync.maxHeld);
+      expect(await store.isComplete(kBookRoom), isFalse);
+      expect(changed, greaterThanOrEqualTo(1));
+    });
+
+    test('S8: gemischter Stapel (gesendet, failed): der Teilerfolg wird gemeldet, der Durchlauf zählt als Fehlversuch', () async {
+      await store.putBook(bookMeta());
+      await store.putEntry(kBookRoom, fresh(id: kEntryId1, updatedAt: now.subtract(const Duration(minutes: 3))), publishedVersion: 0);
+      await store.putEntry(kBookRoom, fresh(id: kEntryId2, updatedAt: now.subtract(const Duration(minutes: 2))), publishedVersion: 0);
+      gw.publishHandler = (_, ev) => <BookSendResult>[BookSendResult.sent, BookSendResult.failed];
+      await sync.publishPending();
+      expect((await store.pending(kBookOwner)).map((p) => p.entry.id), <String>[kEntryId2]);
+      expect(changed, 1);
+      expect(sync.backoff.failures, 1, reason: 'der Durchlauf endet mit false');
+    });
+
+    test('S9: nicht kodierbarer Eintrag (StateError): Warteschlange bereinigt und gemeldet, obwohl nichts gesendet wird', () async {
+      await store.putBook(bookMeta());
+      await store.putEntry(kBookRoom, cashEntry(store: '', updatedAt: now), publishedVersion: 0);
+      await sync.publishPending();
+      expect(gw.bookPublished, isEmpty);
+      expect(await store.pending(kBookOwner), isEmpty);
+      expect(changed, 1);
+    });
+  });
+
   group('Sperre und Familie', () {
     test('gesperrt (enabled = false): kein Zuhören, kein Senden, kein Zeitgeber, kein Zugriff auf Gateway und Ablage', () async {
       sync.dispose();

@@ -29,7 +29,7 @@ const String _ben = '@ben:fake.test';
 void main() {
   late FakeMatrixServer server;
   late FakeMatrixGateway gw;
-  late MemoryCashBookStore store;
+  late _CountingStore store;
   late CashBookService service;
   late CashBookReceipts receipts;
   late CashBookSync sync;
@@ -68,7 +68,7 @@ void main() {
     }
     me = gw.userId!;
     room = kBookRoom;
-    store = MemoryCashBookStore();
+    store = _CountingStore();
     service = CashBookService(store: store, myUserId: me, clock: () => DateTime.utc(2026, 11, 22, 12));
     receipts = CashBookReceipts(gateway: gw, service: service, store: store, enabled: enabled);
     sync = CashBookSync(gateway: gw, service: service, store: store, familyRoom: fr.id, enabled: enabled, receipts: receipts, retryInterval: const Duration(hours: 1));
@@ -200,7 +200,9 @@ void main() {
       expect(viewOf(room)!.monthTotalCents, 300);
     });
 
-    test('eingehende Änderungen (sync.onChanged) und des Gateways bauen die Ansicht neu auf', () async {
+    // #645: Bestandsänderungen meldet allein der Sync. Eine Meldung des Gateways ohne sichtbare Änderung liest die
+    // Ablage nicht mehr (in der App schreibt nur der Sync oder eine eigene Aktion in die Ablage).
+    test('eingehende Änderungen (sync.onChanged) bauen die Ansicht neu auf; eine Meldung des Gateways ohne sichtbare Änderung nicht (#645)', () async {
       c.start();
       await settle();
       expect(viewOf(room)!.monthTotalCents, 0);
@@ -209,7 +211,12 @@ void main() {
       await pumpEventQueue();
       expect(viewOf(room)!.monthTotalCents, 1250);
       await store.putEntry(room, own(id: kEntryId2, cents: 50), publishedVersion: 1);
+      store.reset();
       server.notifyAll();
+      await pumpEventQueue();
+      expect(viewOf(room)!.monthTotalCents, 1250, reason: 'ohne Meldung des Syncs kein Aufbau');
+      expect(store.entriesCalls, 0);
+      sync.onChanged!();
       await pumpEventQueue();
       expect(viewOf(room)!.monthTotalCents, 1300);
     });
@@ -708,6 +715,265 @@ void main() {
       expect(sync.onChanged, isNull, reason: 'nach dispose startet nichts mehr');
     });
   });
+
+  group('#645: Aufbau nur bei relevanter Änderung', () {
+    var notified = 0;
+
+    /// Gestartet, einmal aufgebaut, Zähler auf null.
+    Future<void> begin() async {
+      c.start();
+      await settle();
+      store.reset();
+      notified = 0;
+      c.addListener(() => notified++);
+    }
+
+    Future<void> gatewayReports() async {
+      server.notifyAll();
+      await pumpEventQueue();
+    }
+
+    const invitation = BookInvitationInfo(roomId: '!einl:fake.test', inviterId: _cara, inviterName: 'Cara');
+
+    test('1: Meldungen des Gateways ohne sichtbare Änderung: kein Zugriff auf die Ablage, keine Meldung', () async {
+      await store.putEntry(room, own(), publishedVersion: 1);
+      await store.putEntry(room, own(id: kEntryId2, cents: 750), publishedVersion: 1);
+      await store.putEntry(room, cashEntry(id: '33333333-3333-4333-8333-333333333333', author: _cara, cents: 100), publishedVersion: 1);
+      await begin();
+      for (var i = 0; i < 5; i++) {
+        await gatewayReports();
+      }
+      expect(store.entriesCalls, 0);
+      expect(store.booksCalls, 0);
+      expect(store.pendingCalls, 0);
+      expect(notified, 0);
+      expect(viewOf(room)!.monthTotalCents, 2100, reason: 'die Ansicht steht unverändert');
+    });
+
+    test('2: neue Einladung baut genau einmal auf; die nächste Meldung ohne Änderung nicht', () async {
+      await begin();
+      gw.fakeInvitations = <BookInvitationInfo>[invitation];
+      await gatewayReports();
+      expect(store.booksCalls, 1);
+      expect(notified, 1);
+      expect(c.invitations.single.roomId, '!einl:fake.test');
+      await gatewayReports();
+      expect(store.booksCalls, 1);
+      expect(notified, 1);
+    });
+
+    test('3: ein neues Buch im Gateway erscheint', () async {
+      await begin();
+      await store.putBook(bookMeta(room: '!zwei:fake.test', title: 'Urlaub', owner: _cara));
+      gw.fakeBooks = <BookRoomInfo>[BookRoomInfo(roomId: room, creatorId: me), const BookRoomInfo(roomId: '!zwei:fake.test', creatorId: _cara)];
+      await gatewayReports();
+      expect(viewOf('!zwei:fake.test'), isNotNull);
+      expect(store.booksCalls, 1);
+    });
+
+    test('4: ein Buch, das das Gateway nicht mehr listet, verschwindet', () async {
+      await begin();
+      expect(viewOf(room), isNotNull);
+      gw.fakeBooks = const <BookRoomInfo>[];
+      await gatewayReports();
+      expect(viewOf(room), isNull);
+    });
+
+    test('5: zurückgezogene Einladung und geänderter Name des Einladenden', () async {
+      gw.fakeInvitations = <BookInvitationInfo>[invitation];
+      await begin();
+      expect(c.invitations, hasLength(1));
+      gw.fakeInvitations = const <BookInvitationInfo>[];
+      await gatewayReports();
+      expect(c.invitations, isEmpty);
+      expect(notified, 1);
+      // getrennt: derselbe Raum und Einladende, anderer Name
+      gw.fakeInvitations = <BookInvitationInfo>[invitation];
+      await gatewayReports();
+      notified = 0;
+      gw.fakeInvitations = <BookInvitationInfo>[const BookInvitationInfo(roomId: '!einl:fake.test', inviterId: _cara, inviterName: 'Carla')];
+      await gatewayReports();
+      expect(c.invitations.single.inviterName, 'Carla');
+      expect(notified, 1);
+    });
+
+    test('6: Moderatorrolle verloren: ohne load() nicht mehr verfügbar und leer', () async {
+      await begin();
+      expect(c.books, isNotEmpty);
+      gw.familyRoom!.power[me] = 0;
+      await gatewayReports();
+      expect(c.available, isFalse);
+      expect(c.books, isEmpty);
+      expect(notified, 1);
+    });
+
+    test('7: Moderatorrolle verloren bei leerer Bücherliste: es wird trotzdem gemeldet (available kippt)', () async {
+      await store.deleteBook(room);
+      gw.fakeBooks = const <BookRoomInfo>[];
+      await begin();
+      expect(c.books, isEmpty);
+      expect(c.available, isTrue);
+      gw.familyRoom!.power[me] = 0;
+      await gatewayReports();
+      expect(c.available, isFalse);
+      expect(c.books, isEmpty);
+      expect(notified, 1, reason: 'leer bleibt leer, aber die Einstiege hängen an dieser Meldung');
+    });
+
+    test('8: Abmelden: ohne load() leer', () async {
+      await begin();
+      expect(c.books, isNotEmpty);
+      await gw.logout();
+      await pumpEventQueue();
+      expect(c.books, isEmpty);
+      expect(notified, greaterThanOrEqualTo(1));
+    });
+
+    test('9: geänderter Anzeigename eines Mitglieds wird gemeldet', () async {
+      final other = server.newDevice();
+      await other.login(server: ServerUrl.tryParse(server.host)!, username: 'cara', password: 'pw2');
+      await begin();
+      expect(c.nameOf(_cara), 'Cara');
+      await other.setDisplayName('Carla');
+      await pumpEventQueue();
+      expect(c.nameOf(_cara), 'Carla');
+      expect(notified, 1);
+    });
+
+    test('10: Monatswechsel wird mit der nächsten Meldung des Gateways sichtbar', () async {
+      await store.putEntry(room, own(date: DateTime.utc(2026, 11, 30), cents: 100), publishedVersion: 1);
+      await store.putEntry(room, own(id: kEntryId2, date: DateTime.utc(2026, 12, 1), cents: 300), publishedVersion: 1);
+      today = DateTime.utc(2026, 11, 30);
+      await begin();
+      expect(viewOf(room)!.monthTotalCents, 100);
+      today = DateTime.utc(2026, 12, 1);
+      await gatewayReports();
+      expect(viewOf(room)!.monthTotalCents, 300);
+    });
+
+    test('11: sync.onChanged baut immer auf und meldet, auch bei gleicher Übersicht (Eintrag im Vormonat)', () async {
+      await store.putEntry(room, own(), publishedVersion: 1);
+      await begin();
+      expect(viewOf(room)!.monthTotalCents, 1250);
+      await store.putEntry(room, cashEntry(id: kEntryId2, author: _cara, cents: 900, date: DateTime.utc(2026, 10, 31)), publishedVersion: 1);
+      sync.onChanged!();
+      await pumpEventQueue();
+      expect(viewOf(room)!.monthTotalCents, 1250);
+      expect(notified, 1, reason: 'die offene Buchansicht lädt ihre Liste nur auf diese Meldung');
+      expect(store.entriesCalls, 1);
+    });
+
+    test('12: nach dem Senden sinkt „noch nicht gesendet“ ohne Meldung des Gateways', () async {
+      await store.putEntry(room, own(), publishedVersion: 0);
+      await begin();
+      expect(viewOf(room)!.pendingOwn, 1);
+      await sync.publishPending();
+      await pumpEventQueue();
+      expect(await store.pending(me), isEmpty);
+      expect(viewOf(room)!.pendingOwn, 0);
+    });
+
+    CashBookController gatedController(_GatedStore gated) =>
+        CashBookController(gateway: gw, service: CashBookService(store: gated, myUserId: me), store: gated, sync: sync, receipts: receipts, enabled: true, today: () => today);
+
+    test('13: Änderung des Gateways während eines laufenden Aufbaus: genau ein Folgelauf, die Änderung ist sichtbar', () async {
+      final gated = _GatedStore();
+      await gated.putBook(bookMeta(room: room, owner: me));
+      final c2 = gatedController(gated);
+      gated.gate = Completer<void>();
+      c2.start();
+      await pumpEventQueue();
+      expect(gated.booksCalls, 1, reason: 'der erste Lauf steht am Tor');
+      await gatewayReports();
+      await gatewayReports();
+      gw.fakeInvitations = <BookInvitationInfo>[invitation];
+      await gatewayReports();
+      gated.gate!.complete();
+      await pumpEventQueue();
+      expect(gated.booksCalls, 2, reason: 'genau ein Folgelauf');
+      expect(c2.invitations.single.roomId, '!einl:fake.test');
+      c2.dispose();
+    });
+
+    test('13b: Meldungen ohne Änderung während eines laufenden Aufbaus lösen keinen Folgelauf aus', () async {
+      final gated = _GatedStore();
+      await gated.putBook(bookMeta(room: room, owner: me));
+      final c2 = gatedController(gated);
+      gated.gate = Completer<void>();
+      c2.start();
+      await pumpEventQueue();
+      expect(gated.booksCalls, 1, reason: 'der erste Lauf steht am Tor');
+      await gatewayReports();
+      await gatewayReports();
+      gated.gate!.complete();
+      await pumpEventQueue();
+      expect(gated.booksCalls, 1, reason: 'kein Folgelauf');
+      expect(c2.books.single.roomId, room);
+      c2.dispose();
+    });
+
+    test('14: nach einem gescheiterten Aufbau versucht die nächste Meldung des Gateways es erneut', () async {
+      await begin();
+      expect(viewOf(room)!.monthTotalCents, 0);
+      await store.putEntry(room, own(), publishedVersion: 1);
+      store.failBooksOnce = true;
+      await c.load();
+      await pumpEventQueue();
+      expect(viewOf(room)!.monthTotalCents, 0, reason: 'der Aufbau ist gescheitert, die alte Ansicht steht');
+      store.reset();
+      await gatewayReports();
+      expect(store.booksCalls, 1, reason: 'ohne Gateway-Änderung wird erneut geladen');
+      expect(viewOf(room)!.monthTotalCents, 1250);
+    });
+
+    test('15: Sendeschutz fällt weg: „noch nicht gesendet“ sinkt auf 0, obwohl der Sendeschutz schon vorher meldet', () async {
+      await store.putEntry(room, own(), publishedVersion: 0);
+      await store.putEntry(room, own(id: kEntryId2, cents: 750), publishedVersion: 0);
+      await begin();
+      gw.publishHandler = (r, ev) => List<BookSendResult>.filled(ev.length, BookSendResult.blocked);
+      await sync.publishPending();
+      await pumpEventQueue();
+      expect(viewOf(room)!.blocked, isTrue);
+      expect(viewOf(room)!.pendingOwn, 2);
+      gw.publishHandler = null;
+      await sync.publishPending();
+      await pumpEventQueue();
+      expect(viewOf(room)!.blocked, isFalse);
+      expect(viewOf(room)!.pendingOwn, 0);
+    });
+  });
+}
+
+/// Ablage, die Lesezugriffe zählt (#645): ohne relevante Änderung darf keiner stattfinden.
+class _CountingStore extends MemoryCashBookStore {
+  int booksCalls = 0, entriesCalls = 0, pendingCalls = 0;
+
+  /// Der nächste Aufruf von `books()` wirft (Test: gescheiterter Aufbau).
+  bool failBooksOnce = false;
+
+  void reset() => booksCalls = entriesCalls = pendingCalls = 0;
+
+  @override
+  Future<List<CashBookMeta>> books() async {
+    booksCalls++;
+    if (failBooksOnce) {
+      failBooksOnce = false;
+      throw StateError('Ablage nicht lesbar');
+    }
+    return super.books();
+  }
+
+  @override
+  Future<List<CashEntry>> entries(String roomId) async {
+    entriesCalls++;
+    return super.entries(roomId);
+  }
+
+  @override
+  Future<List<({String roomId, CashEntry entry})>> pending(String author) async {
+    pendingCalls++;
+    return super.pending(author);
+  }
 }
 
 /// Ablage, deren `books()` an einem Tor wartet (Test: Änderung während eines laufenden Aufbaus).
