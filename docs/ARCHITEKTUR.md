@@ -11,7 +11,7 @@ lib/
                        (Modell, Format, Konfliktregel, Dienst), Server/Matrix-IDs, Anhangsrichtlinie,
                        Textbereinigung, Einstellungen
   data/
-    db/                SQLCipher-Datenbank, Migrationen (v1 settings, v2 Kalender, v3 Einkaufszettel, v4 Aufgabenlisten, v5 Kalender-Themen, v6 Geburts- und Gedenktage, v7 Avatar-Fotos, v8 Kassenbücher, v9 Kontakte), SqlEventStore, SqlShoppingStore, SqlTaskStore, SqlEventThemeStore, SqlAnniversaryStore, SqlAvatarPhotoStore, SqlCashBookStore (#311, E-113), SqlContactStore (#119, E-114), KeyValueStore
+    db/                SQLCipher-Datenbank, Migrationen (v1 settings, v2 Kalender, v3 Einkaufszettel, v4 Aufgabenlisten, v5 Kalender-Themen, v6 Geburts- und Gedenktage, v7 Avatar-Fotos, v8 Kassenbücher, v9 Kontakte, v10 Sperre der Kontakte durch Moderatoren), SqlEventStore, SqlShoppingStore, SqlTaskStore, SqlEventThemeStore, SqlAnniversaryStore, SqlAvatarPhotoStore, SqlCashBookStore (#311, E-113), SqlContactStore (#119, E-114), SqlMemberPolicyStore (#119, K5, E-114), KeyValueStore
     matrix/            MatrixGateway (Schnittstelle) + SdkMatrixGateway (matrix-SDK, vodozemac), HttpsOnlyClient,
                        ServerProbe, ChatMapper, FamilyRoomSpec
     sync/              CalendarSync, ShoppingSync, TaskSync, EventThemeSync, AnniversarySync (Signale ↔ Dienst/Gateway, Warteschlange, Resync),
@@ -113,10 +113,10 @@ entsteht nichts; Oberflächen lesen `services.contacts?.controller`, nie über d
 mit dem Knopf „Ohne Familie fortfahren (nur Kontakte)“ oder, nach dieser ausdrücklichen Wahl (`AppSettings.contactsOnly`), die schlanke
 `ContactsHome`. Eine Familie gewinnt immer (`HomeShell`). `AppServices.contactsRevision` meldet Öffnen und Schließen.
 
-## Kontakte und Gruppen (E-114, K1 bis K6; in Entwicklung, standardmäßig aus)
-- **Module:** `domain/contacts.dart` (Zustand, Datensatz, `ContactId`, `ContactFlags.enabled == false`), `domain/conversation_policy.dart` (eine Entscheidungsstelle für jeden Raum, Positivliste), `domain/member_policy.dart` (Sperre durch Moderatoren), `data/matrix/contact_signal_scan.dart` und `presence_intake.dart` (reine Entscheidungen), Gateway-Module `contact_*` und `gateway/contact_groups.dart`, `data/sync/contact_sync.dart`, `features/contacts`.
+## Kontakte und Gruppen (E-114, K1 bis K6; mit 1.3.0 freigeschaltet, für den Nutzer standardmäßig aus)
+- **Module:** `domain/contacts.dart` (Zustand, Datensatz, `ContactId`, `ContactFlags.enabled`, seit 1.3.0 `true`), `domain/conversation_policy.dart` (eine Entscheidungsstelle für jeden Raum, Positivliste), `domain/member_policy.dart` (Sperre durch Moderatoren), `data/matrix/contact_signal_scan.dart` und `presence_intake.dart` (reine Entscheidungen), Gateway-Module `contact_*` und `gateway/contact_groups.dart`, `data/sync/contact_sync.dart`, `features/contacts`.
 - **Invarianten (E-114):** I1 ohne Einschalten keine Wirkung; I2 unbekannte Räume werden ignoriert; I3 kein Sendeweg für Familiendaten nimmt eine Gesprächskennung (`test/architecture_i3_test.dart`); I4 Kontaktsignale nur aus dem privaten Raum vom eigenen Konto, Online-Status nur von beigetretenen Familienmitgliedern, verschlüsselt; I5 unverschlüsselte oder vergrößerte Räume werden nie genutzt; die Familie bleibt für Kontakte unsichtbar.
-- **Grenzen:** Kontaktbeziehungen und Gruppennamen sind Homeservern sichtbar (SA-14); die Sperre durch Moderatoren gilt nur in der App; Ausschalten löscht nichts; Texte für Store und Datenschutz liegen als Entwurf in `store/drafts/1.3.0-kontakte/`, die In-App-Datenschutzerklärung zeigt die Sektion nur bei eingeschaltetem Bereich (`privacySections(contactsEnabled:)`). Testplan: `docs/TESTPLAN_KONTAKTE.md`.
+- **Grenzen:** Kontaktbeziehungen und Gruppennamen sind Homeservern sichtbar (SA-14); die Sperre durch Moderatoren gilt nur in der App; Ausschalten löscht nichts; die Store-Texte und die Datenschutzerklärung sind übernommen (`store/metadata/`, `store/privacy/`), `store/drafts/1.3.0-kontakte/` ist nur noch der Entwurfsstand (der Entwurf für `docs/STORE.md` darin ist noch offen), die In-App-Datenschutzerklärung zeigt die Sektion nur bei eingeschaltetem Bereich (`privacySections(contactsEnabled:)`). Testplan: `docs/TESTPLAN_KONTAKTE.md`.
 
 ## Melden und Blockieren (E-48)
 - `domain/moderation.dart`: `ReportRequest` (Kategorie + bereinigter Freitext → Grundtext), `BlockedUsers` (defensives Lesen,
