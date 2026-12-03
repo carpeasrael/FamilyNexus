@@ -223,6 +223,7 @@
   "contactsCheckBlockedRecord": "Diese Person ist blockiert. Entsperre sie zuerst in der Liste.",
   "contactsCheckBlockedLocal": "Diese Person ist auf diesem Gerät blockiert.",
   "contactsCheckFamily": "Das ist ein Mitglied deiner Familie. Schreibe der Person über den Chat der Familie.",
+  "contactsCheckFamilyPending": "Diese Person ist in deine Familie eingeladen oder möchte beitreten, gehört aber noch nicht dazu. Als Kontakt kannst du sie nicht hinzufügen.",
   "contactsCheckNotFound": "Dieses Konto wurde nicht gefunden. Prüfe die Schreibweise.",
   "contactsCheckNotReachable": "Diese Person muss in ihrer App die Sicherheitsprüfung einrichten, bevor ihr euch schreiben könnt.",
   "contactsCheckIdentity": "Der Sicherheitsschlüssel dieser Person hat sich geändert. Du kannst sie trotzdem hinzufügen; schreiben kannst du erst, nachdem du die Änderung geprüft und akzeptiert hast.",
@@ -2578,6 +2579,7 @@
   },
   "contactsGroupGone": "Gruppe nicht mehr verfügbar",
   "contactsGroupAcceptChangeFamilyNote": "Für Familienmitglieder gilt deine Bestätigung auf allen deinen Geräten.",
+  "contactsGroupAcceptChangeAllDevicesNote": "Deine Bestätigung gilt auf allen deinen Geräten.",
   "contactsGroupLoadFailed": "Die Mitglieder konnten nicht geladen werden.",
   "chatGroupInfo": "Gruppeninfo",
   "chatGroupMembers": "{count, plural, =1{1 Mitglied} other{{count} Mitglieder}}",
@@ -2599,6 +2601,7 @@
       "name": {"type": "String"}
     }
   },
+  "groupBlockLocalHint": "Die Blockierung gilt in der ganzen App und wird unter Einstellungen → Blockierte Mitglieder aufgehoben.",
   "groupBlockFamilyHint": "{name} gehört zu deiner Familie. Die Blockierung gilt in der ganzen App, auch im Familienchat, und wird unter Einstellungen → Blockierte Personen aufgehoben.",
   "@groupBlockFamilyHint": {
     "placeholders": {

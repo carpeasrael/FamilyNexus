@@ -22,7 +22,7 @@ import 'package:family_nexus/domain/conversation_policy.dart' show PeerMembershi
 import 'package:family_nexus/domain/data_inventory.dart' show InventoryRoomKind;
 import 'package:family_nexus/domain/event_codec.dart' show EventCodec;
 import 'package:family_nexus/domain/event_theme_codec.dart' show EventThemeCodec;
-import 'package:family_nexus/domain/family.dart' show IdentityStatus;
+import 'package:family_nexus/domain/family.dart' show IdentityStatus, MemberStatus;
 import 'package:family_nexus/domain/member_policy.dart' show MemberPolicy, MemberPolicyCodec, MemberPolicyLimits;
 import 'package:family_nexus/domain/moderation.dart' show ReportCategory, ReportRequest;
 import 'package:family_nexus/domain/server.dart';
@@ -212,6 +212,13 @@ class _Hs {
   /// `GET …/members` scheitert für Räume außer der Familie mit 500 (Gruppen, K4-2b).
   bool membersFail = false;
 
+  /// Hält `GET …/members` für Räume außer der Familie, bis die Zukunft endet (hängender Basisstand, #649). Maßgeblich ist
+  /// der Wert beim Eintreffen der Anfrage; Fehler und Inhalt der Antwort gelten beim Freigeben.
+  Completer<void>? holdMembers;
+
+  /// Beantwortete `GET …/members` für Räume außer der Familie (nach [holdMembers]), um das Ende eines Abrufs abzuwarten.
+  int membersAnswered = 0;
+
   /// Antwort auf `/messages`: `create` (das Raum-Ereignis, Ende des Verlaufs), `endless` (immer eine weitere Seite).
   String messagesMode = 'create';
   int messagesCalls = 0;
@@ -278,6 +285,10 @@ class _Hs {
           return _json(<String, Object?>{'room_id': join.group(1)});
         }
         if (path.endsWith('/members')) {
+          if (!path.contains(_familyRoom)) {
+            await holdMembers?.future;
+            membersAnswered++;
+          }
           if (familyMembersFail && path.contains(_familyRoom)) return _json(<String, Object?>{'errcode': 'M_UNKNOWN', 'error': 'Fehler'}, 500);
           if (membersFail && !path.contains(_familyRoom)) return _json(<String, Object?>{'errcode': 'M_UNKNOWN', 'error': 'Fehler'}, 500);
           if (emptyMembers && !path.contains(_familyRoom)) return _json(<String, Object?>{'chunk': <Object?>[]});
@@ -3251,6 +3262,381 @@ void main() {
     });
   });
 
+  // ---- #649: Scheitert der Basisstand der Buchmitglieder, versucht der Abgleich es gedrosselt erneut; ein später
+  // Basisstand meldet genau einen Beitritt, wenn das Buch weitere Mitglieder hat. ----
+  group('Basisstand der Buchmitglieder: Neuversuch und später Basisstand (#649)', () {
+    const eva = '@eva:hs.example';
+    const aged = Duration(seconds: 31);
+
+    setUp(() {
+      AppLog.capture = true;
+      AppLog.captured.clear();
+    });
+    tearDown(() {
+      AppLog.capture = false;
+      AppLog.captured.clear();
+    });
+
+    int fetches(_Hs hs) => hs.where('GET', '$_book/members').length;
+    int failLogs() => AppLog.captured.where((l) => l.contains('Mitglieder des Buchs nicht geladen')).length;
+    List<String> joins(List<BookSignal> live) => <String>[
+          for (final s in live)
+            if (s.kind == BookSignalKind.memberJoined) s.sender,
+        ];
+
+    /// Relevanter Sync ohne Wirkung auf die Räume: löst einen Abgleich aus.
+    Map<String, Object?> kick() => <String, Object?>{
+          'account_data': <String, Object?>{
+            'events': <Object?>[
+              <String, Object?>{'type': 'de.inneso.test.kick', 'content': <String, Object?>{'n': _n++}},
+            ],
+          },
+        };
+
+    Map<String, Object?> joinOf(String user) => <String, Object?>{
+          'rooms': <String, Object?>{
+            'join': <String, Object?>{
+              _book: <String, Object?>{
+                'timeline': <String, Object?>{
+                  'events': <Object?>[_memberEvent(user, 'join')],
+                },
+              },
+            },
+          },
+        };
+
+    Map<String, Object?> pointer(String room) => <String, Object?>{
+          'account_data': <String, Object?>{
+            'events': <Object?>[
+              <String, Object?>{'type': 'de.inneso.familynexus.family', 'content': <String, Object?>{'room_id': room}},
+            ],
+          },
+        };
+
+    /// Echter Generationswechsel: Familienzeiger auf einen unbekannten Raum (keine Familie), dann zurück.
+    Future<void> switchAwayAndBack(SdkMatrixGateway g) async {
+      await _syncJoined(g, pointer('!weg:hs.example'));
+      await _settled(until: () => g.family == null && g.debugQuiet);
+      expect(g.family, isNull);
+      expect(g.debugBookTimelineIds, isEmpty);
+      expect(g.debugBookBaselineFailed, isEmpty, reason: 'Zurücksetzen leert den Vermerk');
+      await _syncJoined(g, pointer(_familyRoom));
+      await _settled(until: () => g.family != null && g.debugBookTimelineIds.contains(_book) && g.debugQuiet);
+      expect(g.debugBookTimelineIds, <String>{_book});
+    }
+
+    /// Buch mit [others] als weiteren Mitgliedern (lokal und auf dem Server); der erste Abruf scheitert.
+    Future<(_Hs, SdkMatrixGateway, List<BookSignal>)> failedFirst({List<String> others = const <String>[], bool empty = false}) async {
+      final (hs, g) = await _signedIn();
+      hs.members = <String>[_me, ...others];
+      if (empty) {
+        hs.emptyMembers = true;
+      } else {
+        hs.membersFail = true;
+      }
+      final live = <BookSignal>[];
+      g.bookSignals.listen(live.add);
+      await _syncJoined(g, _bookJoin(_book, members: others));
+      await _settled(until: () => g.debugBookBaselineFailed.contains(_book));
+      await _settled();
+      expect(g.debugBookBaselineFailed, <String>{_book}, reason: 'Fehlversuch vermerkt');
+      expect(g.debugBookBaselined, isEmpty);
+      expect(fetches(hs), 1);
+      expect(joins(live), isEmpty);
+      return (hs, g, live);
+    }
+
+    /// Der Server antwortet wieder; die Drossel ist abgelaufen, ein Abgleich stößt den Neuversuch an.
+    Future<void> recover(_Hs hs, SdkMatrixGateway g) async {
+      hs.membersFail = false;
+      hs.emptyMembers = false;
+      g.debugAgeBookBaseline(_book, aged);
+      await _syncJoined(g, kick());
+      await _settled(until: () => g.debugBookBaselined.contains(_book));
+      await _settled();
+      expect(g.debugBookBaselined, <String>{_book}, reason: 'später Basisstand');
+      expect(g.debugBookBaselineFailed, isEmpty, reason: 'Erfolg löscht den Vermerk');
+    }
+
+    test('Teil 1: erster Abruf scheitert, nach der Drossel gelingt der zweite; ein danach beitretendes Mitglied löst memberJoined aus', () async {
+      final (hs, g, live) = await failedFirst();
+      await recover(hs, g);
+      expect(fetches(hs), 2);
+      expect(joins(live), isEmpty, reason: 'Buch ohne weitere Mitglieder: kein Signal für den späten Basisstand');
+      hs.members = <String>[_me, _ben];
+      await _syncJoined(g, joinOf(_ben));
+      await _settled(until: () => joins(live).isNotEmpty);
+      await _settled();
+      expect(joins(live), <String>[_ben]);
+    });
+
+    test('Fehlerart „eigenes Konto fehlt“ (leere Antwort) verhält sich wie der Netzfehler', () async {
+      final (hs, g, live) = await failedFirst(empty: true);
+      await recover(hs, g);
+      expect(fetches(hs), 2);
+      hs.members = <String>[_me, _ben];
+      await _syncJoined(g, joinOf(_ben));
+      await _settled(until: () => joins(live).isNotEmpty);
+      await _settled();
+      expect(joins(live), <String>[_ben]);
+    });
+
+    test('Drossel: innerhalb der Wartezeit kein neuer Abruf, danach genau einer; scheitert er, beginnt die Wartezeit neu', () async {
+      final (hs, g, _) = await failedFirst();
+      await _syncJoined(g, kick());
+      await _settled();
+      expect(fetches(hs), 1, reason: 'Fehlversuch eben erst');
+      g.debugAgeBookBaseline(_book, const Duration(seconds: 29));
+      await _syncJoined(g, kick());
+      await _settled();
+      expect(fetches(hs), 1, reason: '29 s: noch in der Wartezeit');
+      g.debugAgeBookBaseline(_book, aged);
+      await _syncJoined(g, kick());
+      await _settled(until: () => failLogs() == 2);
+      await _settled();
+      expect(fetches(hs), 2, reason: 'nach der Wartezeit genau ein Abruf');
+      expect(g.debugBookBaselineFailed, <String>{_book});
+      await _syncJoined(g, kick());
+      await _settled();
+      await _syncJoined(g, kick());
+      await _settled();
+      expect(fetches(hs), 2, reason: 'zweiter Fehlversuch: die Wartezeit beginnt neu');
+      expect(g.debugBookBaselined, isEmpty);
+    });
+
+    test('Teil 2: Beitritt in der Lücke ⇒ nach dem späten Basisstand genau ein memberJoined, Absender die kleinste fremde Kennung', () async {
+      final (hs, g, live) = await failedFirst(others: <String>[_ben]);
+      hs.members = <String>[_me, _ben, _dora];
+      await _syncJoined(g, joinOf(_dora));
+      await _settled();
+      expect(fetches(hs), 1, reason: 'Drossel');
+      expect(joins(live), isEmpty, reason: 'ohne Basisstand kein Signal');
+      await recover(hs, g);
+      expect(fetches(hs), 2);
+      final joined = live.where((s) => s.kind == BookSignalKind.memberJoined).toList();
+      expect(joined, hasLength(1), reason: 'genau ein Signal für Alt- und Neumitglied zusammen');
+      expect(joined.single.roomId, _book);
+      expect(joined.single.creatorId, _me);
+      expect(joined.single.sender, _ben, reason: 'kleinste fremde Kennung (@ben < @dora), deterministisch');
+      expect(g.debugBookHistory(_book), isEmpty, reason: 'nie in der Historie');
+    });
+
+    test('kein Wiederholen: nach dem späten Basisstand kein weiteres Signal und kein Abruf; ein späterer Beitritt meldet genau einen', () async {
+      final (hs, g, live) = await failedFirst(others: <String>[_ben]);
+      hs.members = <String>[_me, _ben, _dora];
+      await _syncJoined(g, joinOf(_dora));
+      await _settled();
+      await recover(hs, g);
+      expect(joins(live), <String>[_ben]);
+      for (var i = 0; i < 3; i++) {
+        g.debugAgeBookBaseline(_book, aged);
+        await _syncJoined(g, kick());
+        await _settled();
+      }
+      expect(fetches(hs), 2, reason: 'Basisstand vorhanden: kein weiterer Abruf');
+      expect(joins(live), <String>[_ben], reason: 'kein weiteres Signal');
+      hs.members = <String>[_me, _ben, _dora, eva];
+      await _syncJoined(g, joinOf(eva));
+      await _settled(until: () => joins(live).length == 2);
+      await _settled();
+      expect(joins(live), <String>[_ben, eva]);
+      expect(fetches(hs), 2);
+    });
+
+    test('Buch ohne weitere Mitglieder: später Basisstand ⇒ kein Signal', () async {
+      final (hs, g, live) = await failedFirst();
+      await recover(hs, g);
+      await _syncJoined(g, kick());
+      await _settled();
+      expect(fetches(hs), 2);
+      expect(live, isEmpty);
+    });
+
+    test('Normalfall unverändert: Basisstand gelingt beim ersten Versuch ⇒ kein Signal, kein zweiter Abruf', () async {
+      final (hs, g) = await _signedIn();
+      hs.members = <String>[_me, _cara];
+      final live = <BookSignal>[];
+      g.bookSignals.listen(live.add);
+      await _syncJoined(g, _bookJoin(_book, members: <String>[_cara]));
+      await _settled(until: () => g.debugBookBaselined.contains(_book));
+      await _settled();
+      for (var i = 0; i < 3; i++) {
+        await _syncJoined(g, kick());
+        await _settled();
+      }
+      expect(fetches(hs), 1);
+      expect(g.debugBookBaselineFailed, isEmpty);
+      expect(joins(live), isEmpty);
+    });
+
+    test('Abbau: Buch nach einem Fehlversuch verlassen ⇒ Vermerk weg, kein weiterer Abruf, kein Signal', () async {
+      final (hs, g, live) = await failedFirst(others: <String>[_cara]);
+      hs.membersFail = false;
+      await _syncJoined(g, <String, Object?>{
+        'rooms': <String, Object?>{
+          'leave': <String, Object?>{
+            _book: <String, Object?>{
+              'state': <String, Object?>{'events': <Object?>[]},
+              'timeline': <String, Object?>{
+                'events': <Object?>[_memberEvent(_me, 'leave')],
+              },
+            },
+          },
+        },
+      });
+      await _settled(until: () => g.debugBookTimelineIds.isEmpty && g.debugQuiet);
+      expect(g.debugBookTimelineIds, isEmpty);
+      expect(g.debugBookBaselineFailed, isEmpty, reason: 'Abbau löscht den Vermerk');
+      await _syncJoined(g, kick());
+      await _settled();
+      expect(fetches(hs), 1);
+      expect(joins(live), isEmpty);
+    });
+
+    test('Wechsel: Fehlversuch, Familienwechsel A → keine → A, in der neuen Generation gelingt der erste Abruf ⇒ kein Signal', () async {
+      final (hs, g, live) = await failedFirst(others: <String>[_cara]);
+      hs.membersFail = false;
+      await switchAwayAndBack(g);
+      await _settled(until: () => g.debugBookBaselined.contains(_book));
+      await _settled();
+      expect(g.debugBookBaselined, <String>{_book});
+      expect(fetches(hs), 2);
+      expect(joins(live), isEmpty, reason: 'kein Fehlversuch in der neuen Generation: kein Signal');
+    });
+
+    test('Wechsel: ein hängender Abruf der alten Generation, der nach dem Fehlversuch der neuen scheitert, lässt deren Vermerk unverändert', () async {
+      final (hs, g) = await _signedIn();
+      hs.members = <String>[_me, _cara];
+      final old = Completer<void>();
+      addTearDown(() {
+        if (!old.isCompleted) old.complete();
+      });
+      hs.holdMembers = old;
+      final live = <BookSignal>[];
+      g.bookSignals.listen(live.add);
+      await _syncJoined(g, _bookJoin(_book, members: <String>[_cara]));
+      await _settled(until: () => fetches(hs) == 1);
+      await _settled();
+      hs.holdMembers = null;
+      hs.membersFail = true;
+      await switchAwayAndBack(g);
+      await _settled(until: () => g.debugBookBaselineFailed.contains(_book));
+      await _settled();
+      expect(fetches(hs), 2, reason: 'Abruf der neuen Generation, der alte hängt noch');
+      expect(failLogs(), 1);
+      // Die Drossel der neuen Generation ist abgelaufen; der alte Abruf scheitert erst jetzt.
+      g.debugAgeBookBaseline(_book, aged);
+      old.complete();
+      await _settled(until: () => failLogs() == 2);
+      await _settled();
+      expect(g.debugBookBaselineFailed, <String>{_book});
+      expect(g.debugBookBaselined, isEmpty);
+      expect(joins(live), isEmpty);
+      hs.membersFail = false;
+      await _syncJoined(g, kick());
+      await _settled(until: () => g.debugBookBaselined.contains(_book));
+      await _settled();
+      expect(fetches(hs), 3, reason: 'der alte Abruf hat den Vermerk nicht erneuert: Neuversuch fällig');
+      expect(joins(live), <String>[_cara], reason: 'später Basisstand der neuen Generation');
+    });
+
+    test('Wechsel: ein Abruf der alten Generation, der nach dem Fehlversuch der neuen GELINGT, setzt keinen Basisstand und sendet kein Signal; Vermerk und Sperre bleiben', () async {
+      final (hs, g) = await _signedIn();
+      hs.members = <String>[_me, _cara];
+      final old = Completer<void>();
+      final retry = Completer<void>();
+      addTearDown(() {
+        if (!old.isCompleted) old.complete();
+        if (!retry.isCompleted) retry.complete();
+      });
+      hs.holdMembers = old;
+      final live = <BookSignal>[];
+      g.bookSignals.listen(live.add);
+      await _syncJoined(g, _bookJoin(_book, members: <String>[_cara]));
+      await _settled(until: () => fetches(hs) == 1);
+      await _settled();
+      hs.holdMembers = null;
+      hs.membersFail = true;
+      await switchAwayAndBack(g);
+      await _settled(until: () => g.debugBookBaselineFailed.contains(_book));
+      await _settled();
+      expect(fetches(hs), 2, reason: 'Fehlversuch der neuen Generation, der alte Abruf hängt noch');
+      expect(g.debugBookBaselined, isEmpty);
+      // Neuversuch der neuen Generation hängt (Sperre mit der neuen Generation).
+      hs.holdMembers = retry;
+      hs.membersFail = false;
+      g.debugAgeBookBaseline(_book, aged);
+      await _syncJoined(g, kick());
+      await _settled(until: () => fetches(hs) == 3);
+      await _settled();
+      hs.holdMembers = null;
+      // Der alte Abruf kehrt jetzt ERFOLGREICH zurück (Server antwortet mit mir und Cara).
+      final answered = hs.membersAnswered;
+      old.complete();
+      await _settled(until: () => hs.membersAnswered > answered || g.debugBookBaselined.isNotEmpty);
+      await _settled();
+      expect(hs.membersAnswered, answered + 1, reason: 'der alte Abruf ist beantwortet');
+      expect(g.debugBookBaselined, isEmpty, reason: 'kein Basisstand aus der alten Generation');
+      expect(joins(live), isEmpty, reason: 'kein Signal aus der alten Generation');
+      expect(g.debugBookBaselineFailed, <String>{_book}, reason: 'Vermerk der neuen Generation unverändert');
+      await _syncJoined(g, kick());
+      await _settled();
+      expect(fetches(hs), 3, reason: 'Sperre der neuen Generation besteht weiter: kein paralleler Abruf');
+      retry.complete();
+      await _settled(until: () => g.debugBookBaselined.contains(_book));
+      await _settled();
+      expect(g.debugBookBaselineFailed, isEmpty);
+      expect(fetches(hs), 3);
+      expect(joins(live), <String>[_cara], reason: 'genau ein Signal nach dem späten Basisstand der neuen Generation');
+    });
+
+    test('Wechsel: ein Abruf der alten Generation, der während des Neuversuchs der neuen endet, löst deren Sperre nicht; der späte Erfolg sendet das Signal', () async {
+      final (hs, g) = await _signedIn();
+      hs.members = <String>[_me, _cara];
+      final old = Completer<void>();
+      final retry = Completer<void>();
+      addTearDown(() {
+        if (!old.isCompleted) old.complete();
+        if (!retry.isCompleted) retry.complete();
+      });
+      hs.holdMembers = old;
+      final live = <BookSignal>[];
+      g.bookSignals.listen(live.add);
+      await _syncJoined(g, _bookJoin(_book, members: <String>[_cara]));
+      await _settled(until: () => fetches(hs) == 1);
+      await _settled();
+      hs.holdMembers = null;
+      hs.membersFail = true;
+      await switchAwayAndBack(g);
+      await _settled(until: () => g.debugBookBaselineFailed.contains(_book));
+      await _settled();
+      expect(fetches(hs), 2);
+      // Neuversuch der neuen Generation hängt (Sperre mit der neuen Generation).
+      hs.holdMembers = retry;
+      hs.membersFail = false;
+      g.debugAgeBookBaseline(_book, aged);
+      await _syncJoined(g, kick());
+      await _settled(until: () => fetches(hs) == 3);
+      await _settled();
+      hs.holdMembers = null;
+      // Der alte Abruf endet jetzt (mit Fehler).
+      hs.membersFail = true;
+      old.complete();
+      await _settled(until: () => failLogs() == 2);
+      await _settled();
+      hs.membersFail = false;
+      await _syncJoined(g, kick());
+      await _settled();
+      expect(fetches(hs), 3, reason: 'Sperre der neuen Generation besteht weiter: kein paralleler Abruf');
+      retry.complete();
+      await _settled(until: () => g.debugBookBaselined.contains(_book));
+      await _settled();
+      expect(g.debugBookBaselineFailed, isEmpty);
+      expect(fetches(hs), 3);
+      expect(joins(live), <String>[_cara], reason: 'genau ein Signal nach dem späten Basisstand');
+    });
+  });
+
   group('Zeitleisten, Vollständigkeit und Abbau', () {
     test('beigetretenes Buch bekommt eine Zeitleiste; ohne weitere Ereignisse gilt der Verlauf als vollständig', () async {
       final (_, g) = await _signedIn();
@@ -3667,6 +4053,39 @@ void main() {
         expect(g.threads.where((t) => t.kind != ThreadKind.family), isEmpty);
         expect(g.invitations, isEmpty, reason: 'nie als Familieneinladung');
         expect(g.debugGroupTimelines, isEmpty);
+      });
+
+      test('#653: Einladender hat nur angeklopft oder ist nur eingeladen ⇒ inviterIsFamily false; nach dem Beitritt true', () async {
+        const klopf = '@klopf:hs.example';
+        Map<String, Object?> familyMember(String id, String membership) => <String, Object?>{
+              'rooms': <String, Object?>{
+                'join': <String, Object?>{
+                  _familyRoom: <String, Object?>{
+                    'state': <String, Object?>{'events': <Object?>[_memberEvent(id, membership)]},
+                  },
+                },
+              },
+            };
+        final (_, g) = await signedIn(nobody);
+        await settle(g, familyMember(klopf, 'knock'));
+        expect(g.family!.member(klopf)?.status, MemberStatus.requested, reason: 'angeklopft');
+        expect(g.family!.member(_dora)?.status, MemberStatus.invited, reason: 'eingeladen (Familien-Sync des Harness)');
+        await settle(g, merge(<Map<String, Object?>>[
+          groupInvite('!k1:hs.example', klopf, name: 'Skat'),
+          groupInvite('!d1:hs.example', _dora, name: 'Ausflug'),
+          groupInvite('!c1:hs.example', _cara, name: 'Familienausflug'),
+        ]));
+        var byRoom = {for (final r in g.contactRequests) r.roomId: r};
+        expect(byRoom.keys, containsAll(<String>['!k1:hs.example', '!d1:hs.example', '!c1:hs.example']), reason: 'die Anfragen bleiben sichtbar');
+        expect(byRoom['!k1:hs.example']!.inviterIsFamily, isFalse, reason: 'angeklopft ist nicht Familie');
+        expect(byRoom['!d1:hs.example']!.inviterIsFamily, isFalse, reason: 'eingeladen ist nicht Familie');
+        expect(byRoom['!c1:hs.example']!.inviterIsFamily, isTrue, reason: 'beigetreten bleibt Familie');
+        // Der Anklopfende tritt der Familie bei: die Anfragen werden neu aufgebaut, das Kennzeichen zieht nach.
+        await settle(g, familyMember(klopf, 'join'));
+        expect(g.family!.member(klopf)?.status, MemberStatus.joined);
+        byRoom = {for (final r in g.contactRequests) r.roomId: r};
+        expect(byRoom['!k1:hs.example']!.inviterIsFamily, isTrue, reason: 'nach dem Beitritt Familie');
+        expect(byRoom['!d1:hs.example']!.inviterIsFamily, isFalse);
       });
 
       test('ohne geladene Familie ist inviterIsFamily false, auch für eine Kennung, die später Familie würde', () async {

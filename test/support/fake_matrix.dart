@@ -2468,7 +2468,9 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
           membership: r.invitedUsers.contains(m) ? GroupMembership.invite : GroupMembership.join,
           power: r.power[m] ?? 0,
           reachability: m == me ? ContactReachability.unknown : _reachOf(m),
-          isFamily: m != me && family?.member(m) != null,
+          // Wie das Gateway (#653): „Familie“ nur für Beigetretene, `inFamilyRoom` für jede Kennung im Familienraum.
+          isFamily: m != me && family?.member(m)?.status == MemberStatus.joined,
+          inFamilyRoom: m != me && family?.member(m) != null,
           identity: m != me && (fake.identityChangedUsers.contains(m) || family?.member(m)?.identity == IdentityStatus.changed) ? IdentityStatus.changed : IdentityStatus.unknown,
           isMe: m == me,
         ),
@@ -2602,7 +2604,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
             name: ContactNames.cleanName(fake.displayNameOf(r.groupInviter!)),
             groupName: ContactNames.groupTitle(r.name),
             isGroup: true,
-            inviterIsFamily: family?.member(r.groupInviter!) != null,
+            inviterIsFamily: family?.member(r.groupInviter!)?.status == MemberStatus.joined, // #653: nur Beigetretene
           ),
     ];
     final bySender = <String, FakeRoom>{};

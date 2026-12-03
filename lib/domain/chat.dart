@@ -115,6 +115,7 @@ class GroupMember {
     this.reachability = ContactReachability.unknown,
     this.identity = IdentityStatus.unknown,
     this.isFamily = false,
+    this.inFamilyRoom = false,
     this.isMe = false,
   });
 
@@ -127,8 +128,12 @@ class GroupMember {
   final ContactReachability reachability;
   final IdentityStatus identity;
 
-  /// Beigetretenes oder eingeladenes Familienmitglied (Kennzeichen „Familie“).
+  /// Beigetretenes Familienmitglied (Kennzeichen „Familie“, #653). Eingeladene und Anklopfende zählen nicht.
   final bool isFamily;
+
+  /// Die Kennung steht im Familienraum, in irgendeinem Status (beigetreten, eingeladen, angeklopft). Steuert nur Hinweise, die
+  /// der Wirkung des Familienzweigs folgen (z. B. kontoweiter Pin beim Akzeptieren einer Änderung), nie das Kennzeichen (#653).
+  final bool inFamilyRoom;
   final bool isMe;
 }
 
@@ -222,7 +227,7 @@ class ContactRequest {
   /// Die Anfrage betrifft eine Gruppe (K4), nicht einen Einzelchat.
   final bool isGroup;
 
-  /// Der Einladende ist ein Familienmitglied (K4, D5): steuert nur die Anzeige („Familie“ an der Anfragekarte), nie die
-  /// Einstufung. Ohne geladene Familie `false`.
+  /// Der Einladende ist ein **beigetretenes** Familienmitglied (K4, D5, #653): steuert nur die Anzeige („Familie“ an der
+  /// Anfragekarte), nie die Einstufung. Eingeladene und Anklopfende zählen nicht. Ohne geladene Familie `false`.
   final bool inviterIsFamily;
 }

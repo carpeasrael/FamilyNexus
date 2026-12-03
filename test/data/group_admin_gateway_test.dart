@@ -514,6 +514,46 @@ void main() {
       expect(list.indexWhere((m) => m.userId == _anna), lessThan(list.indexWhere((m) => m.userId == _fremd)), reason: 'Admin vor Mitglied');
     });
 
+    test('#653: Familie nur für Beigetretene; angeklopft und eingeladen ohne Kennzeichen, aber im Familienraum, Identität unverändert', () async {
+      const klopf = '@klopf:hs.example';
+      const geladen = '@geladen:hs.example';
+      final (_, g, _) = await ready(
+        update: _groupJoined(_gr, members: <String>[_me, _fremd, _anna, _cara, klopf, geladen]),
+        serverMembers: <String>[_me, _fremd, _anna, _cara, klopf, geladen],
+      );
+      await settle(g, <String, Object?>{
+        'rooms': <String, Object?>{
+          'join': <String, Object?>{
+            _familyRoom: <String, Object?>{
+              'state': <String, Object?>{
+                'events': <Object?>[_memberEvent(klopf, 'knock'), _memberEvent(geladen, 'invite', sender: _me)],
+              },
+            },
+          },
+        },
+      });
+      // Schlüssel für alle drei Kennungen: Fremde bekommen einen Gruppen-Pin, Kennungen im Familienraum bleiben aus der
+      // Auswertung der Gruppe heraus (unveränderter Identitätszweig).
+      master(g, klopf, k1);
+      master(g, geladen, k1);
+      master(g, _fremd, k1);
+      await nudge(g);
+      final byId = <String, GroupMember>{for (final m in await g.groupMembers(_gr)) m.userId: m};
+      expect(byId[_cara]!.isFamily, isTrue, reason: 'beigetreten');
+      expect(byId[_cara]!.inFamilyRoom, isTrue);
+      expect(byId[klopf]!.isFamily, isFalse, reason: 'angeklopft ist nicht Familie');
+      expect(byId[klopf]!.inFamilyRoom, isTrue);
+      expect(byId[geladen]!.isFamily, isFalse, reason: 'eingeladen ist nicht Familie');
+      expect(byId[geladen]!.inFamilyRoom, isTrue);
+      expect(byId[_fremd]!.isFamily, isFalse);
+      expect(byId[_fremd]!.inFamilyRoom, isFalse);
+      expect(byId[_me]!.isFamily, isFalse);
+      expect(byId[_me]!.inFamilyRoom, isFalse);
+      expect(byId[klopf]!.identity, IdentityStatus.unknown, reason: 'Familienzweig: kein Gruppen-Pin (wie vor dem Fix)');
+      expect(byId[geladen]!.identity, IdentityStatus.unknown, reason: 'Familienzweig: kein Gruppen-Pin (wie vor dem Fix)');
+      expect(byId[_fremd]!.identity, IdentityStatus.pinned, reason: 'Gegenprobe: ein Fremder bekommt den Gruppen-Pin');
+    });
+
     test('identity kommt aus dem Zustandsträger je Sync (ohne Auswertung durch groupMembers); Wechsel zeigt changed', () async {
       final (_, g, _) = await ready();
       master(g, _anna, k1);

@@ -20,6 +20,7 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway {
   GatewayException _map(Object e);
   String _canonical(String raw);
   bool _isFamilyId(String userId);
+  bool _isJoinedFamilyId(String userId);
   Future<ContactReachability> _freshReachability(String userId);
   ContactReachability _reachabilityOf(String peer);
   Set<String> get _identityChanged;
@@ -132,6 +133,8 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway {
     for (final e in known.entries) {
       final uid = e.key;
       final isMe = uid == me;
+      // Breite Menge (jede Kennung im Familienraum): steuert unverändert den Identitätszweig. Die Anzeige „Familie“ gilt nur
+      // für beigetretene Mitglieder (#653).
       final family = !isMe && _isFamilyId(uid);
       final name = room.getState(EventTypes.RoomMember, uid)?.content['displayname'];
       final clean = ContactNames.cleanName(name is String ? name : null);
@@ -150,7 +153,8 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway {
         power: room.getPowerLevelByUserId(uid).level,
         reachability: isMe ? ContactReachability.unknown : _reachabilityOf(uid),
         identity: identity,
-        isFamily: family,
+        isFamily: !isMe && _isJoinedFamilyId(uid),
+        inFamilyRoom: family,
         isMe: isMe,
       ));
     }

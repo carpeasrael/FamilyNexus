@@ -145,7 +145,13 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
 
   Future<void> _acceptChange(GroupMember m) async {
     final l = AppLocalizations.of(context);
-    final body = m.isFamily ? '${l.contactAcceptChangeConfirm}\n\n${l.contactsGroupAcceptChangeFamilyNote}' : l.contactAcceptChangeConfirm;
+    // Der kontoweite Pin gilt für jede Kennung im Familienraum; „Familienmitglied“ sagt der Hinweis nur für Beigetretene (#653).
+    final note = m.isFamily
+        ? l.contactsGroupAcceptChangeFamilyNote
+        : m.inFamilyRoom
+            ? l.contactsGroupAcceptChangeAllDevicesNote
+            : null;
+    final body = note == null ? l.contactAcceptChangeConfirm : '${l.contactAcceptChangeConfirm}\n\n$note';
     final messenger = ScaffoldMessenger.of(context);
     if (!await _confirm(l.contactAcceptChangeAction, body, l.contactAcceptChangeAction)) return;
     setState(() => _busyRows.add(m.userId));

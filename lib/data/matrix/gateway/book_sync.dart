@@ -27,6 +27,10 @@ mixin _BookSyncModule on ChangeNotifier implements MatrixGateway {
   static const int maxBookSendBatch = 50;
   static const int maxBookEventBytes = 16 * 1024;
 
+  /// Frühester neuer Versuch des Basisstands nach einem Fehlversuch (#649). Gleich lang wie `memberFetchInterval` in
+  /// `CashBookSync`, aber bewusst unabhängig davon. Kein eigener Zeitgeber: geprüft wird nur im Abgleich.
+  static const Duration _bookBaselineRetry = Duration(seconds: 30);
+
   final Map<String, Timeline> _bookTimelines = <String, Timeline>{};
   final Set<String> _bookDirty = <String>{};
   final Map<String, Set<String>> _bookSignaled = <String, Set<String>>{};
@@ -38,7 +42,12 @@ mixin _BookSyncModule on ChangeNotifier implements MatrixGateway {
   final Set<String> _bookCapped = <String>{};
   final Map<String, int> _bookUndecryptable = <String, int>{};
   final Map<String, Set<String>> _bookJoinedBase = <String, Set<String>>{};
-  final Set<String> _bookBaselining = <String>{};
+
+  /// Laufender Abruf des Basisstands je Raum mit der Generation, in der er begann (#649).
+  final Map<String, int> _bookBaselining = <String, int>{};
+
+  /// Zeitpunkt des letzten Fehlversuchs des Basisstands je Raum, nur in der laufenden Generation (#649).
+  final Map<String, DateTime> _bookBaselineFailedAt = <String, DateTime>{};
   final StreamController<BookSignal> _bookSignalController = StreamController<BookSignal>.broadcast();
 
   @override
@@ -230,7 +239,9 @@ mixin _BookSyncModule on ChangeNotifier implements MatrixGateway {
         if (!_bookComplete.contains(id) && !_bookCapped.contains(id) && !_bookBackfilling.contains(id)) {
           _backfillBook(id, entry.value, generation).ignore();
         }
-        _emitBookJoins(client.getRoomById(id), id, client.userID);
+        final room = client.getRoomById(id);
+        if (room != null) _retryBookBaseline(room, generation);
+        _emitBookJoins(room, id, client.userID);
       }
     } catch (e) {
       AppLog.e('gateway', 'Buch-Zeitleisten konnten nicht abgeglichen werden', e);
@@ -331,23 +342,64 @@ mixin _BookSyncModule on ChangeNotifier implements MatrixGateway {
     _bookSignalController.add(s);
   }
 
-  /// Basisstand der beigetretenen Mitglieder eines Buchs (einmal je Raum und Sitzung, vom Server).
+  /// Fehlt der Basisstand eines Buchs, stößt der Abgleich ihn erneut an (#649): sofort, wenn kein Fehlversuch vermerkt
+  /// ist, sonst frühestens [_bookBaselineRetry] nach dem letzten. Läuft für den Raum schon ein Abruf derselben
+  /// Generation, geschieht nichts.
+  void _retryBookBaseline(Room room, int generation) {
+    final id = room.id;
+    if (_bookJoinedBase.containsKey(id) || _bookBaselining[id] == generation) return;
+    final failedAt = _bookBaselineFailedAt[id];
+    if (failedAt != null && DateTime.now().difference(failedAt) < _bookBaselineRetry) return;
+    _baselineBookMembers(room, generation).ignore();
+  }
+
+  /// Basisstand der beigetretenen Mitglieder eines Buchs (vom Server, einmal erfolgreich je Zeitleiste des Buchs; der
+  /// Abbau löscht Basisstand und Vermerk). Ein Fehlversuch wird vermerkt, der Abgleich versucht es gedrosselt erneut
+  /// ([_retryBookBaseline], #649).
+  ///
+  /// Die Sperre gegen parallele Abrufe trägt die Generation: Ein veralteter Abruf (Familienwechsel, Abmelden) verändert
+  /// über Generationsgrenzen hinweg weder Sperre noch Vermerk, Basisstand oder Signale der laufenden Generation; sind die
+  /// Wächter verletzt, geschieht nichts. Innerhalb derselben Generation (Buch abgebaut und wieder angelegt) schützt nur
+  /// `_bookTimelines.containsKey(id)`; dann gilt das Ergebnis für die neue Zeitleiste desselben Raums (bekannt, harmlos).
   Future<void> _baselineBookMembers(Room room, int generation) async {
     final id = room.id;
-    if (_bookJoinedBase.containsKey(id) || !_bookBaselining.add(id)) return;
+    if (_bookJoinedBase.containsKey(id) || _bookBaselining[id] == generation) return;
+    _bookBaselining[id] = generation;
+    bool current() => !_disposed && generation == _scope.generation && _bookTimelines.containsKey(id);
     try {
       final users = await _freshParticipants(room, const <Membership>[Membership.join]);
-      if (_disposed || generation != _scope.generation || !_bookTimelines.containsKey(id)) return;
-      _bookJoinedBase[id] = <String>{for (final u in users) u.id};
+      if (!current()) return;
+      final joined = <String>{for (final u in users) u.id};
+      _bookJoinedBase[id] = joined;
+      if (_bookBaselineFailedAt.remove(id) != null) _emitLateBaselineJoin(room, joined);
     } catch (e) {
       AppLog.w('gateway', 'Mitglieder des Buchs nicht geladen: ${e.runtimeType}');
+      if (current()) _bookBaselineFailedAt[id] = DateTime.now();
     } finally {
-      _bookBaselining.remove(id);
+      if (_bookBaselining[id] == generation) _bookBaselining.remove(id);
     }
   }
 
+  /// Später Basisstand nach einem Fehlversuch (#649): Der Stand des Servers enthält auch, wer in der Lücke beigetreten
+  /// ist, und der lokale Raumzustand taugt nicht zur Unterscheidung von Alt- und Neumitgliedern (das SDK lädt beim Abruf
+  /// Mitglieder aus der Datenbank nach). Deshalb genau ein `memberJoined` für das Buch, sobald es außer mir beigetretene
+  /// Mitglieder gibt; der Resync wirkt je Raum. Absender ist die kleinste fremde Kennung (deterministisch).
+  void _emitLateBaselineJoin(Room room, Set<String> joined) {
+    final me = _client?.userID;
+    final others = joined.where((u) => u != me).toList()..sort();
+    if (others.isEmpty) return;
+    _bookSignalController.add(BookSignal(
+      roomId: room.id,
+      creatorId: _creatorOf(room) ?? '',
+      kind: BookSignalKind.memberJoined,
+      sender: others.first,
+      timestamp: DateTime.now().toUtc(),
+    ));
+  }
+
   /// Jeder spätere Beitritt eines anderen Nutzers löst `memberJoined` aus (Resync). Nur im Livestrom, nie in der
-  /// Historie; Beitritte bei geschlossener App erkennt der Basisstand nicht (Grenze, E-113).
+  /// Historie. Ohne Basisstand nichts; nach einem späten Basisstand meldet [_emitLateBaselineJoin] die Lücke (#649).
+  /// Beitritte bei geschlossener App erkennt der Basisstand nicht (Grenze, E-113).
   void _emitBookJoins(Room? room, String roomId, String? me) {
     final base = _bookJoinedBase[roomId];
     if (room == null || base == null) return;
@@ -379,6 +431,7 @@ mixin _BookSyncModule on ChangeNotifier implements MatrixGateway {
     _bookCapped.remove(roomId);
     _bookUndecryptable.remove(roomId);
     _bookJoinedBase.remove(roomId);
+    _bookBaselineFailedAt.remove(roomId);
   }
 
   /// Abmelden und Familienwechsel: alles vergessen. (Der Strom bleibt offen; er wird erst in [dispose] geschlossen.)
@@ -397,6 +450,7 @@ mixin _BookSyncModule on ChangeNotifier implements MatrixGateway {
     _bookUndecryptable.clear();
     _bookJoinedBase.clear();
     _bookBaselining.clear();
+    _bookBaselineFailedAt.clear();
   }
 
   void _disposeBooks() {
@@ -427,4 +481,18 @@ mixin _BookSyncModule on ChangeNotifier implements MatrixGateway {
 
   @visibleForTesting
   void debugResetBooks() => _resetBooks();
+
+  /// Test: Räume mit vermerktem Fehlversuch des Basisstands (#649).
+  @visibleForTesting
+  Set<String> get debugBookBaselineFailed => _bookBaselineFailedAt.keys.toSet();
+
+  /// Test: Räume mit Basisstand der Mitglieder (#649).
+  @visibleForTesting
+  Set<String> get debugBookBaselined => _bookJoinedBase.keys.toSet();
+
+  /// Test: macht den vermerkten Fehlversuch [age] alt (ohne Vermerk nichts), damit kein Test die Drossel abwartet.
+  @visibleForTesting
+  void debugAgeBookBaseline(String roomId, Duration age) {
+    if (_bookBaselineFailedAt.containsKey(roomId)) _bookBaselineFailedAt[roomId] = DateTime.now().subtract(age);
+  }
 }
