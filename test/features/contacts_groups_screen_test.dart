@@ -10,6 +10,8 @@ import 'package:family_nexus/features/contacts/create_group_screen.dart';
 import 'package:family_nexus/features/contacts/group_info_screen.dart';
 import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
+import 'package:family_nexus/l10n/gen/app_localizations_de.dart';
+import 'package:family_nexus/l10n/gen/app_localizations_en.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -280,6 +282,103 @@ void main() {
       expect(find.text('Invited by ${isolateText('Dora · fake.test')}'), findsOneWidget);
       expect(find.text('You have no contact with this person yet.'), findsOneWidget);
     });
+  });
+
+  group('#653: angeklopft oder eingeladen ist nicht „Familie“', () {
+    const klopf = '@klopf:fake.test';
+
+    void member(MemberStatus status) {
+      server.addAccount('klopf', 'pw-klopf', displayName: 'Klopf');
+      server.rooms.values.first.membership[klopf] = status;
+    }
+
+    for (final (label, status) in <(String, MemberStatus)>[('angeklopft', MemberStatus.requested), ('eingeladen', MemberStatus.invited)]) {
+      ctest('Anfragekarte, Einladender $label: kein Kennzeichen „Familie“; Blockieren nennt die Wirkung neutral, nur die lokale Liste', (tester) async {
+        member(status);
+        await show(tester);
+        final id = request(klopf, name: 'A');
+        await settle(tester);
+        expect(c.inviterKind(id), isNot(InviterKind.family));
+        expect(find.text('Familie'), findsNothing, reason: '$label ist nicht Familie');
+        expect(find.byIcon(Icons.family_restroom), findsNothing);
+        expect(find.text('Du hast mit dieser Person noch keinen Kontakt.'), findsOneWidget, reason: 'Einstufung nach Kontaktstatus');
+        await tester.tap(find.text('Blockieren'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining(AppLocalizationsDe().groupBlockLocalHint), findsOneWidget);
+        expect(find.textContaining('gehört zu deiner Familie'), findsNothing);
+        await tapDialog(tester, 'Blockieren');
+        await settle(tester);
+        expect(peer.blockedList.list, contains(klopf), reason: 'Weiche unverändert: lokale Liste');
+        expect(await peer.service.contact(klopf), isNull, reason: 'kein Kontakt-Datensatz');
+      });
+    }
+
+    ctest('englisch: Anfragekarte eines Anklopfenden ohne “Family”, Blockier-Dialog mit dem neutralen Hinweis', (tester) async {
+      member(MemberStatus.requested);
+      await show(tester, lang: 'en');
+      request(klopf, name: 'A');
+      await settle(tester);
+      expect(find.text('Family'), findsNothing);
+      await tester.tap(find.text('Block'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(AppLocalizationsEn().groupBlockLocalHint), findsOneWidget);
+      expect(find.textContaining('is part of your family'), findsNothing);
+    });
+
+    ctest('Gegenprobe: beigetretenes Mitglied mit Familienhinweis, nicht mit dem neutralen; Fremder mit keinem der beiden', (tester) async {
+      await show(tester);
+      request(emil, name: 'A');
+      await settle(tester);
+      await tester.tap(find.text('Blockieren'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('gehört zu deiner Familie'), findsOneWidget);
+      expect(find.textContaining(AppLocalizationsDe().groupBlockLocalHint), findsNothing);
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      final ids = c.requests.map((r) => r.roomId).toSet();
+      request(dora, name: 'B');
+      await settle(tester);
+      final doraCard = c.requests.firstWhere((r) => !ids.contains(r.roomId));
+      expect(doraCard.fromUserId, dora);
+      await tester.tap(find.text('Blockieren').last);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Die Blockierung gilt in der ganzen App'), findsNothing, reason: 'Fremder: weder Familien- noch neutraler Hinweis');
+    });
+
+    ctest('Gruppeninfo: Zeile eines Anklopfenden ohne „Familie“, beigetretenes Mitglied mit', (tester) async {
+      member(MemberStatus.requested);
+      c.start();
+      await c.setEnabled(true);
+      await tester.pumpWidget(host(const SizedBox()));
+      final id = await joined(tester, power: 100, members: <String>[emil, klopf]);
+      await tester.pumpWidget(host(GroupInfoScreen(controller: c, roomId: id)));
+      await tester.pumpAndSettle();
+      expect(find.text('Beigetreten · Familie'), findsOneWidget, reason: 'nur Emil');
+      expect(find.text(isolateText(klopf)), findsOneWidget);
+      final members = await peer.gateway.groupMembers(id);
+      expect(members.firstWhere((m) => m.userId == klopf).isFamily, isFalse);
+    });
+
+    for (final (lang, note, familyNote) in <(String, String, String)>[
+      ('de', 'Deine Bestätigung gilt auf allen deinen Geräten.', 'Für Familienmitglieder'),
+      ('en', 'Your confirmation applies on all your devices.', 'For family members'),
+    ]) {
+      ctest('„Änderung akzeptieren“ für einen Anklopfenden ($lang): neutraler Hinweis auf alle Geräte, nicht der Familienhinweis', (tester) async {
+        member(MemberStatus.requested);
+        c.start();
+        await c.setEnabled(true);
+        await tester.pumpWidget(host(const SizedBox(), lang: lang));
+        final id = await joined(tester, power: 100, members: <String>[klopf]);
+        server.identityChangedUsers.add(klopf);
+        server.notifyAll();
+        await tester.pumpWidget(host(GroupInfoScreen(controller: c, roomId: id), lang: lang));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(lang == 'de' ? 'Änderung akzeptieren' : AppLocalizationsEn().contactAcceptChangeAction));
+        await tester.pumpAndSettle();
+        expect(find.textContaining(note), findsOneWidget);
+        expect(find.textContaining(familyNote), findsNothing);
+      });
+    }
   });
 
   group('Abschnitt „Gruppen“', () {

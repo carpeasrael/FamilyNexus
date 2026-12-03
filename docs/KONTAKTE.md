@@ -343,13 +343,21 @@ und Verlauf ≠ `invited`. Höchstens 50 offene Anfragen werden angezeigt,
 ältere bleiben unbeantwortet liegen.
 
 **Stand K4-4 (Anfragekarte einer Gruppe):** Eine Gruppenanfrage hat eine eigene Karte: „Gruppe: <Name>“, „Eingeladen von <Name · Server>“,
-die Kennung und ein **vierstufiges Kennzeichen** mit Symbol und Text: *Familie* (Einladender ist Familienmitglied; Hinweis: die Gruppe
+die Kennung und ein **vierstufiges Kennzeichen** mit Symbol und Text: *Familie* (Einladender ist beigetretenes Familienmitglied, seit #653; Hinweis: die Gruppe
 ist nicht Teil der Familie), *Dein Kontakt* (bestätigt), *Dieser Kontakt ist noch nicht bestätigt* (wartend, gesucht, nicht gesendet),
 *Du hast mit dieser Person noch keinen Kontakt* (sonst; bewusst nicht „Fremder“: ohne geladene Familie wäre „nicht in deiner Familie“
 falsch). Das Kennzeichen kommt nur aus dem Zustand, nie aus einem Namen; Gruppen- und Anzeigename stehen isoliert in eigenen Zeilen. Aktionen:
 **Annehmen** (Dialog: alle Mitglieder, bis zu 50, sehen Anzeigenamen und Kennung; Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt,
 frühere nicht lesbar; ruft `acceptGroup`, nie `accept`), **Ablehnen**, **Blockieren** (bei einem Familienmitglied nennt der Dialog die
 app-weite Wirkung, §9.3). Gruppenanfragen zählen im gemeinsamen Zähler der Kontaktanfragen.
+
+**Stand #653 (Kennzeichen „Familie“):** *Familie* bedeutet: der Einladende ist ein **beigetretenes** Familienmitglied. Wer an der Familie nur
+angeklopft hat oder nur eingeladen ist, bekommt das Kennzeichen nicht; die Karte stuft ihn nach dem Kontaktstatus ein (meist „Du hast mit dieser
+Person noch keinen Kontakt“). Tritt er der Familie bei, zieht das Kennzeichen nach. Der Blockier-Dialog nennt „gehört zu deiner Familie“ nur für
+beigetretene Mitglieder, aus derselben Quelle wie das Kennzeichen der Karte; für eine Kennung im Familienraum, die nicht beigetreten ist, nennt er
+nur die app-weite Wirkung (§9.3). Beim **Kontakt hinzufügen** lautet das Ergebnis für eine solche Kennung „Diese Person ist in deine Familie
+eingeladen oder möchte beitreten, gehört aber noch nicht dazu. Als Kontakt kannst du sie nicht hinzufügen.“ (`familyPending`), nicht „Das ist ein
+Mitglied deiner Familie“; hinzufügen lässt sie sich wie bisher nicht.
 
 ### 8.5 Gruppe gründen und verwalten
 Kontakte → **Neue Gruppe**: Name (1–60, Hinweis „für Server sichtbar“), Mitglieder aus den bestätigten Kontakten. Auch
@@ -398,6 +406,12 @@ letzte Admin die Gruppe, warnt die App vorher (nur Text, keine Sperre).
 - **Schlüsselwechsel in Gruppen:** Der Familienzweig von `acceptIdentityChange` schreibt den Konto-Pin und prüft die Gruppenliste nicht; der
   Fremden-Zweig verlangt eine eingestufte Gruppe mit geladener Liste (G ≤ 50), nicht blockiert, Bereich an. Bei G ≤ 50 mit vollständiger Liste
   bleibt die Aktion angeboten, auch wenn das Gateway ablehnt (dann „Die Änderung konnte nicht akzeptiert werden“).
+- **Stand #653 (Familie in der Gruppeninfo):** Das Kennzeichen „Familie“ in der Mitgliederzeile und der Familienhinweis bei „Änderung
+  akzeptieren“ gelten nur für **beigetretene** Familienmitglieder (`GroupMember.isFamily`). Für eine Kennung, die im Familienraum nur angeklopft
+  hat oder eingeladen ist (`GroupMember.inFamilyRoom`, nicht beigetreten), nimmt `acceptIdentityChange` weiter den Familienzweig und schreibt den
+  Konto-Pin; der Dialog sagt deshalb nur „Deine Bestätigung gilt auf allen deinen Geräten.“, ohne „Familienmitglied“. Bewusst unverändert
+  (Folge-Issue #675): Die Identitätsauswertung der Gruppe nimmt solche Kennungen wie Familienmitglieder aus (kein Gruppen-Pin, Stand `unknown`
+  oder `changed`, nie `verified`), und `inviteToGroup` lässt sie einladen; die Auswahl beim Einladen bietet nur Beigetretene an.
 - **Öffnen und Verlassen:** Öffnen eines Gruppengesprächs setzt `chatRequest` und schließt alle Routen bis zur ersten (Shell oder `ContactsHome`);
   Verlassen schließt genau die Info-Route. Ist die Gruppe nicht mehr in der Liste, zeigt die Info „Gruppe nicht mehr verfügbar“; ein
   Ladefehler (auch `notAllowed`) ist ein Ladefehler mit „Erneut versuchen“, nie „verschwunden“.
@@ -455,6 +469,12 @@ Mitglieder der Familie blockiert man weiter nur auf dem jeweiligen Gerät wie bi
 Gruppe, Nachrichten der Person werden ausgeblendet, sie erfährt nichts. Ein **Familienmitglied** bekommt dabei nie einen Kontakt-Datensatz, es steht
 nur in der lokalen Blockierliste; sie gilt **app-weit** (auch im Familienchat und in Einzelchats) und wird unter Einstellungen → Blockierte
 Personen aufgehoben, im Kontakte-Bereich ist Familie nicht entsperrbar (E-48). Jeder Dialog, der Familie blockiert, sagt das.
+
+**Stand #653 (Kennungen im Familienraum, nicht beigetreten):** Die Weiche gilt für jede Kennung im Familienraum, auch für Anklopfende und
+Eingeladene: kein Kontakt-Datensatz, nur die lokale Blockierliste, im Kontakte-Bereich nicht entsperrbar. Der Dialog nennt „gehört zu deiner
+Familie“ aber nur für beigetretene Mitglieder. Für eine Kennung, die nur angeklopft hat oder eingeladen ist, sagt er nur: „Die Blockierung gilt in
+der ganzen App und wird unter Einstellungen → Blockierte Mitglieder aufgehoben.“ Für alle anderen kommt kein Zusatz. Der bestehende Familienhinweis
+nennt den Menüeintrag noch „Blockierte Personen“ (Folge-Issue #675).
 
 ### 9.4 Minderjährige
 E-11 kennt keine technische Einschränkung, das war vertretbar, solange nur Eingeladene der Familie schreiben konnten. Mit

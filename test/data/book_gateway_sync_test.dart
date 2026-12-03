@@ -22,7 +22,7 @@ import 'package:family_nexus/domain/conversation_policy.dart' show PeerMembershi
 import 'package:family_nexus/domain/data_inventory.dart' show InventoryRoomKind;
 import 'package:family_nexus/domain/event_codec.dart' show EventCodec;
 import 'package:family_nexus/domain/event_theme_codec.dart' show EventThemeCodec;
-import 'package:family_nexus/domain/family.dart' show IdentityStatus;
+import 'package:family_nexus/domain/family.dart' show IdentityStatus, MemberStatus;
 import 'package:family_nexus/domain/member_policy.dart' show MemberPolicy, MemberPolicyCodec, MemberPolicyLimits;
 import 'package:family_nexus/domain/moderation.dart' show ReportCategory, ReportRequest;
 import 'package:family_nexus/domain/server.dart';
@@ -4053,6 +4053,39 @@ void main() {
         expect(g.threads.where((t) => t.kind != ThreadKind.family), isEmpty);
         expect(g.invitations, isEmpty, reason: 'nie als Familieneinladung');
         expect(g.debugGroupTimelines, isEmpty);
+      });
+
+      test('#653: Einladender hat nur angeklopft oder ist nur eingeladen ⇒ inviterIsFamily false; nach dem Beitritt true', () async {
+        const klopf = '@klopf:hs.example';
+        Map<String, Object?> familyMember(String id, String membership) => <String, Object?>{
+              'rooms': <String, Object?>{
+                'join': <String, Object?>{
+                  _familyRoom: <String, Object?>{
+                    'state': <String, Object?>{'events': <Object?>[_memberEvent(id, membership)]},
+                  },
+                },
+              },
+            };
+        final (_, g) = await signedIn(nobody);
+        await settle(g, familyMember(klopf, 'knock'));
+        expect(g.family!.member(klopf)?.status, MemberStatus.requested, reason: 'angeklopft');
+        expect(g.family!.member(_dora)?.status, MemberStatus.invited, reason: 'eingeladen (Familien-Sync des Harness)');
+        await settle(g, merge(<Map<String, Object?>>[
+          groupInvite('!k1:hs.example', klopf, name: 'Skat'),
+          groupInvite('!d1:hs.example', _dora, name: 'Ausflug'),
+          groupInvite('!c1:hs.example', _cara, name: 'Familienausflug'),
+        ]));
+        var byRoom = {for (final r in g.contactRequests) r.roomId: r};
+        expect(byRoom.keys, containsAll(<String>['!k1:hs.example', '!d1:hs.example', '!c1:hs.example']), reason: 'die Anfragen bleiben sichtbar');
+        expect(byRoom['!k1:hs.example']!.inviterIsFamily, isFalse, reason: 'angeklopft ist nicht Familie');
+        expect(byRoom['!d1:hs.example']!.inviterIsFamily, isFalse, reason: 'eingeladen ist nicht Familie');
+        expect(byRoom['!c1:hs.example']!.inviterIsFamily, isTrue, reason: 'beigetreten bleibt Familie');
+        // Der Anklopfende tritt der Familie bei: die Anfragen werden neu aufgebaut, das Kennzeichen zieht nach.
+        await settle(g, familyMember(klopf, 'join'));
+        expect(g.family!.member(klopf)?.status, MemberStatus.joined);
+        byRoom = {for (final r in g.contactRequests) r.roomId: r};
+        expect(byRoom['!k1:hs.example']!.inviterIsFamily, isTrue, reason: 'nach dem Beitritt Familie');
+        expect(byRoom['!d1:hs.example']!.inviterIsFamily, isFalse);
       });
 
       test('ohne geladene Familie ist inviterIsFamily false, auch für eine Kennung, die später Familie würde', () async {

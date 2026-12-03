@@ -81,8 +81,14 @@ class _ContactsScreenState extends State<ContactsScreen> {
   Future<void> _blockRequest(ContactRequest r) async {
     final l = AppLocalizations.of(context);
     var body = l.contactsBlockBody(isolateText(r.fromName), isolateText(r.fromUserId));
-    // Ein Familienmitglied blockiert nur die lokale Liste, und die gilt in der ganzen App: der Dialog sagt es (K4-4).
-    if (r.isGroup && c.inviterKind(r.roomId) == InviterKind.family) body = '$body\n\n${l.groupBlockFamilyHint(isolateText(r.fromName))}';
+    // Ein Familienmitglied blockiert nur die lokale Liste, und die gilt in der ganzen App: der Dialog sagt es (K4-4). „Familie“
+    // nur aus derselben Quelle wie das Kennzeichen der Karte; wer nur im Familienraum steht (eingeladen, angeklopft), bekommt
+    // den neutralen Hinweis auf dieselbe Wirkung (#653).
+    if (r.isGroup && c.inviterKind(r.roomId) == InviterKind.family) {
+      body = '$body\n\n${l.groupBlockFamilyHint(isolateText(r.fromName))}';
+    } else if (c.isFamily(r.fromUserId)) {
+      body = '$body\n\n${l.groupBlockLocalHint}';
+    }
     if (await _confirm(title: l.contactsBlockTitle, body: body, action: l.contactsBlock)) {
       await _run(() => c.blockRequest(r.roomId));
     }

@@ -122,6 +122,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
   Future<void> _leaveGroup(String threadId);
   PolicyContext _contactPolicyContext();
   bool _isFamilyId(String userId);
+  bool _isJoinedFamilyId(String userId);
   bool _anyDeviceBlocked(String uid);
   Map<String, String> get _dmPeers;
   bool get _disposed;
@@ -390,7 +391,8 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
         name: ContactNames.cleanName(name is String ? name : null),
         isGroup: isGroup,
         groupName: isGroup ? ContactNames.groupTitle(groupName is String ? groupName : null) : null,
-        inviterIsFamily: isGroup && _isFamilyId(from),
+        // Nur beigetretene Mitglieder tragen das Kennzeichen „Familie“; ein Anklopfender oder Eingeladener nicht (#653).
+        inviterIsFamily: isGroup && _isJoinedFamilyId(from),
       ));
     }
     c.requests = out;

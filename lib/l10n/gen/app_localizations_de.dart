@@ -541,6 +541,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das ist ein Mitglied deiner Familie. Schreibe der Person über den Chat der Familie.';
 
   @override
+  String get contactsCheckFamilyPending =>
+      'Diese Person ist in deine Familie eingeladen oder möchte beitreten, gehört aber noch nicht dazu. Als Kontakt kannst du sie nicht hinzufügen.';
+
+  @override
   String get contactsCheckNotFound =>
       'Dieses Konto wurde nicht gefunden. Prüfe die Schreibweise.';
 
@@ -4687,6 +4691,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Für Familienmitglieder gilt deine Bestätigung auf allen deinen Geräten.';
 
   @override
+  String get contactsGroupAcceptChangeAllDevicesNote =>
+      'Deine Bestätigung gilt auf allen deinen Geräten.';
+
+  @override
   String get contactsGroupLoadFailed =>
       'Die Mitglieder konnten nicht geladen werden.';
 
@@ -4736,6 +4744,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String groupBlockHint(String name) {
     return 'Du bleibst in der Gruppe. Nachrichten von $name werden bei dir ausgeblendet; die Person erfährt nichts davon.';
   }
+
+  @override
+  String get groupBlockLocalHint =>
+      'Die Blockierung gilt in der ganzen App und wird unter Einstellungen → Blockierte Mitglieder aufgehoben.';
 
   @override
   String groupBlockFamilyHint(String name) {
