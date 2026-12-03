@@ -370,10 +370,11 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
 
   /// Ruft die Mitgliederliste vom Server ab (ein Abruf je Raum gleichzeitig) und gleicht danach ab. Der Aufrufer sichert die
   /// Größenregel (nur G bekannt und ≤ 50, [_updateGroupMembers], [_prepareGroupSend]). Liefert `true`, wenn die Liste frisch
-  /// im Zwischenspeicher steht.
+  /// im Zwischenspeicher steht **und** der Abgleich danach beendet ist ([_runGroupMembersFetch], #648).
   ///
-  /// Der Abruf wird in [_GroupState.fetchFutures] geführt: wer auf die frische Liste angewiesen ist ([_awaitMembers]), wartet
-  /// auf den laufenden Abruf. Das Rückgabeverhalten (`false` bei laufendem Abruf) bleibt für alle Bestandsaufrufer gleich.
+  /// Der Abruf wird in [_GroupState.fetchFutures] geführt: wer auf die frische Liste angewiesen ist (Senden und Einladen,
+  /// [_awaitMembers]), wartet auf den laufenden Abruf. Wer diese Funktion direkt ruft, bekommt bei laufendem Abruf sofort
+  /// `false`, ohne zu warten: das bleibt für die Hintergrundaufrufer so.
   Future<bool> _fetchGroupMembersNow(Room r) {
     final g = _groups;
     if (g.fetching.contains(r.id)) return Future<bool>.value(false);
@@ -385,11 +386,15 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
     return f;
   }
 
-  /// Wartet auf die frische Mitgliederliste: läuft für den Raum schon ein Abruf (z. B. der nach `createGroup`), wartet sie auf
-  /// diesen, sonst startet sie einen. `false`: der Abruf ist gescheitert oder wurde verworfen.
+  /// Wartet auf die frische Mitgliederliste: läuft für den Raum schon ein Abruf (z. B. der nach `createGroup` oder der
+  /// Hintergrundabruf nach dem ersten Sync), wartet sie auf diesen samt Abgleich, sonst startet sie einen. Genutzt vom
+  /// Einladen und vom Senden ([_prepareGroupSend], #648). `false`: der Abruf ist gescheitert oder wurde verworfen.
   // ignore: unused_element
   Future<bool> _awaitMembers(Room r) => _groups.fetchFutures[r.id] ?? _fetchGroupMembersNow(r);
 
+  /// Der eigentliche Abruf samt Abgleich. Meldet erst `true`, wenn nach der frischen Liste auch [_reconcileGroup] beendet
+  /// ist (#648); [_GroupState.fetching] bleibt so lange gesetzt. Scheitert der Abgleich, bleibt die Liste frisch (`true`),
+  /// das Tor [_requireGroupRoom] entscheidet fail-closed (`pendingWipe`, `groupOps`).
   Future<bool> _runGroupMembersFetch(Room r) async {
     final g = _groups;
     if (!g.fetching.add(r.id)) return false;
@@ -405,7 +410,13 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
       if (_disposed || epoch != _contactEpoch || _client != client || !g.groups.containsKey(r.id)) return false;
       _rememberMembers(r, users);
       _scheduleRefresh();
-      _reconcileGroup(r).ignore();
+      // #648: Der Abgleich gehört zum Abruf. Wer auf die frische Liste wartet (Senden, Einladen), läuft sonst in den
+      // gerade begonnenen Basis-Abgleich (`groupOps`) und bekäme `groupBusy`.
+      try {
+        await _reconcileGroup(r);
+      } catch (e) {
+        AppLog.e('gateway', 'Abgleich nach dem Mitgliederabruf gescheitert (${e.runtimeType})', null);
+      }
       return true;
     } catch (e) {
       AppLog.e('gateway', 'Gruppenmitglieder konnten nicht geladen werden', e);
@@ -690,8 +701,9 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
   // ------------------------------------------------------------ Senden (K4-2b, §3.3)
 
   /// Vorbereitung vor jedem Senden in einer Gruppe (Text, Anhang, Antwort, Reaktion, Wiederholen): die **asynchronen** Teile
-  /// des Tors. Zeile 4: ist die Mitgliederliste älter als 10 Minuten, ruft das Senden sie selbst ab (nur bei G bekannt und
-  /// ≤ 50). Zeile 7: sind alle anderen Mitglieder `unknown`, **eine** gemeinsame Schlüsselabfrage. Fehler bleiben still; das
+  /// des Tors. Zeile 4: fehlt die Mitgliederliste oder ist sie älter als 10 Minuten, ruft das Senden sie selbst ab (nur bei G
+  /// bekannt und ≤ 50); läuft für den Raum schon ein Abruf, wartet es auf diesen und dessen Abgleich, statt sofort an
+  /// „Größe unbekannt“ zu scheitern ([_awaitMembers], #648). Zeile 7: sind alle anderen Mitglieder `unknown`, **eine** gemeinsame Schlüsselabfrage. Fehler bleiben still; das
   /// synchrone Tor [_requireGroupRoom] entscheidet danach fail-closed.
   // ignore: unused_element
   Future<void> _prepareGroupSend(String threadId) async {
@@ -705,7 +717,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
     if (size != null && size <= ContactGroupSpec.maxMembers) {
       final at = g.membersAt[threadId];
       if (at == null || DateTime.now().difference(at) > _GroupState.listFreshFor) {
-        await _fetchGroupMembersNow(room);
+        await _awaitMembers(room);
         if (_disposed || epoch != _contactEpoch || _client != client) return;
       }
     }
