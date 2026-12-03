@@ -34,7 +34,13 @@ class MemoryAvatarPhotoStore implements AvatarPhotoStore {
   @override
   Future<void> markPublished(String roomId, String owner, String photoId, String eventId) async {
     final cur = _photos[_pk(roomId, owner)];
-    if (cur == null || cur.photo.id != photoId) return;
+    if (cur == null) return;
+    if (cur.photo.id != photoId) {
+      // Während des Sendens ersetzt oder entfernt (#650): das überholte Ereignis wird Schwärz-Auftrag der aktuellen Zeile.
+      if (eventId.isEmpty || cur.eventId == eventId || cur.redactIds.contains(eventId)) return;
+      _photos[_pk(roomId, owner)] = cur.copyWith(redactIds: <String>[...cur.redactIds, eventId]);
+      return;
+    }
     final redact = <String>{...cur.redactIds, if (cur.eventId.isNotEmpty && cur.eventId != eventId) cur.eventId}.toList();
     _photos[_pk(roomId, owner)] = cur.copyWith(published: true, eventId: eventId, redactIds: redact);
   }

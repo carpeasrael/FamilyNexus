@@ -133,7 +133,27 @@ class SqlAvatarPhotoStore implements AvatarPhotoStore {
           whereArgs: <Object?>[roomId, owner, photoId],
           limit: 1,
         );
-        if (rows.isEmpty) return;
+        if (rows.isEmpty) {
+          // Das Foto wurde während des Sendens ersetzt oder entfernt (#650): Sein Ereignis ist überholt und wird als
+          // Schwärz-Auftrag an die aktuelle Zeile des Eigentümers gehängt. Nie das gültige Ereignis dieser Zeile.
+          if (eventId.isEmpty) return;
+          final now = await txn.query(
+            'avatar_photos',
+            where: 'room_id = ? AND owner = ?',
+            whereArgs: <Object?>[roomId, owner],
+            limit: 1,
+          );
+          if (now.isEmpty) return;
+          final current = _decode(now.first);
+          if (current == null || current.eventId == eventId || current.redactIds.contains(eventId)) return;
+          await txn.update(
+            'avatar_photos',
+            <String, Object?>{'redact_ids': json.encode(<String>[...current.redactIds, eventId])},
+            where: 'room_id = ? AND owner = ?',
+            whereArgs: <Object?>[roomId, owner],
+          );
+          return;
+        }
         final cur = _decode(rows.first);
         // Eine frühere Kopie desselben Fotos (Resync) wird aufgeräumt; das neue Ereignis bleibt der gültige Stand.
         final redact = <String>{
