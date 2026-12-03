@@ -150,7 +150,7 @@ class _GroupState {
 /// Verlassen, **Senden** ([_requireGroupRoom], fail-closed, §3.3) und der **Schlüsselwisch** bei Weggängen
 /// ([_reconcileGroup], [_wipeOutbound], §3.3a). Der Datensatz entsteht vor dem Beitritt und nach der Anlage durch den
 /// Controller (K4-3); dieses Modul schreibt nie einen Datensatz und nie `familyAccountData`.
-mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
+mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactPorts {
   _AppClient? get _client;
   _GroupState get _groups;
   _ContactState get _contacts;
@@ -164,13 +164,11 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
   RoomFacts _roomFacts(Room r, String me);
   bool _anyDeviceBlocked(String uid);
   Set<String> get _identityChanged;
-  ContactReachability _reachabilityOf(String peer);
   Future<Map<String, Object?>?> _serverState(String roomId, String type);
   Future<bool> _repairEchoes(Client client, Timeline t);
   Future<void> _backfill(Timeline t, {int pages = SdkMatrixGateway.backfillPages});
   Future<void> _refresh();
   void _scheduleRefresh();
-  Future<Map<String, ContactReachability>> _freshReachabilityMany(Iterable<String> userIds);
   OutboundSessionPort? get _outboundPort;
   LocalSends get _localSends;
   bool get _showReadBy;
@@ -254,7 +252,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
   }
 
   /// Gruppen-Threads für `threads` (Titel, Mitgliederzahl, Ausgelassene aus bekannten Schlüsseln ohne Netz, Rechte, Sperre).
-  // ignore: unused_element
+  @override
   List<ChatThread> _groupThreads() {
     final client = _client;
     final me = client?.userID;
@@ -288,7 +286,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
   /// Gleicht Gruppenräume und Zeitleisten mit der Richtlinie ab (aufgerufen aus `_syncContactChats`; nur bei eingeschaltetem
   /// Bereich und vollständiger Mitgliederliste, sonst räumt der Aufrufer), samt **Mitgliederabgleich je Sync** und Wisch der
   /// Außensitzung bei Weggängen ([_reconcileGroup]). Liefert `false`, wenn der Abgleich abgebrochen werden muss (Client gewechselt).
-  // ignore: unused_element
+  @override
   Future<bool> _syncGroupRooms(Client client, PolicyContext ctx, String me) async {
     final g = _groups;
     final eligible = <String, Room>{};
@@ -389,7 +387,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
   /// Wartet auf die frische Mitgliederliste: läuft für den Raum schon ein Abruf (z. B. der nach `createGroup` oder der
   /// Hintergrundabruf nach dem ersten Sync), wartet sie auf diesen samt Abgleich, sonst startet sie einen. Genutzt vom
   /// Einladen und vom Senden ([_prepareGroupSend], #648). `false`: der Abruf ist gescheitert oder wurde verworfen.
-  // ignore: unused_element
+  @override
   Future<bool> _awaitMembers(Room r) => _groups.fetchFutures[r.id] ?? _fetchGroupMembersNow(r);
 
   /// Der eigentliche Abruf samt Abgleich. Meldet erst `true`, wenn nach der frischen Liste auch [_reconcileGroup] beendet
@@ -434,7 +432,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
   }
 
   /// Öffnet die Zeitleiste einer Gruppe (Konzept §7.1 „bei Bedarf“); die Mitgliederliste nur nach der Abrufregel.
-  // ignore: unused_element
+  @override
   Future<void> _openGroupThread(String threadId) async {
     final g = _groups;
     if (g.timelines.containsKey(threadId) || !g.opening.add(threadId)) return;
@@ -566,7 +564,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
 
   /// Ist [userId] ein beigetretenes Mitglied einer **eingestuften** Gruppe (Liste vollständig), nicht blockiert, Bereich an?
   /// Dann darf eine Schlüsseländerung akzeptiert werden, auch ohne Kontakt-Datensatz.
-  // ignore: unused_element
+  @override
   bool _groupMemberAcceptable(String userId) {
     var inGroup = false;
     for (final id in _groups.groups.keys) {
@@ -705,7 +703,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
   /// bekannt und ≤ 50); läuft für den Raum schon ein Abruf, wartet es auf diesen und dessen Abgleich, statt sofort an
   /// „Größe unbekannt“ zu scheitern ([_awaitMembers], #648). Zeile 7: sind alle anderen Mitglieder `unknown`, **eine** gemeinsame Schlüsselabfrage. Fehler bleiben still; das
   /// synchrone Tor [_requireGroupRoom] entscheidet danach fail-closed.
-  // ignore: unused_element
+  @override
   Future<void> _prepareGroupSend(String threadId) async {
     final g = _groups;
     if (!g.groups.containsKey(threadId)) return;
@@ -738,7 +736,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
   ///  4. Mitgliederliste bekannt und höchstens 10 Minuten alt, sonst `serverUnreachable`; danach G exakt neu.
   ///  5./6. Mitglieder mit Wechsel oder gesperrten Geräten zählen als ausgelassen; niemand außer mir ⇒ `groupNoOtherMembers`.
   ///  7. mindestens ein anderes Mitglied `reachable`, sonst `serverUnreachable` (nur `unknown`) oder `peerNotReachable`.
-  // ignore: unused_element
+  @override
   Room _requireGroupRoom(String threadId, Room room) {
     final g = _groups;
     final client = _client;
@@ -929,7 +927,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway {
   /// Verlässt eine Gruppe (auch überfüllte, sendegesperrte oder unverschlüsselte; nie ein Einzelchat, nie die Familie).
   /// Scheitert `leave()`, bleibt alles unverändert (ein zweiter Versuch ist möglich). Kein `removeFromDirectChat`: eine
   /// Gruppe mit `m.direct`-Eintrag bleibt dessen Sache nicht (der Datensatz gewinnt, D4).
-  // ignore: unused_element
+  @override
   Future<void> _leaveGroup(String threadId) async {
     final room = _client?.getRoomById(threadId);
     if (room == null || room.membership != Membership.join) throw const GatewayException(GatewayError.notAllowed);

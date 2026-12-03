@@ -3,7 +3,7 @@ part of '../sdk_matrix_gateway.dart';
 /// Identitäten der Mitglieder (AP-5): Abgleich der Cross-Signing-Hauptschlüssel mit den lokalen und den Konto-Vermerken,
 /// Sperren der Geräte bei Schlüsselwechsel, ausdrückliches Akzeptieren. Die Felder (`_pinBook`, `_localPins`,
 /// `_identityChanged`, `_pinConflictLogged`, `_pinsPersisting`) und `pinsAccountData` bleiben in der Klasse (andere Module und Tests lesen sie).
-mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway {
+mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPorts {
   _AppClient? get _client;
   Set<String> get _identityChanged;
 
@@ -12,13 +12,10 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway {
   Map<String, String> get _contactSessionPins;
   Map<String, String> get _contactAcceptedPins;
   _ContactState get _contacts;
-  String? _contactRoomOf(String peer);
   Family? get _family;
   ContactPolicy get _contactPolicy;
   bool _contactMembersComplete();
 
-  /// Beigetretenes Mitglied einer eingestuften Gruppe (K4-3, `contact_groups.dart`): darf seine Schlüsseländerung akzeptieren.
-  bool _groupMemberAcceptable(String userId);
   LocalIdentityPins get _localPins;
   IdentityPinBook get _pinBook;
   Set<String> get _pinConflictLogged;

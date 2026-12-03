@@ -3,7 +3,7 @@ part of '../sdk_matrix_gateway.dart';
 /// Kontakt hinzufügen (#119, K3a-2b): Person prüfen ([probeContact]), Einzelchat anlegen ([startContactChat]),
 /// Erreichbarkeit lesen. Der Datensatz entsteht **vor** dem Raum (Controller, K3b); das Gateway verlangt ihn und prüft nach
 /// jedem `await` erneut. Fehler werden nur als Art und `errcode` geloggt, nie mit Kennung, Name oder Raum-ID.
-mixin _ContactAddModule on ChangeNotifier implements MatrixGateway {
+mixin _ContactAddModule on ChangeNotifier implements MatrixGateway, _ContactPorts {
   _AppClient? get _client;
   bool? get _encryptionOverride;
   _ContactState get _contacts;
@@ -21,7 +21,6 @@ mixin _ContactAddModule on ChangeNotifier implements MatrixGateway {
   GatewayException _map(Object e);
   Future<void> _refresh();
   void _requestPeerMembership(Room r, String peer);
-  PeerMembership _peerMembershipOf(Room r, String peer);
   RoomFacts _roomFacts(Room r, String me);
   PolicyContext _contactPolicyContext();
   Future<void> _leaveContactRoom(Room r);
@@ -59,7 +58,7 @@ mixin _ContactAddModule on ChangeNotifier implements MatrixGateway {
   }
 
   /// Erreichbarkeit synchron und ohne Netz (Anzeige, Senden), je Gegenüber kurz zwischengespeichert.
-  // ignore: unused_element
+  @override
   ContactReachability _reachabilityOf(String peer) {
     // Geänderter Hauptschlüssel hat Vorrang vor „nicht erreichbar“ (die Geräte sind dann gesperrt, B8).
     if (_identityChanged.contains(peer)) return ContactReachability.identityChanged;
@@ -95,7 +94,7 @@ mixin _ContactAddModule on ChangeNotifier implements MatrixGateway {
   /// Fragt die Schlüssel **mehrerer** Personen mit **einer** Anfrage ab (Gruppen, #119, K4-2b, §3.3 Zeile 7), höchstens
   /// [maxFreshUsers]; darüber hinaus wird nicht gefragt (diese bleiben `unknown`). Wie [_freshReachability]: Fehler verschluckt das
   /// SDK, deshalb zählt nur, was danach vorliegt. Die Sondergrenzen von `probeContact` (20/h) gelten hier nicht.
-  // ignore: unused_element
+  @override
   Future<Map<String, ContactReachability>> _freshReachabilityMany(Iterable<String> userIds) async {
     debugFreshQueries++;
     final ids = userIds.toSet().take(maxFreshUsers).toSet();

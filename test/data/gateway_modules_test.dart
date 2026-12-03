@@ -21,4 +21,24 @@ void main() {
     }
     expect(found, isEmpty, reason: r'Interpolation mit $SdkMatrixGateway ohne geschweifte Klammern');
   });
+
+  // E-96, Nachtrag #652: `unused_element` und `override_on_non_overriding_member` sind die Warnungen, die beim Aufteilen
+  // des Gateways in Module entstehen. Sie werden nicht unterdrückt, sonst bleibt `flutter analyze` für toten Code blind.
+  // Ein Member, den andere Module aufrufen, steht in der Klasse oder in `_ContactPorts` (`gateway/contact_ports.dart`).
+  test('kein unterdrücktes unused_element im Gateway', () {
+    final pattern = RegExp(r'//\s*ignore(_for_file)?:.*\b(unused_element|override_on_non_overriding_member)\b');
+    final files = [
+      File('lib/data/matrix/sdk_matrix_gateway.dart'),
+      ...Directory('lib/data/matrix/gateway').listSync().whereType<File>().where((f) => f.path.endsWith('.dart')),
+    ];
+    expect(files.length, greaterThan(1), reason: 'Gateway-Module nicht gefunden');
+    final found = <String>[];
+    for (final f in files) {
+      final lines = readNormalized(f.path).split('\n');
+      for (var i = 0; i < lines.length; i++) {
+        if (pattern.hasMatch(lines[i])) found.add('${posix(f.path)}:${i + 1}');
+      }
+    }
+    expect(found, isEmpty, reason: 'Unterdrückte Warnung im Gateway (E-96, Nachtrag #652): ${found.length} Treffer');
+  });
 }

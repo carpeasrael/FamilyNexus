@@ -2,12 +2,11 @@ part of '../sdk_matrix_gateway.dart';
 
 /// Sicherheit und Verifizierung (AP-5): Schlüsselsicherung, Notfall-Schlüssel, Geräteverifizierung. Abhängigkeiten
 /// stehen als abstrakte Member am Anfang; `_verification` wird hier gelesen und gesetzt, `_syncedOnce` nur gelesen.
-mixin _SecurityVerificationModule on ChangeNotifier implements MatrixGateway {
+mixin _SecurityVerificationModule on ChangeNotifier implements MatrixGateway, _ContactPorts {
   _AppClient? get _client;
   Family? get _family;
   ContactPolicy get _contactPolicy;
   bool _contactMembersComplete();
-  String? _contactRoomOf(String peer);
   bool get _syncedOnce;
   KeyVerification? get _verification;
   set _verification(KeyVerification? value);
