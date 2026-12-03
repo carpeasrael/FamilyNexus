@@ -9,13 +9,12 @@ import '../support/registration_form.dart';
 import '../support/test_app.dart';
 
 /// #663: Der Abschnitt „Ohne Familie fortfahren (nur Kontakte)“ liegt seit der Umstellung auf `material_ui` als
-/// `footer` im Familien-Schritt statt in einer äußeren Spalte. Das darf den Ablauf nicht ändern: Bisher entstand der
-/// Schritt neu, sobald es eine Familie gab (Wechsel zwischen Spalte und Schritt), und die Einrichtung endete nach dem
-/// Gründen direkt in der Hauptansicht. Der Schlüssel am Schritt mit Abschnitt hält genau das. Ohne ihn bliebe der
-/// Schritt stehen und zeigte die Erfolgsansicht.
+/// `footer` im Familien-Schritt statt in einer äußeren Spalte.
 ///
-/// Der Test hält den Ist-Zustand fest, nicht das Wunschverhalten: Dass mit freigeschalteten Kontakten die Erfolgsansicht
-/// („Jetzt einladen“) nach dem Gründen ausbleibt, ist vermutlich ein Bestandsfehler und ein eigenes Issue.
+/// #669: Mit und ohne Abschnitt ist es derselbe Schritt. Vorher trug der Schritt mit Abschnitt einen eigenen Schlüssel
+/// und entstand neu, sobald es eine Familie gab; dabei ging der Zustand „gerade gegründet“ verloren, und die
+/// Erfolgsansicht („Jetzt einladen“) blieb mit freigeschalteten Kontakten aus. Der zweite Test hielt bis #669 diesen
+/// Ist-Zustand fest („direkt die Hauptansicht“) und prüft jetzt das Soll.
 Future<void> _tap(WidgetTester tester, String text) async {
   var finder = find.widgetWithText(FilledButton, text);
   if (finder.evaluate().isEmpty) finder = find.text(text);
@@ -61,7 +60,7 @@ void main() {
     expect(focused(), isTrue, reason: 'Fokus verloren, als die Einladung verschwand');
   }, variant: const TargetPlatformVariant(<TargetPlatform>{TargetPlatform.android, TargetPlatform.iOS, TargetPlatform.macOS}));
 
-  testWidgets('Kontakte freigeschaltet: nach „Familie gründen“ direkt die Hauptansicht, wie vor der Verlegung', (tester) async {
+  testWidgets('Kontakte freigeschaltet: nach „Familie gründen“ die Erfolgsansicht, nach „Später“ die Hauptansicht (#669)', (tester) async {
     tester.view.physicalSize = const Size(900, 3000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -83,9 +82,45 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Name der Familie'), 'Familie Groß');
     await tester.pumpAndSettle();
     await _tap(tester, 'Familie gründen');
+
+    expect(find.text('Fertig! „Familie Groß“ ist eingerichtet.'), findsOneWidget, reason: 'Erfolgsansicht fehlt nach dem Gründen');
+    expect(find.widgetWithText(FilledButton, 'Jetzt einladen'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Später'), findsOneWidget);
+    expect(find.text('Ohne Familie fortfahren (nur Kontakte)'), findsNothing, reason: 'mit Familie kein Abschnitt „nur Kontakte“');
+    expect(app.services.settings.settings.onboardingDone, isFalse, reason: 'die Einrichtung endet erst mit „Später“ oder „Jetzt einladen“');
+    expect(findNavigation(), findsNothing);
+
+    await tester.tap(find.widgetWithText(TextButton, 'Später'));
+    await tester.pumpAndSettle();
     expect(app.services.settings.settings.onboardingDone, isTrue);
     expect(findNavigation(), findsOneWidget);
-    expect(find.text('Jetzt einladen'), findsNothing);
+  });
+
+  // Der Weg „Familie entsteht ohne Gründen“ lief bis #669 über den neu aufgebauten Schritt; jetzt bleibt derselbe Schritt
+  // stehen und muss die Einrichtung selbst beenden.
+  testWidgets('Kontakte freigeschaltet: eine angenommene Einladung beendet die Einrichtung (#669)', (tester) async {
+    tester.view.physicalSize = const Size(900, 3000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final annaApp = await buildTestApp();
+    final server = annaApp.server;
+    final ben = await buildTestApp(loggedIn: false, server: server, contactsEnabled: true);
+    await ben.gateway.login(server: ServerUrl.tryParse(server.host)!, username: 'ben', password: 'geheim456');
+    await ben.gateway.setUpSecurity();
+    await tester.pumpWidget(FamilyNexusApp(services: ben.services));
+    await tester.pumpAndSettle();
+    expect(find.text('Ohne Familie fortfahren (nur Kontakte)'), findsOneWidget);
+
+    await annaApp.gateway.inviteUser('@ben:fake.test');
+    await tester.pumpAndSettle();
+    expect(find.text('Du wurdest eingeladen'), findsOneWidget);
+    await ben.gateway.acceptInvitation(ben.gateway.invitations.single.roomId);
+    await tester.pumpAndSettle();
+
+    expect(ben.gateway.family, isNotNull);
+    expect(ben.services.settings.settings.onboardingDone, isTrue);
+    expect(findNavigation(), findsOneWidget);
+    expect(find.text('Jetzt einladen'), findsNothing, reason: 'die Erfolgsansicht gehört nur zum Gründen');
     expect(find.text('Ohne Familie fortfahren (nur Kontakte)'), findsNothing);
   });
 }

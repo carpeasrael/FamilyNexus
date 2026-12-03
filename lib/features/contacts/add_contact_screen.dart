@@ -34,7 +34,9 @@ class _AddContactScreenState extends State<AddContactScreen> {
   }
 
   Future<void> _check() async {
-    if (_busy) return;
+    if (_busy || !mounted) return;
+    final l = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     setState(() => _busy = true);
     try {
       final r = await c.check(_input.text);
@@ -44,6 +46,10 @@ class _AddContactScreenState extends State<AddContactScreen> {
           _confirmedNotFamily = false;
         });
       }
+    } catch (e) {
+      // Die Prüfung wirft bei einer Sperre durch Moderatoren und bei Fehlern der Ablage: melden statt still enden (#651).
+      // Ein früheres Ergebnis bleibt stehen.
+      messenger.showSnackBar(SnackBar(content: Text(errorText(l, e))));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
