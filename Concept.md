@@ -8,14 +8,14 @@ Oct 20, 2026 · @CarpeAsrael
 
 ## Vision & Goals
 
-The app (working title "FamilyNexus") combines a family calendar, a messenger and a shared shopping list in one application whose data lives exclusively on the family's devices and travels only end-to-end encrypted via the Matrix protocol (one exception: the choice of one of twelve built-in avatars is an unencrypted room state, E-101; an avatar photo is an ordinary encrypted event, E-111).
+The app (working title "FamilyNexus") combines a family calendar, a messenger and a shared shopping list in one application whose data lives exclusively on the family's devices and travels only end-to-end encrypted via the Matrix protocol (message, event and list content is end-to-end encrypted; metadata is not, see Security: among it room and profile names such as the family name and the names of optional contact groups, E-83/SA-14, the choice of one of twelve built-in avatars as an unencrypted room state, E-101, and the marker and family-room ID in the creation data of a cash book, E-113; an avatar photo is an ordinary encrypted event, E-111).
 
 **Target audience:** Families and households who want to coordinate appointments without entrusting their data to a central provider.
 
 **Guiding principles**
 
 - **Local-first:** All data is stored encrypted on the device; the app also works offline.
-- **E2EE by default:** No plaintext leaves the device, neither chat nor appointments (the only exception is the avatar choice, one value out of twelve, E-101; an avatar photo is encrypted like all content, E-111).
+- **E2EE by default:** No content leaves the device in plaintext, neither chat nor appointments (metadata does, see Security: among it room and profile names such as the family name and the names of optional contact groups, E-83/SA-14, the avatar choice, one value out of twelve, E-101, and the marker and family-room ID in the creation data of a cash book, E-113; an avatar photo is encrypted like all content, E-111).
 - **Replaceable server:** A public Matrix server by default, optionally your own homeserver.
 - **Data minimization:** No telemetry, no advertising, no analytics SDKs.
 - **One codebase:** Android, Windows, Linux, macOS, iOS and iPadOS.
@@ -61,7 +61,7 @@ Two roles govern the family: members use calendar and chat, moderators additiona
 - Appointments can be shared in the chat and accepted or declined directly.
 - **Report and block:** Users can report a message to the operator of their homeserver (reason and optional text; the encrypted content is not sent) and block members locally, which hides their messages and direct chat on that device.
 
-### Contacts and Groups (in development, off by default)
+### Contacts and Groups (released with 1.3.0, off by default for the user)
 
 - Optional chats with people outside the family and groups of up to 50 members, decided in E-114, available and off by default until the user turns them on. Contents stay end-to-end encrypted; servers can see who talks to whom and group names (SA-14). Events, lists and online status are never shared with contacts. Moderators can block contacts per member (enforced only by this app). Details: `docs/KONTAKTE.md`.
 
@@ -87,7 +87,7 @@ Each family is an encrypted Matrix room: the devices hold the data, the server o
 
 &#91;embedded content: Architecture · two devices and one homeserver\]
 
-Local database and Matrix layer live on each device; the homeserver forwards encrypted events and cannot read them (one exception: the choice of one of twelve built-in avatars is an unencrypted room state, E-101; an avatar photo is an ordinary encrypted event, E-111).
+Local database and Matrix layer live on each device; the homeserver forwards encrypted events and cannot read them (message, event and list content is end-to-end encrypted; metadata is not, see Security: among it room and profile names such as the family name and the names of optional contact groups, E-83/SA-14, the choice of one of twelve built-in avatars as an unencrypted room state, E-101, and the marker and family-room ID in the creation data of a cash book, E-113; an avatar photo is an ordinary encrypted event, E-111).
 
 ### Matrix Model
 
@@ -124,7 +124,7 @@ Security takes precedence over convenience: encryption cannot be turned off, and
 
 ### End-to-End Encryption
 
-- Matrix E2EE with Olm (1:1) and Megolm (rooms) for chat **and** appointments; the server cannot read the content of events, but it sees metadata (including room and profile names and the avatar choice, one value out of twelve, kept as unencrypted room state).
+- Matrix E2EE with Olm (1:1) and Megolm (rooms) for chat **and** appointments; the server cannot read the content of events, but it sees metadata (including room and profile names and the avatar choice, one value out of twelve, kept as unencrypted room state, and, for a cash book, a marker with the family-room ID in the room creation data (E-113)).
 - Appointments are transmitted as encrypted room events in the family room.
 - Device verification via cross-signing; unverified devices receive no keys.
 - When a member is removed, the room keys are rotated so that departed persons cannot read new content.
@@ -134,7 +134,7 @@ Security takes precedence over convenience: encryption cannot be turned off, and
 
 | Risk | Countermeasure | Residual risk |
 | --- | --- | --- |
-| Eavesdropping on the server | E2EE, server sees only ciphertext for content | Metadata (who, when, room size, room and profile names, rhythm of status messages) and the avatar choice (one value out of twelve, unencrypted room state, E-101) remain visible |
+| Eavesdropping on the server | E2EE, server sees only ciphertext for content | Metadata (who, when, room size, room and profile names, rhythm of status messages) and the avatar choice (one value out of twelve, unencrypted room state, E-101) and, for a cash book, a marker with the family-room ID in the room creation data (E-113) remain visible |
 | Forged online status | Only encrypted messages received from current family members count; format strictly validated | A member can only misreport their own status |
 | Loss or theft of the device | Database encryption, app lock, remote sign-out of the session | A weak PIN weakens the protection |
 | Foreign device in the family | Verification, moderator can block devices | Users skip verification |
