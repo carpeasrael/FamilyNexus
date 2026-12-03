@@ -21,6 +21,9 @@ mixin _ContactAddModule on ChangeNotifier implements MatrixGateway {
   GatewayException _map(Object e);
   Future<void> _refresh();
   void _requestPeerMembership(Room r, String peer);
+  PeerMembership _peerMembershipOf(Room r, String peer);
+  RoomFacts _roomFacts(Room r, String me);
+  PolicyContext _contactPolicyContext();
   Future<void> _leaveContactRoom(Room r);
 
   static const Duration probeTimeout = Duration(seconds: 15);
@@ -248,6 +251,20 @@ mixin _ContactAddModule on ChangeNotifier implements MatrixGateway {
         !_isFamilyId(userId);
   }
 
+  /// Ist [r] ein **belegt toter** Zweier-Raum (#647), der verlassen werden darf? Nur wenn alles gilt: beide Zähler bekannt,
+  /// ich bin allein (`joined == 1`), niemand ist eingeladen, die Einstufung ignoriert den Raum (also nicht Familie, privater
+  /// Raum oder Gruppe mit Datensatz) und er ist kein Kassenbuch (`classify` prüft `isBook` nur bei Einladungen). Alles
+  /// andere (Dritter im Raum, offene Einladung, unbekannte Zählung) wird nur übersprungen, nie verlassen.
+  bool _provenDeadContactRoom(Room r) {
+    final me = _client?.userID;
+    if (me == null) return false;
+    final joined = r.summary.mJoinedMemberCount;
+    final invited = r.summary.mInvitedMemberCount;
+    if (joined == null || invited == null || joined != 1 || invited != 0) return false;
+    final facts = _roomFacts(r, me);
+    return !facts.isBook && ConversationPolicy.classify(facts, _contactPolicyContext()) == RoomClass.ignored;
+  }
+
   @override
   Future<String> startContactChat(String rawUserId) async {
     final userId = _canonical(rawUserId);
@@ -258,12 +275,19 @@ mixin _ContactAddModule on ChangeNotifier implements MatrixGateway {
     final c = _contacts;
     final client = _client!;
     // Vorhandenen Raum wiederverwenden (ohne neue Abfrage): zuerst eingestufte Kontakt-Threads, dann beigetretene,
-    // verschlüsselte Räume mit dieser Person (auch solange der Mitgliedszustand noch unbekannt ist).
+    // verschlüsselte Räume mit dieser Person (auch solange der Mitgliedszustand noch unbekannt ist), aber nie einen Raum,
+    // den das Gegenüber belegt verlassen hat (#647): Dort käme keine Einladung an. Belegt tote Räume werden unten verlassen.
     for (final e in c.peers.entries) {
       if (e.value == userId && !c.failed.contains(e.key)) return e.key;
     }
+    final dead = <Room>[];
     for (final r in client.rooms) {
       if (r.membership == Membership.join && r.directChatMatrixID == userId && !c.failed.contains(r.id) && r.encrypted) {
+        // #647: Gegenüber belegt nicht (mehr) im Raum ⇒ nie wiederverwenden; `unknown` bleibt wiederverwendbar.
+        if (_peerMembershipOf(r, userId) == PeerMembership.other) {
+          if (_provenDeadContactRoom(r)) dead.add(r); // sonst nur überspringen, nie verlassen
+          continue;
+        }
         _requestPeerMembership(r, userId);
         return r.id;
       }
@@ -275,6 +299,14 @@ mixin _ContactAddModule on ChangeNotifier implements MatrixGateway {
       final reach = await _freshReachability(userId);
       if (reach == ContactReachability.notReachable) throw const GatewayException(GatewayError.peerNotReachable);
       if (reach == ContactReachability.unknown) throw const GatewayException(GatewayError.serverUnreachable);
+      // #647: belegt tote Räume erst nach der Erreichbarkeit (scheitert sie, bleibt alles unverändert) und vor dem Anlegen
+      // verlassen (`removeFromDirectChat` schreibt aus dem lokalen Stand, der den neuen Raum noch nicht kennen muss).
+      for (final r in dead) {
+        if (_disposed || epoch != _contactEpoch || _client != client || !_stillOutgoing(userId)) break;
+        // Zwischen dem Sammeln und hier liegt die Schlüsselabfrage: unmittelbar vor dem Verlassen erneut prüfen.
+        if (r.membership != Membership.join || _peerMembershipOf(r, userId) != PeerMembership.other || !_provenDeadContactRoom(r)) continue;
+        await _leaveContactRoom(r);
+      }
       // Geänderter Schlüssel oder gesperrte Geräte (K3c-1, Revision K3b-1): kein Abbruch mehr. Der Raum darf entstehen
       // (Wiederhinzufügen nach Entfernen, Neustart mit gesperrten Geräten); Senden bleibt über `_requireContactRoom`
       // gesperrt, Akzeptieren läuft über das Banner. Sonst wäre der Kontakt eine Sackgasse bis zum Abmelden.

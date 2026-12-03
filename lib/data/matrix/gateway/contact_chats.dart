@@ -164,7 +164,9 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
   }
 
   /// Fordert den Mitgliedszustand des Gegenübers an (Lazy Loading, Neustart): höchstens 4 gleichzeitig, je Raum höchstens
-  /// einmal je Minute, Ergebnis nur über den Raumzustand gelesen; Fehler bleiben `unknown` (fail-closed).
+  /// einmal je Minute, Ergebnis nur über den Raumzustand gelesen; Fehler bleiben `unknown` (fail-closed), deshalb ohne
+  /// Profil-Rückfall (`requestProfile: false`, #647): Das SDK trüge sonst nach einer gescheiterten Zustandsabfrage aus dem
+  /// globalen Profil ein erfundenes `leave` in den Raum ein.
   void _requestPeerMembership(Room r, String peer) {
     final c = _contacts;
     final retry = c.peerRetryAfter[r.id];
@@ -180,7 +182,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
           final m = await loader(r, peer);
           if (m != null && epoch == _contactEpoch) c.peerCache['${r.id}|$peer'] = m;
         } else {
-          await r.requestUser(peer, ignoreErrors: true);
+          await r.requestUser(peer, ignoreErrors: true, requestProfile: false);
         }
         if (_disposed || epoch != _contactEpoch || _client != client) return;
         _scheduleRefresh();
