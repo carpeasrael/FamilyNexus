@@ -10,6 +10,7 @@ import 'cash_book_members_screen.dart';
 import 'cash_entry_detail_screen.dart';
 import 'cash_entry_editor_screen.dart';
 import 'cash_format.dart';
+import 'cash_route.dart';
 
 /// Ein Kassenbuch: Monatswahl, Summe, Einträge (#311, E-113). Verschwindet das Buch (Familienwechsel, Entfernen), zeigt
 /// die Seite einen Hinweis statt abzustürzen.
@@ -65,7 +66,9 @@ class _CashBookScreenState extends State<CashBookScreen> {
   Future<void> _leave(CashBookView v) async {
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
+    // #646: Navigator und eigene Route vor dem await erfassen; danach ist die Seite vielleicht schon zu.
     final nav = Navigator.of(context);
+    final route = ModalRoute.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
@@ -80,7 +83,7 @@ class _CashBookScreenState extends State<CashBookScreen> {
     if (ok != true) return;
     try {
       await _c.leaveBook(v);
-      nav.pop();
+      closeOwnCashRoute(nav, route);
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(errorText(l, e))));
     }

@@ -7,6 +7,7 @@ import '../common/error_text.dart';
 import 'cash_book_controller.dart';
 import 'cash_format.dart';
 import 'cash_receipt_picture.dart';
+import 'cash_route.dart';
 
 /// Eintrag anlegen oder (eigenen) ändern, mit Bon-Foto (#311, E-113). Speichern ist während der Aufbereitung und
 /// Sendung gesperrt; ungespeicherte Änderungen werden beim Zurückgehen nie stillschweigend verworfen.
@@ -132,7 +133,9 @@ class _CashEntryEditorScreenState extends State<CashEntryEditorScreen> {
     final cents = CashFormat.parseAmount(locale, _amount.text);
     if (_store.text.trim().isEmpty || cents == null || _gone || _saving) return;
     final messenger = ScaffoldMessenger.of(context);
+    // #646: Navigator und eigene Route vor dem await erfassen; danach ist der Editor vielleicht schon zu.
     final nav = Navigator.of(context);
+    final route = ModalRoute.of(context);
     setState(() => _saving = true);
     try {
       final e = widget.entry;
@@ -147,7 +150,7 @@ class _CashEntryEditorScreenState extends State<CashEntryEditorScreen> {
         );
       }
       _dirty = false;
-      nav.pop(true);
+      closeOwnCashRoute(nav, route, true);
     } catch (err) {
       messenger.showSnackBar(SnackBar(content: Text(errorText(l, err))));
       if (mounted) setState(() => _saving = false);
@@ -170,12 +173,14 @@ class _CashEntryEditorScreenState extends State<CashEntryEditorScreen> {
     );
     if (ok != true || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
+    // #646: Navigator und eigene Route vor dem await erfassen; danach ist der Editor vielleicht schon zu.
     final nav = Navigator.of(context);
+    final route = ModalRoute.of(context);
     setState(() => _saving = true);
     try {
       await _c.deleteEntry(widget.roomId, e.id);
       _dirty = false;
-      nav.pop(true);
+      closeOwnCashRoute(nav, route, true);
     } catch (err) {
       messenger.showSnackBar(SnackBar(content: Text(errorText(l, err))));
       if (mounted) setState(() => _saving = false);
