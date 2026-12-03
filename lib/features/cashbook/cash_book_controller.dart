@@ -72,7 +72,17 @@ class CashReceiptView {
 
 Future<Uint8List> _prepareReceiptInIsolate(Uint8List input) => compute(_prepareReceipt, input);
 
-Uint8List _prepareReceipt(Uint8List input) => ReceiptPhotoProcessing.prepare(input).bytes;
+/// Pixelgrenze der Eingabe eines Bon-Fotos (#654, E-113 Teil 3a): im Browser 4 MP, sonst 12 MP (wie beim Avatar-Foto).
+/// `compute` läuft im Web im Hauptthread; ein 12-MP-Foto blockierte dort den Tab.
+@visibleForTesting
+int receiptPixelLimit({required bool web}) => web ? ReceiptPhotoProcessing.maxPixelsWeb : ReceiptPhotoProcessing.maxPixels;
+
+/// Aufbereitung mit der Grenze der Plattform; [web] nur für Tests getrennt von `kIsWeb`.
+@visibleForTesting
+Uint8List prepareReceiptFor(Uint8List input, {required bool web}) =>
+    ReceiptPhotoProcessing.prepare(input, pixelLimit: receiptPixelLimit(web: web)).bytes;
+
+Uint8List _prepareReceipt(Uint8List input) => prepareReceiptFor(input, web: kIsWeb);
 
 Future<ReceiptPreview?> _decodePreviewInIsolate(Uint8List bytes) => compute(ReceiptPreview.decode, bytes);
 

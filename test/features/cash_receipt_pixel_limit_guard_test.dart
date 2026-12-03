@@ -1,0 +1,32 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+
+/// #654 (E-113 Teil 3a), Quelltext-Wächter: Der Standardweg des Kassenbuch-Controllers bereitet das Bon-Foto mit der
+/// Pixelgrenze der Plattform auf. Im VM-Test ist `kIsWeb` nicht umschaltbar, deshalb prüft dieser Test die Verdrahtung
+/// am Quelltext. Er importiert die neuen Funktionen bewusst nicht: So scheitert er am Stand vor dem Fix an einer
+/// Erwartung und nicht am Kompilieren.
+void main() {
+  group('Bon-Foto: Verdrahtung der Pixelgrenze (#654)', () {
+    test('T3a: der Controller ruft die Aufbereitung mit kIsWeb auf', () {
+      final source = File('lib/features/cashbook/cash_book_controller.dart').readAsStringSync();
+      // Exakte Zeichenkette: `_prepareReceipt` (Ziel von `compute`) muss die Grenze der Plattform durchreichen.
+      expect(source, contains('prepareReceiptFor(input, web: kIsWeb)'));
+    });
+
+    test('T3b: kein Aufruf von ReceiptPhotoProcessing.prepare in lib/ ohne pixelLimit', () {
+      // Der Aufruf bis zur ersten schließenden Klammer; `pixelLimit:` steht bei allen Aufrufern davor.
+      final call = RegExp(r'ReceiptPhotoProcessing\.prepare\([^)]*\)');
+      final offenders = <String>[];
+      var calls = 0;
+      for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+        for (final m in call.allMatches(f.readAsStringSync())) {
+          calls++;
+          if (!m.group(0)!.contains('pixelLimit:')) offenders.add('${f.path}: ${m.group(0)}');
+        }
+      }
+      expect(calls, greaterThan(0), reason: 'Der Wächter findet keinen Aufruf mehr; Muster anpassen.');
+      expect(offenders, isEmpty);
+    });
+  });
+}
