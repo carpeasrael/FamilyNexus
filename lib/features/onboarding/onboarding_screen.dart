@@ -309,11 +309,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         // „Ohne Familie fortfahren (nur Kontakte)“ (#119, K3c-3): nur bei freigeschalteten Kontakten und solange es keine
         // Familie gibt; ausdrücklich, nie automatisch (die Familie gewinnt immer).
         if (_s.contacts == null || _s.gateway.family != null) return family;
-        // Der Abschnitt liegt als `footer` in der Spalte des Schritts, damit `ExpansionSiblings` ihn erfasst (#663). Der
-        // Schlüssel hält das bisherige Verhalten: Mit und ohne Abschnitt sind es zwei verschiedene Schritte, beim Wechsel
-        // (z. B. nach dem Gründen) entsteht der Schritt neu, wie zuvor beim Wechsel zwischen Spalte und Schritt.
+        // Der Abschnitt liegt als `footer` in der Spalte des Schritts, damit `ExpansionSiblings` ihn erfasst (#663). Mit
+        // und ohne Abschnitt ist es derselbe Schritt, bewusst ohne Schlüssel: Entsteht die Familie, bleibt sein Zustand
+        // erhalten, und die Erfolgsansicht nach dem Gründen erscheint auch mit freigeschalteten Kontakten (#669).
         return FamilyStep(
-          key: const ValueKey<String>('family-step-contacts-only'),
           mode: mode,
           onFamilyReady: _finish,
           footer: <Widget>[

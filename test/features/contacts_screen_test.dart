@@ -3,6 +3,7 @@ import 'package:family_nexus/data/matrix/matrix_gateway.dart' show GatewayError;
 import 'package:family_nexus/domain/contacts.dart';
 import 'package:family_nexus/domain/family.dart';
 import 'package:family_nexus/domain/member_policy.dart';
+import 'package:family_nexus/features/contacts/add_contact_screen.dart';
 import 'package:family_nexus/features/contacts/contact_controller.dart';
 import 'package:family_nexus/features/contacts/contact_text.dart';
 import 'package:family_nexus/features/contacts/contacts_screen.dart';
@@ -718,6 +719,40 @@ void main() {
         c.dispose();
         c = ContactController(gateway: kid.gateway, sync: kid.sync);
       }
+    });
+
+    // #651: „Kontakt hinzufügen“ ist offen, dann sperrt ein Moderator die Kontakte. Die Prüfung wirft; der Bildschirm meldet es,
+    // statt ohne Ergebnis und ohne Meldung zu enden.
+    Future<void> openAddThenLock(WidgetTester tester) async {
+      await kid.service.setEnabled(true);
+      c.start();
+      await tester.pumpWidget(host(AddContactScreen(controller: c)));
+      await tester.pumpAndSettle();
+      await mod.sync.setMemberContacts(kid.gateway.userId!, blocked: true);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), '@fremd:fake.test');
+      await tester.pump();
+    }
+
+    void expectRefused(WidgetTester tester) {
+      expect(find.widgetWithText(SnackBar, 'Das ist nicht erlaubt.'), findsOneWidget, reason: 'Fehler der Prüfung ohne Meldung');
+      expect(tester.takeException(), isNull);
+      expect(tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Prüfen')).onPressed, isNotNull, reason: 'Taste nach dem Fehler wieder bedienbar');
+      expect(find.text('Hinzufügen'), findsNothing, reason: 'kein Ergebnis');
+    }
+
+    ctest('#651: „Prüfen“ nach einer Sperre durch Moderatoren zeigt eine Meldung', (tester) async {
+      await openAddThenLock(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Prüfen'));
+      await tester.pumpAndSettle();
+      expectRefused(tester);
+    });
+
+    ctest('#651: Enter im Eingabefeld nach einer Sperre durch Moderatoren zeigt eine Meldung', (tester) async {
+      await openAddThenLock(tester);
+      await tester.testTextInput.receiveAction(TextInputAction.search);
+      await tester.pumpAndSettle();
+      expectRefused(tester);
     });
 
     ctest('Aufheben: die normale Ansicht kehrt zurück', (tester) async {

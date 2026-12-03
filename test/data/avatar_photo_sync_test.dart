@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:family_nexus/data/db/app_database.dart';
 import 'package:family_nexus/data/db/sql_avatar_photo_store.dart';
 import 'package:family_nexus/data/matrix/matrix_gateway.dart';
@@ -91,6 +93,52 @@ void main() {
     expect((await cara.service.visible(_ben))!.width, 50);
     expect(ben.gateway.redactedEvents, <String>[firstEvent], reason: 'nur die eigene Vorgänger-Kopie wird geschwärzt');
     expect(await ben.store.redactQueue(ben.roomId), isEmpty);
+  });
+
+  group('#650: Foto während des Sendens ersetzt oder entfernt', () {
+    /// Hält das Senden des ersten Fotos an, lässt [change] laufen und gibt das Senden dann frei.
+    Future<void> changeWhileSending(Future<void> Function() change) async {
+      final gate = Completer<void>();
+      ben.gateway.publishGate = gate;
+      await ben.service.setOwn(jpegBytes(width: 40, height: 40));
+      final run = ben.sync.publishPending();
+      // Vor dem Sendeaufruf liegen echte Datenbankzugriffe: warten, bis der Aufruf wirklich am Tor steht.
+      for (var i = 0; i < 200 && ben.gateway.heldPublishes == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      expect(ben.gateway.heldPublishes, 1, reason: 'das Senden des ersten Fotos läuft');
+      await change();
+      ben.gateway.publishGate = null;
+      gate.complete();
+      await run;
+      await ben.flush(others(ben));
+    }
+
+    test('ersetzt: das Ereignis des ersten Fotos wird geschwärzt, das neue gilt überall', () async {
+      late final AvatarPhoto second;
+      await changeWhileSending(() async => second = await ben.service.setOwn(jpegBytes(width: 50, height: 50)));
+      final own = (await ben.store.photo(ben.roomId, _ben))!;
+      expect(own.photo.id, second.id);
+      expect(own.published, isTrue);
+      expect(own.eventId, isNotEmpty);
+      expect(ben.gateway.redactedEvents, hasLength(1), reason: 'das Ereignis des ersetzten Fotos bleibt ungeschwärzt im Raum');
+      expect(ben.gateway.redactedEvents, isNot(contains(own.eventId)), reason: 'das gültige Foto wird nie geschwärzt');
+      expect(await ben.store.redactQueue(ben.roomId), isEmpty);
+      expect((await anna.service.visible(_ben))!.id, second.id);
+    });
+
+    test('entfernt: das Ereignis des Fotos wird geschwärzt, die Löschmarke gilt überall', () async {
+      await changeWhileSending(() => ben.service.clearOwn());
+      final own = (await ben.store.photo(ben.roomId, _ben))!;
+      expect(own.photo.cleared, isTrue);
+      expect(own.published, isTrue);
+      expect(ben.gateway.redactedEvents, hasLength(1), reason: 'das Ereignis des entfernten Fotos bleibt ungeschwärzt im Raum');
+      expect(ben.gateway.redactedEvents, isNot(contains(own.eventId)));
+      expect(await ben.store.redactQueue(ben.roomId), isEmpty);
+      for (final p in <AvatarPhotoPeer>[anna, cara, ben]) {
+        expect(await p.service.visible(_ben), isNull, reason: p.userId);
+      }
+    });
   });
 
   test('Entfernen: Löschmarke blendet das Foto überall aus', () async {

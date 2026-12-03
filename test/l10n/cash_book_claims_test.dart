@@ -133,7 +133,7 @@ void main() {
         for (final n in store[lang]!) {
           expect(texts[lang]!, contains(_flat(n)), reason: n);
         }
-        expect(texts[lang]!, contains(lang == 'de' ? '**Stand: 30. November 2026**' : '**Last updated: 30 November 2026**'));
+        expect(texts[lang]!, contains(lang == 'de' ? '**Stand: 2. Dezember 2026**' : '**Last updated: 2 December 2026**'));
       });
     }
     test('Wortlisten (store_wording_test): „Einkaufszettel“ statt „Einkaufsliste“, „Datenübersicht“ statt „Datenprotokoll“', () {

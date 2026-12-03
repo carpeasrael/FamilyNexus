@@ -51,8 +51,11 @@ abstract class AvatarPhotoStore {
   /// Eigene Ereignisse, die noch nicht gesendet sind.
   Future<List<StoredAvatarPhoto>> pendingPhotos(String roomId);
 
-  /// Merkt das Senden: nur wenn die Zeile des Eigentümers noch dieses Foto ([photoId]) hält. Eine bisherige, andere
-  /// `eventId` (frühere Kopie desselben Fotos nach einem Resync) wandert in `redactIds`.
+  /// Merkt das Senden. Hält die Zeile des Eigentümers noch dieses Foto ([photoId]), wird es als gesendet vermerkt; eine
+  /// bisherige, andere `eventId` (frühere Kopie desselben Fotos nach einem Resync) wandert in `redactIds`. Hält die Zeile
+  /// inzwischen ein anderes Foto oder eine Löschmarke (während des Sendens ersetzt oder entfernt, #650), ist das gesendete
+  /// Ereignis überholt: [eventId] wandert in `redactIds` der aktuellen Zeile, die sonst unverändert bleibt; nie deren
+  /// eigene `eventId` und nie eine leere. Ohne Zeile des Eigentümers geschieht nichts.
   Future<void> markPublished(String roomId, String owner, String photoId, String eventId);
 
   /// Merkt das aktuelle Ereignis des Eigentümers erneut zum Senden vor (Resync für neue Mitglieder, E-111).
