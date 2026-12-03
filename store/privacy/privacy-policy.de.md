@@ -1,6 +1,6 @@
 # Datenschutzerklärung für FamilyNexus
 
-**Stand: 30. November 2026**
+**Stand: 2. Dezember 2026**
 
 **Plattform: native Apps für iOS, macOS, Windows, Linux, Flatpak und Android sowie Web-App.**
 
@@ -15,8 +15,8 @@ Abschnitt 8 berücksichtigt.
 **Herausgeber und Kontakt für die in seinem Verantwortungsbereich liegende Verarbeitung:**
 
 - Name bzw. Firma: **Alexander Ziemer**
-- Postanschrift: **Nahestrasse 31 - 55593 Rüdesheim**
-- E-Mail für Datenschutzanfragen: **mortisnexus@chaostribunal.de**
+- Postanschrift: **Nahestrasse 31 - 55593 Rüdesheim, Deutschland**
+- E-Mail für Datenschutzanfragen: **data_protection@chaostribunal.de**
 
 FamilyNexus ist freie Software unter der AGPL-3.0-or-later. Der Herausgeber erhält
 über die App keine automatischen Nutzungsberichte und keine Kopien deiner

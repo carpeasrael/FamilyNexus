@@ -2,7 +2,7 @@
 
 **This is a translation of the German original (`privacy-policy.de.md`). If the two versions differ, the German version prevails.**
 
-**Last updated: 30 November 2026**
+**Last updated: 2 December 2026**
 
 **Platform: native apps for iOS, macOS, Windows, Linux, Flatpak and Android as well as web app.**
 
@@ -17,8 +17,8 @@ section 8.
 **Publisher and contact for the processing within his area of responsibility:**
 
 - Name or company: **Alexander Ziemer**
-- Postal address: **Nahestrasse 31 - 55593 Rüdesheim**
-- Email for privacy enquiries: **mortisnexus@chaostribunal.de**
+- Postal address: **Nahestrasse 31 - 55593 Rüdesheim, Germany**
+- Email for privacy enquiries: **data_protection@chaostribunal.de**
 
 FamilyNexus is free software under the AGPL-3.0-or-later. Through the app, the
 publisher receives no automatic usage reports and no copies of your
