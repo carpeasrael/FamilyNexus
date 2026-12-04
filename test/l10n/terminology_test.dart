@@ -186,19 +186,24 @@ void main() {
           .where((f) => names.contains(f.uri.pathSegments.last))
           .toList();
       expect(files, isNotEmpty);
-      // Je Sprache das Muster dieser Sprache: Das englische Muster träfe sonst den gewählten Begriff „Benutzer-ID“ in
-      // einem deutschen Text (und das deutsche “user ID” in einem englischen). Die Sprache steht im Pfad (de-DE, en-US).
-      RegExp patternFor(File f) {
+      // Beide Muster gelten für jede Datei (ein verworfener Begriff der anderen Sprache bleibt ein Verstoß). Nur der
+      // gewählte Begriff der eigenen Sprache wird vorher herausgenommen: Sonst träfe das englische Muster „Benutzer-ID“
+      // in einem deutschen Text und das deutsche “user ID” in einem englischen. Die Sprache steht im Pfad (de-DE,
+      // en-US); ohne erkennbare Sprache wird nichts herausgenommen.
+      String withoutChosenTerm(File f) {
+        final text = f.readAsStringSync();
         final segments = f.uri.pathSegments;
         // Ganzes Segment prüfen: „description.txt“ beginnt auch mit „de“.
-        if (segments.any((s) => RegExp(r'^de(-[A-Z]{2})?$').hasMatch(s))) return rejectedDe;
-        if (segments.any((s) => RegExp(r'^en(-[A-Z]{2})?$').hasMatch(s))) return rejectedEn;
-        fail('Sprache von ${f.path} nicht erkannt (erwartet de-… oder en-… im Pfad)');
+        if (segments.any((s) => RegExp(r'^de(-[A-Z]{2})?$').hasMatch(s))) return text.replaceAll('Benutzer-ID', '');
+        if (segments.any((s) => RegExp(r'^en(-[A-Z]{2})?$').hasMatch(s))) {
+          return text.replaceAll(RegExp(r'\buser IDs?\b'), '');
+        }
+        return text;
       }
 
       final offenders = [
         for (final f in files)
-          if (patternFor(f).hasMatch(f.readAsStringSync())) f.path,
+          if (rejectedDe.hasMatch(withoutChosenTerm(f)) || rejectedEn.hasMatch(withoutChosenTerm(f))) f.path,
       ];
       expect(offenders, isEmpty);
       // Der gewählte Begriff selbst ist in beiden Sprachen erlaubt.
