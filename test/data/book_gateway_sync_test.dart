@@ -1742,6 +1742,14 @@ void main() {
           expect(creates(hs), isEmpty);
         });
 
+        test('Erreichbarkeit unbekannt (Abfragefehler): serverUnreachable, nichts verlassen, kein Raum', () async {
+          final (hs, g) = await deadRoom();
+          g.debugDevicesOf = (id) => null;
+          await expectLater(g.startContactChat(_fremd), _error(GatewayError.serverUnreachable));
+          expect(leaves(hs), isEmpty, reason: 'das Verlassen ist endgültig: scheitert das Hinzufügen, bleibt auch ein toter Raum');
+          expect(creates(hs), isEmpty);
+        });
+
         test('Raum mit einem Dritten: nicht wiederverwendet, aber nie verlassen', () async {
           final (hs, g) = await deadRoom(update: dmJoined(alt, _fremd, peerState: 'leave', joined: 2, members: <String>[_me, _fremd, '@dritt:hs.example']));
           expect(await g.startContactChat(_fremd), neu);
