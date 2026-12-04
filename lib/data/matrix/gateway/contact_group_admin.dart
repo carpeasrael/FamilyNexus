@@ -3,7 +3,7 @@ part of '../sdk_matrix_gateway.dart';
 /// Verwaltung der Gruppen im Gateway (#119, K4-3, KONTAKTE §8.5): Mitglieder auflisten, einladen, entfernen (kick), Admin ernennen
 /// und abstufen. Ergänzt [_ContactGroupsModule] (Zustand, Abgleich, Senden, Anlegen, Beitritt) und nutzt dessen Zwischenspeicher
 /// und Sperren. Schreibt nie einen Datensatz und nie `familyAccountData`; der Controller (K4-3) schreibt die Datensätze.
-mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway {
+mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway, _ContactPorts {
   _AppClient? get _client;
   _GroupState get _groups;
   ContactPolicy get _contactPolicy;
@@ -13,7 +13,6 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway {
   bool _canEncryptIn(Room? room);
   bool _stillGroup(Room room);
   int? _groupSizeOf(Room r);
-  Future<bool> _awaitMembers(Room r);
   void _throwIfLocked(GroupSendLock lock);
   Future<void> _refresh();
   void _scheduleRefresh();
@@ -22,7 +21,6 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway {
   bool _isFamilyId(String userId);
   bool _isJoinedFamilyId(String userId);
   Future<ContactReachability> _freshReachability(String userId);
-  ContactReachability _reachabilityOf(String peer);
   Set<String> get _identityChanged;
   bool _anyDeviceBlocked(String uid);
   Future<Map<String, Object?>?> _serverState(String roomId, String type);

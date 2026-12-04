@@ -2,7 +2,7 @@ part of '../sdk_matrix_gateway.dart';
 
 /// Einzelchats (AP-5, E-39): Räume zuordnen, Einladungen annehmen, Einzelchat eröffnen, Zurücksetzen. Die Felder
 /// (`_dm*`, `_threads`) und `_isPairRoom` bleiben in der Klasse (andere Module und Tests lesen sie).
-mixin _DirectChatsModule on ChangeNotifier implements MatrixGateway {
+mixin _DirectChatsModule on ChangeNotifier implements MatrixGateway, _ContactPorts {
   _AppClient? get _client;
   Future<void> _backfill(Timeline t, {int pages = SdkMatrixGateway.backfillPages});
   bool _canEncryptIn(Room? room);
@@ -18,7 +18,6 @@ mixin _DirectChatsModule on ChangeNotifier implements MatrixGateway {
   _ContactState get _contacts;
   _GroupState get _groups;
   bool get _disposed;
-  PeerMembership _peerMembershipOf(Room r, String peer);
   List<ChatThread> _contactThreads();
   Map<String, DateTime> get _dmRetryAfter;
   Map<String, Timeline> get _dmTimelines;

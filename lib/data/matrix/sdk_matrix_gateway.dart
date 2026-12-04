@@ -92,6 +92,7 @@ part 'gateway/contact_add.dart';
 part 'gateway/contact_chats.dart';
 part 'gateway/contact_groups.dart';
 part 'gateway/contact_group_admin.dart';
+part 'gateway/contact_ports.dart';
 part 'gateway/connection.dart';
 part 'gateway/data_inventory.dart';
 part 'gateway/direct_chats.dart';

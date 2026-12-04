@@ -108,7 +108,7 @@ enum _ContactVerdict { ok, violation, unknown }
 /// Kontakt-Einzelchats im Gateway (#119, K3a-2a): Räume einstufen, Zeitleisten bei Bedarf, Anfragen, Auto-Annahme eigener
 /// Kontakte, Ablehnen, Verlassen. Der Datensatz entsteht **vor** dem Raum (Controller, K3b); das Gateway prüft nur die
 /// Richtlinie ([setContactPolicy]).
-mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
+mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPorts {
   _AppClient? get _client;
   bool _canEncryptIn(Room? room);
   _ContactState get _contacts;
@@ -116,10 +116,6 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
   ContactPolicy get _contactPolicy;
   int get _contactEpoch;
   bool _contactMembersComplete();
-  Future<bool> _syncGroupRooms(Client client, PolicyContext ctx, String me);
-  List<ChatThread> _groupThreads();
-  Future<void> _openGroupThread(String threadId);
-  Future<void> _leaveGroup(String threadId);
   PolicyContext _contactPolicyContext();
   bool _isFamilyId(String userId);
   bool _isJoinedFamilyId(String userId);
@@ -133,7 +129,6 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
   Future<bool> _repairEchoes(Client client, Timeline t);
   RoomFacts _roomFacts(Room r, String me);
   GatewayException _map(Object e);
-  ContactReachability _reachabilityOf(String peer);
   IdentityStatus _identityOf(String uid, String me, {bool mirror = true});
   Set<String> get _identityChanged;
   void _scheduleRefresh();
@@ -150,7 +145,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
 
   /// Mitgliedszustand des Gegenübers aus `m.room.member` (nicht aus Zählern); nicht geladen: Zwischenspeicher der
   /// Test-Naht, sonst `unknown`.
-  // ignore: unused_element
+  @override
   PeerMembership _peerMembershipOf(Room r, String peer) {
     final m = r.getState(EventTypes.RoomMember, peer)?.content['membership'];
     if (m is String) {
@@ -195,7 +190,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
   }
 
   /// Der gewählte Kontakt-Raum des Gegenübers (beigetretenes Gegenüber), sonst `null`; wartende Räume zählen nicht.
-  // ignore: unused_element
+  @override
   String? _contactRoomOf(String peer) {
     final c = _contacts;
     String? best;
@@ -217,7 +212,6 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
   }
 
   /// Kontakt-Threads und Gruppen-Threads (K4-2a) für `threads` (nach Titel sortiert).
-  // ignore: unused_element
   List<ChatThread> _contactThreads() => <ChatThread>[
         for (final e in _contacts.peers.entries)
           if (!_dmPeers.containsKey(e.key))
@@ -237,7 +231,6 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
 
   /// Gleicht Kontakt-Räume, Zeitleisten und Anfragen mit der Richtlinie ab. Solange die Mitgliederliste der Familie nicht
   /// geladen ist (auch nach einem Familienwechsel), gibt es **keine** Kontakt-Threads und keine Anfragen (fail-closed).
-  // ignore: unused_element
   Future<void> _syncContactChats(Client client) async {
     final c = _contacts;
     final me = client.userID;
@@ -404,7 +397,6 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
   /// Nimmt Einladungen **eigener Kontakte** an ([ConversationPolicy.autoAcceptContact]): erst alle Einladungen von
   /// Absendern mit Datensatz (Kartenzugriff, ohne Obergrenze), je Einladendem die kleinste Raum-ID unter den zulässigen;
   /// ein beigetretener Raum des Einladenden blockiert, ein nur wartender nicht (gegenseitiges Hinzufügen).
-  // ignore: unused_element
   void _acceptContactInvites(Client client) {
     final me = client.userID;
     if (me == null || !_contactMembersComplete() || !_contactPolicy.enabled) return;
@@ -553,7 +545,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway {
   }
 
   /// Raum eines Kontakt-Threads zum Senden: nur nach `openThread`, nur bei beigetretenem Gegenüber und eingestuftem Raum.
-  // ignore: unused_element
+  @override
   Room _requireContactRoom(String threadId, Room room) {
     final peer = _contacts.peers[threadId];
     if (peer == null || !_contacts.timelines.containsKey(threadId)) throw const GatewayException(GatewayError.notAllowed);

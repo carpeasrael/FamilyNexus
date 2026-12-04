@@ -2,14 +2,11 @@ part of '../sdk_matrix_gateway.dart';
 
 /// Chat (AP-5): Nachrichten senden, wiederholen, melden, Anhänge laden, Reaktionen. Abhängigkeiten stehen als
 /// abstrakte Member am Anfang.
-mixin _ChatModule on ChangeNotifier implements MatrixGateway {
+mixin _ChatModule on ChangeNotifier implements MatrixGateway, _ContactPorts {
   _AppClient? get _client;
   bool? get _encryptionOverride;
   _ContactState get _contacts;
   _GroupState get _groups;
-  Room _requireContactRoom(String threadId, Room room);
-  Room _requireGroupRoom(String threadId, Room room);
-  Future<void> _prepareGroupSend(String threadId);
   ContactPolicy get _contactPolicy;
   Map<String, String> get _dmPeers;
   Map<String, Timeline> get _dmTimelines;
