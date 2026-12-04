@@ -2,7 +2,10 @@ New in 1.3.0:
 • Optional and off by default: chats and groups with people outside your family (Settings → Contacts → Turn on contacts). Messages are end-to-end encrypted; the servers involved still see who talks to whom and the group names. Events, lists and online status are never shared with contacts.
 • Moderators can block contacts outside the family for a member. The app does not check age; the block only works in this app.
 • Blocked accounts are now also kept in your private encrypted room and apply on all your devices.
-• Please update all devices of your family: older app versions ignore the block set by moderators.
+• Cash book (moderators only; Settings → Cash book): record household expenses together with date, store, amount and note, optionally with a photo of the receipt. Each book is end-to-end encrypted; the server sees members, times and sizes, not the content. All members of a book see all entries and receipts, including the earlier history. The app is not bookkeeping software.
+• Your own photo as avatar (Family → Change avatar → Choose photo): you choose the crop. The photo is end-to-end encrypted; all family members see it, including in the chat, and the server only sees size and time. Moderators can reset a photo. For children, parents or guardians should consent.
+• Calendar: moderators can change shared events of other members. Deleting and visibility stay with the creator; after a change by a moderator the event shows “Last changed by …”.
+• Please update all devices of your family: older app versions do not apply changes moderators make to events (the devices then show different versions), show no photo and ignore the block set by moderators.
 New in 1.2.3:
 • Security: The identity records of family members are also kept encrypted on the device; if the server changes a key, it is noticed.
 • The loading screen at startup follows the device's appearance.

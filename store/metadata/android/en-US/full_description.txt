@@ -9,6 +9,7 @@ CALENDAR
 • Day, week, month and agenda views, filter by person
 • Only you see private events (encrypted between your own devices), shared events are visible to the whole family
 • Recurring events with exceptions, time zones, accept and decline
+• Moderators can change shared events; deleting and visibility stay with the creator
 • Local reminders – the notification never reveals the event title
 
 CHAT
@@ -32,8 +33,13 @@ TASKS
 • Start over on a schedule: daily, Monday to Friday, weekly or monthly
 • The assigned person checks items off, with an optional comment; the history is kept
 
+CASH BOOK (MODERATORS ONLY)
+• Record household expenses together: date, store, amount, note, optionally a photo of the receipt
+• End-to-end encrypted in a separate room per book; all members of a book see all entries and receipts
+• Monthly total per book; the app is not bookkeeping software
+
 SECURITY AND PRIVACY
-• End-to-end encrypted over the open Matrix protocol (chat, shared events, shopping list, tasks)
+• End-to-end encrypted over the open Matrix protocol (chat, shared events, shopping list, tasks, cash book, avatar photos)
 • Locally encrypted database, key kept in the device key store
 • App lock with the device credentials, screen protection
 • No ads, no trackers, no analytics
@@ -42,6 +48,7 @@ SECURITY AND PRIVACY
 
 FAMILY
 • Moderators invite (link or QR code), approve join requests and manage roles
+• Pick an avatar or set your own photo – the photo is end-to-end encrypted, all family members see it; moderators can reset it
 • New devices are verified by emoji comparison or emergency key
 
 You create your account during setup – on matrix.org, another provider or your own server. An existing Matrix account works as well.
