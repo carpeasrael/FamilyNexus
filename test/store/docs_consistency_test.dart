@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:family_nexus/data/db/app_database.dart';
+import 'package:family_nexus/domain/cash_book.dart';
 import 'package:family_nexus/domain/contacts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -128,6 +129,46 @@ void main() {
       expect(section, isNot(contains('in Entwicklung')));
       expect(section, isNot(contains('liegen als Entwurf')));
       expect(section, contains('freigeschaltet'));
+    });
+  });
+
+  group('Concept.md stellt unverschlüsselte Angaben nicht als einzige Ausnahme dar (#658)', () {
+    final concept = File('Concept.md').readAsStringSync();
+    final lines = concept.split('\n');
+
+    test('keine abschließende „exception“-Aussage; die drei Klammern nennen Namen, Avatar-Wahl und Kassenbuch', () {
+      expect(
+        RegExp(r'\b(only|sole|one) exception\b', caseSensitive: false).allMatches(concept).map((m) => m.group(0)),
+        isEmpty,
+        reason: 'Concept.md nennt wieder eine einzige Klartext-Ausnahme; unverschlüsselt sind mehrere Angaben '
+            '(E-83, SA-14, E-101, E-113)',
+      );
+      final claims = lines.where((l) => l.contains('E-101') && l.contains('E-111')).toList();
+      expect(
+        claims,
+        hasLength(3),
+        reason: 'Erwartet sind die drei Klammer-Stellen (Einleitung, „E2EE by default“, Architektur), je in einer '
+            'Zeile. Bei geändertem Umbruch Test und Text gemeinsam anpassen.',
+      );
+      for (final line in claims) {
+        for (final term in <String>['E-83', 'SA-14', 'E-113', 'room and profile names', 'see Security']) {
+          expect(line, contains(term), reason: 'Concept.md: „$term“ fehlt in der Zeile');
+        }
+      }
+    });
+
+    test('der Abschnitt Security nennt die Zuordnung eines Kassenbuchs als sichtbare Angabe (E-113)', () {
+      for (final anchor in <String>['it sees metadata', 'Eavesdropping on the server']) {
+        final hits = lines.where((l) => l.contains(anchor)).toList();
+        expect(hits, hasLength(1), reason: 'Anker „$anchor“ kommt in Concept.md genau einmal vor');
+        expect(hits.single, contains('E-113'), reason: 'Concept.md: Die Zeile mit „$anchor“ nennt E-113 nicht');
+      }
+    });
+
+    test('Kontakte und Kassenbuch sind freigeschaltet (Bindung der Aussagen an den Code)', () {
+      const hint = 'Die Sperre ist wieder gesetzt: Concept.md und diesen Test gemeinsam anpassen.';
+      expect(ContactFlags.enabled, isTrue, reason: hint);
+      expect(CashBookFlags.enabled, isTrue, reason: hint);
     });
   });
 }
