@@ -186,11 +186,24 @@ void main() {
           .where((f) => names.contains(f.uri.pathSegments.last))
           .toList();
       expect(files, isNotEmpty);
+      // Je Sprache das Muster dieser Sprache: Das englische Muster träfe sonst den gewählten Begriff „Benutzer-ID“ in
+      // einem deutschen Text (und das deutsche “user ID” in einem englischen). Die Sprache steht im Pfad (de-DE, en-US).
+      RegExp patternFor(File f) {
+        final segments = f.uri.pathSegments;
+        // Ganzes Segment prüfen: „description.txt“ beginnt auch mit „de“.
+        if (segments.any((s) => RegExp(r'^de(-[A-Z]{2})?$').hasMatch(s))) return rejectedDe;
+        if (segments.any((s) => RegExp(r'^en(-[A-Z]{2})?$').hasMatch(s))) return rejectedEn;
+        fail('Sprache von ${f.path} nicht erkannt (erwartet de-… oder en-… im Pfad)');
+      }
+
       final offenders = [
         for (final f in files)
-          if (rejectedDe.hasMatch(f.readAsStringSync()) || rejectedEn.hasMatch(f.readAsStringSync())) f.path,
+          if (patternFor(f).hasMatch(f.readAsStringSync())) f.path,
       ];
       expect(offenders, isEmpty);
+      // Der gewählte Begriff selbst ist in beiden Sprachen erlaubt.
+      expect(rejectedDe.hasMatch('Deine Benutzer-ID sieht so aus.'), isFalse);
+      expect(rejectedEn.hasMatch('Your user ID looks like this.'), isFalse);
     });
   });
 }
