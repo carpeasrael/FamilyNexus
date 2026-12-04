@@ -765,6 +765,95 @@ void main() {
     });
   });
 
+  group('Senden wartet auf den laufenden Mitgliederabruf und dessen Abgleich (#648)', () {
+    /// Hält den Ausgang eines Sendens fest: `null` = noch kein Ergebnis, `'ok'` = ohne Fehler, sonst der Fehler.
+    (Future<void>, Object? Function()) tracked(Future<void> send) {
+      Object? outcome;
+      final done = send.then<void>((_) {
+        outcome = 'ok';
+      }).catchError((Object e) {
+        outcome = e is GatewayException ? e.error : e;
+      });
+      return (done, () => outcome);
+    }
+
+    /// Start ohne Basis: der erste Sync der Gruppe startet den Hintergrundabruf, der am Haltepunkt hängt; die Zeitleiste ist
+    /// offen. Einladungszahl unbekannt: die lokale Liste ist nie vollständig.
+    Future<(_Hs, SdkMatrixGateway, FakeOutboundSessionPort)> startHeld() async {
+      final (hs, g) = await signedIn();
+      final port = FakeOutboundSessionPort();
+      g.debugOutboundPort = port;
+      hs.members = <String>[_me, _fremd, _anna];
+      hs.holdMembers = Completer<void>();
+      await _sync(g, _groupJoined(_gr, invited: null, memberEvents: 1));
+      // Der Abruf hängt absichtlich (holdMembers): nicht auf Ruhe warten, sondern darauf, dass er gestartet ist.
+      await _settled(until: () => membersCalls(hs) > 0);
+      expect(membersCalls(hs), 1, reason: 'der Hintergrundabruf läuft');
+      await g.openThread(_gr);
+      return (hs, g, port);
+    }
+
+    test('Start ohne Basis: das Senden wartet auf den Hintergrundabruf und dessen Abgleich, dann ein Senden ohne Fehler (weder serverUnreachable noch groupBusy)', () async {
+      final (hs, g, _) = await startHeld();
+      final (done, outcome) = tracked(g.sendMessage('Hallo', threadId: _gr));
+      // Der Abruf hängt noch (holdMembers): feste Zeit, das Gateway kann hier nicht ruhig werden.
+      await Future<void>.delayed(_settle);
+      expect(outcome(), isNull, reason: 'das Senden wartet auf den laufenden Abruf, statt sofort zu scheitern');
+      expect(groupSends(hs), 0);
+      hs.holdMembers!.complete();
+      await done;
+      expect(outcome(), 'ok', reason: 'kein serverUnreachable (Teil A) und kein groupBusy aus dem Basis-Abgleich (Teil B)');
+      expect(groupSends(hs), 1);
+      expect(membersCalls(hs), 1, reason: 'derselbe Abruf, kein zweiter');
+    });
+
+    test('Basis vorhanden, Liste veraltet, zwei Sendungen zugleich: beide warten auf denselben Abruf und enden ohne Fehler', () async {
+      final (hs, g, _) = await ready(update: _groupJoined(_gr, invited: null), open: true);
+      final before = membersCalls(hs);
+      g.debugAgeGroupMembers(_gr, const Duration(minutes: 11));
+      hs.holdMembers = Completer<void>();
+      final (done1, outcome1) = tracked(g.sendMessage('Eins', threadId: _gr));
+      // Der Abruf hängt absichtlich (holdMembers): warten, bis das erste Senden ihn gestartet hat.
+      await _settled(atLeast: Duration.zero, until: () => membersCalls(hs) > before);
+      expect(membersCalls(hs), before + 1, reason: 'das erste Senden startet den Abruf selbst');
+      final (done2, outcome2) = tracked(g.sendMessage('Zwei', threadId: _gr));
+      await Future<void>.delayed(_settle);
+      expect(outcome1(), isNull, reason: 'das erste Senden wartet auf seinen Abruf');
+      expect(outcome2(), isNull, reason: 'das zweite Senden wartet auf den laufenden Abruf, statt sofort zu scheitern');
+      expect(groupSends(hs), 0);
+      hs.holdMembers!.complete();
+      await Future.wait(<Future<void>>[done1, done2]);
+      expect(outcome1(), 'ok');
+      expect(outcome2(), 'ok', reason: 'kein serverUnreachable beim zweiten Senden');
+      expect(groupSends(hs), 2);
+      expect(membersCalls(hs), before + 1, reason: 'genau ein weiterer Abruf für beide Sendungen');
+    });
+
+    test('fail-closed: scheitert der abgewartete Abruf, bleibt es bei serverUnreachable und nichts wird gesendet', () async {
+      final (hs, g, _) = await startHeld();
+      final (done, outcome) = tracked(g.sendMessage('Hallo', threadId: _gr));
+      // Schutztest (auch ohne den Fix grün): hier zählt nur der Ausgang, nicht das Warten.
+      await Future<void>.delayed(_settle);
+      hs.membersFail = true; // der Haltepunkt liegt vor der Fehlerprüfung
+      hs.holdMembers!.complete();
+      await done;
+      expect(outcome(), GatewayError.serverUnreachable);
+      expect(groupSends(hs), 0);
+    });
+
+    test('fail-closed: scheitert im abgewarteten Abgleich das Laden der Außensitzung, meldet das Senden groupBusy und nichts wird gesendet', () async {
+      final (hs, g, port) = await startHeld();
+      port.loadError = StateError('Datenbank');
+      final (done, outcome) = tracked(g.sendMessage('Hallo', threadId: _gr));
+      await Future<void>.delayed(_settle);
+      expect(outcome(), isNull);
+      hs.holdMembers!.complete();
+      await done;
+      expect(outcome(), GatewayError.groupBusy, reason: 'der Raum steht nach dem gescheiterten Laden in pendingWipe');
+      expect(groupSends(hs), 0);
+    });
+  });
+
   group('Mitgliederliste und Raumzustand (#642, #643)', () {
     Map<String, Object?> encryptionOn() => <String, Object?>{
           'rooms': <String, Object?>{

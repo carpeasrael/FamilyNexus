@@ -184,7 +184,9 @@ gesperrt** (`notAllowed`); die Reaktionssperre für Kontakt-Räume bleibt.
 **Stand K4-2b (Senden in Gruppen, Schlüsselwisch bei Weggang, Reaktionen; ohne Wirkung bis zur Freigabe):** Das Senden in einer
 Gruppe (Text, Antwort, Anhang, Reaktion, Wiederholen) läuft durch ein fail-closed Tor (`_requireGroupRoom`): Zeitleiste offen und
 kein Wechsel im Gang (`groupBusy`), Verschlüsselung, Einstufung und `GroupHealth` (zu groß ab G > 50, Größe unbekannt, Regel,
-Verlauf), eine höchstens 10 Minuten alte Mitgliederliste (das Senden ruft sie selbst ab, nur bei G ≤ 50), niemand außer mir
+Verlauf), eine höchstens 10 Minuten alte Mitgliederliste (das Senden ruft sie selbst ab, nur bei G ≤ 50; läuft für den Raum
+schon ein Abruf, etwa der nach dem ersten Sync oder nach dem Öffnen, wartet das Senden auf diesen und auf den Abgleich danach,
+statt mit „Server nicht erreichbar“ zu scheitern, #648), niemand außer mir
 (`groupNoOtherMembers`), mindestens ein anderes Mitglied erreichbar. Bei einem Weggang eines Mitglieds, auch eines nur
 Eingeladenen, wischt die App die Außensitzung (Megolm): erst **laden**, dann wischen, dann **belegen** (der Rückgabewert des SDK
 zählt nie); bis zum Beleg ist das Senden gesperrt. §8.5 „Entfernen lässt das SDK die Sitzung rotieren“ gilt damit nicht mehr nur
