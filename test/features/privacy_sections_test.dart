@@ -76,6 +76,27 @@ void main() {
       },
     );
 
+    // #635: „Herausgeber und Kontakt“ und „Rechtsgrundlagen und Verarbeitungsorte“ folgen direkt auf „Deine Rechte“
+    // (der Text dort verweist auf den folgenden Abschnitt), auf jeder Plattform, mit und ohne Kontakte.
+    test('$lang: Herausgeber und Rechtsgrundlagen direkt nach „Deine Rechte“, je genau einmal', () {
+      for (final p in PrivacyPlatform.values) {
+        for (final contacts in [true, false]) {
+          final sections = privacySections(l, platform: p, contactsEnabled: contacts);
+          final titles = sections.map((s) => s.$1).toList();
+          final reason = '$p, Kontakte: $contacts';
+          expect(titles.where((t) => t == l.privacyPublisherTitle), hasLength(1), reason: reason);
+          expect(titles.where((t) => t == l.privacyLegalTitle), hasLength(1), reason: reason);
+          final rights = titles.indexOf(l.privacy9Title);
+          expect(rights, isNonNegative, reason: reason);
+          expect(titles.indexOf(l.privacyPublisherTitle), rights + 1, reason: reason);
+          expect(titles.indexOf(l.privacyLegalTitle), rights + 2, reason: reason);
+          expect(titles.indexOf(l.privacy10Title), rights + 3, reason: reason);
+          expect(sections[rights + 1].$2, l.privacyPublisherBody, reason: reason);
+          expect(sections[rights + 2].$2, l.privacyLegalBody, reason: reason);
+        }
+      }
+    });
+
     // #119, K6 (E-114): Kontakte in der In-App-Datenschutzerklärung. Aus: wortgleich wie vor K6; ein: neue Sektion und neue
     // Fassung von „Melden und Blockieren“ (Blockierungen liegen dann auch im privaten Raum, nicht „nur auf diesem Gerät“).
     group('$lang: Kontakte (K6)', () {
