@@ -447,6 +447,193 @@ void main() {
     });
   });
 
+  group('Schließen nur der eigenen Route (#646)', () {
+    const below = 'Seite darunter';
+    const other = '!zwei:fake.test';
+
+    /// Drei Ebenen wie in der App (Start → Seite darunter → geprüfter Bildschirm): Ein Pop zu viel trifft die Seite
+    /// darunter und wird über ein `expect` sichtbar, nicht als Assertion des Navigators.
+    Future<void> showStacked(WidgetTester tester, Widget Function() screen) async {
+      c.start();
+      await tester.pumpWidget(host(Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+            builder: (inner) => Scaffold(
+              body: Column(children: <Widget>[
+                const Text(below),
+                TextButton(onPressed: () => Navigator.of(inner).push(MaterialPageRoute<void>(builder: (_) => screen())), child: const Text('weiter')),
+              ]),
+            ),
+          )),
+          child: const Text('auf'),
+        ),
+      )));
+      await tester.tap(find.text('auf'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('weiter'));
+      await tester.pumpAndSettle();
+    }
+
+    /// Solange etwas hängt, nie `pumpAndSettle` (die Fortschrittsanzeige läuft): feste Zeit für den Seitenwechsel.
+    Future<void> pumpTransition(WidgetTester tester) async {
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 600));
+    }
+
+    /// Gibt die gehaltene Aufbereitung frei und lässt Speichern und Abgleich auslaufen (der Abgleich entprellt mit einem
+    /// Zeitgeber, den ohne den Editor kein Bild mehr abwartet).
+    Future<void> release(WidgetTester tester) async {
+      prepareGate!.complete();
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
+    }
+
+    /// Hält die serielle Warteschlange des Controllers: Löschen und Verlassen warten hinter diesem Eintrag mit Foto.
+    Future<CashEntry> holdQueue() {
+      prepareGate = Completer<void>();
+      return c.addEntry(room, date: today, store: 'Halt', amountCents: 1, photo: jpeg);
+    }
+
+    Future<void> startSaveWithPhoto(WidgetTester tester) async {
+      prepareGate = Completer<void>();
+      files.nextImage = PickedFile(name: 'bon.jpg', bytes: jpeg);
+      await tester.tap(find.text('Foto hinzufügen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Foto wählen'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.widgetWithText(TextField, 'Geschäft'), 'Edeka');
+      await tester.enterText(find.widgetWithText(TextField, 'Betrag'), '5');
+      await tester.tap(find.text('Speichern'));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Foto wird vorbereitet …'), findsOneWidget, reason: 'das Speichern hängt in der Aufbereitung');
+    }
+
+    Future<void> addOtherBook() async {
+      await store.putBook(bookMeta(room: other, owner: _cara, title: 'Urlaub'));
+      gw.fakeBooks = <BookRoomInfo>[BookRoomInfo(roomId: room, creatorId: me), const BookRoomInfo(roomId: other, creatorId: _cara)];
+    }
+
+    Future<void> confirmLeave(WidgetTester tester) async {
+      await tester.tap(find.byType(PopupMenuButton<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Buch verlassen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Buch verlassen')).last);
+    }
+
+    Future<void> confirmDelete(WidgetTester tester) async {
+      await tester.tap(find.text('Löschen'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.descendant(of: find.byType(AlertDialog), matching: find.text('Löschen')));
+    }
+
+    ui('Speichern, Zurück währenddessen (AppBar): die Seite darunter bleibt offen', (tester) async {
+      await showStacked(tester, () => CashEntryEditorScreen(controller: c, roomId: room));
+      await startSaveWithPhoto(tester);
+      await tester.tap(find.byType(BackButton));
+      await pumpTransition(tester);
+      expect(find.byType(CashEntryEditorScreen), findsNothing, reason: 'Zurück ist während des Speicherns erlaubt');
+      expect(find.text(below), findsOneWidget);
+      await release(tester);
+      expect(find.text(below), findsOneWidget, reason: 'das Ende des Speicherns schließt nicht die Seite darunter');
+      expect(find.text('auf'), findsNothing);
+      expect(await store.entries(room), hasLength(1), reason: 'gespeichert wird trotzdem');
+      expect(tester.takeException(), isNull);
+    });
+
+    ui('Speichern, Zurück währenddessen (Systemgeste): die Seite darunter bleibt offen', (tester) async {
+      await showStacked(tester, () => CashEntryEditorScreen(controller: c, roomId: room));
+      await startSaveWithPhoto(tester);
+      await tester.binding.handlePopRoute();
+      await pumpTransition(tester);
+      expect(find.byType(CashEntryEditorScreen), findsNothing);
+      await release(tester);
+      expect(find.text(below), findsOneWidget);
+      expect(await store.entries(room), hasLength(1));
+    });
+
+    ui('Löschen, Zurück währenddessen: die Seite darunter bleibt offen', (tester) async {
+      await store.putEntry(room, own(), publishedVersion: 1);
+      await showStacked(tester, () => CashEntryEditorScreen(controller: c, roomId: room, entry: own()));
+      final held = holdQueue();
+      await confirmDelete(tester);
+      await pumpTransition(tester);
+      expect(find.byType(CashEntryEditorScreen), findsOneWidget, reason: 'das Löschen wartet in der Warteschlange');
+      expect((await store.getEntry(room, me, kEntryId1))!.deleted, isFalse);
+      await tester.tap(find.byType(BackButton));
+      await pumpTransition(tester);
+      expect(find.byType(CashEntryEditorScreen), findsNothing);
+      await release(tester);
+      await held;
+      expect(find.text(below), findsOneWidget, reason: 'das Ende des Löschens schließt nicht die Seite darunter');
+      expect((await store.getEntry(room, me, kEntryId1))!.deleted, isTrue);
+      expect(tester.takeException(), isNull);
+    });
+
+    ui('Dialog über dem Editor: das Ende des Speicherns entfernt den Editor, der Dialog bleibt', (tester) async {
+      await showStacked(tester, () => CashEntryEditorScreen(controller: c, roomId: room));
+      await startSaveWithPhoto(tester);
+      showDialog<void>(context: tester.element(find.byType(CashEntryEditorScreen)), builder: (_) => const AlertDialog(content: Text('Dialog oben'))).ignore();
+      await pumpTransition(tester);
+      expect(find.text('Dialog oben'), findsOneWidget);
+      await release(tester);
+      expect(find.text('Dialog oben'), findsOneWidget, reason: 'der Dialog darüber wird nicht geschlossen');
+      expect(find.byType(CashEntryEditorScreen, skipOffstage: false), findsNothing, reason: 'der Editor ist entfernt');
+      expect(find.text(below), findsOneWidget, reason: 'unter dem Dialog liegt die Seite darunter');
+      expect(await store.entries(room), hasLength(1));
+    });
+
+    ui('Buch verlassen, Zurück währenddessen: die Seite darunter bleibt offen', (tester) async {
+      await addOtherBook();
+      await showStacked(tester, () => CashBookScreen(controller: c, roomId: other));
+      final held = holdQueue();
+      await confirmLeave(tester);
+      await pumpTransition(tester);
+      expect(gw.leftBooks, isEmpty, reason: 'das Verlassen wartet in der Warteschlange');
+      await tester.tap(find.byType(BackButton));
+      await pumpTransition(tester);
+      expect(find.byType(CashBookScreen), findsNothing);
+      await release(tester);
+      await held;
+      expect(gw.leftBooks, <String>[other]);
+      expect(find.text(below), findsOneWidget, reason: 'das Ende des Verlassens schließt nicht die Seite darunter');
+      expect(tester.takeException(), isNull);
+    });
+
+    ui('Normalfall Speichern: der Editor schließt, die Seite darunter ist sichtbar', (tester) async {
+      await showStacked(tester, () => CashEntryEditorScreen(controller: c, roomId: room));
+      await tester.enterText(find.widgetWithText(TextField, 'Geschäft'), 'Edeka');
+      await tester.enterText(find.widgetWithText(TextField, 'Betrag'), '5');
+      await tester.tap(find.text('Speichern'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CashEntryEditorScreen, skipOffstage: false), findsNothing);
+      expect(find.text(below), findsOneWidget);
+      expect(await store.entries(room), hasLength(1));
+    });
+
+    ui('Normalfall Löschen: der Editor schließt, die Seite darunter ist sichtbar', (tester) async {
+      await store.putEntry(room, own(), publishedVersion: 1);
+      await showStacked(tester, () => CashEntryEditorScreen(controller: c, roomId: room, entry: own()));
+      await confirmDelete(tester);
+      await tester.pumpAndSettle();
+      expect(find.byType(CashEntryEditorScreen, skipOffstage: false), findsNothing);
+      expect(find.text(below), findsOneWidget);
+      expect((await store.getEntry(room, me, kEntryId1))!.deleted, isTrue);
+    });
+
+    ui('Normalfall Verlassen: die Buchseite schließt, die Seite darunter ist sichtbar', (tester) async {
+      await addOtherBook();
+      await showStacked(tester, () => CashBookScreen(controller: c, roomId: other));
+      await confirmLeave(tester);
+      await tester.pumpAndSettle();
+      expect(gw.leftBooks, <String>[other]);
+      expect(find.byType(CashBookScreen, skipOffstage: false), findsNothing);
+      expect(find.text(below), findsOneWidget);
+    });
+  });
+
   group('Bon im Detail', () {
     Future<CashEntry> foreignWithReceipt() async {
       final e = cashEntry(id: kEntryId2, author: _cara, store: 'Aldi').copyWith(receipt: const CashReceipt(eventId: r'$bon', sha256: kHash, size: 10));
