@@ -66,7 +66,7 @@ Ausführung: `tool/e2e.sh` (Docker Desktop, `cargo`, danach `FN_E2E=1 FN_VOD_LIB
 | Testfall | Befehl | Ausgabe | Ergebnis |
 |---|---|---|---|
 | alle fünf (Kontakt ohne Familie, ohne Cross-Signing, Familiendaten erreichen Kontakte nie, Gruppe, Sperre durch Moderatoren) | siehe oben | `00:18 +5: All tests passed!` (3 Läufe) | ✅ |
-| Wiederhinzufügen nach Weggang des Gegenübers (#647): B verlässt den Raum, A entfernt und fügt B wieder hinzu ⇒ neuer Raum, B erhält eine Anfrage für den neuen Raum, A hat den alten verlassen | `tool/e2e.sh` bzw. `FN_E2E=1 FN_VOD_LIB=/tmp/vod-target/release/ flutter test test/e2e/gateway_contacts_e2e_test.dart --concurrency=1` | ganzer Lauf `tool/e2e.sh` am 2026-12-03 auf `9203a317`: `+126: All tests passed!`; Einzellauf dieses Tests ohne Fix rot (Zeile 115, „nie der Raum, den B verlassen hat“), mit Fix grün | ✅ |
+| Wiederhinzufügen nach Weggang des Gegenübers (#647): B verlässt den Raum, A entfernt und fügt B wieder hinzu ⇒ neuer Raum, B erhält eine Anfrage für den neuen Raum, A hat den alten verlassen | `tool/e2e.sh` bzw. `FN_E2E=1 FN_VOD_LIB=/tmp/vod-target/release/ flutter test test/e2e/gateway_contacts_e2e_test.dart --concurrency=1` | ganzer Lauf `tool/e2e.sh` am 2026-12-03 auf `9203a317` und erneut am 2026-12-04 auf `0a8ce26a` (nach dem Merge von `main`): je `+126: All tests passed!`; Einzellauf dieses Tests ohne Fix rot (Zeile 115, „nie der Raum, den B verlassen hat“), mit Fix grün | ✅ |
 
 Der Fall #647 belegt gegen Synapse auch, dass `m.direct` den Weggang des Gegenübers überlebt, und das echte `leave`. Nicht abgedeckt: Wiederhinzufügen direkt nach einem Neustart (Lazy Loading, Mitgliedszustand `unknown`); das ist ein Plattform-Pflichtschritt (Abschnitt 6, „Neustart, dann Wiederhinzufügen“).
 
