@@ -76,6 +76,10 @@ sind **Pflichtbestandteil** der Umsetzung.
         └── Mitglied der Familie: immer Bereich Familie, nie Kontaktanfrage
 ```
 
+**Nach „abgelehnt“ (#647):** Lehnt die Gegenseite ab (oder verlässt sie den Raum, bevor sie beitritt), bleibt der Datensatz
+`outgoing` und die App zeigt „nicht gesendet“. „Erneut senden“ erzeugt dann eine **neue Einladung** in einem neuen Raum; den
+alten, belegt toten Raum verlässt die App dabei.
+
 **Vorrang der Familie:** Wird ein Kontakt Mitglied, wird sein Raum zum Einzelchat im Bereich Familie (derselbe Raum, kein
 zweiter). Ein **entferntes** Mitglied bleibt wie heute ausgeblendet (E-39). Der Raum erscheint erst wieder, wenn man die
 Person ausdrücklich als Kontakt hinzufügt und sie zustimmt.
@@ -307,7 +311,11 @@ endet mit Abmelden oder lokaler Löschung. Die Hülle (`ContactsHome`) zeigt als
 1. Eingabe `@name:server` oder `matrix.to`-Link (`ContactId`); zusätzlich „Meine Benutzer-ID“ zum Kopieren.
 2. `probeContact`: Konto vorhanden, Schlüssel vorhanden. Ist die ID ein Familienmitglied: Hinweis, Weg über „Nachricht
    schreiben“.
-3. Bestätigung mit Name **und** voller ID, dann `startContactChat`. Datensatz `outgoing`, Raum wird angelegt.
+3. Bestätigung mit Name **und** voller ID, dann `startContactChat`. Datensatz `outgoing`, Raum wird angelegt. Ein
+   vorhandener Raum mit der Person wird wiederverwendet, **außer** die Person hat ihn belegt verlassen (#647): Dann entsteht
+   ein neuer Raum mit neuer Einladung. Den alten Raum verlässt die App nur, wenn er belegt tot ist (ich allein laut Zählung,
+   niemand eingeladen, keine Familie, keine Gruppe, kein Kassenbuch); sonst bleibt er unsichtbar bestehen. Solange der
+   Mitgliedszustand nicht geladen ist (z. B. nach einem Neustart), gilt der Raum als wiederverwendbar.
 4. Sobald die Gegenseite beitritt: `accepted`. Bis dahin Zustand „wartet auf Annahme“.
 
 ### 8.3 Erreichbarkeit (B5)
@@ -506,7 +514,9 @@ wirkt nur auf Geräten mit gespeicherter Zeile weiter. Einzelheiten: `docs/ENTSC
 - Familienwechsel löscht Kontakte **nicht**: Sie gehören zum Konto, nicht zur Familie (anders als E-37 für Termine).
 - Nach Neuanmeldung kommt die Liste über den privaten Raum zurück (Backup-Schlüssel, E-57). Das Nachladen ist wie bei
   privaten Terminen begrenzt (20 Seiten); bei Verlust zeigt die App bestätigte Räume nicht mehr an, sie bleiben auf dem
-  Server. Über „Erneut hinzufügen“ wird der vorhandene Raum wiederverwendet.
+  Server. Über „Erneut hinzufügen“ wird der vorhandene Raum wiederverwendet, solange die Gegenseite ihn nicht belegt
+  verlassen hat; sonst entsteht ein neuer Raum, und ein belegt toter alter Raum wird verlassen (#647, sein Verlauf ist dann
+  endgültig weg).
 
 ## 11. Kompatibilität
 

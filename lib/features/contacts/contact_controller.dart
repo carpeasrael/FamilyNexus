@@ -467,7 +467,9 @@ class ContactController extends ChangeNotifier {
   }
 
   /// „Erneut senden“ für einen `outgoing`-Kontakt ohne Kontakt-Thread (nach Abbruch, auch auf einem Gerät, das den Datensatz
-  /// über den privaten Raum erhielt). Idempotent: ein vorhandener Raum wird wiederverwendet.
+  /// über den privaten Raum erhielt). Idempotent: ein vorhandener Raum wird wiederverwendet, solange das Gegenüber ihn nicht
+  /// belegt verlassen hat (#647): Dann legt das Gateway einen neuen Raum an (neue Einladung, z. B. nach einer Ablehnung).
+  /// Ist der Mitgliedszustand noch nicht geladen, kann ein Tipp noch den alten Raum liefern; ein späterer legt den neuen an.
   Future<void> retry(String id) async {
     _requireAddable(id);
     final c = await _service.contact(id);

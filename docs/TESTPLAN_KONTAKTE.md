@@ -66,6 +66,9 @@ Ausführung: `tool/e2e.sh` (Docker Desktop, `cargo`, danach `FN_E2E=1 FN_VOD_LIB
 | Testfall | Befehl | Ausgabe | Ergebnis |
 |---|---|---|---|
 | alle fünf (Kontakt ohne Familie, ohne Cross-Signing, Familiendaten erreichen Kontakte nie, Gruppe, Sperre durch Moderatoren) | siehe oben | `00:18 +5: All tests passed!` (3 Läufe) | ✅ |
+| Wiederhinzufügen nach Weggang des Gegenübers (#647): B verlässt den Raum, A entfernt und fügt B wieder hinzu ⇒ neuer Raum, B erhält eine Anfrage für den neuen Raum, A hat den alten verlassen | `tool/e2e.sh` bzw. `FN_E2E=1 FN_VOD_LIB=/tmp/vod-target/release/ flutter test test/e2e/gateway_contacts_e2e_test.dart --concurrency=1` | ganzer Lauf `tool/e2e.sh` am 2026-12-03 auf `9203a317` und erneut am 2026-12-04 auf `0a8ce26a` (nach dem Merge von `main`): je `+126: All tests passed!`; Einzellauf dieses Tests ohne Fix rot (Zeile 115, „nie der Raum, den B verlassen hat“), mit Fix grün | ✅ |
+
+Der Fall #647 belegt gegen Synapse auch, dass `m.direct` den Weggang des Gegenübers überlebt, und das echte `leave`. Nicht abgedeckt: Wiederhinzufügen direkt nach einem Neustart (Lazy Loading, Mitgliedszustand `unknown`); das ist ein Plattform-Pflichtschritt (Abschnitt 6, „Neustart, dann Wiederhinzufügen“).
 
 Die Gateway-Lücken der Pen-Tests (Fälle 2, 3, 5, 7, 8) bleiben ➖; die E2E-Datei deckt sie nicht ab.
 
@@ -88,6 +91,8 @@ Element Web (Docker `vectorim/element-web`, Konfiguration auf den lokalen Synaps
 ## 6. Plattform-Pflichtschritte (Release-Gate)
 
 Je Plattform (Android, iOS, macOS, Linux, Windows, Web), mit Screenshots: Kontakte einschalten und ausschalten, Anfrage annehmen und blockieren, Gruppe anlegen und verwalten, Sperre durch Moderatoren auf zwei Geräten, Schriftgröße 200 % und Querformat ohne Überlauf, TalkBack und VoiceOver. Die einzelnen Schritte stehen in `User E2E Test/Checkliste_Geraetenachtests.md` (Einträge „#119 K3 bis K6“).
+
+**Neustart, dann Wiederhinzufügen (#647), mit zwei Konten A und B, Screenshots je Schritt:** (1) A fügt B hinzu, B lehnt die Anfrage ab oder verlässt den Raum; bei A steht der Kontakt auf „nicht gesendet“. (2) A beendet die App und startet sie neu (Lazy Loading: Der Mitgliedszustand von B im alten Raum ist zunächst unbekannt). (3) A tippt „Erneut senden“ bzw. entfernt B und fügt B wieder hinzu. Solange das `leave` von B nicht bekannt ist, liefert der Aufruf noch den alten Raum und der Kontakt bleibt „nicht gesendet“ (das Nachladen läuft je Raum höchstens einmal je Minute). (4) A tippt „Erneut senden“ erneut, bei Bedarf nach einer Minute: Sobald das `leave` bekannt ist, legt die App den neuen Raum an; B erhält eine neue Anfrage, bei A wechselt der Kontakt auf „wartet“. Erwartung: kein Dauerhänger; der alte Raum taucht bei A nirgends mehr auf. Per Code-Test und E2E nicht belegt (Abschnitt 4).
 
 ## 7. Freigabe (Herausgeber)
 

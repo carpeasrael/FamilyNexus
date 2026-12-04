@@ -8,7 +8,7 @@ import 'package:family_nexus/domain/invite_link.dart';
 import 'package:family_nexus/domain/member_policy.dart';
 import 'package:family_nexus/domain/security.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:matrix/matrix.dart' show EventTypes;
+import 'package:matrix/matrix.dart' show EventTypes, Membership;
 
 import '../support/events.dart';
 import 'e2e_support.dart';
@@ -94,6 +94,28 @@ void main() {
         a.startContactChat(x.userId!),
         throwsA(isA<GatewayException>().having((e) => e.error, 'error', GatewayError.peerNotReachable)),
       );
+    });
+
+    test('Wiederhinzufügen nach Weggang des Gegenübers (#647): neuer Raum, neue Anfrage bei B, der alte Raum wird verlassen', () async {
+      final a = await _login('ktwa');
+      final b = await _login('ktwb');
+      final ida = a.userId!;
+      final idb = b.userId!;
+      final room = await _connect(a, b);
+
+      // B entfernt A: Raum verlassen, Datensatz weg. Bei A zeigt `m.direct` weiter auf B, der Raum ist aber kein Thread mehr.
+      await b.leaveConversation(room);
+      b.setContactPolicy(_on);
+      await E2e.until(() => !a.threads.any((t) => t.id == room), what: 'Thread bei A verschwunden');
+
+      // A entfernt B (ohne Thread wird nichts verlassen) und fügt B wieder hinzu.
+      a.setContactPolicy(_on);
+      a.setContactPolicy(ContactPolicy(enabled: true, contacts: <String, ContactState>{idb: ContactState.outgoing}));
+      final neu = await a.startContactChat(idb);
+      expect(neu, isNot(room), reason: 'nie der Raum, den B verlassen hat');
+
+      await E2e.until(() => b.contactRequests.any((r) => r.fromUserId == ida && !r.isGroup && r.roomId == neu), what: 'neue Anfrage bei B');
+      await E2e.until(() => a.sdkClient!.getRoomById(room)?.membership != Membership.join, what: 'A hat den alten Raum verlassen');
     });
 
     test('Familiendaten erreichen Kontakte nie: Online-Status, Termine und Familienchat bleiben beim Kontakt leer (I3/I4)', () async {

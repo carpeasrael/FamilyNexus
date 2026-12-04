@@ -32,7 +32,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:matrix/encryption.dart' show Encryption, KeyVerification, KeyVerificationState;
-import 'package:matrix/matrix.dart' show CrossSigningKey, DeviceKeys, DeviceKeysList, Event, SyncStatus, SyncStatusUpdate, SyncUpdate;
+import 'package:matrix/matrix.dart' show BasicEvent, CrossSigningKey, DeviceKeys, DeviceKeysList, Event, Membership, SyncStatus, SyncStatusUpdate, SyncUpdate;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../support/fake_outbound_session_port.dart';
@@ -1552,6 +1552,396 @@ void main() {
           await done;
           expect(hs.where('POST', '!neu:hs.example/leave'), isNotEmpty, reason: blockInsteadOfLeave ? 'blockiert' : 'Familienwechsel');
         }
+      });
+
+      group('#647: Gegenüber hat den Raum verlassen', () {
+        const alt = '!alt:hs.example';
+        const neu = '!neu:hs.example';
+
+        Iterable<(String, String, String)> leaves(_Hs hs) => hs.where('POST', '$alt/leave');
+        Iterable<(String, String, String)> creates(_Hs hs) => hs.where('POST', '/createRoom');
+        List<ChatThread> contactThreads(SdkMatrixGateway g) => g.threads.where((t) => t.kind == ThreadKind.contact).toList();
+        String? peerState(SdkMatrixGateway g) => g.sdkClient!.getRoomById(alt)?.getState('m.room.member', _fremd)?.content['membership'] as String?;
+
+        /// Der Raum [alt] im Sync-Update (zum Anpassen von `summary` und Zustand).
+        Map<String, Object?> roomOf(Map<String, Object?> update) => ((update['rooms']! as Map)['join']! as Map)[alt]! as Map<String, Object?>;
+
+        /// Alter Raum mit gegangenem Gegenüber (ich allein, niemand eingeladen), danach ist das Anlegen vorbereitet.
+        Future<(_Hs, SdkMatrixGateway)> deadRoom({String state = 'leave', Map<String, Object?>? update, ContactPolicy policy = policyOut}) async {
+          final (hs, g) = await ready(policy);
+          await _sync(g, update ?? dmJoined(alt, _fremd, peerState: state, joined: 1));
+          await _settled();
+          expect(contactThreads(g), isEmpty, reason: 'Vorbedingung: der Raum ist kein Kontakt-Thread');
+          hs.createdRoom = neu;
+          armCreate(hs, g);
+          return (hs, g);
+        }
+
+        for (final state in <String>['leave', 'ban', 'knock']) {
+          test('Gegenüber `$state` ⇒ neuer Raum; der alte wird vor dem Anlegen verlassen und aus m.direct ausgetragen', () async {
+            final (hs, g) = await deadRoom(state: state);
+            expect(await g.startContactChat(_fremd), neu, reason: 'nie der Raum, den das Gegenüber verlassen hat');
+            expect(creates(hs), hasLength(1));
+            expect(leaves(hs), hasLength(1));
+            final calls = hs.calls.toList();
+            final leaveAt = calls.indexWhere((c) => c.$1 == 'POST' && c.$2.endsWith('$alt/leave'));
+            final createAt = calls.indexWhere((c) => c.$1 == 'POST' && c.$2.endsWith('/createRoom'));
+            expect(leaveAt, lessThan(createAt), reason: 'erst verlassen, dann anlegen');
+            final direct = hs.where('PUT', '/account_data/m.direct').toList();
+            expect(direct, isNotEmpty);
+            expect(direct.first.$3, isNot(contains(alt)), reason: 'der alte Raum wird aus m.direct ausgetragen');
+            await _settled();
+            final threads = contactThreads(g);
+            expect(threads, hasLength(1));
+            expect((threads.single.id, threads.single.pending), (neu, true));
+          });
+        }
+
+        test('zweiter Aufruf (wie „Erneut senden“): derselbe neue Raum, kein weiterer Raum, kein weiteres Verlassen', () async {
+          final (hs, g) = await deadRoom();
+          expect(await g.startContactChat(_fremd), neu);
+          await _settled();
+          expect(await g.startContactChat(_fremd), neu);
+          expect(creates(hs), hasLength(1));
+          expect(leaves(hs), hasLength(1));
+        });
+
+        test('unbekannt, dann belegt gegangen: erst der alte Raum (nie verlassen), nach dem Nachladen der neue', () async {
+          final (hs, g) = await ready();
+          final loaded = Completer<PeerMembership?>();
+          var loads = 0;
+          g.debugPeerMembershipLoader = (r, p) {
+            loads++;
+            return loaded.future;
+          };
+          await _sync(g, dmJoined(alt, _fremd, members: <String>[_me], joined: 1));
+          await _settled(atLeast: const Duration(milliseconds: 400), until: () => true);
+          expect(await g.startContactChat(_fremd), alt, reason: 'unbekannt bleibt wiederverwendbar');
+          expect(creates(hs), isEmpty);
+          expect(leaves(hs), isEmpty);
+          expect(loads, 1, reason: 'je Raum höchstens einmal je Minute');
+          loaded.complete(PeerMembership.other);
+          await _settled();
+          hs.createdRoom = neu;
+          armCreate(hs, g);
+          expect(await g.startContactChat(_fremd), neu, reason: 'belegt gegangen: nie wiederverwenden');
+          expect(leaves(hs), hasLength(1));
+        });
+
+        test('Ablehnung einer Anfrage: der wartende Thread verschwindet, erneutes Senden legt einen neuen Raum an', () async {
+          final (hs, g) = await ready();
+          await _sync(g, dmJoined(alt, _fremd, peerState: 'invite', joined: 1, invited: 1));
+          await _settled();
+          expect(contactThreads(g).map((t) => (t.id, t.pending)), <(String, bool)>[(alt, true)], reason: 'Vorbedingung: wartet auf Annahme');
+          await _sync(g, dmJoined(alt, _fremd, peerState: 'leave', joined: 1));
+          await _settled();
+          expect(contactThreads(g), isEmpty, reason: 'nach der Ablehnung kein Thread');
+          hs.createdRoom = neu;
+          armCreate(hs, g);
+          expect(await g.startContactChat(_fremd), neu);
+          expect(leaves(hs), hasLength(1));
+        });
+
+        test('über die Test-Naht belegt gegangen (kein Mitgliedsereignis im Raum) ⇒ neuer Raum, alter verlassen', () async {
+          final (hs, g) = await ready();
+          g.debugPeerMembershipLoader = (r, p) async => PeerMembership.other;
+          await _sync(g, dmJoined(alt, _fremd, members: <String>[_me], joined: 1));
+          await _settled();
+          hs.createdRoom = neu;
+          armCreate(hs, g);
+          expect(await g.startContactChat(_fremd), neu);
+          expect(leaves(hs), hasLength(1));
+        });
+
+        test('Verlassen scheitert: trotzdem der neue Raum, und der alte wird nie wieder geliefert', () async {
+          final (hs, g) = await deadRoom();
+          hs.failLeave = true;
+          expect(await g.startContactChat(_fremd), neu);
+          expect(leaves(hs), hasLength(1), reason: 'der Versuch fand statt');
+          expect(await g.startContactChat(_fremd), neu);
+          await _settled();
+          expect(await g.startContactChat(_fremd), neu, reason: 'nie der alte Raum');
+          expect(creates(hs), hasLength(1));
+        });
+
+        test('unbekannt (Mitgliedszustand nicht geladen): wiederverwendet und nie verlassen', () async {
+          final (hs, g) = await ready();
+          final loaded = Completer<PeerMembership?>();
+          var loads = 0;
+          g.debugPeerMembershipLoader = (r, p) {
+            loads++;
+            return loaded.future;
+          };
+          await _sync(g, dmJoined(alt, _fremd, members: <String>[_me], joined: 1));
+          await _settled(atLeast: const Duration(milliseconds: 400), until: () => true);
+          expect(await g.startContactChat(_fremd), alt);
+          expect(creates(hs), isEmpty);
+          expect(leaves(hs), isEmpty);
+          expect(loads, 1);
+        });
+
+        for (final st in <String>['invite', 'join']) {
+          test('Gegenüber `$st`, Raum nur über die zweite Schleife gefunden: wiederverwendet, kein Verlassen', () async {
+            final (hs, g) = await ready();
+            await _sync(g, st == 'invite' ? dmJoined(alt, _fremd, peerState: 'invite', joined: 1, invited: 1) : dmJoined(alt, _fremd));
+            await _settled();
+            expect(contactThreads(g), hasLength(1), reason: 'Vorbedingung: Thread (der Mitgliedszustand ist geladen)');
+            g.setContactPolicy(const ContactPolicy(enabled: true));
+            await _settled();
+            expect(contactThreads(g), isEmpty, reason: 'Vorbedingung: ohne Datensatz kein Thread');
+            expect(peerState(g), st, reason: 'Vorbedingung: Mitgliedszustand im Speicher');
+            g.setContactPolicy(policyOut);
+            // Anlegen vorbereitet: Würde der Raum fälschlich übersprungen, käme sofort der neue zurück (Erwartung statt Zeitablauf).
+            hs.createdRoom = neu;
+            armCreate(hs, g);
+            final f = g.startContactChat(_fremd); // ohne `await` dazwischen: `peers` ist noch leer, es greift die zweite Schleife
+            expect(await f, alt);
+            expect(creates(hs), isEmpty);
+            expect(leaves(hs), isEmpty);
+          });
+        }
+
+        test('Gegenüber `join` bei veralteter Zählung (1 beigetreten, 0 eingeladen): wiederverwendet, nie verlassen', () async {
+          // Die Zählung allein sähe den Raum als tot: Es schützt nur der Mitgliedszustand des Gegenübers.
+          final (hs, g) = await ready();
+          await _sync(g, dmJoined(alt, _fremd, joined: 1));
+          await _settled();
+          g.setContactPolicy(const ContactPolicy(enabled: true));
+          await _settled();
+          expect(contactThreads(g), isEmpty, reason: 'Vorbedingung: ohne Datensatz kein Thread');
+          expect(peerState(g), 'join', reason: 'Vorbedingung: Mitgliedszustand im Speicher');
+          final summary = g.sdkClient!.getRoomById(alt)!.summary;
+          expect((summary.mJoinedMemberCount, summary.mInvitedMemberCount), (1, 0), reason: 'Vorbedingung: Zählung wie bei einem toten Raum');
+          g.setContactPolicy(policyOut);
+          hs.createdRoom = neu;
+          armCreate(hs, g);
+          final f = g.startContactChat(_fremd); // ohne `await` dazwischen: es greift die zweite Schleife
+          expect(await f, alt, reason: 'das Gegenüber ist im Raum');
+          expect(leaves(hs), isEmpty);
+          expect(creates(hs), isEmpty);
+        });
+
+        test('gescheiterte Zustandsabfrage: kein Profil-Rückfall, kein erfundenes `leave`, der Raum bleibt wiederverwendbar', () async {
+          final (hs, g) = await ready();
+          hs.profiles[_fremd] = (200, <String, Object?>{'displayname': 'Fremd'});
+          await _sync(g, dmJoined(alt, _fremd, members: <String>[_me], joined: 1));
+          await _settled();
+          expect(hs.where('GET', '/state/m.room.member/'), isNotEmpty, reason: 'Vorbedingung: die Zustandsabfrage lief (und scheiterte)');
+          expect(hs.where('GET', '/profile/'), isEmpty, reason: 'kein Profil-Rückfall (das SDK trüge sonst `leave` ein)');
+          expect(peerState(g), isNull, reason: 'der Mitgliedszustand bleibt unbekannt');
+          expect(await g.startContactChat(_fremd), alt);
+          expect(leaves(hs), isEmpty);
+          expect(creates(hs), isEmpty);
+        });
+
+        test('Erreichbarkeit scheitert: Fehler, nichts verlassen, kein Raum', () async {
+          final (hs, g) = await deadRoom();
+          g.debugDevicesOf = (id) => <bool>[false];
+          await expectLater(g.startContactChat(_fremd), _error(GatewayError.peerNotReachable));
+          expect(leaves(hs), isEmpty);
+          expect(creates(hs), isEmpty);
+        });
+
+        test('Erreichbarkeit unbekannt (Abfragefehler): serverUnreachable, nichts verlassen, kein Raum', () async {
+          final (hs, g) = await deadRoom();
+          g.debugDevicesOf = (id) => null;
+          await expectLater(g.startContactChat(_fremd), _error(GatewayError.serverUnreachable));
+          expect(leaves(hs), isEmpty, reason: 'das Verlassen ist endgültig: scheitert das Hinzufügen, bleibt auch ein toter Raum');
+          expect(creates(hs), isEmpty);
+        });
+
+        test('Raum mit einem Dritten: nicht wiederverwendet, aber nie verlassen', () async {
+          final (hs, g) = await deadRoom(update: dmJoined(alt, _fremd, peerState: 'leave', joined: 2, members: <String>[_me, _fremd, '@dritt:hs.example']));
+          expect(await g.startContactChat(_fremd), neu);
+          expect(leaves(hs), isEmpty);
+        });
+
+        test('unbekannte Zählung oder offene Einladung: nicht wiederverwendet, aber nie verlassen', () async {
+          final ohne = dmJoined(alt, _fremd, peerState: 'leave', joined: 1);
+          roomOf(ohne).remove('summary');
+          for (final c in <(String, Map<String, Object?>)>[
+            ('ohne Zähler', ohne),
+            ('offene Einladung', dmJoined(alt, _fremd, peerState: 'leave', joined: 1, invited: 1)),
+          ]) {
+            final (hs, g) = await deadRoom(update: c.$2);
+            expect(await g.startContactChat(_fremd), neu, reason: c.$1);
+            expect(leaves(hs), isEmpty, reason: c.$1);
+          }
+        });
+
+        test('nur die Zahl der Beigetretenen unbekannt: nie verlassen', () async {
+          final update = dmJoined(alt, _fremd, peerState: 'leave', joined: 1);
+          roomOf(update)['summary'] = <String, Object?>{'m.invited_member_count': 0};
+          final (hs, g) = await deadRoom(update: update);
+          expect(await g.startContactChat(_fremd), neu);
+          expect(leaves(hs), isEmpty);
+        });
+
+        test('Raum mit Gruppen-Datensatz in m.direct: nie verlassen', () async {
+          final (hs, g) = await deadRoom(policy: const ContactPolicy(enabled: true, contacts: <String, ContactState>{_fremd: ContactState.outgoing}, groups: <String>{alt}));
+          expect(await g.startContactChat(_fremd), neu);
+          expect(leaves(hs), isEmpty);
+        });
+
+        test('Kassenbuch in m.direct: nie verlassen', () async {
+          final update = dmJoined(alt, _fremd, peerState: 'leave', joined: 1);
+          final events = (roomOf(update)['state']! as Map)['events']! as List<Object?>;
+          events[0] = _state('m.room.create', _me, <String, Object?>{
+            'room_version': '10',
+            'de.inneso.familynexus.book': 'cash',
+            'de.inneso.familynexus.family': _familyRoom,
+          });
+          final (hs, g) = await deadRoom(update: update);
+          expect(await g.startContactChat(_fremd), neu);
+          expect(leaves(hs), isEmpty);
+        });
+
+        test('erneute Prüfung unmittelbar vor dem Verlassen: ändert sich die Einstufung während der Schlüsselabfrage, bleibt der Raum', () async {
+          final (hs, g) = await deadRoom();
+          var armed = true;
+          // Die Naht läuft in der Schlüsselabfrage, also nach dem Sammeln der toten Räume und vor dem Verlassen.
+          g.debugDevicesOf = (id) {
+            if (armed) {
+              armed = false;
+              g.setContactPolicy(const ContactPolicy(enabled: true, contacts: <String, ContactState>{_fremd: ContactState.outgoing}, groups: <String>{alt}));
+            }
+            return <bool>[true];
+          };
+          expect(await g.startContactChat(_fremd), neu);
+          expect(armed, isFalse, reason: 'Vorbedingung: die Änderung fiel in die Schlüsselabfrage');
+          expect(leaves(hs), isEmpty, reason: 'beim Sammeln belegt tot, vor dem Verlassen nicht mehr');
+        });
+
+        /// Greift genau einmal in der Schlüsselabfrage ein, also nach dem Sammeln der toten Räume und vor dem Verlassen
+        /// (die Naht läuft synchron: [change] darf nur synchron ändern). Liefert, ob der Eingriff stattfand.
+        bool Function() duringKeyQuery(SdkMatrixGateway g, void Function() change) {
+          var armed = true;
+          g.debugDevicesOf = (id) {
+            if (armed) {
+              armed = false;
+              change();
+            }
+            return <bool>[true];
+          };
+          return () => !armed;
+        }
+
+        for (final c in <(String, void Function(_Hs, SdkMatrixGateway))>[
+          ('Datensatz entfernt', (hs, g) => g.setContactPolicy(const ContactPolicy(enabled: true))),
+          ('Person blockiert', (hs, g) => g.setContactPolicy(const ContactPolicy(enabled: true, contacts: <String, ContactState>{_fremd: ContactState.blocked}, blocked: <String>{_fremd}))),
+          ('Bereich ausgeschaltet', (hs, g) => g.setContactPolicy(ContactPolicy.off)),
+          (
+            'Familienwechsel mit unvollständiger Liste',
+            (hs, g) {
+              hs.familyMembersFail = true;
+              g.debugLeaveFamilyScope();
+            },
+          ),
+        ]) {
+          test('Abbruch vor dem Verlassen (${c.$1} während der Schlüsselabfrage): notAllowed, nichts verlassen, kein Raum', () async {
+            final (hs, g) = await deadRoom();
+            final fired = duringKeyQuery(g, () => c.$2(hs, g));
+            await expectLater(g.startContactChat(_fremd), _notAllowed());
+            expect(fired(), isTrue, reason: 'Vorbedingung: die Änderung fiel in die Schlüsselabfrage');
+            expect(hs.where('POST', '/leave'), isEmpty, reason: 'der Datensatz gilt nicht mehr: kein Raum wird mehr verlassen');
+            expect(creates(hs), isEmpty);
+          });
+        }
+
+        test('erneute Prüfung: bin ich bis zum Verlassen selbst nicht mehr beigetreten, wird der Raum nicht noch einmal verlassen', () async {
+          final (hs, g) = await deadRoom();
+          final room = g.sdkClient!.getRoomById(alt)!;
+          // Eigene Mitgliedschaft direkt am Raumobjekt: Die Naht läuft synchron, ein Sync ließe sich dort nicht abwarten.
+          final fired = duringKeyQuery(g, () => room.membership = Membership.leave);
+          expect(await g.startContactChat(_fremd), neu);
+          expect(fired(), isTrue, reason: 'Vorbedingung: die Änderung fiel in die Schlüsselabfrage');
+          expect(leaves(hs), isEmpty, reason: 'ich bin nicht mehr im Raum');
+          expect(creates(hs), hasLength(1));
+        });
+
+        for (final st in <String>['join', 'invite']) {
+          test('erneute Prüfung: kehrt das Gegenüber während der Schlüsselabfrage zurück (`$st`), wird der wieder lebende Raum nie verlassen', () async {
+            final (hs, g) = await deadRoom();
+            final client = g.sdkClient!;
+            final room = client.getRoomById(alt)!;
+            // Zählung (1/0) bleibt veraltet stehen. Solange `m.direct` auf die Person zeigt, schützt zusätzlich die Einstufung
+            // (Kontakt-Raum, nicht `ignored`); hier trägt ein anderes Gerät den Raum zugleich aus `m.direct` aus: Dann schützt nur
+            // noch der erneut gelesene Mitgliedszustand des Gegenübers.
+            final fired = duringKeyQuery(g, () {
+              room.setState(Event.fromJson(<String, Object?>{..._memberEvent(_fremd, st, sender: st == 'invite' ? _me : null), 'room_id': alt}, room));
+              client.accountData['m.direct'] = BasicEvent(type: 'm.direct', content: <String, Object?>{});
+            });
+            expect(await g.startContactChat(_fremd), neu);
+            expect(fired(), isTrue, reason: 'Vorbedingung: die Änderung fiel in die Schlüsselabfrage');
+            expect(peerState(g), st, reason: 'Vorbedingung: das Gegenüber ist wieder im Raum');
+            expect(room.membership, Membership.join);
+            expect(leaves(hs), isEmpty, reason: 'beim Sammeln belegt gegangen, vor dem Verlassen wieder da');
+          });
+        }
+
+        test('nur die Zahl der Eingeladenen unbekannt: nie verlassen', () async {
+          final update = dmJoined(alt, _fremd, peerState: 'leave', joined: 1);
+          roomOf(update)['summary'] = <String, Object?>{'m.joined_member_count': 1};
+          final (hs, g) = await deadRoom(update: update);
+          final summary = g.sdkClient!.getRoomById(alt)!.summary;
+          expect((summary.mJoinedMemberCount, summary.mInvitedMemberCount), (1, null), reason: 'Vorbedingung: nur `joined` bekannt');
+          expect(await g.startContactChat(_fremd), neu);
+          expect(leaves(hs), isEmpty, reason: 'unbekannt ist nicht 0: eine offene Einladung ist nicht ausgeschlossen');
+        });
+
+        /// Vorbedingung der Schutztests: [id] erfüllt alles, was die Zählung und `m.direct` für „tot“ verlangen (beigetreten,
+        /// verschlüsselt, `m.direct` auf die Person, Gegenüber `leave`, 1 beigetreten, 0 eingeladen). Es schützt nur die Einstufung.
+        void expectLooksDead(SdkMatrixGateway g, String id) {
+          final r = g.sdkClient!.getRoomById(id)!;
+          expect(
+            (r.membership, r.directChatMatrixID, r.encrypted, r.getState('m.room.member', _fremd)?.content['membership'], r.summary.mJoinedMemberCount, r.summary.mInvitedMemberCount),
+            (Membership.join, _fremd, true, 'leave', 1, 0),
+            reason: 'Vorbedingung: $id sieht nach Zählung und m.direct wie ein toter Zweier-Raum aus',
+          );
+        }
+
+        test('Familienraum in m.direct (früheres Mitglied gegangen, Zählung 1/0): nie verlassen', () async {
+          final (hs, g) = await ready();
+          await _sync(g, <String, Object?>{
+            'account_data': <String, Object?>{
+              'events': <Object?>[
+                <String, Object?>{'type': 'm.direct', 'content': <String, Object?>{_fremd: <String>[_familyRoom]}},
+              ],
+            },
+            'rooms': <String, Object?>{
+              'join': <String, Object?>{
+                _familyRoom: <String, Object?>{
+                  'summary': <String, Object?>{'m.joined_member_count': 1, 'm.invited_member_count': 0},
+                  'state': <String, Object?>{
+                    'events': <Object?>[_memberEvent(_fremd, 'leave')],
+                  },
+                },
+              },
+            },
+          });
+          await _settled();
+          expectLooksDead(g, _familyRoom);
+          hs.createdRoom = neu;
+          armCreate(hs, g);
+          expect(await g.startContactChat(_fremd), neu);
+          expect(hs.where('POST', '/leave'), isEmpty, reason: 'der Familienraum wird nie verlassen');
+          expect(g.sdkClient!.getRoomById(_familyRoom)!.membership, Membership.join);
+        });
+
+        test('privater Raum in m.direct (Zählung 1/0, Person gegangen): nie verlassen', () async {
+          const priv = '!privat:hs.example';
+          final (hs, g) = await ready();
+          final update = dmJoined(priv, _fremd, peerState: 'leave', joined: 1);
+          ((update['account_data']! as Map)['events']! as List<Object?>).add(<String, Object?>{'type': 'de.inneso.familynexus.private_room', 'content': <String, Object?>{'room_id': priv}});
+          await _sync(g, update);
+          await _settled();
+          expectLooksDead(g, priv);
+          hs.createdRoom = neu;
+          armCreate(hs, g);
+          expect(await g.startContactChat(_fremd), neu);
+          expect(hs.where('POST', '/leave'), isEmpty, reason: 'der private Raum wird nie verlassen');
+          expect(g.sdkClient!.getRoomById(priv)!.membership, Membership.join);
+        });
       });
     });
 
