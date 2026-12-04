@@ -90,10 +90,19 @@ class CashBookSync {
 
   String get _me => service.myUserId;
 
+  /// Zahl der bisherigen Meldungen (#645): [_publishEntries] erkennt daran, ob nach dem letzten Markieren schon
+  /// gemeldet wurde.
+  int _notified = 0;
+
+  void _notify() {
+    _notified++;
+    onChanged?.call();
+  }
+
   /// Merkt oder löscht den Sendeschutz eines Raums und meldet **nur eine tatsächliche Änderung** (für die Oberfläche).
   void _setBlocked(String room, bool blocked) {
     final changed = blocked ? blockedRooms.add(room) : blockedRooms.remove(room);
-    if (changed) onChanged?.call();
+    if (changed) _notify();
   }
 
   @visibleForTesting
@@ -170,7 +179,7 @@ class CashBookSync {
             AppLog.w('cashbook', 'Ungültige Buch-Metadaten verworfen');
             return;
           }
-          if (await service.applyBook(meta)) onChanged?.call();
+          if (await service.applyBook(meta)) _notify();
           await _retryHeld();
         case BookSignalKind.entry:
           final entry = CashBookCodec.decodeEntry(s.content, sender: s.sender, serverTime: s.timestamp);
@@ -185,6 +194,7 @@ class CashBookSync {
           _members.remove(s.roomId);
           await store.requeueOwn(s.roomId, _me);
           if (s.creatorId == _me) await store.requeueBook(s.roomId);
+          _notify(); // „n Einträge noch nicht gesendet“ steigt (#645)
           kick();
       }
     } catch (e) {
@@ -235,7 +245,7 @@ class CashBookSync {
     if (r == null) {
       rejected++;
     } else if (r == CashResolution.insert || r == CashResolution.replace) {
-      onChanged?.call();
+      _notify();
     }
   }
 
@@ -248,7 +258,7 @@ class CashBookSync {
     if (_held.length > maxHeld) {
       final dropped = _held.remove(_held.keys.first)!;
       AppLog.w('cashbook', 'Wartende Einträge über der Grenze: ältester verworfen');
-      store.setComplete(dropped.roomId, false).ignore();
+      store.setComplete(dropped.roomId, false).then((_) => _notify()).ignore();
     }
   }
 
@@ -333,47 +343,57 @@ class CashBookSync {
       final queued = byRoom[room]!..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
       final batch = <CashEntry>[];
       final out = <BookOutgoing>[];
-      for (final e in queued.take(maxBatch)) {
-        // Nach dispose (#671) wird nicht mehr neu gestempelt (`restamp` schreibt) und nichts mehr gesendet.
-        if (_disposed) return false;
-        // Neu lesen und gegebenenfalls neu stempeln: nie die Kopie aus der Warteschlange senden.
-        final fresh = await service.restamp(room, e.id, expectedVersion: e.version, expectedDeleted: e.deleted);
-        if (fresh == null) continue;
-        try {
-          out.add(BookOutgoing(CashBookCodec.entryType, CashBookCodec.encodeEntry(fresh)));
-          batch.add(fresh);
-        } on StateError {
-          AppLog.w('cashbook', 'Eintrag nicht sendbar, Warteschlange bereinigt');
-          await store.markPublished(room, _me, fresh.id, fresh.version);
-        }
-      }
-      if (out.isEmpty) continue;
-      final results = await _send(room, out);
-      if (results == null) return false;
-      var allSent = true;
-      var failed = false;
-      for (var i = 0; i < batch.length; i++) {
-        final e = batch[i];
-        switch (results[i]) {
-          case BookSendResult.sent:
-            _setBlocked(room, false);
-            await store.markPublished(room, _me, e.id, e.version);
-          case BookSendResult.invalid:
+      // Nach dem letzten Markieren muss eine Meldung folgen (#645), auf jedem Ausgang dieses Raum-Durchlaufs.
+      int? markedAt;
+      try {
+        for (final e in queued.take(maxBatch)) {
+          // Nach dispose (#671) wird nicht mehr neu gestempelt (`restamp` schreibt) und nichts mehr gesendet.
+          if (_disposed) return false;
+          // Neu lesen und gegebenenfalls neu stempeln: nie die Kopie aus der Warteschlange senden.
+          final fresh = await service.restamp(room, e.id, expectedVersion: e.version, expectedDeleted: e.deleted);
+          if (fresh == null) continue;
+          try {
+            out.add(BookOutgoing(CashBookCodec.entryType, CashBookCodec.encodeEntry(fresh)));
+            batch.add(fresh);
+          } on StateError {
             AppLog.w('cashbook', 'Eintrag nicht sendbar, Warteschlange bereinigt');
-            await store.markPublished(room, _me, e.id, e.version);
-          case BookSendResult.blocked:
-            allSent = false;
-            _setBlocked(room, true);
-          case BookSendResult.failed:
-            allSent = false;
-            failed = true;
+            await store.markPublished(room, _me, fresh.id, fresh.version);
+            markedAt = _notified;
+          }
         }
+        if (out.isEmpty) continue;
+        final results = await _send(room, out);
+        if (results == null) return false;
+        var allSent = true;
+        var failed = false;
+        for (var i = 0; i < batch.length; i++) {
+          final e = batch[i];
+          switch (results[i]) {
+            case BookSendResult.sent:
+              // Erst markieren, dann den Sendeschutz lösen: Dessen Meldung liest die Warteschlange schon neu (#645).
+              await store.markPublished(room, _me, e.id, e.version);
+              markedAt = _notified;
+              _setBlocked(room, false);
+            case BookSendResult.invalid:
+              AppLog.w('cashbook', 'Eintrag nicht sendbar, Warteschlange bereinigt');
+              await store.markPublished(room, _me, e.id, e.version);
+              markedAt = _notified;
+            case BookSendResult.blocked:
+              allSent = false;
+              _setBlocked(room, true);
+            case BookSendResult.failed:
+              allSent = false;
+              failed = true;
+          }
+        }
+        if (failed) {
+          _backoff.failure();
+          return false;
+        }
+        if (allSent && queued.length > maxBatch) _again = true;
+      } finally {
+        if (markedAt != null && _notified == markedAt) _notify();
       }
-      if (failed) {
-        _backoff.failure();
-        return false;
-      }
-      if (allSent && queued.length > maxBatch) _again = true;
     }
     return true;
   }
@@ -422,14 +442,14 @@ class CashBookSync {
       if (await store.getBook(b.roomId) == null) {
         // Kein Meta im Verlauf: nur bei stabilem Stand (nichts mehr zu entschlüsseln oder unverändert über zwei Läufe).
         if (count == 0 || _undecryptableSeen[b.roomId] == count) {
-          if (await service.applyFallback(b.roomId, owner: b.creatorId, currency: fallbackCurrency)) onChanged?.call();
+          if (await service.applyFallback(b.roomId, owner: b.creatorId, currency: fallbackCurrency)) _notify();
           await _retryHeld();
         }
         _undecryptableSeen[b.roomId] = count;
       }
       if (count == 0 && await store.getBook(b.roomId) != null && !await store.isComplete(b.roomId)) {
         await store.setComplete(b.roomId, true);
-        onChanged?.call();
+        _notify();
       }
     }
   }
@@ -462,7 +482,7 @@ class CashBookSync {
         _held.removeWhere((k, _) => k.$1 == room);
         blockedRooms.remove(room);
         AppLog.w('cashbook', 'Verlassenes Buch lokal entfernt');
-        onChanged?.call();
+        _notify();
       } else {
         _gone[room] = (first: g.first, ticks: ticks);
       }
@@ -506,7 +526,7 @@ class CashBookSync {
         if (removed.isNotEmpty) {
           AppLog.w('cashbook', '${removed.length} nicht berechtigte Mitglieder aus dem Buch entfernt');
           _members.remove(b.roomId);
-          onChanged?.call();
+          _notify();
         }
       } on GatewayException catch (e) {
         AppLog.w('cashbook', 'Abgleich verschoben (${e.error.name})');
