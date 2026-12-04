@@ -48,6 +48,9 @@ Primary source of requirements: [`Concept.md`](Concept.md). Decisions and their 
 - **Calendar** with day/week/month/agenda views, person filter, recurrences (including exceptions, daylight saving
   time), time zones, **private** (only you, synced end-to-end encrypted between your own devices) and **shared** events (encrypted in the family room), accept/decline,
   share events as a card in the chat.
+  Moderators can also change shared events of other members (deleting and changing the visibility stay with the
+  creator); the event then shows "Last changed by …" as reported by the sender. Older app versions discard such
+  changes, so all devices of a family should be updated (E-112).
 - **Birthdays and memorial days:** for any person, also relatives without an account or people who have passed away,
   with an optional date of birth and an optional date of death. They appear in the calendar and on "Today" with an
   icon and text; the age is only shown if a year was entered. Stored and sent end-to-end encrypted in the family room;
@@ -57,6 +60,14 @@ Primary source of requirements: [`Concept.md`](Concept.md). Decisions and their 
 - **Family and roles:** member/moderator; invite via link (share by email, QR code or copy; single-use, time-limited) or
   Matrix ID, confirm join requests (any moderator can check and confirm a link issued by another), promote, remove (key
   rotation). An invited account sees the invitation right after sign-in instead of the create/join question.
+- **Avatars:** twelve built-in avatars (the choice is room state in the family room and not end-to-end encrypted,
+  E-101) or **your own photo**: cropped square, small, without location and camera data, sent end-to-end encrypted as an
+  event in the family room (the server only sees size and time). All family members see it, also in the chat; moderators
+  can reset a photo. Older app versions show the avatar or the initial instead (E-111).
+- **Cash book** (moderators only, E-113): record household expenses with date, store, amount, currency and note,
+  optionally with a reduced-size photo of the receipt (no camera or location data). Each book is a separate end-to-end
+  encrypted room; all members of a book see all entries and receipts, including the earlier history. The server sees
+  members, times and sizes and that the room is a cash book of the family, not the content. Not bookkeeping software.
 - **Security:** encrypted local database (SQLCipher); the key is held in the platform's secure store (Android Keystore,
   Apple Keychain, Windows Credential Manager, Secret Service or – in the Flatpak – the Secret portal, a password-protected
   vault in the browser). App lock via device authentication and screen protection where the platform offers them (not

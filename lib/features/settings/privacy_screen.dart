@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/app_scope.dart';
 import '../../core/platform_info.dart';
 import '../../domain/contacts.dart' show ContactFlags;
 import '../../domain/data_inventory.dart';
+import '../../domain/privacy_policy_links.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../ui/layout/adaptive.dart';
 import '../../ui/widgets/glass.dart';
@@ -91,6 +93,9 @@ List<(String, String)> privacySections(
   (l.privacy7Title, privacyBackup(l, platform)),
   (l.privacy8Title, l.privacy8Body),
   (l.privacy9Title, l.privacy9Body),
+  // #635: „Deine Rechte“ verweist auf den direkt folgenden Abschnitt „Herausgeber und Kontakt“.
+  (l.privacyPublisherTitle, l.privacyPublisherBody),
+  (l.privacyLegalTitle, l.privacyLegalBody),
   (l.privacy10Title, l.privacy10Body),
   (l.privacy11Title, contactsEnabled ? l.privacy11BodyContacts : l.privacy11Body),
   (l.privacy12Title, l.privacy12Body),
@@ -98,7 +103,8 @@ List<(String, String)> privacySections(
   if (platform.isWeb) (l.privacy13Title, l.privacy13Body),
 ];
 
-/// Datenschutzerklärung (de/en aus den ARB-Dateien).
+/// Datenschutzerklärung (de/en aus den ARB-Dateien). Der Text ist eine Zusammenfassung; die letzte Karte verlinkt die
+/// vollständige Erklärung auf der Website ([PrivacyPolicyLinks], #635) und öffnet sie extern im Browser.
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
 
@@ -106,6 +112,7 @@ class PrivacyScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     final sections = privacySections(l, platform: PrivacyPlatform.current);
+    final fullPolicy = PrivacyPolicyLinks.forLanguage(Localizations.localeOf(context).languageCode);
     return Scaffold(
       appBar: AppBar(title: Text(l.privacyTitle)),
       body: SafeArea(
@@ -132,6 +139,31 @@ class PrivacyScreen extends StatelessWidget {
                   ),
                 ),
               ),
+            GlassCard(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(l.privacyFullHint),
+                  Semantics(
+                    link: true,
+                    child: ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.open_in_new),
+                      title: Text(l.privacyFullTitle),
+                      subtitle: Text('${fullPolicy.host}${fullPolicy.path}'),
+                      onTap: () async {
+                        final messenger = ScaffoldMessenger.of(context);
+                        final failed = l.privacyFullOpenFailed(fullPolicy.toString());
+                        // Extern (nicht in der eingebetteten Ansicht); `false`, wenn sich kein Browser starten ließ.
+                        if (!await AppScope.read(context).browser.open(fullPolicy)) {
+                          messenger.showSnackBar(SnackBar(content: Text(failed)));
+                        }
+                      },
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         )),
       ),

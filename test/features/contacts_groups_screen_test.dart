@@ -427,7 +427,7 @@ void main() {
       await peer.sync.pushPolicyNow();
       await settle(tester);
       await openNew(tester);
-      expect(find.textContaining('Alle Mitglieder sehen gegenseitig Anzeigenamen und Kennung'), findsOneWidget);
+      expect(find.textContaining('Alle Mitglieder sehen gegenseitig Anzeigenamen und Benutzer-ID'), findsOneWidget);
       expect(find.text('Der Name ist für die Server sichtbar.'), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('pick-$carla')), findsOneWidget);
       expect(find.byKey(const ValueKey<String>('pick-$emil')), findsOneWidget);
