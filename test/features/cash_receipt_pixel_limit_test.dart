@@ -37,5 +37,15 @@ void main() {
       final out = prepareReceiptFor(_png(2000, 2000), web: true);
       expect(out.sublist(0, 2), <int>[0xFF, 0xD8]);
     });
+
+    test('T4: knapp über der Grenze scheitert, genau an der Grenze nicht (Web 4 MP, sonst 12 MP, Seite 4096)', () {
+      const tooMany = ReceiptPhotoProcessingError.tooManyPixels;
+      expect(_error(() => prepareReceiptFor(_png(2001, 2000), web: true)), tooMany, reason: 'Web: 4 002 000 Pixel');
+      expect(_error(() => prepareReceiptFor(_png(4000, 3000), web: false)), isNull, reason: 'nativ: genau 12 MP');
+      expect(_error(() => prepareReceiptFor(_png(4001, 3000), web: false)), tooMany, reason: 'nativ: 12 003 000 Pixel');
+      for (final web in <bool>[true, false]) {
+        expect(_error(() => prepareReceiptFor(_png(4097, 10), web: web)), tooMany, reason: 'Seite über 4096, web: $web');
+      }
+    });
   });
 }

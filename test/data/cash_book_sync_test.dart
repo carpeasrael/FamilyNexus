@@ -714,10 +714,15 @@ void main() {
       gw.knownMembersError = const GatewayException(GatewayError.serverUnreachable);
       String id(int i) => '10000000-0000-4000-8000-${i.toString().padLeft(12, '0')}';
       await feed(<BookSignal>[for (var i = 0; i <= CashBookSync.maxHeld; i++) entrySignal(fresh(id: id(i), author: kBookMember))]);
-      await Future<void>.delayed(Duration.zero); // die Meldung kommt erst nach dem `then` von `setComplete`
+      // Unabhängig vom 200-ms-Zeitgeber aus `start()` (`kick`): Dessen Sendedurchlauf nimmt in `_retryHeld` jeden
+      // Wartenden kurz aus der Liste, bevor `_deliver` ihn wieder einreiht. Fällt der Zeitgeber in denselben Umlauf
+      // wie eine Wartezeit des Tests, liest der Test mitten in dieser Schleife (1999 statt 2000). `dispose` hält den
+      // Zeitgeber an und beendet einen schon laufenden Durchlauf nach dem aktuellen Eintrag; danach ruht alles.
+      sync.dispose();
+      await pumpEventQueue(); // auch die Meldung nach dem `then` von `setComplete` ist jetzt durch
       expect(sync.heldCount, CashBookSync.maxHeld);
       expect(await store.isComplete(kBookRoom), isFalse);
-      expect(changed, greaterThanOrEqualTo(1));
+      expect(changed, 1, reason: 'genau ein Eintrag ist übergelaufen');
     });
 
     test('S8: gemischter Stapel (gesendet, failed): der Teilerfolg wird gemeldet, der Durchlauf zählt als Fehlversuch', () async {
@@ -736,6 +741,16 @@ void main() {
       await store.putEntry(kBookRoom, cashEntry(store: '', updatedAt: now), publishedVersion: 0);
       await sync.publishPending();
       expect(gw.bookPublished, isEmpty);
+      expect(await store.pending(kBookOwner), isEmpty);
+      expect(changed, 1);
+    });
+
+    test('S10: vom Gateway als ungültig gemeldeter Eintrag (invalid): Warteschlange bereinigt und genau einmal gemeldet', () async {
+      await store.putBook(bookMeta());
+      await store.putEntry(kBookRoom, fresh(), publishedVersion: 0);
+      gw.publishHandler = (_, ev) => List<BookSendResult>.filled(ev.length, BookSendResult.invalid);
+      await sync.publishPending();
+      expect(gw.bookPublished, hasLength(1), reason: 'der Eintrag ging an das Gateway');
       expect(await store.pending(kBookOwner), isEmpty);
       expect(changed, 1);
     });
