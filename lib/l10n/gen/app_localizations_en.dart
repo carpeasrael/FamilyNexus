@@ -1758,7 +1758,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy3Body =>
-      'Messages, files and shared events are end-to-end encrypted (Matrix, Olm/Megolm); the server cannot read their content. Metadata remains visible to the operator: user ID, devices, timestamps, room size, memberships, public read receipts (who has read up to which message, and when; only when “Send read receipts” is on, visible to the server and to the provider of your chat partners), the choice of your avatar (one of twelve symbols; room state, not end-to-end encrypted), size and time of an avatar photo (the photo itself is end-to-end encrypted), members, times and sizes of the events of a cash book (not its content; that a room is a cash book of the family is visible in plain text in the room) and room and profile names (for example the family name). With your own server you decide who sees this information.';
+      'Messages, files and shared events are end-to-end encrypted (Matrix, Olm/Megolm); the server cannot read their content. Metadata remains visible to the operator: user ID, devices, timestamps, room size, memberships, public read receipts (who has read up to which message, and when; only when “Send read receipts” is on, visible to the server and to the provider of your chat partners), the choice of your avatar (one of twelve symbols; room state, not end-to-end encrypted), size and time of an avatar photo (the photo itself is end-to-end encrypted), members, times and sizes of the events of a cash book (not its content; that a room is a cash book of the family is visible in plain text in the room) and room and profile names (for example the family name). With your own server you decide who sees this information. It does not remove metadata or possible federation, though: with communication across servers, the servers of other accounts involved may also receive encrypted events and the metadata required for delivery via Matrix federation.';
 
   @override
   String get privacy4Title => 'Private events';
@@ -1841,14 +1841,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy8Body =>
-      'Children can be family members. This requires the consent of their legal guardians; accounts of minors go through invitation and confirmation by a moderator.';
+      'FamilyNexus can also be used by children within a family. Legal guardians should accompany the setup, observe the terms of the chosen provider and discuss with the child who can see shared content. Where consent is required for an online service offered directly to children, the requirements of Art. 8 GDPR apply: in Germany, for persons under 16 this generally requires the consent or approval of the legal guardians; other countries may provide for other age limits. Confirmation by a family moderator is not an automatic check of age, guardianship or legally effective consent.';
 
   @override
   String get privacy9Title => 'Your rights';
 
   @override
   String get privacy9Body =>
-      'You can request access, correction and deletion at any time. You manage local data in this app and delete your account under Settings → Account → “Delete account”. Other server data is managed by your server’s operator.';
+      'Where the statutory requirements are met, you have in particular the following rights against the respective controller: access, rectification, erasure, restriction of processing, data portability, objection, and withdrawal of consent with effect for the future (Art. 15 to 18, 20, 21 and 7 (3) GDPR). You can also lodge a complaint with a data protection supervisory authority, in particular at the place of your habitual residence, your place of work or the place of the alleged infringement (Art. 77 GDPR). For processing by the publisher, use the contact under “Publisher and contact”; for account and server data, contact your provider. The publisher cannot delete or decrypt data on third-party servers himself. You manage local data in this app and delete your account under Settings → Account → “Delete account”. Other server data is managed by your server’s operator.';
+
+  @override
+  String get privacyPublisherTitle => 'Publisher and contact';
+
+  @override
+  String get privacyPublisherBody =>
+      'Publisher of the app and contact for the processing within his area of responsibility: Alexander Ziemer, Nahestrasse 31 - 55593 Rüdesheim, Germany. Email for privacy enquiries: data_protection@chaostribunal.de. Through the app, the publisher receives no automatic usage reports and no copies of your chat messages, events or files. If you contact him yourself, he processes your contact details and the content you send him in order to handle your request. Never send your password, access token or your emergency key with a request.';
+
+  @override
+  String get privacyLegalTitle => 'Legal bases and processing locations';
+
+  @override
+  String get privacyLegalBody =>
+      'Which legal basis applies in an individual case depends on the controller actually responsible and on the usage relationship. Processing necessary for an agreed account and communication service may be based on Art. 6 (1) point (b) GDPR; the server provider names the basis applicable to its service. Where processing is based on your consent, Art. 6 (1) point (a) GDPR applies; it can be withdrawn with effect for the future. For a support request initiated by you, the publisher processes your details under Art. 6 (1) point (b) GDPR where a contract is involved, otherwise under Art. 6 (1) point (f) GDPR (legitimate interest: answering the request and resolving reported problems). For strictly necessary local storage and access for providing app functions you have expressly requested, § 25 (2) No. 2 TDDDG is decisive in Germany, to the extent this provision applies. Local app data is processed on your devices. Where server data is located depends on your provider, its hosting and, where applicable, the servers of other parties involved. The app does not enforce an exclusive storage location within Germany, the EU or the European Economic Area. Processing outside this area may also take place when external websites are accessed or with cloud exports you choose yourself. The respective responsible provider must provide information about specific recipients, countries and relevant safeguards.';
+
+  @override
+  String get privacyFullTitle => 'Full privacy policy';
+
+  @override
+  String get privacyFullHint =>
+      'The text in the app is a summary. The full privacy policy on the website is authoritative; if the German and English versions differ, the German version prevails. The entry opens it in your browser.';
+
+  @override
+  String privacyFullOpenFailed(String url) {
+    return 'The page could not be opened in the browser. Address: $url';
+  }
 
   @override
   String get familyRequestCheckValid => 'Valid invitation link';
@@ -2151,7 +2177,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy10Body =>
-      'The online status (“online” or “offline” with a time) is only sent as an end-to-end encrypted device message to devices of joined family members and is never stored; you can switch it off in the settings. The read receipt (“Read” under your messages) is a public read marker, visible to the server and to the provider of your chat partners (who has read up to which message, and when); it is on by default, and you can switch it off in the settings, then you only send private markers and do not see who has read either. Receipts already sent cannot be taken back. Direct chats are encrypted rooms between two family members. The shopping list is transferred encrypted in the family room like shared events and is stored encrypted on your device; all family members can change it. Besides you, moderators can change shared events (only you can delete them); the family then sees who changed them last, as reported by the sender. Your avatar is an exception: the choice of one of the twelve built-in avatars is kept as room state in the family room and is not end-to-end encrypted. Your own photo as an avatar, however, is end-to-end encrypted: all family members see it, the server only sees size and time. Moderators can take it out of the display. When you change or remove it, earlier copies are only redacted at the server on a best-effort basis; anyone who already received the photo keeps it, including members who have left. For children, parents or guardians should consent. The server and all family members see which symbol you chose; the choice stays in the room even if you are removed or your account is deleted. Otherwise the server only sees the metadata it always sees (see “What does the server see?”).';
+      'The online status (“online” or “offline” with a time) is only sent as an end-to-end encrypted device message to devices of joined family members. The app keeps the received status only in working memory and does not build a permanent history from it; for delivery, the server may temporarily hold encrypted device messages. You can switch off sharing in the settings; the provider can still see connection times. The read receipt (“Read” under your messages) is a public read marker, visible to the server and to the provider of your chat partners (who has read up to which message, and when); it is on by default, and you can switch it off in the settings, then you only send private markers and do not see who has read either. Receipts already sent cannot be taken back. Direct chats are encrypted rooms between two family members. The shopping list is transferred encrypted in the family room like shared events and is stored encrypted on your device; all family members can change it. Besides you, moderators can change shared events (only you can delete them); the family then sees who changed them last, as reported by the sender. Your avatar is an exception: the choice of one of the twelve built-in avatars is kept as room state in the family room and is not end-to-end encrypted. Your own photo as an avatar, however, is end-to-end encrypted: all family members see it, the server only sees size and time. Moderators can take it out of the display. When you change or remove it, earlier copies are only redacted at the server on a best-effort basis; anyone who already received the photo keeps it, including members who have left. For children, parents or guardians should consent. The server and all family members see which symbol you chose; the choice stays in the room even if you are removed or your account is deleted. Otherwise the server only sees the metadata it always sees (see “What does the server see?”).';
 
   @override
   String onbFamilyFound(String name) {
@@ -2284,7 +2310,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy11Body =>
-      'The app remembers blocked members only on this device (encrypted database); the list is not transmitted. If you report a message, the operator of your server receives the message ID, the chosen reason and your optional text. They cannot read the encrypted content.';
+      'The app remembers blocked members only on this device (encrypted database); the list is not transmitted. If you report a message, the operator of your server receives the room and message ID, the chosen reason and your optional text; the report can be attributed to your account. The app does not transmit a decrypted copy of the message; the operator cannot read the encrypted content.';
 
   @override
   String get privacyContactsTitle => 'Contacts and groups';
@@ -2295,7 +2321,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy11BodyContacts =>
-      'The app remembers blocked accounts on this device (encrypted database). With contacts turned on, a record of each block is also stored, encrypted, in the private room of your account, so that it applies on all your devices. If you report a message, the operator of your server receives the message ID, the chosen reason and your optional text. They cannot read the encrypted content.';
+      'The app remembers blocked accounts on this device (encrypted database). With contacts turned on, a record of each block is also stored, encrypted, in the private room of your account, so that it applies on all your devices. If you report a message, the operator of your server receives the room and message ID, the chosen reason and your optional text; the report can be attributed to your account. The app does not transmit a decrypted copy of the message; the operator cannot read the encrypted content.';
 
   @override
   String get familyInviteMail => 'Send by email';
@@ -2453,7 +2479,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy12Body =>
-      'Task lists and their history (who completed which item and when, including an optional comment) are sent end-to-end encrypted in the family room like shared events and are stored encrypted on your device. All family members can read them. Birthdays and memorial days (name of the person and date, including third parties and deceased people) are likewise sent end-to-end encrypted in the family room. The server only sees the metadata it always sees (see “What does the server see?”), plus the choice of your avatar (room state, not end-to-end encrypted). It does not see an avatar photo, only the size and time of the encrypted events. Cash books: entries (date, store, amount, currency, note) and photos of receipts are end-to-end encrypted in a separate room per book and stored encrypted on your device. Only moderators of the family use them; all members of a book see all entries and receipts. Anyone invited later also sees the earlier history, including earlier versions of entries. Receipts are reduced in size before sending, camera data and location data (EXIF) are removed; they can still show card or personal data. Deleting or changing an entry creates a new event: earlier versions remain encrypted in the history, with the members and on the server; only your own receipt file is redacted on a best-effort basis, and whoever already received it keeps it. Anyone who is removed or leaves a book keeps what they have already received. The creator cannot leave a book by hand; if they switch families, their device leaves the book automatically, after which nobody can invite or remove anyone. If someone leaves the family, they can stay in the book and see new entries until the reconciliation on the creator’s device (online, itself in the family) removes them; this also applies if they are no longer a moderator.';
+      'Task lists and their history (who completed which item and when, including an optional comment) are sent end-to-end encrypted in the family room like shared events and are stored encrypted on your device. All family members can read them. Birthdays and memorial days (name of the person and date, including third parties and deceased people) and calendar themes (name and color) are likewise sent end-to-end encrypted in the family room. The server only sees the metadata it always sees (see “What does the server see?”), plus the choice of your avatar (room state, not end-to-end encrypted). It does not see an avatar photo, only the size and time of the encrypted events. Cash books: entries (date, store, amount, currency, note) and photos of receipts are end-to-end encrypted in a separate room per book and stored encrypted on your device. Only moderators of the family use them; all members of a book see all entries and receipts. Anyone invited later also sees the earlier history, including earlier versions of entries. Receipts are reduced in size before sending, camera data and location data (EXIF) are removed; they can still show card or personal data. Deleting or changing an entry creates a new event: earlier versions remain encrypted in the history, with the members and on the server; only your own receipt file is redacted on a best-effort basis, and whoever already received it keeps it. Anyone who is removed or leaves a book keeps what they have already received. The creator cannot leave a book by hand; if they switch families, their device leaves the book automatically, after which nobody can invite or remove anyone. If someone leaves the family, they can stay in the book and see new entries until the reconciliation on the creator’s device (online, itself in the family) removes them; this also applies if they are no longer a moderator.';
 
   @override
   String get webUnlockTitleCreate => 'Set up the browser vault';

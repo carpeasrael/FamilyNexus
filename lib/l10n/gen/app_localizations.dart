@@ -3029,7 +3029,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacy3Body.
   ///
   /// In de, this message translates to:
-  /// **'Nachrichten, Dateien und geteilte Termine werden Ende-zu-Ende-verschlüsselt (Matrix, Olm/Megolm); die Inhalte kann der Server nicht lesen. Sichtbar für den Betreiber bleiben Metadaten: Benutzer-ID, Geräte, Zeitpunkte, Raumgröße, Mitgliedschaften, öffentliche Lesebestätigungen (wer bis zu welcher Nachricht und wann gelesen hat; nur wenn „Lesebestätigung senden“ eingeschaltet ist, sie sind für den Server und den Anbieter deiner Gesprächspartner sichtbar), die Wahl deines Avatars (eines von zwölf Symbolen; ein Raumzustand, nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist Ende-zu-Ende-verschlüsselt), Mitglieder, Zeitpunkte und Größen der Ereignisse eines Kassenbuchs (nicht dessen Inhalt; dass ein Raum ein Kassenbuch der Familie ist, steht im Klartext im Raum) sowie Raum- und Profilnamen (etwa der Familienname). Mit einem eigenen Server bestimmst du selbst, wer diese Angaben sieht.'**
+  /// **'Nachrichten, Dateien und geteilte Termine werden Ende-zu-Ende-verschlüsselt (Matrix, Olm/Megolm); die Inhalte kann der Server nicht lesen. Sichtbar für den Betreiber bleiben Metadaten: Benutzer-ID, Geräte, Zeitpunkte, Raumgröße, Mitgliedschaften, öffentliche Lesebestätigungen (wer bis zu welcher Nachricht und wann gelesen hat; nur wenn „Lesebestätigung senden“ eingeschaltet ist, sie sind für den Server und den Anbieter deiner Gesprächspartner sichtbar), die Wahl deines Avatars (eines von zwölf Symbolen; ein Raumzustand, nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist Ende-zu-Ende-verschlüsselt), Mitglieder, Zeitpunkte und Größen der Ereignisse eines Kassenbuchs (nicht dessen Inhalt; dass ein Raum ein Kassenbuch der Familie ist, steht im Klartext im Raum) sowie Raum- und Profilnamen (etwa der Familienname). Mit einem eigenen Server bestimmst du selbst, wer diese Angaben sieht. Er beseitigt Metadaten und mögliche Föderation aber nicht: Bei serverübergreifender Kommunikation können über die Matrix-Föderation auch die Server anderer beteiligter Konten verschlüsselte Ereignisse und die für die Zustellung erforderlichen Metadaten erhalten.'**
   String get privacy3Body;
 
   /// No description provided for @privacy4Title.
@@ -3167,7 +3167,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacy8Body.
   ///
   /// In de, this message translates to:
-  /// **'Kinder können Familienmitglieder sein. Dafür ist die Einwilligung der Sorgeberechtigten nötig; Konten Minderjähriger laufen über die Einladung und Bestätigung eines Moderators.'**
+  /// **'FamilyNexus kann innerhalb einer Familie auch von Kindern genutzt werden. Sorgeberechtigte sollen die Einrichtung begleiten, die Bedingungen des gewählten Anbieters beachten und mit dem Kind besprechen, wer gemeinsame Inhalte sehen kann. Soweit bei einem direkt an Kinder gerichteten Onlineangebot eine Einwilligung erforderlich ist, gelten die Voraussetzungen des Art. 8 DSGVO: In Deutschland ist dafür bei unter 16-Jährigen grundsätzlich die Einwilligung oder Zustimmung der Sorgeberechtigten erforderlich; andere Länder können andere Altersgrenzen vorsehen. Die Bestätigung durch einen Moderator der Familie ist keine automatische Prüfung von Alter, Sorgeberechtigung oder rechtlich wirksamer Einwilligung.'**
   String get privacy8Body;
 
   /// No description provided for @privacy9Title.
@@ -3179,8 +3179,50 @@ abstract class AppLocalizations {
   /// No description provided for @privacy9Body.
   ///
   /// In de, this message translates to:
-  /// **'Du kannst jederzeit Auskunft, Berichtigung und Löschung verlangen. Lokale Daten verwaltest du in dieser App, dein Konto löschst du unter Einstellungen → Konto → „Konto löschen“. Weitere Serverdaten verwaltet der Betreiber deines Servers.'**
+  /// **'Soweit die gesetzlichen Voraussetzungen erfüllt sind, hast du gegenüber dem jeweils Verantwortlichen insbesondere das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung, Datenübertragbarkeit, Widerspruch und Widerruf einer Einwilligung mit Wirkung für die Zukunft (Art. 15 bis 18, 20, 21 und 7 Abs. 3 DSGVO). Du kannst dich außerdem bei einer Datenschutzaufsichtsbehörde beschweren, insbesondere am Ort deines gewöhnlichen Aufenthalts, deines Arbeitsplatzes oder des vermuteten Verstoßes (Art. 77 DSGVO). Für Verarbeitungen des Herausgebers nutze den Kontakt unter „Herausgeber und Kontakt“; für Konto- und Serverdaten wende dich an deinen Anbieter. Der Herausgeber kann Daten auf fremden Servern nicht selbst löschen oder entschlüsseln. Lokale Daten verwaltest du in dieser App, dein Konto löschst du unter Einstellungen → Konto → „Konto löschen“. Weitere Serverdaten verwaltet der Betreiber deines Servers.'**
   String get privacy9Body;
+
+  /// No description provided for @privacyPublisherTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Herausgeber und Kontakt'**
+  String get privacyPublisherTitle;
+
+  /// No description provided for @privacyPublisherBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Herausgeber der App und Kontakt für die in seinem Verantwortungsbereich liegende Verarbeitung: Alexander Ziemer, Nahestrasse 31 - 55593 Rüdesheim, Deutschland. E-Mail für Datenschutzanfragen: data_protection@chaostribunal.de. Der Herausgeber erhält über die App keine automatischen Nutzungsberichte und keine Kopien deiner Chatnachrichten, Termine oder Dateien. Wenn du ihn selbst kontaktierst, verarbeitet er deine Kontaktdaten und die von dir übermittelten Inhalte zur Bearbeitung deiner Anfrage. Sende für eine Anfrage niemals dein Passwort, Zugriffstoken oder deinen Notfall-Schlüssel.'**
+  String get privacyPublisherBody;
+
+  /// No description provided for @privacyLegalTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Rechtsgrundlagen und Verarbeitungsorte'**
+  String get privacyLegalTitle;
+
+  /// No description provided for @privacyLegalBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Welche Rechtsgrundlage im Einzelfall gilt, richtet sich nach dem tatsächlich Verantwortlichen und dem Nutzungsverhältnis. Für ein vereinbartes Konto- und Kommunikationsangebot erforderliche Verarbeitung kann auf Art. 6 Abs. 1 Buchst. b DSGVO beruhen; der Serveranbieter benennt die für sein Angebot geltende Grundlage. Soweit eine Verarbeitung auf deiner Einwilligung beruht, gilt Art. 6 Abs. 1 Buchst. a DSGVO; sie ist für die Zukunft widerruflich. Eine von dir veranlasste Supportanfrage verarbeitet der Herausgeber bei Vertragsbezug nach Art. 6 Abs. 1 Buchst. b DSGVO, sonst nach Art. 6 Abs. 1 Buchst. f DSGVO (berechtigtes Interesse: Beantwortung der Anfrage und Behebung gemeldeter Probleme). Für unbedingt erforderliche lokale Speicherung und Zugriffe zur Bereitstellung von dir ausdrücklich gewünschter App-Funktionen ist in Deutschland § 25 Abs. 2 Nr. 2 TDDDG maßgeblich, soweit diese Vorschrift anwendbar ist. Lokale App-Daten werden auf deinen Geräten verarbeitet. Wo Serverdaten liegen, hängt von deinem Anbieter, dessen Hosting und gegebenenfalls den Servern anderer Beteiligter ab. Die App erzwingt keinen ausschließlichen Speicherort innerhalb Deutschlands, der EU oder des Europäischen Wirtschaftsraums. Auch beim Aufruf externer Webseiten oder bei selbst gewählten Cloudexporten kann eine Verarbeitung außerhalb dieses Gebiets stattfinden. Der jeweils verantwortliche Anbieter muss über konkrete Empfänger, Länder und einschlägige Garantien informieren.'**
+  String get privacyLegalBody;
+
+  /// No description provided for @privacyFullTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Vollständige Datenschutzerklärung'**
+  String get privacyFullTitle;
+
+  /// No description provided for @privacyFullHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Text in der App ist eine Zusammenfassung. Maßgeblich ist die vollständige Datenschutzerklärung auf der Website. Der Eintrag öffnet sie in deinem Browser.'**
+  String get privacyFullHint;
+
+  /// No description provided for @privacyFullOpenFailed.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Seite konnte nicht im Browser geöffnet werden. Adresse: {url}'**
+  String privacyFullOpenFailed(String url);
 
   /// No description provided for @familyRequestCheckValid.
   ///
@@ -3629,7 +3671,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacy10Body.
   ///
   /// In de, this message translates to:
-  /// **'Der Online-Status („online“ oder „offline“ mit Zeitpunkt) wird nur als Ende-zu-Ende-verschlüsselte Gerätenachricht an Geräte beigetretener Familienmitglieder gesendet und nie gespeichert; du kannst ihn in den Einstellungen ausschalten. Die Lesebestätigung („Gelesen“ unter deinen Nachrichten) ist als öffentlicher Lesemarker für den Server und den Anbieter deiner Gesprächspartner sichtbar (wer hat bis zu welcher Nachricht und wann gelesen); sie ist standardmäßig an, du kannst sie in den Einstellungen ausschalten, dann sendest du nur private Marker und siehst auch nicht, wer gelesen hat. Bereits gesendete Bestätigungen lassen sich nicht zurücknehmen. Einzelchats sind verschlüsselte Räume zwischen zwei Familienmitgliedern. Der Einkaufszettel wird wie geteilte Termine verschlüsselt im Familienraum übertragen und liegt verschlüsselt auf deinem Gerät; alle Familienmitglieder können ihn ändern. Geteilte Termine können außer dir auch Moderatoren ändern (löschen nur du); die Familie sieht dann, wer zuletzt geändert hat, laut Absender. Dein Avatar ist eine Ausnahme: Die Wahl eines der zwölf eingebauten Avatare liegt als Raumzustand im Familienraum und ist nicht Ende-zu-Ende-verschlüsselt. Ein eigenes Foto als Avatar ist dagegen Ende-zu-Ende-verschlüsselt: Alle Familienmitglieder sehen es, der Server nur Größe und Zeitpunkt. Moderatoren können es aus der Anzeige nehmen. Beim Ändern oder Entfernen werden frühere Kopien nur nach bestem Bemühen beim Server geschwärzt; wer das Foto schon erhalten hat, behält es, auch ausgetretene Mitglieder. Bei Kindern sollten Sorgeberechtigte einwilligen. Der Server und alle Familienmitglieder sehen, welches Symbol du gewählt hast; die Wahl bleibt im Raum stehen, auch wenn du entfernt wirst oder dein Konto gelöscht wird. Der Server sieht sonst nur die Metadaten, die er immer sieht (siehe „Was sieht der Server?“).'**
+  /// **'Der Online-Status („online“ oder „offline“ mit Zeitpunkt) wird nur als Ende-zu-Ende-verschlüsselte Gerätenachricht an Geräte beigetretener Familienmitglieder gesendet. Die App hält den empfangenen Status nur im Arbeitsspeicher und führt daraus keinen dauerhaften Verlauf; für die Zustellung kann der Server verschlüsselte Gerätenachrichten vorübergehend vorhalten. Du kannst das Teilen in den Einstellungen ausschalten; der Anbieter kann dennoch Verbindungszeitpunkte erkennen. Die Lesebestätigung („Gelesen“ unter deinen Nachrichten) ist als öffentlicher Lesemarker für den Server und den Anbieter deiner Gesprächspartner sichtbar (wer hat bis zu welcher Nachricht und wann gelesen); sie ist standardmäßig an, du kannst sie in den Einstellungen ausschalten, dann sendest du nur private Marker und siehst auch nicht, wer gelesen hat. Bereits gesendete Bestätigungen lassen sich nicht zurücknehmen. Einzelchats sind verschlüsselte Räume zwischen zwei Familienmitgliedern. Der Einkaufszettel wird wie geteilte Termine verschlüsselt im Familienraum übertragen und liegt verschlüsselt auf deinem Gerät; alle Familienmitglieder können ihn ändern. Geteilte Termine können außer dir auch Moderatoren ändern (löschen nur du); die Familie sieht dann, wer zuletzt geändert hat, laut Absender. Dein Avatar ist eine Ausnahme: Die Wahl eines der zwölf eingebauten Avatare liegt als Raumzustand im Familienraum und ist nicht Ende-zu-Ende-verschlüsselt. Ein eigenes Foto als Avatar ist dagegen Ende-zu-Ende-verschlüsselt: Alle Familienmitglieder sehen es, der Server nur Größe und Zeitpunkt. Moderatoren können es aus der Anzeige nehmen. Beim Ändern oder Entfernen werden frühere Kopien nur nach bestem Bemühen beim Server geschwärzt; wer das Foto schon erhalten hat, behält es, auch ausgetretene Mitglieder. Bei Kindern sollten Sorgeberechtigte einwilligen. Der Server und alle Familienmitglieder sehen, welches Symbol du gewählt hast; die Wahl bleibt im Raum stehen, auch wenn du entfernt wirst oder dein Konto gelöscht wird. Der Server sieht sonst nur die Metadaten, die er immer sieht (siehe „Was sieht der Server?“).'**
   String get privacy10Body;
 
   /// No description provided for @onbFamilyFound.
@@ -3857,7 +3899,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacy11Body.
   ///
   /// In de, this message translates to:
-  /// **'Blockierte Mitglieder merkt sich die App nur auf diesem Gerät (verschlüsselte Datenbank); sie werden nicht übertragen. Meldest du eine Nachricht, erhält der Betreiber deines Servers die Kennung der Nachricht, den gewählten Grund und deinen optionalen Text. Den verschlüsselten Inhalt kann er nicht lesen.'**
+  /// **'Blockierte Mitglieder merkt sich die App nur auf diesem Gerät (verschlüsselte Datenbank); sie werden nicht übertragen. Meldest du eine Nachricht, erhält der Betreiber deines Servers die Kennung der Nachricht und die des Raums, den gewählten Grund und deinen optionalen Text; die Meldung ist deinem Konto zuordenbar. Die App übermittelt dabei keine entschlüsselte Kopie der Nachricht; den verschlüsselten Inhalt kann der Betreiber nicht lesen.'**
   String get privacy11Body;
 
   /// No description provided for @privacyContactsTitle.
@@ -3875,7 +3917,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacy11BodyContacts.
   ///
   /// In de, this message translates to:
-  /// **'Blockierte Konten merkt sich die App auf diesem Gerät (verschlüsselte Datenbank). Mit eingeschalteten Kontakten wird zusätzlich ein Vermerk jeder Blockierung verschlüsselt im privaten Raum deines Kontos gespeichert, damit sie auf allen deinen Geräten gilt. Meldest du eine Nachricht, erhält der Betreiber deines Servers die Kennung der Nachricht, den gewählten Grund und deinen optionalen Text. Den verschlüsselten Inhalt kann er nicht lesen.'**
+  /// **'Blockierte Konten merkt sich die App auf diesem Gerät (verschlüsselte Datenbank). Mit eingeschalteten Kontakten wird zusätzlich ein Vermerk jeder Blockierung verschlüsselt im privaten Raum deines Kontos gespeichert, damit sie auf allen deinen Geräten gilt. Meldest du eine Nachricht, erhält der Betreiber deines Servers die Kennung der Nachricht und die des Raums, den gewählten Grund und deinen optionalen Text; die Meldung ist deinem Konto zuordenbar. Die App übermittelt dabei keine entschlüsselte Kopie der Nachricht; den verschlüsselten Inhalt kann der Betreiber nicht lesen.'**
   String get privacy11BodyContacts;
 
   /// No description provided for @familyInviteMail.
@@ -4133,7 +4175,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacy12Body.
   ///
   /// In de, this message translates to:
-  /// **'Aufgabenlisten und ihr Verlauf (wer wann welchen Punkt erledigt hat, inkl. optionalem Kommentar) werden wie geteilte Termine Ende-zu-Ende-verschlüsselt im Familienraum übertragen und liegen verschlüsselt auf deinem Gerät. Alle Familienmitglieder können sie lesen. Ebenso werden Geburts- und Gedenktage (Name der Person und Datum, auch von Dritten und Verstorbenen) Ende-zu-Ende-verschlüsselt im Familienraum übertragen. Der Server sieht nur die Metadaten, die er immer sieht (siehe „Was sieht der Server?“), dazu die Wahl deines Avatars (Raumzustand, nicht Ende-zu-Ende-verschlüsselt). Ein Avatar-Foto sieht er nicht, nur Größe und Zeitpunkt der verschlüsselten Ereignisse. Kassenbücher: Einträge (Datum, Geschäft, Betrag, Währung, Notiz) und Fotos von Bons liegen Ende-zu-Ende-verschlüsselt in einem eigenen Raum je Buch und verschlüsselt auf deinem Gerät. Nur Moderatoren der Familie nutzen sie; alle Mitglieder eines Buchs sehen alle Einträge und Bons. Wer später eingeladen wird, sieht auch den bisherigen Verlauf, auch frühere Fassungen von Einträgen. Bons werden vor dem Senden verkleinert, Kameradaten und Ortsangaben (EXIF) entfernt; sie können trotzdem Karten- oder Personendaten zeigen. Löschen oder Ändern eines Eintrags erzeugt ein neues Ereignis: Frühere Fassungen bleiben verschlüsselt im Verlauf, bei den Mitgliedern und beim Server; nur die eigene Bon-Datei wird nach bestem Bemühen geschwärzt, wer sie schon erhalten hat, behält sie. Wer entfernt wird oder ein Buch verlässt, behält, was er schon erhalten hat. Der Ersteller kann ein Buch nicht von Hand verlassen; wechselt er die Familie, verlässt sein Gerät das Buch automatisch, danach kann niemand mehr einladen oder entfernen. Tritt jemand aus der Familie aus, kann er im Buch bleiben und neue Einträge sehen, bis der Abgleich auf dem Gerät des Erstellers (online, selbst in der Familie) ihn entfernt; das gilt auch, wenn er nicht mehr Moderator ist.'**
+  /// **'Aufgabenlisten und ihr Verlauf (wer wann welchen Punkt erledigt hat, inkl. optionalem Kommentar) werden wie geteilte Termine Ende-zu-Ende-verschlüsselt im Familienraum übertragen und liegen verschlüsselt auf deinem Gerät. Alle Familienmitglieder können sie lesen. Ebenso werden Geburts- und Gedenktage (Name der Person und Datum, auch von Dritten und Verstorbenen) sowie Kalender-Themen (Name und Farbe) Ende-zu-Ende-verschlüsselt im Familienraum übertragen. Der Server sieht nur die Metadaten, die er immer sieht (siehe „Was sieht der Server?“), dazu die Wahl deines Avatars (Raumzustand, nicht Ende-zu-Ende-verschlüsselt). Ein Avatar-Foto sieht er nicht, nur Größe und Zeitpunkt der verschlüsselten Ereignisse. Kassenbücher: Einträge (Datum, Geschäft, Betrag, Währung, Notiz) und Fotos von Bons liegen Ende-zu-Ende-verschlüsselt in einem eigenen Raum je Buch und verschlüsselt auf deinem Gerät. Nur Moderatoren der Familie nutzen sie; alle Mitglieder eines Buchs sehen alle Einträge und Bons. Wer später eingeladen wird, sieht auch den bisherigen Verlauf, auch frühere Fassungen von Einträgen. Bons werden vor dem Senden verkleinert, Kameradaten und Ortsangaben (EXIF) entfernt; sie können trotzdem Karten- oder Personendaten zeigen. Löschen oder Ändern eines Eintrags erzeugt ein neues Ereignis: Frühere Fassungen bleiben verschlüsselt im Verlauf, bei den Mitgliedern und beim Server; nur die eigene Bon-Datei wird nach bestem Bemühen geschwärzt, wer sie schon erhalten hat, behält sie. Wer entfernt wird oder ein Buch verlässt, behält, was er schon erhalten hat. Der Ersteller kann ein Buch nicht von Hand verlassen; wechselt er die Familie, verlässt sein Gerät das Buch automatisch, danach kann niemand mehr einladen oder entfernen. Tritt jemand aus der Familie aus, kann er im Buch bleiben und neue Einträge sehen, bis der Abgleich auf dem Gerät des Erstellers (online, selbst in der Familie) ihn entfernt; das gilt auch, wenn er nicht mehr Moderator ist.'**
   String get privacy12Body;
 
   /// No description provided for @webUnlockTitleCreate.
