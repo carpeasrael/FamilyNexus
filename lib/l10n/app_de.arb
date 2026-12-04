@@ -136,7 +136,7 @@
   "contactsTitle": "Kontakte",
   "contactsSettingsSubtitle": "Chats mit Personen außerhalb der Familie",
   "contactsIntroTitle": "Kontakte einschalten?",
-  "contactsIntroBody": "Mit Kontakten kannst du mit Personen außerhalb deiner Familie schreiben, auf jedem Matrix-Server.\n\nWas sich ändert:\n• Nachrichten sind Ende-zu-Ende verschlüsselt. Wer mit wem schreibt, sehen aber dein Server und der Server der anderen Person.\n• Termine, Listen, Zusagen und Online-Status werden nie mit Kontakten geteilt.\n• Die andere Person sieht deinen Anzeigenamen und deine Kontakt-ID.\n• „Prüfen“ fragt deinen Server und den Server der gesuchten Person. Beide erfahren so, wen du suchst. Es sind höchstens 20 Prüfungen je Stunde möglich.\n• Die Liste deiner Kontakte und diese Einstellung liegen verschlüsselt im privaten Raum deines Kontos und gelten auf allen deinen Geräten.\n• Ausschalten löscht nichts: Der Bereich wird verborgen und neue Anfragen werden ignoriert.\n• Die App prüft kein Alter.",
+  "contactsIntroBody": "Mit Kontakten kannst du mit Personen außerhalb deiner Familie schreiben, auf jedem Matrix-Server.\n\nWas sich ändert:\n• Nachrichten sind Ende-zu-Ende verschlüsselt. Wer mit wem schreibt, sehen aber dein Server und der Server der anderen Person.\n• Termine, Listen, Zusagen und Online-Status werden nie mit Kontakten geteilt.\n• Die andere Person sieht deinen Anzeigenamen und deine Benutzer-ID.\n• „Prüfen“ fragt deinen Server und den Server der gesuchten Person. Beide erfahren so, wen du suchst. Es sind höchstens 20 Prüfungen je Stunde möglich.\n• Die Liste deiner Kontakte und diese Einstellung liegen verschlüsselt im privaten Raum deines Kontos und gelten auf allen deinen Geräten.\n• Ausschalten löscht nichts: Der Bereich wird verborgen und neue Anfragen werden ignoriert.\n• Die App prüft kein Alter.",
   "contactsTurnOn": "Kontakte einschalten",
   "contactsTurnOff": "Kontakte ausschalten",
   "contactsTurnOffTitle": "Kontakte ausschalten?",
@@ -158,7 +158,7 @@
   "contactsDecline": "Ablehnen",
   "contactsBlock": "Blockieren",
   "contactsAcceptTitle": "Anfrage annehmen?",
-  "contactsAcceptBody": "{name} kann dir dann schreiben und sieht deinen Anzeigenamen und deine Kontakt-ID. Kennung: {id}",
+  "contactsAcceptBody": "{name} kann dir dann schreiben und sieht deinen Anzeigenamen und deine Benutzer-ID.\n\nAnfrage von: {id}",
   "@contactsAcceptBody": {
     "placeholders": {
       "name": {"type": "String"},
@@ -166,7 +166,7 @@
     }
   },
   "contactsBlockTitle": "Blockieren?",
-  "contactsBlockBody": "{name} wird ausgeblendet und erfährt nichts davon. Kennung: {id}",
+  "contactsBlockBody": "{name} wird ausgeblendet und erfährt nichts davon. Benutzer-ID: {id}",
   "@contactsBlockBody": {
     "placeholders": {
       "name": {"type": "String"},
@@ -176,9 +176,9 @@
   "contactsListTitle": "Deine Kontakte",
   "contactsListEmpty": "Noch keine Kontakte.",
   "contactsAdd": "Kontakt hinzufügen",
-  "contactsMyId": "Meine Kontakt-ID",
+  "contactsMyId": "Meine Benutzer-ID",
   "contactsCopy": "Kopieren",
-  "contactsCopied": "Kontakt-ID kopiert",
+  "contactsCopied": "Benutzer-ID kopiert",
   "contactsStateWaiting": "Wartet auf Annahme",
   "contactsStateConfirmed": "Bestätigt",
   "contactsStateNotSent": "Noch nicht gesendet",
@@ -188,7 +188,7 @@
   "contactsRetryWait": "Bitte kurz warten, bevor du es erneut sendest.",
   "contactsRemove": "Entfernen",
   "contactsRemoveTitle": "Kontakt entfernen?",
-  "contactsRemoveBody": "Du verlässt das Gespräch mit {name}. Kennung: {id}",
+  "contactsRemoveBody": "Du verlässt das Gespräch mit {name}. Benutzer-ID: {id}",
   "@contactsRemoveBody": {
     "placeholders": {
       "name": {"type": "String"},
@@ -209,7 +209,7 @@
       "name": {"type": "String"}
     }
   },
-  "contactsFoundId": "Kennung: {id}",
+  "contactsFoundId": "Benutzer-ID: {id}",
   "@contactsFoundId": {
     "placeholders": {
       "id": {"type": "String"}
@@ -217,8 +217,8 @@
   },
   "contactsAddConfirm": "Hinzufügen",
   "contactsAdded": "Anfrage gesendet. Das Gespräch beginnt, sobald die Person beitritt.",
-  "contactsCheckInvalid": "Das ist keine gültige Kontakt-ID. Sie sieht so aus: @name:server.",
-  "contactsCheckSelf": "Das ist deine eigene Kontakt-ID.",
+  "contactsCheckInvalid": "Das ist keine gültige Benutzer-ID. Sie sieht so aus: @name:server.",
+  "contactsCheckSelf": "Das ist deine eigene Benutzer-ID.",
   "contactsCheckDuplicate": "Diese Person ist schon in deiner Liste.",
   "contactsCheckBlockedRecord": "Diese Person ist blockiert. Entsperre sie zuerst in der Liste.",
   "contactsCheckBlockedLocal": "Diese Person ist auf diesem Gerät blockiert.",
@@ -865,7 +865,7 @@
     }
   },
   "privacy3Title": "Was sieht der Server?",
-  "privacy3Body": "Nachrichten, Dateien und geteilte Termine werden Ende-zu-Ende-verschlüsselt (Matrix, Olm/Megolm); die Inhalte kann der Server nicht lesen. Sichtbar für den Betreiber bleiben Metadaten: Konto-ID, Geräte, Zeitpunkte, Raumgröße, Mitgliedschaften, öffentliche Lesebestätigungen (wer bis zu welcher Nachricht und wann gelesen hat; nur wenn „Lesebestätigung senden“ eingeschaltet ist, sie sind für den Server und den Anbieter deiner Gesprächspartner sichtbar), die Wahl deines Avatars (eines von zwölf Symbolen; ein Raumzustand, nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist Ende-zu-Ende-verschlüsselt), Mitglieder, Zeitpunkte und Größen der Ereignisse eines Kassenbuchs (nicht dessen Inhalt; dass ein Raum ein Kassenbuch der Familie ist, steht im Klartext im Raum) sowie Raum- und Profilnamen (etwa der Familienname). Mit einem eigenen Server bestimmst du selbst, wer diese Angaben sieht.",
+  "privacy3Body": "Nachrichten, Dateien und geteilte Termine werden Ende-zu-Ende-verschlüsselt (Matrix, Olm/Megolm); die Inhalte kann der Server nicht lesen. Sichtbar für den Betreiber bleiben Metadaten: Benutzer-ID, Geräte, Zeitpunkte, Raumgröße, Mitgliedschaften, öffentliche Lesebestätigungen (wer bis zu welcher Nachricht und wann gelesen hat; nur wenn „Lesebestätigung senden“ eingeschaltet ist, sie sind für den Server und den Anbieter deiner Gesprächspartner sichtbar), die Wahl deines Avatars (eines von zwölf Symbolen; ein Raumzustand, nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist Ende-zu-Ende-verschlüsselt), Mitglieder, Zeitpunkte und Größen der Ereignisse eines Kassenbuchs (nicht dessen Inhalt; dass ein Raum ein Kassenbuch der Familie ist, steht im Klartext im Raum) sowie Raum- und Profilnamen (etwa der Familienname). Mit einem eigenen Server bestimmst du selbst, wer diese Angaben sieht.",
   "privacy4Title": "Private Termine",
   "privacy4Body": "Private Termine werden nie an die Familie gesendet. Zwischen deinen eigenen Geräten werden sie über einen privaten, verschlüsselten Raum abgeglichen, dem nur dein Konto angehört.",
   "privacy5Title": "Erinnerungen und Benachrichtigungen",
@@ -1259,7 +1259,7 @@
   "privacy11Title": "Melden und Blockieren",
   "privacy11Body": "Blockierte Mitglieder merkt sich die App nur auf diesem Gerät (verschlüsselte Datenbank); sie werden nicht übertragen. Meldest du eine Nachricht, erhält der Betreiber deines Servers die Kennung der Nachricht, den gewählten Grund und deinen optionalen Text. Den verschlüsselten Inhalt kann er nicht lesen.",
   "privacyContactsTitle": "Kontakte und Gruppen",
-  "privacyContactsBody": "Kontakte und Gruppen sind optional und standardmäßig aus. Schaltest du sie ein, speichert die App Kontakt-IDs, Anzeigenamen, Spitznamen, den Zustand jedes Kontakts und deine Gruppen verschlüsselt im privaten Raum deines Kontos und in der Datenbank auf deinen Geräten. Der Inhalt von Nachrichten ist Ende-zu-Ende-verschlüsselt. Dein Server und die Server deiner Kontakte sehen aber, wer mit wem wann und in welchem Raum schreibt; Gruppennamen sind für sie im Klartext sichtbar. In einer Gruppe sieht jedes Mitglied Anzeigenamen und ID aller anderen. Termine, Listen und Online-Status werden nie an Kontakte gesendet. „Prüfen“ fragt deinen Server und den Server der gesuchten Person, höchstens 20 Mal je Stunde. Die App liest dein Adressbuch nicht und prüft kein Alter; Moderatoren können Kontakte außerhalb der Familie für ein Mitglied sperren, und nur diese App setzt das durch.",
+  "privacyContactsBody": "Kontakte und Gruppen sind optional und standardmäßig aus. Schaltest du sie ein, speichert die App die Benutzer-IDs deiner Kontakte, Anzeigenamen, Spitznamen, den Zustand jedes Kontakts und deine Gruppen verschlüsselt im privaten Raum deines Kontos und in der Datenbank auf deinen Geräten. Der Inhalt von Nachrichten ist Ende-zu-Ende-verschlüsselt. Dein Server und die Server deiner Kontakte sehen aber, wer mit wem wann und in welchem Raum schreibt; Gruppennamen sind für sie im Klartext sichtbar. In einer Gruppe sieht jedes Mitglied Anzeigenamen und Benutzer-ID aller anderen. Termine, Listen und Online-Status werden nie an Kontakte gesendet. „Prüfen“ fragt deinen Server und den Server der gesuchten Person, höchstens 20 Mal je Stunde. Die App liest dein Adressbuch nicht und prüft kein Alter; Moderatoren können Kontakte außerhalb der Familie für ein Mitglied sperren, und nur diese App setzt das durch.",
   "privacy11BodyContacts": "Blockierte Konten merkt sich die App auf diesem Gerät (verschlüsselte Datenbank). Mit eingeschalteten Kontakten wird zusätzlich ein Vermerk jeder Blockierung verschlüsselt im privaten Raum deines Kontos gespeichert, damit sie auf allen deinen Geräten gilt. Meldest du eine Nachricht, erhält der Betreiber deines Servers die Kennung der Nachricht, den gewählten Grund und deinen optionalen Text. Den verschlüsselten Inhalt kann er nicht lesen.",
   "familyInviteMail": "Per E-Mail senden",
   "inviteMailSubject": "Einladung zu FamilyNexus",
@@ -2487,7 +2487,7 @@
   "contactsGroupInviterPending": "Dieser Kontakt ist noch nicht bestätigt.",
   "contactsGroupInviterUnknown": "Du hast mit dieser Person noch keinen Kontakt.",
   "contactsGroupAcceptTitle": "Der Gruppe beitreten?",
-  "contactsGroupAcceptBody": "Du trittst der Gruppe {name} bei, eingeladen von {id}. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Kennung. Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt, frühere Nachrichten kannst du nicht lesen.",
+  "contactsGroupAcceptBody": "Du trittst der Gruppe {name} bei, eingeladen von {id}. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Benutzer-ID. Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt, frühere Nachrichten kannst du nicht lesen.",
   "@contactsGroupAcceptBody": {
     "placeholders": {
       "name": {"type": "String"},
@@ -2525,8 +2525,8 @@
       "error": {"type": "String"}
     }
   },
-  "contactsGroupPrivacy": "Alle Mitglieder sehen gegenseitig Anzeigenamen und Kennung, auch Familienmitglieder und Personen außerhalb der Familie voneinander.",
-  "contactsGroupInviteWarnFamily": "{name} gehört zu deiner Familie; die anderen Mitglieder sehen ihren Namen und ihre Kennung.",
+  "contactsGroupPrivacy": "Alle Mitglieder sehen gegenseitig Anzeigenamen und Benutzer-ID, auch Familienmitglieder und Personen außerhalb der Familie voneinander.",
+  "contactsGroupInviteWarnFamily": "{name} gehört zu deiner Familie; die anderen Mitglieder sehen ihren Namen und ihre Benutzer-ID.",
   "@contactsGroupInviteWarnFamily": {
     "placeholders": {
       "name": {"type": "String"}

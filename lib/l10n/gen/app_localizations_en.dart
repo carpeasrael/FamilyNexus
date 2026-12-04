@@ -365,7 +365,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactsIntroBody =>
-      'With contacts you can write to people outside your family, on any Matrix server.\n\nWhat changes:\n• Messages are end-to-end encrypted. Your server and the other person’s server can still see who writes to whom.\n• Events, lists, replies and online status are never shared with contacts.\n• The other person sees your display name and your contact ID.\n• “Check” asks your server and the server of the person you look up. Both learn whom you are looking for. At most 20 checks per hour are possible.\n• Your contact list and this setting are stored encrypted in your account’s private room and apply on all your devices.\n• Turning it off deletes nothing: the area is hidden and new requests are ignored.\n• The app does not check age.';
+      'With contacts you can write to people outside your family, on any Matrix server.\n\nWhat changes:\n• Messages are end-to-end encrypted. Your server and the other person’s server can still see who writes to whom.\n• Events, lists, replies and online status are never shared with contacts.\n• The other person sees your display name and your user ID.\n• “Check” asks your server and the server of the person you look up. Both learn whom you are looking for. At most 20 checks per hour are possible.\n• Your contact list and this setting are stored encrypted in your account’s private room and apply on all your devices.\n• Turning it off deletes nothing: the area is hidden and new requests are ignored.\n• The app does not check age.';
 
   @override
   String get contactsTurnOn => 'Turn on contacts';
@@ -407,7 +407,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String contactsAcceptBody(String name, String id) {
-    return '$name will then be able to write to you and will see your display name and contact ID. ID: $id';
+    return '$name will then be able to write to you and will see your display name and your user ID.\n\nRequest from: $id';
   }
 
   @override
@@ -415,7 +415,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String contactsBlockBody(String name, String id) {
-    return '$name will be hidden and will not be told. ID: $id';
+    return '$name will be hidden and will not be told. User ID: $id';
   }
 
   @override
@@ -428,13 +428,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get contactsAdd => 'Add contact';
 
   @override
-  String get contactsMyId => 'My contact ID';
+  String get contactsMyId => 'My user ID';
 
   @override
   String get contactsCopy => 'Copy';
 
   @override
-  String get contactsCopied => 'Contact ID copied';
+  String get contactsCopied => 'User ID copied';
 
   @override
   String get contactsStateWaiting => 'Waiting for acceptance';
@@ -465,7 +465,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String contactsRemoveBody(String name, String id) {
-    return 'You will leave the chat with $name. ID: $id';
+    return 'You will leave the chat with $name. User ID: $id';
   }
 
   @override
@@ -500,7 +500,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String contactsFoundId(String id) {
-    return 'ID: $id';
+    return 'User ID: $id';
   }
 
   @override
@@ -512,10 +512,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactsCheckInvalid =>
-      'This is not a valid contact ID. It looks like this: @name:server.';
+      'This is not a valid user ID. It looks like this: @name:server.';
 
   @override
-  String get contactsCheckSelf => 'This is your own contact ID.';
+  String get contactsCheckSelf => 'This is your own user ID.';
 
   @override
   String get contactsCheckDuplicate => 'This person is already in your list.';
@@ -1758,7 +1758,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy3Body =>
-      'Messages, files and shared events are end-to-end encrypted (Matrix, Olm/Megolm); the server cannot read their content. Metadata remains visible to the operator: account ID, devices, timestamps, room size, memberships, public read receipts (who has read up to which message, and when; only when “Send read receipts” is on, visible to the server and to the provider of your chat partners), the choice of your avatar (one of twelve symbols; room state, not end-to-end encrypted), size and time of an avatar photo (the photo itself is end-to-end encrypted), members, times and sizes of the events of a cash book (not its content; that a room is a cash book of the family is visible in plain text in the room) and room and profile names (for example the family name). With your own server you decide who sees this information.';
+      'Messages, files and shared events are end-to-end encrypted (Matrix, Olm/Megolm); the server cannot read their content. Metadata remains visible to the operator: user ID, devices, timestamps, room size, memberships, public read receipts (who has read up to which message, and when; only when “Send read receipts” is on, visible to the server and to the provider of your chat partners), the choice of your avatar (one of twelve symbols; room state, not end-to-end encrypted), size and time of an avatar photo (the photo itself is end-to-end encrypted), members, times and sizes of the events of a cash book (not its content; that a room is a cash book of the family is visible in plain text in the room) and room and profile names (for example the family name). With your own server you decide who sees this information.';
 
   @override
   String get privacy4Title => 'Private events';
@@ -2291,7 +2291,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacyContactsBody =>
-      'Contacts and groups are optional and off by default. If you turn them on, the app stores contact IDs, display names, nicknames, the state of each contact and your groups, encrypted, in the private room of your account and in the database on your devices. The content of messages is end-to-end encrypted. Your server and the servers of your contacts can still see who talks to whom, when and in which room; group names are visible to them in plain text. In a group, every member sees the display name and ID of all other members. Events, lists and online status are never sent to contacts. “Check” asks your server and the server of the person you look up, at most 20 times per hour. The app does not read your phone book and does not check age; moderators can block contacts outside the family for a member, and only this app enforces it.';
+      'Contacts and groups are optional and off by default. If you turn them on, the app stores the user IDs of your contacts, display names, nicknames, the state of each contact and your groups, encrypted, in the private room of your account and in the database on your devices. The content of messages is end-to-end encrypted. Your server and the servers of your contacts can still see who talks to whom, when and in which room; group names are visible to them in plain text. In a group, every member sees the display name and user ID of all other members. Events, lists and online status are never sent to contacts. “Check” asks your server and the server of the person you look up, at most 20 times per hour. The app does not read your phone book and does not check age; moderators can block contacts outside the family for a member, and only this app enforces it.';
 
   @override
   String get privacy11BodyContacts =>
@@ -4495,7 +4495,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String contactsGroupAcceptBody(String name, String id) {
-    return 'You are joining the group $name, invited by $id. All members (up to 50) can see your display name and your ID. Messages from now on are end-to-end encrypted; you cannot read earlier messages.';
+    return 'You are joining the group $name, invited by $id. All members (up to 50) can see your display name and your user ID. Messages from now on are end-to-end encrypted; you cannot read earlier messages.';
   }
 
   @override
@@ -4550,11 +4550,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get contactsGroupPrivacy =>
-      'Every member can see the display name and ID of all other members, including family members and people outside the family.';
+      'Every member can see the display name and user ID of all other members, including family members and people outside the family.';
 
   @override
   String contactsGroupInviteWarnFamily(String name) {
-    return '$name is part of your family; the other members will see their name and ID.';
+    return '$name is part of your family; the other members will see their name and user ID.';
   }
 
   @override

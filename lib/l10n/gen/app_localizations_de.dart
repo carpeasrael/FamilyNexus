@@ -371,7 +371,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get contactsIntroBody =>
-      'Mit Kontakten kannst du mit Personen außerhalb deiner Familie schreiben, auf jedem Matrix-Server.\n\nWas sich ändert:\n• Nachrichten sind Ende-zu-Ende verschlüsselt. Wer mit wem schreibt, sehen aber dein Server und der Server der anderen Person.\n• Termine, Listen, Zusagen und Online-Status werden nie mit Kontakten geteilt.\n• Die andere Person sieht deinen Anzeigenamen und deine Kontakt-ID.\n• „Prüfen“ fragt deinen Server und den Server der gesuchten Person. Beide erfahren so, wen du suchst. Es sind höchstens 20 Prüfungen je Stunde möglich.\n• Die Liste deiner Kontakte und diese Einstellung liegen verschlüsselt im privaten Raum deines Kontos und gelten auf allen deinen Geräten.\n• Ausschalten löscht nichts: Der Bereich wird verborgen und neue Anfragen werden ignoriert.\n• Die App prüft kein Alter.';
+      'Mit Kontakten kannst du mit Personen außerhalb deiner Familie schreiben, auf jedem Matrix-Server.\n\nWas sich ändert:\n• Nachrichten sind Ende-zu-Ende verschlüsselt. Wer mit wem schreibt, sehen aber dein Server und der Server der anderen Person.\n• Termine, Listen, Zusagen und Online-Status werden nie mit Kontakten geteilt.\n• Die andere Person sieht deinen Anzeigenamen und deine Benutzer-ID.\n• „Prüfen“ fragt deinen Server und den Server der gesuchten Person. Beide erfahren so, wen du suchst. Es sind höchstens 20 Prüfungen je Stunde möglich.\n• Die Liste deiner Kontakte und diese Einstellung liegen verschlüsselt im privaten Raum deines Kontos und gelten auf allen deinen Geräten.\n• Ausschalten löscht nichts: Der Bereich wird verborgen und neue Anfragen werden ignoriert.\n• Die App prüft kein Alter.';
 
   @override
   String get contactsTurnOn => 'Kontakte einschalten';
@@ -413,7 +413,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String contactsAcceptBody(String name, String id) {
-    return '$name kann dir dann schreiben und sieht deinen Anzeigenamen und deine Kontakt-ID. Kennung: $id';
+    return '$name kann dir dann schreiben und sieht deinen Anzeigenamen und deine Benutzer-ID.\n\nAnfrage von: $id';
   }
 
   @override
@@ -421,7 +421,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String contactsBlockBody(String name, String id) {
-    return '$name wird ausgeblendet und erfährt nichts davon. Kennung: $id';
+    return '$name wird ausgeblendet und erfährt nichts davon. Benutzer-ID: $id';
   }
 
   @override
@@ -434,13 +434,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get contactsAdd => 'Kontakt hinzufügen';
 
   @override
-  String get contactsMyId => 'Meine Kontakt-ID';
+  String get contactsMyId => 'Meine Benutzer-ID';
 
   @override
   String get contactsCopy => 'Kopieren';
 
   @override
-  String get contactsCopied => 'Kontakt-ID kopiert';
+  String get contactsCopied => 'Benutzer-ID kopiert';
 
   @override
   String get contactsStateWaiting => 'Wartet auf Annahme';
@@ -472,7 +472,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String contactsRemoveBody(String name, String id) {
-    return 'Du verlässt das Gespräch mit $name. Kennung: $id';
+    return 'Du verlässt das Gespräch mit $name. Benutzer-ID: $id';
   }
 
   @override
@@ -507,7 +507,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String contactsFoundId(String id) {
-    return 'Kennung: $id';
+    return 'Benutzer-ID: $id';
   }
 
   @override
@@ -519,10 +519,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get contactsCheckInvalid =>
-      'Das ist keine gültige Kontakt-ID. Sie sieht so aus: @name:server.';
+      'Das ist keine gültige Benutzer-ID. Sie sieht so aus: @name:server.';
 
   @override
-  String get contactsCheckSelf => 'Das ist deine eigene Kontakt-ID.';
+  String get contactsCheckSelf => 'Das ist deine eigene Benutzer-ID.';
 
   @override
   String get contactsCheckDuplicate =>
@@ -1775,7 +1775,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacy3Body =>
-      'Nachrichten, Dateien und geteilte Termine werden Ende-zu-Ende-verschlüsselt (Matrix, Olm/Megolm); die Inhalte kann der Server nicht lesen. Sichtbar für den Betreiber bleiben Metadaten: Konto-ID, Geräte, Zeitpunkte, Raumgröße, Mitgliedschaften, öffentliche Lesebestätigungen (wer bis zu welcher Nachricht und wann gelesen hat; nur wenn „Lesebestätigung senden“ eingeschaltet ist, sie sind für den Server und den Anbieter deiner Gesprächspartner sichtbar), die Wahl deines Avatars (eines von zwölf Symbolen; ein Raumzustand, nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist Ende-zu-Ende-verschlüsselt), Mitglieder, Zeitpunkte und Größen der Ereignisse eines Kassenbuchs (nicht dessen Inhalt; dass ein Raum ein Kassenbuch der Familie ist, steht im Klartext im Raum) sowie Raum- und Profilnamen (etwa der Familienname). Mit einem eigenen Server bestimmst du selbst, wer diese Angaben sieht.';
+      'Nachrichten, Dateien und geteilte Termine werden Ende-zu-Ende-verschlüsselt (Matrix, Olm/Megolm); die Inhalte kann der Server nicht lesen. Sichtbar für den Betreiber bleiben Metadaten: Benutzer-ID, Geräte, Zeitpunkte, Raumgröße, Mitgliedschaften, öffentliche Lesebestätigungen (wer bis zu welcher Nachricht und wann gelesen hat; nur wenn „Lesebestätigung senden“ eingeschaltet ist, sie sind für den Server und den Anbieter deiner Gesprächspartner sichtbar), die Wahl deines Avatars (eines von zwölf Symbolen; ein Raumzustand, nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist Ende-zu-Ende-verschlüsselt), Mitglieder, Zeitpunkte und Größen der Ereignisse eines Kassenbuchs (nicht dessen Inhalt; dass ein Raum ein Kassenbuch der Familie ist, steht im Klartext im Raum) sowie Raum- und Profilnamen (etwa der Familienname). Mit einem eigenen Server bestimmst du selbst, wer diese Angaben sieht.';
 
   @override
   String get privacy4Title => 'Private Termine';
@@ -2311,7 +2311,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacyContactsBody =>
-      'Kontakte und Gruppen sind optional und standardmäßig aus. Schaltest du sie ein, speichert die App Kontakt-IDs, Anzeigenamen, Spitznamen, den Zustand jedes Kontakts und deine Gruppen verschlüsselt im privaten Raum deines Kontos und in der Datenbank auf deinen Geräten. Der Inhalt von Nachrichten ist Ende-zu-Ende-verschlüsselt. Dein Server und die Server deiner Kontakte sehen aber, wer mit wem wann und in welchem Raum schreibt; Gruppennamen sind für sie im Klartext sichtbar. In einer Gruppe sieht jedes Mitglied Anzeigenamen und ID aller anderen. Termine, Listen und Online-Status werden nie an Kontakte gesendet. „Prüfen“ fragt deinen Server und den Server der gesuchten Person, höchstens 20 Mal je Stunde. Die App liest dein Adressbuch nicht und prüft kein Alter; Moderatoren können Kontakte außerhalb der Familie für ein Mitglied sperren, und nur diese App setzt das durch.';
+      'Kontakte und Gruppen sind optional und standardmäßig aus. Schaltest du sie ein, speichert die App die Benutzer-IDs deiner Kontakte, Anzeigenamen, Spitznamen, den Zustand jedes Kontakts und deine Gruppen verschlüsselt im privaten Raum deines Kontos und in der Datenbank auf deinen Geräten. Der Inhalt von Nachrichten ist Ende-zu-Ende-verschlüsselt. Dein Server und die Server deiner Kontakte sehen aber, wer mit wem wann und in welchem Raum schreibt; Gruppennamen sind für sie im Klartext sichtbar. In einer Gruppe sieht jedes Mitglied Anzeigenamen und Benutzer-ID aller anderen. Termine, Listen und Online-Status werden nie an Kontakte gesendet. „Prüfen“ fragt deinen Server und den Server der gesuchten Person, höchstens 20 Mal je Stunde. Die App liest dein Adressbuch nicht und prüft kein Alter; Moderatoren können Kontakte außerhalb der Familie für ein Mitglied sperren, und nur diese App setzt das durch.';
 
   @override
   String get privacy11BodyContacts =>
@@ -4527,7 +4527,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String contactsGroupAcceptBody(String name, String id) {
-    return 'Du trittst der Gruppe $name bei, eingeladen von $id. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Kennung. Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt, frühere Nachrichten kannst du nicht lesen.';
+    return 'Du trittst der Gruppe $name bei, eingeladen von $id. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Benutzer-ID. Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt, frühere Nachrichten kannst du nicht lesen.';
   }
 
   @override
@@ -4583,11 +4583,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get contactsGroupPrivacy =>
-      'Alle Mitglieder sehen gegenseitig Anzeigenamen und Kennung, auch Familienmitglieder und Personen außerhalb der Familie voneinander.';
+      'Alle Mitglieder sehen gegenseitig Anzeigenamen und Benutzer-ID, auch Familienmitglieder und Personen außerhalb der Familie voneinander.';
 
   @override
   String contactsGroupInviteWarnFamily(String name) {
-    return '$name gehört zu deiner Familie; die anderen Mitglieder sehen ihren Namen und ihre Kennung.';
+    return '$name gehört zu deiner Familie; die anderen Mitglieder sehen ihren Namen und ihre Benutzer-ID.';
   }
 
   @override
