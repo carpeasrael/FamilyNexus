@@ -941,7 +941,114 @@ void main() {
       expect(viewOf(room)!.blocked, isFalse);
       expect(viewOf(room)!.pendingOwn, 0);
     });
+
+    test('16: Familienwechsel bei gleichen Büchern, Einladungen, Mitgliedern und Namen: genau ein neuer Aufbau', () async {
+      await begin();
+      final fr = gw.familyRoom!;
+      final other = FakeRoom('!familie2:fake.test', fr.name)
+        ..membership.addAll(fr.membership)
+        ..power.addAll(fr.power);
+      server.rooms[other.id] = other;
+      gw.attachFamilyRoom(other.id); // meldet selbst
+      await pumpEventQueue();
+      expect(gw.family!.roomId, other.id);
+      expect(c.available, isTrue);
+      expect(store.booksCalls, 1, reason: 'nur die Raum-ID der Familie hat sich geändert');
+      expect(notified, 1);
+      await gatewayReports();
+      expect(store.booksCalls, 1, reason: 'danach ohne Änderung kein weiterer Aufbau');
+      expect(notified, 1);
+    });
+
+    test('17: anderer Ersteller desselben Buchs (gleiche Raum-ID): neuer Aufbau, „Verlassen“ folgt dem Ersteller laut Raum', () async {
+      await begin();
+      expect(viewOf(room)!.mine, isTrue);
+      expect(c.canLeave(viewOf(room)!), isFalse);
+      gw.fakeBooks = <BookRoomInfo>[BookRoomInfo(roomId: room, creatorId: _cara)];
+      await gatewayReports();
+      expect(store.booksCalls, 1);
+      expect(notified, 1);
+      expect(viewOf(room)!.mine, isFalse);
+      expect(c.canLeave(viewOf(room)!), isTrue);
+    });
+
+    test('18: anderer Einladender bei gleichem Raum und gleichem Namen: neuer Aufbau, die Einladung trägt den neuen Einladenden', () async {
+      gw.fakeInvitations = <BookInvitationInfo>[invitation];
+      await begin();
+      expect(c.invitations.single.inviterId, _cara);
+      gw.fakeInvitations = <BookInvitationInfo>[const BookInvitationInfo(roomId: '!einl:fake.test', inviterId: _ben, inviterName: 'Cara')];
+      await gatewayReports();
+      expect(store.booksCalls, 1);
+      expect(notified, 1);
+      expect(c.invitations.single.inviterId, _ben);
+    });
+
+    test('19: Verlassen scheitert, nachdem ein Aufbau das Buch während des Wartens ausgeblendet hat: es ist ohne Meldung des Gateways wieder sichtbar', () async {
+      const zwei = '!zwei:fake.test';
+      final g2 = _HangingLeaveGateway(server);
+      await g2.login(server: ServerUrl.tryParse(server.host)!, username: 'anna', password: 'pw1');
+      g2.attachFamilyRoom(gw.familyRoom!.id, notify: false);
+      g2.nextBookRoom = room;
+      g2.fakeBooks = <BookRoomInfo>[BookRoomInfo(roomId: room, creatorId: me), const BookRoomInfo(roomId: zwei, creatorId: _cara)];
+      await store.putBook(bookMeta(room: zwei, title: 'Urlaub', owner: _cara));
+      final c2 = CashBookController(gateway: g2, service: service, store: store, sync: sync, receipts: receipts, enabled: true, today: () => today);
+      addTearDown(c2.dispose);
+      CashBookView? second() => c2.books.where((b) => b.roomId == zwei).firstOrNull;
+      c2.start();
+      await pumpEventQueue();
+      expect(second(), isNotNull);
+
+      g2.leaveGate = Completer<void>();
+      g2.bookActionError = const GatewayException(GatewayError.serverUnreachable);
+      final failed = expectLater(c2.leaveBook(second()!), throwsA(isA<GatewayException>()));
+      await pumpEventQueue();
+      expect(g2.leaveWaiting, 1, reason: 'das Verlassen hängt am Gateway');
+      sync.onChanged!(); // ein Aufbau während des Wartens (Bestandsänderung)
+      await pumpEventQueue();
+      expect(second(), isNull, reason: 'während des Verlassens ausgeblendet');
+
+      g2.leaveGate!.complete();
+      await failed;
+      await pumpEventQueue();
+      expect(second(), isNotNull, reason: 'das gescheiterte Verlassen holt das Buch selbst zurück');
+      expect(g2.leftBooks, isEmpty);
+    });
+
+    test('20: Einladung ändert sich während des Aufbaus und wieder zurück: die Ansicht zeigt den Stand, zu dem ihre Signatur gehört', () async {
+      // Der Aufbau liest die Einladungen zusammen mit der Signatur am Anfang. Läse er sie erst nach dem Warten auf
+      // die Ablage, stünde hier die zwischenzeitliche Einladung in der Ansicht, während die Signatur „keine“ sagt:
+      // Die nächste Meldung des Gateways (wieder ohne Einladung) fände keine Änderung und ließe sie stehen.
+      c.addListener(() => notified++);
+      store.reset();
+      notified = 0;
+      c.start(); // der erste Aufbau wartet jetzt auf die Ablage
+      gw.fakeInvitations = <BookInvitationInfo>[invitation];
+      await pumpEventQueue();
+      gw.fakeInvitations = const <BookInvitationInfo>[];
+      await gatewayReports();
+      expect(c.invitations, isEmpty, reason: 'das Gateway kennt keine Einladung');
+      expect(store.booksCalls, 1, reason: 'Stand und Signatur passen zusammen: kein Folgelauf nötig');
+      expect(notified, 1);
+    });
   });
+}
+
+/// Gateway, dessen `leaveBook` an einem Tor wartet (Test #645: ein Aufbau während des Verlassens).
+class _HangingLeaveGateway extends FakeMatrixGateway {
+  _HangingLeaveGateway(super.fake);
+
+  Completer<void>? leaveGate;
+  int leaveWaiting = 0;
+
+  @override
+  Future<void> leaveBook(String roomId) async {
+    final g = leaveGate;
+    if (g != null) {
+      leaveWaiting++;
+      await g.future;
+    }
+    return super.leaveBook(roomId);
+  }
 }
 
 /// Ablage, die Lesezugriffe zählt (#645): ohne relevante Änderung darf keiner stattfinden.
