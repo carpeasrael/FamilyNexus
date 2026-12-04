@@ -998,6 +998,26 @@ void main() {
       expect(find.text('Das Kassenbuch ist nicht mehr verfügbar.'), findsOneWidget);
     });
 
+    ui('#645: ein fremder Eintrag erscheint in der offenen Buchansicht auf die Meldung des Syncs', (tester) async {
+      await show(tester, CashBookScreen(controller: c, roomId: room));
+      expect(find.text('Rewe'), findsNothing);
+      await store.putEntry(room, cashEntry(id: kEntryId2, author: _cara, cents: 990, store: 'Rewe', date: DateTime.utc(2026, 11, 21)), publishedVersion: 1);
+      sync.onChanged!();
+      await tester.pumpAndSettle();
+      expect(find.text('Rewe'), findsOneWidget);
+    });
+
+    ui('#645: eine neue Fassung mit gleichem Betrag ersetzt die Zeile in der offenen Buchansicht (gleiche Übersicht)', (tester) async {
+      await store.putEntry(room, own(), publishedVersion: 1);
+      await show(tester, CashBookScreen(controller: c, roomId: room));
+      expect(find.text('Edeka'), findsOneWidget);
+      await store.putEntry(room, own(storeName: 'Aldi').copyWith(version: 2), publishedVersion: 2);
+      sync.onChanged!();
+      await tester.pumpAndSettle();
+      expect(find.text('Aldi'), findsOneWidget);
+      expect(find.text('Edeka'), findsNothing);
+    });
+
     group('Editor: Eingaben und Fehler', () {
       ui('ein Geschäft nur aus Leerzeichen gilt als leer; Texte sind auf 60 und 200 Zeichen begrenzt; Felder sind beim Speichern gesperrt', (tester) async {
         await show(tester, CashEntryEditorScreen(controller: c, roomId: room));

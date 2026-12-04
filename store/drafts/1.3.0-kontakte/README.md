@@ -1,6 +1,6 @@
 # Entwürfe für Store-Texte und Datenschutzerklärung: Kontakte und Gruppen (1.3.0)
 
-**Nicht ausgeliefert, seit der Freigabe Spiegel der ausgelieferten Dateien.** Dieser Ordner liegt bewusst außerhalb von `store/metadata/` und `store/privacy/`. Nichts hier wird von einem Workflow gelesen oder in einen Store hochgeladen. Er gehört zu K6 von #119 (E-114) und wird erst im **Freigabe-PR** übernommen (Nutzerentscheidung, `docs/TESTPLAN_KONTAKTE.md`, Abschnitt „Freigabe (Herausgeber)“). Solange `ContactFlags.enabled == false` ist, dürfen diese Texte nicht in den echten Dateien stehen.
+**Nicht ausgeliefert, seit der Freigabe Spiegel der ausgelieferten Dateien.** Dieser Ordner liegt bewusst außerhalb von `store/metadata/` und `store/privacy/`. Nichts hier wird von einem Workflow gelesen oder in einen Store hochgeladen. Er gehört zu K6 von #119 (E-114). Die Ersatzdateien sind mit der Freigabe (`ContactFlags.enabled == true`) nach `store/metadata/` übernommen worden und werden seither byte-gleich mitgeführt (`test/store/contacts_drafts_test.dart`). Die Abschnitte unten beschreiben die Übernahme, wie sie im Freigabe-PR erfolgt ist; offen bleiben die Entscheidungen des Herausgebers (`docs/TESTPLAN_KONTAKTE.md`, Abschnitt „Freigabe (Herausgeber)“).
 
 ## Inhalt
 
@@ -8,7 +8,7 @@
 |---|---|
 | `{ios,macos,android}/<Sprache>/description.txt` bzw. `full_description.txt` | Ersatz der gleichnamigen Datei unter `store/metadata/`, mit Abschnitt „Kontakte und Gruppen (optional, standardmäßig aus)“ |
 | `{ios,macos}/<Sprache>/release_notes.txt` | Ersatz; erste Zeile `Neu in 1.3.0:` bzw. `New in 1.3.0:`; der Block 1.2.2 entfällt (4000-Zeichen-Grenze), 1.2.3 bleibt (Tests der Notizen) |
-| `android/<Sprache>/release_notes.txt` | Ersatz; nur der Block 1.3.0 (Play: höchstens 500 Zeichen) |
+| `android/<Sprache>/release_notes.txt` | Ersatz; die ganze Datei höchstens 500 Zeichen (Play) |
 | `review_notes.ios.txt`, `review_notes.macos.txt` | Ersatz von `store/metadata/{ios,macos}/review_notes.txt`; ersetzt den Satz „messages only go to invited family members“ durch Aussage und Prüfweg zu Kontakten. Herausgeber-Platzhalter (Notfall-Schlüssel des Prüfkontos) bleiben Platzhalter |
 | `privacy-policy.{de,en}.contacts.md` | **Einfügungen** E1 bis E5 (keine Volltextkopie, gegen Drift) mit Zielmarke; kommen in `store/privacy/privacy-policy.{de,en}.md` |
 | `STORE.md.contacts.md` | Text für `docs/STORE.md` (Datensicherheit, Altersfreigabe, Richtlinie 1.2): **Entscheidung offen**, keine Aussage |
@@ -26,7 +26,7 @@ Die Notizen sind in App Store Connect auf 4000 Zeichen begrenzt; macOS lag schon
 ## Bekannte Grenzen
 
 - Ein umformulierter Text unter `store/metadata/**` (statt Übernahme) wird nicht erkannt.
-- Die Byte-Gleichheit wird rot, wenn jemand `store/**` zwischen K6 und der Freigabe ändert (Drift): dann den Entwurf im Freigabe-PR bewusst neu abgleichen. Das ist kein Fehlalarm.
+- Die Byte-Gleichheit wird rot, wenn jemand `store/metadata/**` ändert, ohne den Entwurf nachzuziehen (Drift): dann beide im selben PR bewusst abgleichen. Das ist kein Fehlalarm.
 - Die Entwürfe laufen **nicht** durch die Claim-Tests (`test/l10n/*_claims_test.dart`, `metadata_claims_test`, `release_notes_test`, `privacy_policy_parity_test`). Nach der Übernahme können diese rot werden (Wortlisten, Metadaten-Aussagen, Datum, Zahlen); das gehört in die Freigabe-Checkliste.
 - Nicht belegt, weil nicht Sache von Agenten: Altersfreigabe und Zielgruppe, Datensicherheit/Datenschutzkennzeichen, Konformität mit Apple 1.2 und Play (Meldeweg geht an den Betreiber des **eigenen** Homeservers, E-48, nicht an den Herausgeber).
 - Seit #655 enthalten die Ersatzdateien auch die übrigen Neuerungen von 1.3.0 (Kassenbuch, Avatar-Foto, Terminbearbeitung durch Moderatoren); wer `store/metadata/**` ändert, zieht den Entwurf im selben PR nach.
