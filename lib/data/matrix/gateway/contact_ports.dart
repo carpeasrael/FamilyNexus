@@ -2,7 +2,8 @@ part of '../sdk_matrix_gateway.dart';
 
 /// Member der Kontakt- und Gruppenmodule, die andere Module aufrufen (E-96, Nachtrag #652). Anbietende und aufrufende
 /// Module nennen die Schnittstelle in `implements`; der Rumpf trägt `@override`, das aufrufende Modul deklariert den
-/// Member nicht selbst (sonst meldet der Analyzer am Rumpf wieder `unused_element`).
+/// Member nicht selbst (deklarieren ihn alle aufrufenden Module wieder, meldet der Analyzer am Rumpf erneut `unused_element`;
+/// bei nur einem von mehreren bleibt er still, die Regel gilt trotzdem).
 abstract interface class _ContactPorts {
   List<ChatThread> _groupThreads();
   Future<bool> _syncGroupRooms(Client client, PolicyContext ctx, String me);

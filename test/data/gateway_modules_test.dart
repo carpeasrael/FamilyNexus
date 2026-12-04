@@ -26,7 +26,13 @@ void main() {
   // des Gateways in Module entstehen. Sie werden nicht unterdrückt, sonst bleibt `flutter analyze` für toten Code blind.
   // Ein Member, den andere Module aufrufen, steht in der Klasse oder in `_ContactPorts` (`gateway/contact_ports.dart`).
   test('kein unterdrücktes unused_element im Gateway', () {
-    final pattern = RegExp(r'//\s*ignore(_for_file)?:.*\b(unused_element|override_on_non_overriding_member)\b');
+    // Der Analyzer liest die Regelnamen ohne Groß-/Kleinschreibung und kennt Sammelangaben (`type=warning`, `type=lint`),
+    // die `unused_element` mit unterdrücken: beides zählt als Treffer. Erlaubt bleiben einzelne andere Regeln
+    // (`implementation_imports`). Nicht erfasst: `analysis_options.yaml` und Unterordner von `gateway/`.
+    final pattern = RegExp(
+      r'//\s*ignore(_for_file)?:.*(\b(unused_element|override_on_non_overriding_member)\b|\btype\s*=)',
+      caseSensitive: false,
+    );
     final files = [
       File('lib/data/matrix/sdk_matrix_gateway.dart'),
       ...Directory('lib/data/matrix/gateway').listSync().whereType<File>().where((f) => f.path.endsWith('.dart')),
