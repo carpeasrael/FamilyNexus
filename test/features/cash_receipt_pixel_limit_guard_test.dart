@@ -9,9 +9,20 @@ import 'package:flutter_test/flutter_test.dart';
 void main() {
   group('Bon-Foto: Verdrahtung der Pixelgrenze (#654)', () {
     test('T3a: der Controller ruft die Aufbereitung mit kIsWeb auf', () {
-      final source = File('lib/features/cashbook/cash_book_controller.dart').readAsStringSync();
-      // Exakte Zeichenkette: `_prepareReceipt` (Ziel von `compute`) muss die Grenze der Plattform durchreichen.
-      expect(source, contains('prepareReceiptFor(input, web: kIsWeb)'));
+      // Kommentare zählen nicht: sonst genügte die Zeichenkette in einem Kommentar neben einem Aufruf mit fester Grenze.
+      final code = File('lib/features/cashbook/cash_book_controller.dart')
+          .readAsLinesSync()
+          .map((l) => l.replaceFirst(RegExp(r'\s*//.*$'), ''))
+          .join('\n');
+      // Die ganze Deklaration von `_prepareReceipt` (Ziel von `compute`): Sie reicht `kIsWeb` durch und tut sonst nichts.
+      final declaration = RegExp(
+        r'^Uint8List _prepareReceipt\(Uint8List input\) => prepareReceiptFor\(input, web: kIsWeb\);$',
+        multiLine: true,
+      );
+      expect(declaration.allMatches(code), hasLength(1), reason: '_prepareReceipt muss prepareReceiptFor(input, web: kIsWeb) sein');
+      expect(RegExp(r'\b_prepareReceipt\(Uint8List').allMatches(code), hasLength(1), reason: 'genau eine Deklaration');
+      // Und `compute` nutzt genau diese Funktion.
+      expect(code, contains('compute(_prepareReceipt, input)'));
     });
 
     test('T3b: kein Aufruf von ReceiptPhotoProcessing.prepare in lib/ ohne pixelLimit', () {
