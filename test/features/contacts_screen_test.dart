@@ -151,7 +151,7 @@ void main() {
       expect(server.probeNetworkCalls, 1);
       expect(find.text('Gefunden'), findsOneWidget);
       expect(find.text('Name: ${isolateText('Carla')}'), findsOneWidget);
-      expect(find.text('Kennung: ${isolateText(carla)}'), findsOneWidget);
+      expect(find.text('Benutzer-ID: ${isolateText(carla)}'), findsOneWidget);
       await tester.tap(find.text('Hinzufügen'));
       await tester.pumpAndSettle();
       expect(find.text('Wartet auf Annahme'), findsOneWidget);
@@ -213,9 +213,9 @@ void main() {
       }
 
       await check('kein-konto');
-      expect(find.textContaining('keine gültige Kontakt-ID'), findsOneWidget);
+      expect(find.textContaining('keine gültige Benutzer-ID'), findsOneWidget);
       await check(me);
-      expect(find.text('Das ist deine eigene Kontakt-ID.'), findsOneWidget);
+      expect(find.text('Das ist deine eigene Benutzer-ID.'), findsOneWidget);
       await check(emil);
       expect(find.textContaining('Mitglied deiner Familie'), findsOneWidget);
       await check('@niemand:fake.test');
@@ -272,7 +272,7 @@ void main() {
       await openAddAndCheck(tester, carla);
       expect(find.textContaining('Du kannst sie trotzdem hinzufügen'), findsOneWidget);
       expect(find.text('Trotzdem hinzufügen'), findsOneWidget);
-      expect(find.text('Kennung: ${isolateText(carla)}'), findsOneWidget);
+      expect(find.text('Benutzer-ID: ${isolateText(carla)}'), findsOneWidget);
       expect(find.widgetWithText(FilledButton, 'Hinzufügen'), findsNothing, reason: 'der normale Weg bleibt gesperrt');
       expect(server.contactRooms, isEmpty, reason: 'schon das Prüfen legt nichts an');
     });
@@ -399,7 +399,7 @@ void main() {
       await tester.tap(find.text('Annehmen'));
       await tester.pumpAndSettle();
       expect(find.text('Anfrage annehmen?'), findsOneWidget);
-      expect(find.textContaining(isolateText(carla)), findsWidgets);
+      expect(find.textContaining('Anfrage von: ${isolateText(carla)}'), findsWidgets);
       await tapDialog(tester, 'Annehmen');
       for (var i = 0; i < 3; i++) {
         await peer.sync.idle();
@@ -528,7 +528,7 @@ void main() {
       await tester.tap(find.text('Kopieren'));
       await tester.pumpAndSettle();
       expect(copied, me);
-      expect(find.text('Kontakt-ID kopiert'), findsOneWidget);
+      expect(find.text('Benutzer-ID kopiert'), findsOneWidget);
     });
   });
 

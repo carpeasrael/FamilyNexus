@@ -743,7 +743,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsIntroBody.
   ///
   /// In de, this message translates to:
-  /// **'Mit Kontakten kannst du mit Personen außerhalb deiner Familie schreiben, auf jedem Matrix-Server.\n\nWas sich ändert:\n• Nachrichten sind Ende-zu-Ende verschlüsselt. Wer mit wem schreibt, sehen aber dein Server und der Server der anderen Person.\n• Termine, Listen, Zusagen und Online-Status werden nie mit Kontakten geteilt.\n• Die andere Person sieht deinen Anzeigenamen und deine Kontakt-ID.\n• „Prüfen“ fragt deinen Server und den Server der gesuchten Person. Beide erfahren so, wen du suchst. Es sind höchstens 20 Prüfungen je Stunde möglich.\n• Die Liste deiner Kontakte und diese Einstellung liegen verschlüsselt im privaten Raum deines Kontos und gelten auf allen deinen Geräten.\n• Ausschalten löscht nichts: Der Bereich wird verborgen und neue Anfragen werden ignoriert.\n• Die App prüft kein Alter.'**
+  /// **'Mit Kontakten kannst du mit Personen außerhalb deiner Familie schreiben, auf jedem Matrix-Server.\n\nWas sich ändert:\n• Nachrichten sind Ende-zu-Ende verschlüsselt. Wer mit wem schreibt, sehen aber dein Server und der Server der anderen Person.\n• Termine, Listen, Zusagen und Online-Status werden nie mit Kontakten geteilt.\n• Die andere Person sieht deinen Anzeigenamen und deine Benutzer-ID.\n• „Prüfen“ fragt deinen Server und den Server der gesuchten Person. Beide erfahren so, wen du suchst. Es sind höchstens 20 Prüfungen je Stunde möglich.\n• Die Liste deiner Kontakte und diese Einstellung liegen verschlüsselt im privaten Raum deines Kontos und gelten auf allen deinen Geräten.\n• Ausschalten löscht nichts: Der Bereich wird verborgen und neue Anfragen werden ignoriert.\n• Die App prüft kein Alter.'**
   String get contactsIntroBody;
 
   /// No description provided for @contactsTurnOn.
@@ -815,7 +815,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsAcceptBody.
   ///
   /// In de, this message translates to:
-  /// **'{name} kann dir dann schreiben und sieht deinen Anzeigenamen und deine Kontakt-ID. Kennung: {id}'**
+  /// **'{name} kann dir dann schreiben und sieht deinen Anzeigenamen und deine Benutzer-ID.\n\nAnfrage von: {id}'**
   String contactsAcceptBody(String name, String id);
 
   /// No description provided for @contactsBlockTitle.
@@ -827,7 +827,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsBlockBody.
   ///
   /// In de, this message translates to:
-  /// **'{name} wird ausgeblendet und erfährt nichts davon. Kennung: {id}'**
+  /// **'{name} wird ausgeblendet und erfährt nichts davon. Benutzer-ID: {id}'**
   String contactsBlockBody(String name, String id);
 
   /// No description provided for @contactsListTitle.
@@ -851,7 +851,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsMyId.
   ///
   /// In de, this message translates to:
-  /// **'Meine Kontakt-ID'**
+  /// **'Meine Benutzer-ID'**
   String get contactsMyId;
 
   /// No description provided for @contactsCopy.
@@ -863,7 +863,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsCopied.
   ///
   /// In de, this message translates to:
-  /// **'Kontakt-ID kopiert'**
+  /// **'Benutzer-ID kopiert'**
   String get contactsCopied;
 
   /// No description provided for @contactsStateWaiting.
@@ -923,7 +923,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsRemoveBody.
   ///
   /// In de, this message translates to:
-  /// **'Du verlässt das Gespräch mit {name}. Kennung: {id}'**
+  /// **'Du verlässt das Gespräch mit {name}. Benutzer-ID: {id}'**
   String contactsRemoveBody(String name, String id);
 
   /// No description provided for @contactsUnblock.
@@ -983,7 +983,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsFoundId.
   ///
   /// In de, this message translates to:
-  /// **'Kennung: {id}'**
+  /// **'Benutzer-ID: {id}'**
   String contactsFoundId(String id);
 
   /// No description provided for @contactsAddConfirm.
@@ -1001,13 +1001,13 @@ abstract class AppLocalizations {
   /// No description provided for @contactsCheckInvalid.
   ///
   /// In de, this message translates to:
-  /// **'Das ist keine gültige Kontakt-ID. Sie sieht so aus: @name:server.'**
+  /// **'Das ist keine gültige Benutzer-ID. Sie sieht so aus: @name:server.'**
   String get contactsCheckInvalid;
 
   /// No description provided for @contactsCheckSelf.
   ///
   /// In de, this message translates to:
-  /// **'Das ist deine eigene Kontakt-ID.'**
+  /// **'Das ist deine eigene Benutzer-ID.'**
   String get contactsCheckSelf;
 
   /// No description provided for @contactsCheckDuplicate.
@@ -3029,7 +3029,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacy3Body.
   ///
   /// In de, this message translates to:
-  /// **'Nachrichten, Dateien und geteilte Termine werden Ende-zu-Ende-verschlüsselt (Matrix, Olm/Megolm); die Inhalte kann der Server nicht lesen. Sichtbar für den Betreiber bleiben Metadaten: Konto-ID, Geräte, Zeitpunkte, Raumgröße, Mitgliedschaften, öffentliche Lesebestätigungen (wer bis zu welcher Nachricht und wann gelesen hat; nur wenn „Lesebestätigung senden“ eingeschaltet ist, sie sind für den Server und den Anbieter deiner Gesprächspartner sichtbar), die Wahl deines Avatars (eines von zwölf Symbolen; ein Raumzustand, nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist Ende-zu-Ende-verschlüsselt), Mitglieder, Zeitpunkte und Größen der Ereignisse eines Kassenbuchs (nicht dessen Inhalt; dass ein Raum ein Kassenbuch der Familie ist, steht im Klartext im Raum) sowie Raum- und Profilnamen (etwa der Familienname). Mit einem eigenen Server bestimmst du selbst, wer diese Angaben sieht.'**
+  /// **'Nachrichten, Dateien und geteilte Termine werden Ende-zu-Ende-verschlüsselt (Matrix, Olm/Megolm); die Inhalte kann der Server nicht lesen. Sichtbar für den Betreiber bleiben Metadaten: Benutzer-ID, Geräte, Zeitpunkte, Raumgröße, Mitgliedschaften, öffentliche Lesebestätigungen (wer bis zu welcher Nachricht und wann gelesen hat; nur wenn „Lesebestätigung senden“ eingeschaltet ist, sie sind für den Server und den Anbieter deiner Gesprächspartner sichtbar), die Wahl deines Avatars (eines von zwölf Symbolen; ein Raumzustand, nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist Ende-zu-Ende-verschlüsselt), Mitglieder, Zeitpunkte und Größen der Ereignisse eines Kassenbuchs (nicht dessen Inhalt; dass ein Raum ein Kassenbuch der Familie ist, steht im Klartext im Raum) sowie Raum- und Profilnamen (etwa der Familienname). Mit einem eigenen Server bestimmst du selbst, wer diese Angaben sieht.'**
   String get privacy3Body;
 
   /// No description provided for @privacy4Title.
@@ -3869,7 +3869,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacyContactsBody.
   ///
   /// In de, this message translates to:
-  /// **'Kontakte und Gruppen sind optional und standardmäßig aus. Schaltest du sie ein, speichert die App Kontakt-IDs, Anzeigenamen, Spitznamen, den Zustand jedes Kontakts und deine Gruppen verschlüsselt im privaten Raum deines Kontos und in der Datenbank auf deinen Geräten. Der Inhalt von Nachrichten ist Ende-zu-Ende-verschlüsselt. Dein Server und die Server deiner Kontakte sehen aber, wer mit wem wann und in welchem Raum schreibt; Gruppennamen sind für sie im Klartext sichtbar. In einer Gruppe sieht jedes Mitglied Anzeigenamen und ID aller anderen. Termine, Listen und Online-Status werden nie an Kontakte gesendet. „Prüfen“ fragt deinen Server und den Server der gesuchten Person, höchstens 20 Mal je Stunde. Die App liest dein Adressbuch nicht und prüft kein Alter; Moderatoren können Kontakte außerhalb der Familie für ein Mitglied sperren, und nur diese App setzt das durch.'**
+  /// **'Kontakte und Gruppen sind optional und standardmäßig aus. Schaltest du sie ein, speichert die App die Benutzer-IDs deiner Kontakte, Anzeigenamen, Spitznamen, den Zustand jedes Kontakts und deine Gruppen verschlüsselt im privaten Raum deines Kontos und in der Datenbank auf deinen Geräten. Der Inhalt von Nachrichten ist Ende-zu-Ende-verschlüsselt. Dein Server und die Server deiner Kontakte sehen aber, wer mit wem wann und in welchem Raum schreibt; Gruppennamen sind für sie im Klartext sichtbar. In einer Gruppe sieht jedes Mitglied Anzeigenamen und Benutzer-ID aller anderen. Termine, Listen und Online-Status werden nie an Kontakte gesendet. „Prüfen“ fragt deinen Server und den Server der gesuchten Person, höchstens 20 Mal je Stunde. Die App liest dein Adressbuch nicht und prüft kein Alter; Moderatoren können Kontakte außerhalb der Familie für ein Mitglied sperren, und nur diese App setzt das durch.'**
   String get privacyContactsBody;
 
   /// No description provided for @privacy11BodyContacts.
@@ -7499,7 +7499,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsGroupAcceptBody.
   ///
   /// In de, this message translates to:
-  /// **'Du trittst der Gruppe {name} bei, eingeladen von {id}. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Kennung. Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt, frühere Nachrichten kannst du nicht lesen.'**
+  /// **'Du trittst der Gruppe {name} bei, eingeladen von {id}. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Benutzer-ID. Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt, frühere Nachrichten kannst du nicht lesen.'**
   String contactsGroupAcceptBody(String name, String id);
 
   /// No description provided for @contactsGroupsTitle.
@@ -7589,13 +7589,13 @@ abstract class AppLocalizations {
   /// No description provided for @contactsGroupPrivacy.
   ///
   /// In de, this message translates to:
-  /// **'Alle Mitglieder sehen gegenseitig Anzeigenamen und Kennung, auch Familienmitglieder und Personen außerhalb der Familie voneinander.'**
+  /// **'Alle Mitglieder sehen gegenseitig Anzeigenamen und Benutzer-ID, auch Familienmitglieder und Personen außerhalb der Familie voneinander.'**
   String get contactsGroupPrivacy;
 
   /// No description provided for @contactsGroupInviteWarnFamily.
   ///
   /// In de, this message translates to:
-  /// **'{name} gehört zu deiner Familie; die anderen Mitglieder sehen ihren Namen und ihre Kennung.'**
+  /// **'{name} gehört zu deiner Familie; die anderen Mitglieder sehen ihren Namen und ihre Benutzer-ID.'**
   String contactsGroupInviteWarnFamily(String name);
 
   /// No description provided for @contactsGroupUnread.

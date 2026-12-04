@@ -47,7 +47,7 @@ tun muss, steht in Abschnitt 1. Rechtliche Angaben sind Hinweise, keine Rechtsbe
 
 ### Datensicherheit (Vorschlag – Verantwortung für die endgültigen Angaben liegt beim Herausgeber)
 
-Der Herausgeber betreibt keinen Server und erhält keine Daten. Die App sendet Daten ausschließlich an den **vom Nutzer gewählten Matrix-Server**; Inhalte sind Ende-zu-Ende-verschlüsselt, Metadaten (Konto-ID, Zeitpunkte, Raumgröße, Geräte, Raum- und Profilnamen, öffentliche Lesebestätigungen, die Wahl eines der zwölf eingebauten Avatare als nicht verschlüsselter Raumzustand, Größe und Zeitpunkt eines verschlüsselten Avatar-Fotos, bei Kassenbüchern Mitglieder, Zeitpunkte und Größen der Ereignisse) sieht der Serverbetreiber. „Daten werden nicht erhoben“ bleibt zutreffend: der Herausgeber erhält nichts.
+Der Herausgeber betreibt keinen Server und erhält keine Daten. Die App sendet Daten ausschließlich an den **vom Nutzer gewählten Matrix-Server**; Inhalte sind Ende-zu-Ende-verschlüsselt, Metadaten (Benutzer-ID, Zeitpunkte, Raumgröße, Geräte, Raum- und Profilnamen, öffentliche Lesebestätigungen, die Wahl eines der zwölf eingebauten Avatare als nicht verschlüsselter Raumzustand, Größe und Zeitpunkt eines verschlüsselten Avatar-Fotos, bei Kassenbüchern Mitglieder, Zeitpunkte und Größen der Ereignisse) sieht der Serverbetreiber. „Daten werden nicht erhoben“ bleibt zutreffend: der Herausgeber erhält nichts.
 
 | Datentyp | Erfasst? | Geteilt? | Hinweis |
 |---|---|---|---|

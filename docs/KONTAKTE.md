@@ -304,7 +304,7 @@ endet mit Abmelden oder lokaler Löschung. Die Hülle (`ContactsHome`) zeigt als
 „Familie gründen oder beitreten“ führt jederzeit zurück in die Einrichtung.
 
 ### 8.2 Kontakt hinzufügen
-1. Eingabe `@name:server` oder `matrix.to`-Link (`ContactId`); zusätzlich „Meine Kontakt-ID“ zum Kopieren.
+1. Eingabe `@name:server` oder `matrix.to`-Link (`ContactId`); zusätzlich „Meine Benutzer-ID“ zum Kopieren.
 2. `probeContact`: Konto vorhanden, Schlüssel vorhanden. Ist die ID ein Familienmitglied: Hinweis, Weg über „Nachricht
    schreiben“.
 3. Bestätigung mit Name **und** voller ID, dann `startContactChat`. Datensatz `outgoing`, Raum wird angelegt.
@@ -349,7 +349,7 @@ die Kennung und ein **vierstufiges Kennzeichen** mit Symbol und Text: *Familie* 
 ist nicht Teil der Familie), *Dein Kontakt* (bestätigt), *Dieser Kontakt ist noch nicht bestätigt* (wartend, gesucht, nicht gesendet),
 *Du hast mit dieser Person noch keinen Kontakt* (sonst; bewusst nicht „Fremder“: ohne geladene Familie wäre „nicht in deiner Familie“
 falsch). Das Kennzeichen kommt nur aus dem Zustand, nie aus einem Namen; Gruppen- und Anzeigename stehen isoliert in eigenen Zeilen. Aktionen:
-**Annehmen** (Dialog: alle Mitglieder, bis zu 50, sehen Anzeigenamen und Kennung; Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt,
+**Annehmen** (Dialog: alle Mitglieder, bis zu 50, sehen Anzeigenamen und Benutzer-ID; Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt,
 frühere nicht lesbar; ruft `acceptGroup`, nie `accept`), **Ablehnen**, **Blockieren** (bei einem Familienmitglied nennt der Dialog die
 app-weite Wirkung, §9.3). Gruppenanfragen zählen im gemeinsamen Zähler der Kontaktanfragen.
 
@@ -393,7 +393,7 @@ letzte Admin die Gruppe, warnt die App vorher (nur Text, keine Sperre).
 
 **Stand K4-4 (Oberfläche der Gruppen; `ContactFlags.enabled` bleibt `false`):**
 - **Neue Gruppe** (`CreateGroupScreen`): Name 1 bis 60 Zeichen (Zähler, Hinweis „für Server sichtbar“), der Datenschutzhinweis (alle
-  Mitglieder sehen gegenseitig Anzeigenamen und Kennung, auch Familienmitglieder und Personen außerhalb der Familie voneinander) steht
+  Mitglieder sehen gegenseitig Anzeigenamen und Benutzer-ID, auch Familienmitglieder und Personen außerhalb der Familie voneinander) steht
   dauerhaft über der Auswahl; Mehrfachauswahl aus bestätigten Kontakten und Familienmitgliedern (mit Kennzeichen und Zusatzzeile), höchstens
   49 Einladungen, lokal blockierte Personen fehlen. Teilfehler bleiben sichtbar („x von y eingeladen“ mit Grund je Person), die Gruppe bleibt.
   Ab 50 Gruppen ist „Neue Gruppe“ gesperrt (Text der Höchstzahl).
