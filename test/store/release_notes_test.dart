@@ -1,4 +1,7 @@
 import 'package:family_nexus/app/app_version.dart';
+import 'package:family_nexus/domain/avatar_photo.dart';
+import 'package:family_nexus/domain/cash_book.dart';
+import 'package:family_nexus/l10n/gen/app_localizations_de.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/text_norm.dart';
@@ -19,6 +22,34 @@ bool _isGerman(String f) => f.contains('/de-DE/');
 /// Teilsätze: getrennt an `.`, `;`, `:`, `•` und Zeilenumbruch.
 List<String> _clauses(String text) =>
     text.split(RegExp(r'[.;:•\n]')).map((c) => c.trim()).where((c) => c.isNotEmpty).toList();
+
+/// #655: Version, deren Block die Neuerungen Kassenbuch (E-113), Foto als Avatar (E-111) und Terminbearbeitung durch
+/// Moderatoren (E-112) nennt.
+const _introduced = '1.3.0';
+
+/// Zeilen des Blocks „Neu in [_introduced]:“ bis vor die nächste Kopfzeile „Neu in …“; `null`, wenn die Kopfzeile fehlt
+/// (nach 1.3.1 darf der Block gekürzt werden).
+List<String>? _block(String text, bool de) {
+  final lines = text.split('\n');
+  final start = lines.indexWhere((l) => l.trim() == '${de ? 'Neu in' : 'New in'} $_introduced:');
+  if (start < 0) return null;
+  final next = RegExp(r'^(Neu|New) in \d');
+  return lines.skip(start + 1).takeWhile((l) => !next.hasMatch(l)).toList();
+}
+
+RegExp _word(String pattern) => RegExp(pattern, caseSensitive: false);
+
+/// Die Zeile erfüllt jedes Muster (ohne Groß-/Kleinschreibung).
+bool _matchesAll(String line, List<String> patterns) => patterns.every((p) => _word(p).hasMatch(line));
+
+/// Themen einer Zeile des Blocks 1.3.0 (#655), in fester Reihenfolge.
+String _topics(String line) => <String, String>{
+      'cash': 'Kassenbuch|cash book',
+      'photo': 'Foto als Avatar|photo as avatar',
+      'modEdit': 'geteilte Termine|shared events',
+      'update': 'alle Geräte|all devices',
+      'contacts': 'Kontakt|contact',
+    }.entries.where((e) => _word(e.value).hasMatch(line)).map((e) => e.key).join('+');
 
 void main() {
   for (final f in _files) {
@@ -94,5 +125,110 @@ void main() {
         expect(text.runes.length, lessThanOrEqualTo(4000));
       });
     }
+
+    // #655: Der Block 1.3.0 nennt jede Funktion, deren Schalter auf `true` steht, und begründet den Update-Hinweis mit
+    // jeder Formatänderung (E-111, E-112). Android (500 Zeichen) trägt die Kurzfassung, iOS und macOS die Langfassung.
+    final long = !f.contains('/android/');
+    final block = _block(text, de);
+
+    test('#655 $f: Kassenbuch folgt CashBookFlags.enabled', () {
+      if (appVersion == _introduced) expect(block, isNotNull, reason: 'Block „$_introduced“ fehlt');
+      if (block == null) return;
+      const cash = 'Kassenbuch|cash book';
+      if (CashBookFlags.enabled) {
+        final must = <String>[
+          cash,
+          'nur (für )?Moderatoren|moderators only',
+          'verschlüsselt|encrypted',
+          'Bon-|Bons|receipt',
+          if (long) ...<String>[
+            'Ende-zu-Ende-verschlüsselt|end-to-end encrypted',
+            'Alle Mitglieder eines Buchs|All members of a book',
+            'keine Buchhaltung|not bookkeeping',
+          ],
+        ];
+        expect(
+          block.where((l) => _matchesAll(l, must)),
+          isNotEmpty,
+          reason: 'Keine Zeile im Block $_introduced nennt das Kassenbuch mit allen Pflichtangaben (E-113): $must',
+        );
+      } else {
+        expect(_word(cash).hasMatch(text), isFalse, reason: 'Kassenbuch ist gesperrt, die Notizen nennen es noch');
+      }
+    });
+
+    test('#655 $f: Foto als Avatar folgt AvatarPhotoFlags.enabled (E-111)', () {
+      if (appVersion == _introduced) expect(block, isNotNull, reason: 'Block „$_introduced“ fehlt');
+      if (block == null) return;
+      const photo = 'Foto als Avatar|photo as avatar';
+      if (AvatarPhotoFlags.enabled) {
+        final must = <String>[
+          photo,
+          'verschlüsselt|encrypted',
+          if (long) ...<String>['Familienmitglieder|family members', 'zurücksetzen|reset', 'Größe und Zeitpunkt|size and time'],
+        ];
+        expect(
+          block.where((l) => _matchesAll(l, must)),
+          isNotEmpty,
+          reason: 'Keine Zeile im Block $_introduced nennt das Foto als Avatar mit allen Pflichtangaben (E-111): $must',
+        );
+      } else {
+        expect(_word(photo).hasMatch(text), isFalse, reason: 'Avatar-Fotos sind gesperrt, die Notizen nennen sie noch');
+      }
+    });
+
+    test('#655 $f: Moderatoren ändern geteilte Termine (E-112)', () {
+      if (appVersion == _introduced) expect(block, isNotNull, reason: 'Block „$_introduced“ fehlt');
+      if (block == null) return;
+      // Bindung an die App: Die Oberfläche nennt Moderatoren als Bearbeiter geteilter Termine.
+      expect(AppLocalizationsDe().eventReadOnly, contains('Moderatoren'));
+      final must = <String>['Moderator', 'geteilte Termine|shared events', 'ändern|change', if (long) 'Ersteller|creator'];
+      expect(
+        block.where((l) => _matchesAll(l, must)),
+        isNotEmpty,
+        reason: 'Keine Zeile im Block $_introduced nennt die Terminbearbeitung durch Moderatoren (E-112): $must',
+      );
+    });
+
+    test('#655 $f: Update-Hinweis nennt beide Gründe', () {
+      if (appVersion == _introduced) expect(block, isNotNull, reason: 'Block „$_introduced“ fehlt');
+      if (block == null) return;
+      final update = block.where((l) => _word('alle Geräte|all devices').hasMatch(l)).toList();
+      expect(update, hasLength(1), reason: 'genau ein Update-Hinweis im Block $_introduced');
+      final must = <String>['Termin|event', 'sperr|block', if (long) 'Foto|photo'];
+      expect(
+        _matchesAll(update.single, must),
+        isTrue,
+        reason: 'Der Update-Hinweis begründet nicht mit jeder Formatänderung (E-112, Sperre; iOS/macOS auch E-111) '
+            '$must: ${update.single}',
+      );
+    });
+  }
+
+  for (final p in <String>['android', 'ios', 'macos']) {
+    test('#655 $p: de und en sind parallel', () {
+      final deText = readNormalized('store/metadata/$p/de-DE/release_notes.txt');
+      final enText = readNormalized('store/metadata/$p/en-US/release_notes.txt');
+      int bullets(String t) => t.split('\n').where((l) => l.contains('•')).length;
+      expect(bullets(enText), bullets(deText), reason: 'Zahl der Punkte „•“ in de und en');
+      final deBlock = _block(deText, true);
+      final enBlock = _block(enText, false);
+      if (appVersion == _introduced) {
+        expect(deBlock, isNotNull, reason: 'Block „$_introduced“ fehlt (de)');
+        expect(enBlock, isNotNull, reason: 'Block „$_introduced“ fehlt (en)');
+      }
+      expect(enBlock == null, deBlock == null, reason: 'Block „$_introduced“ nur in einer Sprache');
+      if (deBlock == null || enBlock == null) return;
+      expect(enBlock.map(_topics).toList(), deBlock.map(_topics).toList(), reason: 'Themenfolge im Block $_introduced');
+    });
+  }
+
+  for (final lang in <String>['de-DE', 'en-US']) {
+    test('#655 $lang: ios und macos tragen dieselben Release Notes', () {
+      expect(
+        readNormalized('store/metadata/macos/$lang/release_notes.txt'),
+        readNormalized('store/metadata/ios/$lang/release_notes.txt'),
+      );
+    });
   }
 }

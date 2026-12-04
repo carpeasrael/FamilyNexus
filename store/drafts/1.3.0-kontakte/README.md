@@ -1,6 +1,6 @@
 # Entwürfe für Store-Texte und Datenschutzerklärung: Kontakte und Gruppen (1.3.0)
 
-**Nicht ausgeliefert.** Dieser Ordner liegt bewusst außerhalb von `store/metadata/` und `store/privacy/`. Nichts hier wird von einem Workflow gelesen oder in einen Store hochgeladen. Er gehört zu K6 von #119 (E-114) und wird erst im **Freigabe-PR** übernommen (Nutzerentscheidung, `docs/TESTPLAN_KONTAKTE.md`, Abschnitt „Freigabe (Herausgeber)“). Solange `ContactFlags.enabled == false` ist, dürfen diese Texte nicht in den echten Dateien stehen.
+**Nicht ausgeliefert, seit der Freigabe Spiegel der ausgelieferten Dateien.** Dieser Ordner liegt bewusst außerhalb von `store/metadata/` und `store/privacy/`. Nichts hier wird von einem Workflow gelesen oder in einen Store hochgeladen. Er gehört zu K6 von #119 (E-114) und wird erst im **Freigabe-PR** übernommen (Nutzerentscheidung, `docs/TESTPLAN_KONTAKTE.md`, Abschnitt „Freigabe (Herausgeber)“). Solange `ContactFlags.enabled == false` ist, dürfen diese Texte nicht in den echten Dateien stehen.
 
 ## Inhalt
 
@@ -29,3 +29,4 @@ Die Notizen sind in App Store Connect auf 4000 Zeichen begrenzt; macOS lag schon
 - Die Byte-Gleichheit wird rot, wenn jemand `store/**` zwischen K6 und der Freigabe ändert (Drift): dann den Entwurf im Freigabe-PR bewusst neu abgleichen. Das ist kein Fehlalarm.
 - Die Entwürfe laufen **nicht** durch die Claim-Tests (`test/l10n/*_claims_test.dart`, `metadata_claims_test`, `release_notes_test`, `privacy_policy_parity_test`). Nach der Übernahme können diese rot werden (Wortlisten, Metadaten-Aussagen, Datum, Zahlen); das gehört in die Freigabe-Checkliste.
 - Nicht belegt, weil nicht Sache von Agenten: Altersfreigabe und Zielgruppe, Datensicherheit/Datenschutzkennzeichen, Konformität mit Apple 1.2 und Play (Meldeweg geht an den Betreiber des **eigenen** Homeservers, E-48, nicht an den Herausgeber).
+- Seit #655 enthalten die Ersatzdateien auch die übrigen Neuerungen von 1.3.0 (Kassenbuch, Avatar-Foto, Terminbearbeitung durch Moderatoren); wer `store/metadata/**` ändert, zieht den Entwurf im selben PR nach.

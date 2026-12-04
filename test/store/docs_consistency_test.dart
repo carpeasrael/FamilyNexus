@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:family_nexus/data/db/app_database.dart';
+import 'package:family_nexus/domain/avatar_photo.dart';
 import 'package:family_nexus/domain/cash_book.dart';
 import 'package:family_nexus/domain/contacts.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -170,5 +171,38 @@ void main() {
       expect(ContactFlags.enabled, isTrue, reason: hint);
       expect(CashBookFlags.enabled, isTrue, reason: hint);
     });
+  });
+
+  test('#655 README nennt Kassenbuch, Avatar-Foto und Terminbearbeitung durch Moderatoren', () {
+    // Wie oben (#578): Whitespace normalisieren, Markdown-Sternchen entfernen, ohne Groß-/Kleinschreibung vergleichen.
+    final readme = File('README.md')
+        .readAsStringSync()
+        .replaceAll('*', '')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .toLowerCase();
+    for (final term in <String>[
+      if (CashBookFlags.enabled) ...<String>['cash book', 'moderators only', 'receipt', 'not bookkeeping software'],
+      if (AvatarPhotoFlags.enabled) ...<String>['your own photo', 'moderators can reset a photo'],
+      'moderators can also change shared events',
+      'all devices of a family should be updated',
+    ]) {
+      expect(readme, contains(term.toLowerCase()), reason: 'README.md nennt "$term" nicht');
+    }
+  });
+
+  test('#655 docs/STORE.md beschreibt den freigeschalteten Stand', () {
+    final store = File('docs/STORE.md').readAsStringSync();
+    if (ContactFlags.enabled) {
+      // Nur Abschnitt 4b: von „## 4b.“ bis zur nächsten Überschrift zweiter Ebene oder bis zum Dateiende.
+      final sections = RegExp(r'^## 4b\..*?(?=^## )', multiLine: true, dotAll: true).allMatches('$store\n## ').toList();
+      expect(sections, hasLength(1), reason: 'der Abschnitt „## 4b.“ kommt genau einmal vor');
+      final section = sections.single.group(0)!;
+      expect(section, isNot(contains('ContactFlags.enabled == false')));
+      expect(section, isNot(contains('**ausgeschaltet**')));
+      expect(section, contains('ContactFlags.enabled == true'));
+    }
+    if (CashBookFlags.enabled) {
+      expect(store, isNot(contains('werden mit dem Release angepasst, nicht vorher')));
+    }
   });
 }
