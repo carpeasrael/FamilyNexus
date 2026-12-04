@@ -132,6 +132,12 @@ class CashBookController extends ChangeNotifier {
   bool _busy = false;
   Future<void>? _loading;
   bool _loadAgain = false;
+
+  /// Signatur der zuletzt aufgebauten Ansicht (#645); `null` nach einem gescheiterten Aufbau.
+  List<Object?>? _builtSig;
+
+  /// Signatur des laufenden Aufbaus (#645).
+  List<Object?>? _loadingSig;
   final Set<String> _leaving = <String>{};
   Future<void> _tail = Future<void>.value();
 
@@ -178,7 +184,30 @@ class CashBookController extends ChangeNotifier {
   }
 
   void _onSyncChanged() => load().ignore();
-  void _onGatewayChanged() => load().ignore();
+
+  /// Eine Meldung des Gateways baut nur neu auf, wenn sich etwas Sichtbares geändert hat (#645). Bestandsänderungen
+  /// meldet allein der Sync ([_onSyncChanged]).
+  void _onGatewayChanged() {
+    if (_disposed) return;
+    if (listEquals(_gatewaySignature(), _loadingSig ?? _builtSig)) return; // nichts Sichtbares geändert
+    load().ignore();
+  }
+
+  /// Alle Gateway-Werte, die Ansicht und Bildschirme lesen (#645). Synchron, ohne Zugriff auf die Ablage. Sortiert,
+  /// weil die Reihenfolge der Räume nicht zugesichert ist.
+  List<Object?> _gatewaySignature() {
+    // Zuerst `available`: gesperrt oder Nicht-Moderator fragt das Gateway nicht nach Büchern.
+    if (!available) return const <Object?>[false];
+    final f = gateway.family!;
+    final books = <(String, String)>[for (final b in gateway.books) (b.roomId, b.creatorId)]
+      ..sort((a, b) => a.$1.compareTo(b.$1));
+    final inv = <(String, String, String)>[
+      for (final i in gateway.bookInvitations) (i.roomId, i.inviterId, i.inviterName),
+    ]..sort((a, b) => a.$1.compareTo(b.$1));
+    final names = <(String, String)>[for (final m in f.members) (m.userId, m.displayName)]
+      ..sort((a, b) => a.$1.compareTo(b.$1));
+    return <Object?>[true, f.roomId, CashMonth.of(_today()), books.length, ...books, inv.length, ...inv, ...names];
+  }
 
   void _guard() {
     if (!enabled || !isModerator) throw const CashBookException(CashBookError.notAllowed);
@@ -201,8 +230,10 @@ class CashBookController extends ChangeNotifier {
         } while (_loadAgain && !_disposed);
       } catch (e) {
         AppLog.e('cashbook', 'Kassenbuch-Ansicht konnte nicht aufgebaut werden', e);
+        _builtSig = null; // die nächste Meldung des Gateways versucht es erneut (#645)
       } finally {
         _loading = null;
+        _loadingSig = null;
       }
     }();
     _loading = done;
@@ -210,12 +241,16 @@ class CashBookController extends ChangeNotifier {
   }
 
   Future<void> _loadOnce() async {
+    // Alle Gateway-Werte am Anfang lesen, damit Signatur und Ansicht zusammenpassen (#645).
+    final sig = _gatewaySignature();
+    _loadingSig = sig;
     if (!available) {
-      _set(const <CashBookView>[], const <BookInvitationInfo>[]);
+      _set(const <CashBookView>[], const <BookInvitationInfo>[], sig);
       return;
     }
     // Schnittmenge: ein verlassenes Buch ist auch nach einem Neustart weg, weil das Gateway es nicht mehr listet.
     final present = <String, BookRoomInfo>{for (final b in gateway.books) b.roomId: b};
+    final invitations = List<BookInvitationInfo>.of(gateway.bookInvitations);
     _leaving.removeWhere((id) => !present.containsKey(id));
     final month = CashMonth.of(_today());
     final pending = await store.pending(me);
@@ -235,14 +270,15 @@ class CashBookController extends ChangeNotifier {
       ));
     }
     out.sort((a, b) => a.meta.title.toLowerCase().compareTo(b.meta.title.toLowerCase()));
-    _set(out, List<BookInvitationInfo>.of(gateway.bookInvitations));
+    _set(out, invitations, sig);
   }
 
-  void _set(List<CashBookView> books, List<BookInvitationInfo> invitations) {
+  void _set(List<CashBookView> books, List<BookInvitationInfo> invitations, List<Object?> sig) {
     if (_disposed) return;
     _books = books;
     _invitations = invitations;
-    notifyListeners();
+    _builtSig = sig; // erst nach gelungenem Aufbau
+    notifyListeners(); // bewusst immer: die offene Buchansicht lädt ihre Liste nur auf diese Meldung (#645)
   }
 
   /// Nicht gelöschte Einträge des Buchs im Monat [month], neueste zuerst.
@@ -342,6 +378,8 @@ class CashBookController extends ChangeNotifier {
           await gateway.leaveBook(book.roomId);
         } catch (_) {
           _leaving.remove(book.roomId);
+          // Ein Aufbau während des Wartens hat das Buch ausgeblendet; ohne Gateway-Änderung holt es nur dieser zurück (#645).
+          load().ignore();
           rethrow;
         }
         load().ignore();
