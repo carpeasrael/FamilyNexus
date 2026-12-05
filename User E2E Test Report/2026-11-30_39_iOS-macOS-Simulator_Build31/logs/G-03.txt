@@ -1,0 +1,5 @@
+00:00 +5: Review-Notizen macos: keine überholten Aussagen, Grenze von App Store Connect
+00:00 +6: Review-Notizen macos: Anmeldung in der App, kein Browser mehr (#268, E-91; eingebettete Ansicht #441, E-102)
+00:00 +7: Review-Notizen macos: eingebettete Ansicht, Löschseite mit „Fertig“ schließen (#441, E-102)
+00:00 +8: Review-Notizen macos: Darstellung der Sitzung je nach Standard-App erklärt (#430)
+00:00 +9: All tests passed!
