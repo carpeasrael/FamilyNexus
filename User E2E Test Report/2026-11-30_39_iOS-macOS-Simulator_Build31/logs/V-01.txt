@@ -1,0 +1,5 @@
+## feat/119-freigabe-kontakte...origin/feat/119-freigabe-kontakte
+34439737c47495642630cb66d6dd19b11377961f
+4eecf635a0ce8760592bf15ff4630ad20be5f610
+version: 1.2.3+31
+Testbuild: Worktree @ 34439737, nur macos AppInfo.xcconfig Bundle-ID .e2e
