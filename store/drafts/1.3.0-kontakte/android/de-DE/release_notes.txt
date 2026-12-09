@@ -1,7 +1,0 @@
-Neu in 1.3.0:
-• Standardmäßig aus: Chats und Gruppen außerhalb der Familie (Einstellungen → Kontakte). Server sehen, wer mit wem schreibt.
-• Verschlüsselt: Kassenbuch mit Bon-Fotos (nur Moderatoren), eigenes Foto als Avatar.
-• Moderatoren können geteilte Termine ändern und Kontakte sperren. Ältere Versionen ignorieren beides: bitte alle Geräte aktualisieren.
-Neu in 1.2.3:
-• Geburts- und Gedenktage.
-• „Gelesen“ im Chat: Standard an, aus unter Einstellungen → Datenschutz; Server sehen es.

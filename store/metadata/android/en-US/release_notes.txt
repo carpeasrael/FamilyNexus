@@ -1,7 +1,0 @@
-New in 1.3.0:
-• Off by default: chats and groups outside your family (Settings → Contacts). Servers see who talks to whom.
-• Encrypted: cash book with receipt photos (moderators only), your own photo as avatar.
-• Moderators can change shared events and block contacts. Older versions ignore both: please update all devices.
-New in 1.2.3:
-• Birthdays and memorial days.
-• “Read” in the chat: on by default, off under Settings → Privacy; servers see it.
