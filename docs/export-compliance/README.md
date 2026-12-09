@@ -1,6 +1,6 @@
 # Export Compliance für App Store Connect
 
-Stand: 2026-10-31, App-Version 1.2.1. **Dies ist keine Rechtsberatung.** Alle Einordnungen sind Vorschläge auf Grundlage
+Stand: 2026-12-08, App-Version 1.3.0. **Dies ist keine Rechtsberatung.** Alle Einordnungen sind Vorschläge auf Grundlage
 von Apples Anleitung und der Projektquellen; Stellen mit **[verify]** bzw. „[publisher to confirm]“ muss der Herausgeber selbst klären.
 Eingereicht oder hochgeladen wurde nichts; personenbezogene Angaben (Name, Anschrift) sind bewusst nicht eingetragen.
 
@@ -35,24 +35,28 @@ Laut Apple entfällt der jährliche US-„Self-Classification Report“, wenn du
 
 Zu Weg B: Die Erklärung wird online bei der ANSSI abgegeben
 ([Formular](https://demarche.numerique.gouv.fr/commencer/declaration-relative-a-un-moyen-de-cryptologie); es war zuletzt als „in
-Entwicklung“ gekennzeichnet). Üblich sind Nachweis des Herausgebers (z. B. Handelsregister-/Gewerbenachweis) und eine technische
-Beschreibung der Kryptofunktionen – dafür dient `description-chiffrement-fr.md` (französischer Entwurf, vor dem Einreichen prüfen
-lassen). Welche Unterlagen ein Einzelentwickler ohne Firma braucht, klärt die ANSSI bzw. ein Rechtsberater.
+Entwicklung“ gekennzeichnet). Der vollständige Satz Unterlagen für eine Privatperson (Ablauf, Formularwerte, beide Broschüren)
+liegt seit 2026-12-08 in diesem Ordner: Einstieg ist `Franzoesische-Verschluesselungsdeklaration.md`. Vor dem Einreichen die
+Angaben in ‹…› ergänzen und die PDFs neu erzeugen.
 
 ## Dateien
 
 | Datei | Zweck |
 |---|---|
 | `encryption-description-en.md` | Technische Beschreibung der Verschlüsselung (Algorithmen, Schlüssellängen, Bibliotheken, Normen, Datenfluss). Grundlage für Apple und jede Behörde. Platzhalter für Herausgeberdaten ausfüllen, dann als PDF exportieren |
-| `description-chiffrement-fr.md` | Französische Fassung (Entwurf) für die ANSSI-Erklärung |
+| `description-chiffrement-fr.md` | Französische Fassung (Entwurf) der Kurzbeschreibung |
+| `Verschluesselung.md` | Technische Grundlage (Stand 1.3.0, Build 33): Antworten auf Apples Fragen, Verfahren, Bibliotheken je Plattform, Schlüsselablage |
+| `Franzoesische-Verschluesselungsdeklaration.md` / `French-Encryption-Declaration.md` | **Weg B:** Ablauf der Erklärung bei der ANSSI, Werte für das Online-Formular (Freitexte auch französisch), Liste der Anlagen, offene Angaben in ‹…› |
+| `ANSSI-Commercial-Brochure.en.md` / `ANSSI-Produktbeschreibung.de.md` | Anlage „Brochure commerciale“ (englisch zum Einreichen, deutsch zum Abgleich) |
+| `ANSSI-Technical-Brochure.en.md` / `ANSSI-Technische-Beschreibung.de.md` | Anlage „Brochure technique“ (englisch zum Einreichen, deutsch zum Abgleich) |
 | `../../tool/set_export_compliance.sh` | Trägt die Angaben nach der Genehmigung in die `Info.plist` von iOS und macOS ein |
 
 ## Ablauf
 
 1. **Entscheiden:** Weg A oder B (oben).
-2. **Platzhalter ausfüllen** in `encryption-description-en.md` (Herausgeber, Anschrift, Kontakt, Vertriebsländer, ECCN-Einschätzung) und die mit
-   **[verify]** markierten Punkte prüfen (TLS-Suiten der Dart-Laufzeit; Krypto-Anbieter von SQLCipher im Pod).
-3. **PDF erzeugen:** `python3 tool/build_export_pdfs.py` (braucht das Python-Paket `markdown` und Google Chrome) setzt beide Markdown-Dateien mit den Schriften aus `assets/fonts` und den AURORA-Farben zu `encryption-description-en.pdf` und `description-chiffrement-fr.pdf`. Nach jeder Änderung an einer der beiden `.md`-Dateien neu ausführen und die PDFs mit einchecken.
+2. **Platzhalter ausfüllen** in `encryption-description-en.md` (Herausgeber, Anschrift, Kontakt, Vertriebsländer, ECCN-Einschätzung) und den mit
+   **[verify]** markierten Punkt prüfen (TLS-Suiten der Dart-Laufzeit; der Krypto-Anbieter von SQLCipher im Pod ist geklärt: CommonCrypto).
+3. **PDF erzeugen:** `python3 tool/build_export_pdfs.py` (braucht das Python-Paket `markdown` und Google Chrome) setzt alle Markdown-Dateien dieses Ordners außer dieser README mit den Schriften aus `assets/fonts` und den AURORA-Farben zu gleichnamigen PDFs (Liste `DOCS` im Skript). Nach jeder Änderung an einer `.md`-Datei neu ausführen und die PDFs mit einchecken.
 4. **App Store Connect:** App öffnen → *App-Informationen* → neben *App-Verschlüsselungsdokumentation* auf **+** → Fragen beantworten →
    *Datei auswählen* → *Sichern*. Vorher müssen App-Beschreibung und Verfügbarkeit gepflegt sein. Rollen: Account-Inhaber, Admin
    oder App-Manager. Apple nennt etwa zwei Werktage Prüfdauer. Alternativ: Bei einem Build mit fehlender Angabe (Tab *TestFlight*
@@ -64,7 +68,7 @@ lassen). Welche Unterlagen ein Einzelentwickler ohne Firma braucht, klärt die A
    tool/set_export_compliance.sh <Schlüsselwert>
    ```
    Das setzt `ITSAppUsesNonExemptEncryption = true` und `ITSEncryptionExportComplianceCode` in `ios/Runner/Info.plist` und
-   `macos/Runner/Info.plist`. Danach **Buildnummer erhöhen** (`pubspec.yaml`, z. B. `1.2.1+23`), `tool/build_ios_release.sh` und
+   `macos/Runner/Info.plist`. Danach **Buildnummer erhöhen** (`pubspec.yaml`, z. B. `1.3.0+34`), `tool/build_ios_release.sh` und
    `tool/build_macos_release.sh` ausführen und hochladen. Ohne die Angabe in der Info.plist fragt App Store Connect bei jedem Upload erneut.
 7. **Ohne Unterlagen (Weg A):** `tool/set_export_compliance.sh --no-code` setzt nur `ITSAppUsesNonExemptEncryption = true`; die
    Fragen im Fragebogen beantwortest du weiterhin selbst, bis Apple einen Schlüsselwert vergibt oder die Angabe akzeptiert.
