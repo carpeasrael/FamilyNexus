@@ -394,7 +394,8 @@ jobs:
       always() && (needs.apk.result == 'success' || needs.apk.result == 'skipped')
       && github.event.inputs.build != 'aab' && github.event.inputs.build != 'apk' && github.event.inputs.build != 'flatpak' && github.event.inputs.build != 'windows'
       && github.event.inputs.build != 'web' && github.event.inputs.build != 'appimage'
-    runs-on: macos-latest
+    # Xcode 27 (iOS 27 SDK): App Store Connect requires it from April 2027 (warning 90725); macos-latest still ships Xcode 26.
+    runs-on: xcode-27
     env:
       TAG: ${{ github.event.inputs.tag || github.ref_name }}
 
