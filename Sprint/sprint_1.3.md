@@ -1,135 +1,152 @@
 # Sprintplan Release 1.3
 
-Stand: 21.11.2026, `main` @ `6562801` (Version 1.2.3+31). Milestone „Release v1.3“, fällig am 31.12.2026. Dieser Plan ist ein **Vorschlag**: Umfang und Entscheidungen E1 bis E10 liegen beim Eigentümer.
+Stand: **10.12.2026**, `main` @ `650d7aa8` (Version `1.3.0+34`). Milestone „Release v1.3“, fällig am 31.12.2026. Vorige Fassung: 21.11.2026 @ `6562801` (1.2.3+31). Dieser Plan ist ein **Vorschlag**: Umfang und Entscheidungen liegen beim Eigentümer.
 
 ## Ziel
 
-Release 1.3 schließt die offenen Punkte aus 1.2.2 und 1.2.3 ab und liefert die kleineren Funktionen aus dem Milestone (Termine durch Moderatoren, Meldungen auf Android, Avatar-Foto, verschlüsselte Exporte). Die großen Funktionen (Kontakte, Familienspeicher, WhatsApp, Haushaltsbuch) werden in diesem Release nur vorbereitet, nicht ausgeliefert (Begründung unter „Umfang“).
+Release 1.3 schließt die offenen Punkte aus 1.2.2 und 1.2.3 ab und liefert Termine durch Moderatoren, eigene Avatar-Fotos, **Kontakte und Gruppen** (#119) und das **Kassenbuch** (#311). Abweichend von der Fassung vom 21.11. sind Kontakte und Kassenbuch nicht nur vorbereitet, sondern umgesetzt und eingeschaltet (`lib/domain/contacts.dart:10`, `lib/domain/cash_book.dart:8`: `enabled = true`). Familienspeicher (#120) und WhatsApp (#121) kommen nicht in 1.3.
 
 ## Stand
 
-- Offen: **20 Issues**, davon 11 im Milestone v1.2.3 und 9 im Milestone v1.3. Der Milestone v1.2.2 ist geschlossen und hat keine offenen Issues; seine Reste liegen in v1.2.3 (z. B. #254 „enhancement features 1.2.2“).
-- Gemergt seit dem Release-Stand 1.2.3+31: #574, #575, #578, #579 (PRs #584 bis #587). `lib/` hat sich dadurch geändert: Review-Bericht und Android-E2E-Beleg gelten nur für den alten Stand, das Release v1.2.3 trägt die Dateien von Build 31 ohne die Fixes #574, #575 und #579 (#578 ändert nur die README).
-- Größenangaben (S, M, L) sind **Schätzungen** nach den Konzeptdokumenten und dem Standardablauf aus `CLAUDE.md`: S bis etwa 1 Tag, M 2 bis 4 Tage, L über eine Woche, jeweils einschließlich der zwei Prüfungen und der getrennten Tests.
+- Milestone „Release v1.3“: **30 geschlossen, 25 offen**. Milestone „Release v1.3.1“: #704, #705 offen.
+- **`main` ist rot:** CI `build` mit 70 roten Tests, weil `store/` und `docs/export-compliance/` gelöscht sind (gewollt, Entscheidung vom 09.12.; Behebung #709).
+- **Release-Stand ist gemischt:** Tag `v1.3.0` → `b9a33aa6` (`1.3.0+33`), Pre-Release vom 07.12. nur mit Android; APK/AAB am Release seit 08.12. aus `b6e1d1ba` (`1.3.0+34`); iOS und macOS `1.3.0 (34)` am 10.12. an Transporter übergeben (Lieferung durch den Eigentümer; TestFlight-Testbuild, ohne E2E-Beleg). Analyse und Entscheidungen dazu in #636.
+- **Release-Review** `1.3.0+34`: 0 Observations, Bericht in PR #712 (nicht gemergt). Für den Endstand nach dem Freeze erneut nötig.
+- **E2E-Belege:** für 1.3.x keine (`docs/release-e2e/` enthält nur 1.2.3).
+- Die Umsetzung läuft über `claude --agent qg-orchestrator`; normale Sitzungen dürfen nicht committen (Quality-Gate-Hook). Reihenfolge und Aufträge: Kommentare in den Issues und Liste der QG-Aufträge.
 
 ## Umfang
 
 ### Block A: Reste aus 1.2.2 und 1.2.3
 
-| Issue | Thema | Größe | Stand | Was zum Schließen fehlt | Plan |
-|---|---|---|---|---|---|
-| #576 | App-Sperre entsperrt ohne Abfrage unter Windows (Review-Fund, niedrig) | S | Vorschlag steht im Issue | Entscheidung E3, Code-Test, Windows-Gerät für `UserConsentVerifier` | Sprint 1 |
-| #563 | Backups und Exporte verschlüsseln | S bis M | nicht analysiert | Analyse: welche Exporte gibt es (Entscheidung E8) | Sprint 1 Analyse, Sprint 2 Umsetzung |
-| #507 | Einführungstour erscheint nach erneuter Anmeldung wieder | S | Regressionstest auf `main` (`intro_tour_relogin_test.dart`), Ursache nicht belegt | Gerätebeleg RT3-H-06 und Entscheidung „gewollt oder Fehler“ | manuell |
-| #554 | macOS Kaltstart: schwarzes Fenster | S | Fix auf `main` (PR #572), nur Textcheck | Mac-Kaltstart A-01b mit Montage, hell und dunkel | manuell |
-| #317 | Karte „Berechtigung fehlt“ auf macOS, Linux, Windows | S | Fix auf `main`, Windows belegt (Lauf 24) | Release-E2E macOS und iOS (Sichtkontrolle) | Release-Gate |
-| #325 | Tests auf Windows-Host: Pfadtrenner und CRLF | S | `text_norm_test.dart` auf `main` | Testlauf auf einem Windows-Host | Release-Gate |
-| #330 | Windows: Taskleisten-Overlay „9+“ am Rand | S | Fix auf `main` (PR #342) | Release-E2E Windows bei 100, 125, 150, 200 % | Release-Gate |
-| #254 | Sammel-Issue Meldungen und Chat (aus 1.2.2) | S | Windows belegt, Android hängt an #273 | Belege iPhone und Mac, Entscheidung zu #273 | folgt #273 |
-| #268 | Registrierung über matrix.org | S | Fix auf `main` | TP-OAUTH-11 und -12 mit echtem Konto (nur mit Freigabe E5) | manuell |
-| #528 | Anmeldung ohne Browser (macOS, Linux, Windows) | – | macOS durch #441, Linux und Windows laut E-102 nicht umgesetzt | Entscheidung E4 | Entscheidung |
-| #15 | Prüfkonto vorbereiten (Apple, Testperson) | – | rein manuell | Apple, echte Konten, Testperson | manuell |
+| Issue | Thema | Stand 10.12. | Was fehlt |
+|---|---|---|---|
+| #576 | App-Sperre unter Windows (Review-Fund) | Lösung geprüft (04.12.) | Umsetzung; Windows-Gerätebeleg im Release-Test |
+| #563 | Backups und Exporte verschlüsseln | Lösung geprüft (05.12.), drei gestapelte PRs | Umsetzung |
+| #507 | Einführungstour nach erneuter Anmeldung | Regressionstest auf `main` grün (10.12. erneut geprüft), Ursache nicht belegt | Gerätebeleg RT3-H-06, danach Entscheidung „gewollt oder Fehler“ |
+| #554, #317, #325, #330, #254, #268, #15 | – | geschlossen (bis 04.12.) | – |
+| #528 | Anmeldung ohne Browser | geschlossen „not planned“ (05.12., E-102) | – |
 
 ### Block B: Entwicklung in 1.3
 
-| Issue | Thema | Größe | Stand | Plan |
-|---|---|---|---|---|
-| #273 | Android: keine Meldungen im Hintergrund | M | Variante (a) „ehrlicher Text“ umgesetzt (PR #420); offen sind (b) kurzer Vordergrunddienst und (c) Push (Entscheidung E2) | Sprint 1 Entscheidung, Sprint 2 Umsetzung |
-| #431 | Geteilte Termine durch Moderatoren bearbeiten, mit Änderungsprotokoll | M bis L | Analyse mit sechs belegten Mängeln im Issue; Ereignisformat schwer rückholbar (E-13, E-30), kehrt E-10 um | Sprint 1 neuer Vorschlag, Sprint 2 Umsetzung (Entscheidung E6) |
-| #434 | Avatar: eigenes Foto hochladen | M | fünf Fragen offen (Verschlüsselung, Bildverarbeitung, Moderation) | Sprint 1 Entscheidung E7, Sprint 2 Umsetzung nur bei Entscheidung |
-| #568 | CI: GitHub Actions auf Commit-SHA festnageln (36 Stellen) | S | nicht analysiert | Sprint 1, nur mit Freigabe E9 |
-| #569 | Python-Hilfsskripte: `subprocess` mit Umgebungswert (2 Stellen) | S | vermutlich Fehlalarm, nicht belegt | Sprint 1 Analyse |
+| Issue | Thema | Stand 10.12. |
+|---|---|---|
+| #431 | Moderatoren ändern geteilte Termine | geschlossen 04.12. |
+| #434 | Eigenes Avatar-Foto | geschlossen 04.12. |
+| #568, #569 | CI-Festnagelung, Python-Hilfsskripte | geschlossen 21.11. |
+| #273 | Android: Meldungen im Hintergrund | Variante (a) „ehrlicher Text“ auf `main`; (b)/(c) nach **Release v1.4** verschoben (05.12.) |
 
-### Block C: große Funktionen (Vorbereitung, nicht Auslieferung)
+### Block C: große Funktionen
 
-| Issue | Thema | Größe | Stand | Vorschlag für 1.3 |
-|---|---|---|---|---|
-| #119 | Kontakte und Gruppen | L bis XL | Konzept `docs/KONTAKTE.md`, Phasen K0 (S), K1 (M), K2 (L), K3 (L), K4 (M), K5 (S), K6 (M); das Konzept nennt als Ziel **Release 1.3.0**; Entscheidungen aus Abschnitt 15 offen | nur K0 (Vorprüfung gegen Synapse und matrix.org) und K1 (Härtung ohne neue Funktion); Rest nach 1.4 |
-| #120 | Familienspeicher auf Nextcloud | XL | abgestimmt (E-74, SA-9), Phasen S1 bis S5, nicht umgesetzt | verschieben nach 1.4; optional S1 (Domäne, `StorageCrypto` mit Testvektoren) |
-| #121 | WhatsApp-Kontakte | – | rechtliche Freigabe (G0) fehlt, laut Entwurf „nach V1.4“ | verschieben, nicht planbar |
-| #311 | Haushaltsbuch und Tankrechnungen | XL | nur Anforderungstext, kein Konzept | in 1.3 höchstens ein Konzeptdokument; Umsetzung nach 1.4 |
+| Issue | Thema | Stand 10.12. | Vorschlag |
+|---|---|---|---|
+| #119 | Kontakte und Gruppen | **umgesetzt**, geschlossen 01.12., eingeschaltet; Folge-Issues #675, #703, #711 offen | in 1.3 ausliefern (E1 bestätigen) |
+| #311 | Haushaltsbuch / Kassenbuch | **umgesetzt**, geschlossen 24.11., eingeschaltet; Folge-Issue #681 offen | in 1.3 ausliefern (E1 bestätigen) |
+| #120 | Familienspeicher (Nextcloud) | nicht umgesetzt, Milestone noch v1.3 | Milestone auf v1.4 |
+| #121 | WhatsApp-Kontakte | nicht umgesetzt (rechtliche Freigabe fehlt), Milestone noch v1.3 | Milestone auf v1.4 oder später |
 
-Warum nicht alles in 1.3: Bis zum 31.12. bleiben fünf Arbeitswochen, davon etwa eine für das Release-Gate. #119, #120 und #311 sind je mehrere Phasen mit schwer rückholbaren Formaten und eigenem Pen-Test, #121 hängt an einer rechtlichen Freigabe. Eine Auslieferung würde den Release-Review, den E2E-Beleg je Plattform und die Store-Angaben (Datenschutz, Altersfreigabe) mehrfach erzwingen.
+### Block D: neue Issues seit dem 21.11. (Reviews, Testläufe, Analysen)
+
+Alle mit geprüfter Lösung im Issue (zwei unabhängige Prüfer, `OK`), Umsetzung über `claude --agent qg-orchestrator`. Reihenfolge:
+
+| Nr. | Issues | Thema | Hinweis |
+|---|---|---|---|
+| D1 | #709 | 70 rote Tests nach dem Löschen von `store/` | **zuerst**, macht `main` grün. Vorher klären, ob `docs/export-compliance/` (wieder unversioniert im Arbeitsbaum) bleibt; der Wächter aus #709 verbietet den Pfad |
+| D2 | #701 (Stufe 1, `Refs`), #710 | E2E-Zeitüberschreitungen, Hängen beim Raumbeitritt | danach `tool/e2e.sh` um `test/data/room_ready_test.dart` ergänzen (nur Herausgeber) |
+| D3 | #675 → #703 → #711 | Kontakte: Kennungen im Familienraum, Identitäts-Pins | gestapelt, genau in dieser Reihenfolge |
+| D4 | #694, #688, #700, #682 | Tests, die unter Last scheitern | bei Zeitnot nach 1.3.1 |
+| D5 | #626 | Foto senden im Chat | vor #704/#705 (legt `photo_metadata.dart` an) |
+| D6 | #686, #685, #684, #681, #664, #604 | Beschriftung, Datenschutztexte, Exportunterlagen, Kassenbuch-Leistung, Flatpak, Kalender Ferien | #604 und #681 bei Zeitnot nach 1.3.1 |
+| D7 | #702 | Release-Gate prüft Screenshots | README-Text trägt der Herausgeber selbst ein (geschützter Pfad) |
+| – | #704, #705 | Pixelgrenze/HEIC, EXIF im Vorschaubild | Milestone v1.3.1 |
+
+Nicht umsetzbar ohne weiteren Schritt: **#670** (Fehlerseite in der Einrichtung, Ursache nicht belegt; Beleg von Hand am iPhone-Simulator), **#507** (Gerätebeleg), **#636** (Entscheidungen des Eigentümers).
 
 ## Voraussetzungen
 
-| Nr. | Voraussetzung | Grund |
+| Nr. | Voraussetzung | Stand |
 |---|---|---|
-| V1 | Entscheidungen E1 bis E5 bis spätestens 27.11. | Sprint 1 kann sonst nur analysieren, nicht umsetzen |
-| V2 | `main` ist die Basis aller Branches; die vier Fixes #574, #575, #578, #579 sind drin | sonst entstehen Konflikte in `calendar_screen.dart` und `family_screen.dart` |
-| V3 | Android-Werkzeuge auf dem Mac neu einrichten (JDK 17, Android SDK, Emulator, Rust) | Android-E2E im Release-Gate lief zuletzt auf dem Emulator; die Werkzeuge wurden am 21.11. entfernt |
-| V4 | Docker Desktop läuft | `tool/e2e.sh` ist bei jeder Matrix-Änderung Pflicht (#431, #119 K1) |
-| V5 | Testpersonen und Geräte für iPhone, Mac, Windows, Linux benannt | Release-Gate verlangt je Plattform einen E2E-Beleg mit Screenshots (E-103) |
+| V1 | Entscheidungen bis zum Freeze | E1 und die Entscheidungen aus #636 offen (siehe unten) |
+| V2 | `main` als Basis aller Branches, CI grün | rot bis #709 |
+| V3 | Android-Werkzeuge auf dem Mac (JDK 17, Android SDK, Emulator, Rust) | nicht geprüft |
+| V4 | Docker Desktop läuft (`tool/e2e.sh`) | nicht geprüft |
+| V5 | Testpersonen und Geräte für iPhone, Mac, Windows, Linux | nicht geprüft |
+| V6 (neu) | Arbeitsbaum vollständig lokal | Die Dateien unter `Documents/` sind von iCloud ausgelagert („dataless“), Lesen hängt. Vor den Orchestrator-Sitzungen herunterladen (`brctl download …`) oder „Mac-Speicher optimieren“ ausschalten |
 
 ## Entscheidungen
 
-| Nr. | Frage | Annahme dieses Plans | Stand |
-|---|---|---|---|
-| E1 | Welche großen Funktionen kommen in 1.3? | #119 nur K0 und K1, #120, #121, #311 nicht; Milestone von #121 und #311 auf einen späteren Release | offen |
-| E2 | #273: (b) Vordergrunddienst, (c) Push oder Verbleib bei (a)? | (b) prüfen; (c) bräuchte einen Push-Dienst, die Datenschutzerklärung sagt aber, dass der Herausgeber keinen Server betreibt (`docs/STORE.md`) | offen |
-| E3 | #576: unter Windows nur `NotConfiguredForUser` als „keine Sperre“ werten oder den #549-Ausweg auf Android und iOS beschränken? | Ausweg auf Android und iOS beschränken (einfacher, kein neuer Kanal im Windows-Runner) | offen |
-| E4 | #528: Anmeldung auf Linux und Windows endgültig im externen Browser (E-102)? | ja, Issue mit Verweis auf E-102 schließen oder auf den Teil macOS beschränken | offen |
-| E5 | Freigabe eines echten matrix.org-Kontos für TP-OAUTH-11 und -12 (#268)? | nein, bis ausdrücklich erteilt | offen |
-| E6 | #431: dürfen Moderatoren fremde Termine **ändern** (nicht löschen), mit Änderungsprotokoll im Termin? | ja, wie im Analysekommentar (optionales Feld `editor`, `v` bleibt 1) | offen |
-| E7 | #434: Foto als Ende-zu-Ende-verschlüsselter Anhang im Familienraum oder als Matrix-Profilbild? | Anhang im Familienraum, nie im Klartext im Raumzustand (E-83, E-101) | offen |
-| E8 | #563: welche Backups und Exporte sind gemeint (Notfall-Schlüssel als Datei, lokales Datenprotokoll, Datenbanksicherung)? | erst Analyse, dann Umfang | offen |
-| E9 | Dürfen Agenten `.github/workflows/*` ändern (#568)? | nur mit ausdrücklicher Freigabe; Workflows gelten als Build-Konfiguration | offen |
-| E10 | Version und Build-Nummer von 1.3 | `1.3.0+32`, Änderung der Build-Nummer erst mit der Release-Freigabe | offen |
+| Nr. | Frage | Stand 10.12. |
+|---|---|---|
+| E1 | Welche großen Funktionen kommen in 1.3? | **durch Umsetzung überholt:** #119 und #311 sind umgesetzt und eingeschaltet. Offen ist nur die Bestätigung, beide auszuliefern (dann ziehen Datenschutz, Datenübersicht und Store-Angaben nach), oder sie vor dem Freeze abzuschalten |
+| E2 | #273 | entschieden 05.12.: (a) bleibt, (b)/(c) nach v1.4 |
+| E3 | #576 | Lösung geprüft 04.12. |
+| E4 | #528 | entschieden: geschlossen „not planned“ (05.12.) |
+| E5 | echtes matrix.org-Konto für #268 | erledigt: #268 geschlossen 04.12. |
+| E6 | #431 | entschieden 22.11.: ändern ja, löschen und Sichtbarkeit nein |
+| E7 | #434 | entschieden 21.11.: Ende-zu-Ende verschlüsselt im Familienraum |
+| E8 | #563 | Lösung geprüft 05.12. (drei gestapelte PRs) |
+| E9 | Workflows durch Agenten | erledigt mit #568 |
+| E10 | Version und Build | **überholt** (`1.3.0+32` gilt nicht mehr); ersetzt durch R1 |
+| R1 | Tag und Version des endgültigen Releases (#636, Entscheidung 1) | offen. Nach der Regel in #636: neues Tag mit neuem Versionsnamen (z. B. `v1.3.1`), `v1.3.0` bleibt Pre-Release |
+| R2 | Ablage von Store-Texten, Release Notes, Datenschutzerklärung und Exportangaben nach dem Löschen von `store/` (#636, Entscheidung 2) | offen; daran hängen die übergebenen Punkte aus #635, #637, #685, #686 und der Hinweis aus #626 |
+| R3 | macOS: Developer-ID-Zertifikat bzw. API-Rolle im Apple-Konto oder „nur Mac App Store“ (#636, Entscheidung 4) | offen; das DMG scheitert an „No signing certificate "Developer ID Application" found“ |
+| R4 | #120 und #121 aus dem Milestone v1.3 nehmen | offen |
 
 ## Aufgaben
 
-Jedes Issue läuft nach dem Standardablauf aus `CLAUDE.md` (Analyse, zwei unabhängige Prüfer mit höchstens 5 Iterationen, Kommentar im Issue, Branch und Regressionstest, getrennte Testplan- und Tester-Agenten, PR mit `Closes`). Bei Änderungen am Ereignisformat (E-13, E-30) gilt zusätzlich `tool/e2e.sh`; Rot- und Grün-Beleg stehen im Issue, Testplan und Entscheidungen werden nachgezogen.
-
-| Nr. | Sprint | Aufgabe | Abhängig von |
+| Nr. | Bis | Aufgabe | Abhängig von |
 |---|---|---|---|
-| 1 | vorab | Entscheidungen E1 bis E10 einholen, Milestone-Zuschnitt (Block C) anpassen | – |
-| 2 | 1 | #576, #569, #568 (nach E9), #563 Analyse: Vorschläge, Prüfung, Umsetzung | E3, E8, E9 |
-| 3 | 1 | #273 und #434: Analyse und Vorschlag, Prüfung, Entscheidung | E2, E7 |
-| 4 | 1 | #431: Vorschlag überarbeiten (sechs Mängel aus dem Analysekommentar), Prüfung | E6 |
-| 5 | 1 | #119 K0: Vorprüfung gegen Synapse und matrix.org (nur wenn E1 es einschließt) | E1 |
-| 6 | 2 | #431 umsetzen, E2E gegen Synapse mit zwei Konten (`tool/e2e.sh`) | 4 |
-| 7 | 2 | #273 (b) und #434 umsetzen | 3 |
-| 8 | 2 | #563 umsetzen; #119 K1 (Härtung) nur wenn E1 es einschließt | 2 |
-| 9 | Hardening | Code-Freeze, Release-Review für den Endstand, Testplan 1.3 erstellen | 6 bis 8 |
-| 10 | Hardening | E2E je Plattform mit Screenshots, `docs/release-e2e/1.3.0+32.md`, Build und Freigabe | 9, V3, V5 |
+| 1 | sofort | Entscheidungen E1, R1 bis R4; PR #712 (Release-Review 1.3.0+34) mergen oder verwerfen | – |
+| 2 | 11.12. | D1 (#709), damit `main` grün ist | Klärung `docs/export-compliance/` |
+| 3 | 13.12. | D2 (#701, #710), `tool/e2e.sh` ergänzen | 2 |
+| 4 | 16.12. | D3 (#675 → #703 → #711), D5 (#626), D7 (#702), Block A (#576, #563) | 2 |
+| 5 | 18.12. | D6 und D4, soweit bis zum Freeze machbar; Rest nach 1.3.1 | 2 |
+| 6 | 18.12. | **Code-Freeze**, alle PRs gemergt, `main` grün | 2 bis 5 |
+| 7 | 21.12. | Release-Review für den Endstand, Release-Test 1.3 (Ordner nach dem Muster `User E2E Test/Release_1.2.3_v01/`, Grundlage Testplan v1.66 mit den Abschnitten I und J) | 6 |
+| 8 | 23.12. | E2E Android, Web, Linux | 7, V3 |
+| 9 | 29.12. | E2E iOS, macOS, Windows; Belege für Block A (#507, #576) und die Plattform-Pflichtschritte | 7, V5 |
+| 10 | 29.12. | Store-Texte, Release Notes, Datenschutzerklärung am neuen Ablageort; Website | R2, E1 |
+| 11 | 30.12. | Version nach R1, Build aller Plattformen aus einem Commit, Freigabe durch den Eigentümer | 7 bis 10, R1, R3 |
 
 ## Zeitplan
 
-Vorschlag. Die Tage vom 24. bis 26.12. sind Puffer (Feiertage).
-
 | Spätestens | Meilenstein |
 |---|---|
-| 27.11.2026 | Entscheidungen E1 bis E5 und E10 getroffen (V1) |
-| 04.12.2026 | Sprint 1 abgeschlossen: Block A mit Code erledigt, alle Vorschläge für Block B geprüft und dokumentiert |
-| 18.12.2026 | Sprint 2 abgeschlossen, **Code-Freeze**, alle PRs gemergt |
-| 21.12.2026 | Release-Review für den Endstand, Testplan 1.3 |
-| 23.12.2026 | E2E Android, Web und Linux (hier ausführbar nach V3) |
-| 29.12.2026 | E2E iOS, macOS und Windows (Geräte, V5), Block-A-Belege eingetragen |
+| 11.12.2026 | Entscheidungen E1, R1 bis R4; `main` grün (#709) |
+| 18.12.2026 | **Code-Freeze**, alle PRs gemergt |
+| 21.12.2026 | Release-Review für den Endstand, Release-Test 1.3 |
+| 23.12.2026 | E2E Android, Web, Linux |
+| 29.12.2026 | E2E iOS, macOS, Windows; Texte und Datenschutzerklärung |
 | 30.12.2026 | Build und Freigabe durch den Eigentümer |
 | 31.12.2026 | Fälligkeit; Puffer |
 
-## Release-Gate (E-103)
+24. bis 26.12. sind Puffer (Feiertage).
 
-Ohne bestandenen E2E-Beleg je gebauter Plattform und ohne passenden Release-Review bricht `release.yml` ab. Jede spätere Codeänderung nach dem Freeze verlangt beides neu. Die manuellen Punkte aus Block A (Geräte, Konten, Testperson) fließen in den Release-Test: `User E2E Test/Release_1.2.3_v01/` ist die Vorlage, das Plattform-Pflichtprogramm steht in `User E2E Test/Sprint1_manuelle_Punkte.md` und `Checkliste_Geraetenachtests.md`.
+## Release-Gate (E-75, E-103)
+
+Ohne passenden Release-Review und bestandenen E2E-Beleg je gebauter Plattform auf genau dem Release-Stand bricht `release.yml` ab. `skip_review` und `skip_e2e` sind nur für den Neubau alter Stände gedacht und für das endgültige Release nicht zu verwenden (alle vier Release-Läufe seit dem 07.12. liefen ohne beide Prüfungen). Jede Codeänderung nach dem Freeze verlangt beides neu.
 
 ## Risiken
 
 | Risiko | Folge | Gegenmaßnahme |
 |---|---|---|
-| Entscheidungen E2, E6, E7 kommen zu spät | Sprint 2 hat nichts umzusetzen oder startet spät | Fristen unter „Zeitplan“; Umsetzung nur bei vorliegender Entscheidung, sonst verschieben |
-| #431 braucht ein neues, schwer rückholbares Feld im Ereignisformat | Fehler lassen sich nach dem Release nicht zurücknehmen | zwei Prüfrunden, Konvergenztests in beiden Empfangsreihenfolgen, `tool/e2e.sh` Pflicht |
-| Geräte und Testpersonen für iPhone, Mac, Windows fehlen in den Feiertagen | Release-Gate nicht erfüllbar, 31.12. nicht haltbar | Termine für die Gerätetests früh festlegen (V5); sonst Release nur für Plattformen mit Beleg |
-| Code nach dem Freeze ändert den Fingerabdruck | Review und E2E-Belege wieder ungültig (am 21.11. erlebt, #572) | Merge-Stopp ab Freeze, nur Fixes für belegte Fehler |
-| Android-Werkzeuge fehlen | Android-E2E (Emulator) nicht möglich | V3 in Sprint 1 erledigen |
-| Review-Check `verify` (Quality-Gate-Nachweise) bleibt rot | PRs lassen sich nicht regulär mergen, falls er Pflicht wird | Richtlinienfrage klären, `.quality/` wird von Agenten nicht geändert |
-| #273 (b) scheitert an Play-Richtlinien für Vordergrunddienste | Hintergrundmeldungen bleiben aus | Entscheidung E2 mit Plan B (Verbleib bei (a), Text ehrlich) |
+| 20 Umsetzungen in 8 Tagen bis zum Freeze | Freeze nicht haltbar | Reihenfolge D1 bis D7; D4, #604, #681 nach 1.3.1 |
+| `main` bleibt rot | Kein PR lässt sich sauber prüfen | #709 zuerst |
+| R1 zu spät | Kein eindeutiger Release-Stand, Stores und GitHub-Release zeigen verschiedene Builds | Entscheidung vor dem Freeze |
+| R2 zu spät | Datenschutzerklärung und Store-Texte passen nicht zur ausgelieferten App (Kontakte, Kassenbuch) | Entscheidung vor dem Freeze |
+| Geräte und Testpersonen fehlen in den Feiertagen | Release-Gate nicht erfüllbar | Termine früh festlegen (V5); sonst Release nur für Plattformen mit Beleg |
+| Code nach dem Freeze ändert den Fingerabdruck | Review und E2E-Belege ungültig | Merge-Stopp ab Freeze, nur Fixes für belegte Fehler |
+| Check `verify` (Quality-Gate-Nachweise) rot bei Commits außerhalb des Orchestrators | PRs nicht regulär mergebar | Umsetzung über den Orchestrator; Ausnahmen bewusst entscheiden |
+| Arbeitsbaum von iCloud ausgelagert | Sitzungen hängen beim Lesen | V6 |
 
 ## Abnahme
 
-- [ ] Block A: für jedes Issue ist entweder der Code-Test belegt und das Issue geschlossen oder der fehlende Plattformbeleg im Release-Test geführt.
-- [ ] Block B: jedes umgesetzte Issue hat Regressionstest (rot ohne, grün mit Fix), Prüfung durch zwei Agenten und getrennten Test; nicht umgesetzte Issues sind mit Grund in den nächsten Milestone verschoben.
-- [ ] Block C: Konzept und Phasenplan für 1.4 sind festgehalten, Milestones stimmen mit E1 überein.
-- [ ] `flutter analyze` (0 Fehler, 0 Warnungen), `flutter test` und `tool/e2e.sh` sind grün; nicht ausgeführte Plattformen sind benannt.
+- [ ] Block A: #576 und #563 umgesetzt mit Code-Test; #507 Gerätebeleg im Release-Test geführt.
+- [ ] Block B: erledigt; #273 in v1.4.
+- [ ] Block C: E1 bestätigt; #120 und #121 aus dem Milestone v1.3 genommen.
+- [ ] Block D: jedes umgesetzte Issue mit Regressionstest (rot ohne, grün mit Fix), getrenntem Test und PR; nicht umgesetzte mit Grund nach 1.3.1 verschoben.
+- [ ] `flutter analyze` (0 Fehler, 0 Warnungen), `flutter test` und `tool/e2e.sh` grün; nicht ausgeführte Plattformen benannt.
 - [ ] Release-Review und E2E-Beleg passen zum Endstand (`tool/check_release_review.sh`, `tool/check_release_e2e.sh <plattform>`).
-- [ ] Texte liegen in de und en vor; Datenschutzerklärung, Store-Texte, `docs/ENTSCHEIDUNGEN.md` und Testplan sind nachgezogen.
-- [ ] Release-Notes nennen Änderungen mit Auswirkung auf bestehende Nutzer (Standardwerte, Ereignisformat, „alle Geräte aktualisieren“).
+- [ ] Ein Commit für alle Plattformen und Kanäle, Tag nach R1 (#636).
+- [ ] Texte in de und en; Datenschutzerklärung, Store-Texte, Release Notes am Ablageort nach R2; `docs/ENTSCHEIDUNGEN.md` und Testplan nachgezogen.
+- [ ] Release Notes nennen Änderungen mit Auswirkung auf bestehende Nutzer (Kontakte, Kassenbuch, Ereignisformat, „alle Geräte aktualisieren“).
