@@ -1,0 +1,100 @@
+{
+  "agentId": "a31d38f4c4c3269a1",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-12T14:30:31.940Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "startStand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-02",
+      "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+      "line": 16,
+      "title": "Verbindliche Beleg-AC (AC-004, AC-005 Wegwerf-Probe, AC-036 Vorher-JSON, AC-039 Ableitung) werden nach Entwurf nicht erfüllt",
+      "detail": "requirements.md AC-004 verlangt Rot-Läufe auf Stand 3016bd43 plus nur der neuen Datei (+2 -2 bzw. +0 -6), und zwar ‚in einem Wegwerf-Worktree'. AC-005, letzter Punkt, verlangt die Probe in einem Wegwerf-Worktree. AC-036 verlangt die Vorher-Namen per `flutter test --reporter json` auf 3016bd43. AC-039 verlangt die Ableitung je Datei aus dem JSON-Reporter und die Begründung von 4972 gegenüber 4950. Der Entwurf (Bezug Z. 16-20, B-2, Liste ‚Offen' O-1 bis O-5, Z. 1015-1023) erklärt diese Belege für nicht ausführbar. Er ersetzt sie durch den Teilstand, auf dem T1 und S1 schon grün sind (gemessen: Wächter +3 -1, Zustandstests +1 -5), durch Ableitungen aus git-Objekten und durch eine Probe am Arbeitsbaum. Rot ohne Implementierung ist damit für T1 (AC-001) und S1 (AC-012) nicht durch einen Lauf belegt, nur abgeleitet. Q-03 (Z. 1266-1269) fragt den Menschen nur nach Closes oder Refs im PR, nicht danach, ob die freigegebenen AC geändert werden. Bei der Abnahme wären AC-004, AC-005 (Probe), AC-036 und gegebenenfalls AC-039 so FAIL, und es müsste nachgearbeitet werden.",
+      "fix": "Vor der Freigabe zur Implementierung den Konflikt zwischen der Randbedingung ‚kein Worktree/Export' und AC-004, AC-005 (Probe), AC-036 und AC-039 dem Menschen als Änderung der Anforderungen vorlegen. Entweder die AC auf den Teilstand plus die abgeleiteten Belege (B-0 Nr. 7 bis 9, Probe an N3, Kopie-Gegenprobe S1, CI-Log) umformulieren und requirements.md neu freigeben. Oder eine Sitzung mit Worktree vorsehen, in der O-1 bis O-5 ausgeführt werden. Q-03 entsprechend umformulieren. Der übrige Entwurf kann unverändert bleiben."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+      "line": 1139,
+      "title": "Codetestplan-Zeile #709: ‚Rot ohne und grün mit Fix' für T1 und S1 nur abgeleitet",
+      "detail": "Der Dokumentationsplan sagt: ‚Kein Dokument behauptet einen Lauf, der nicht ausgeführt ist' (Z. 1037). Die D10-Zeile sagt pauschal ‚Rot ohne und grün mit Fix'. Für T1 und S1 ist das Rot ohne Fix nur abgeleitet (O-1, O-2).",
+      "fix": "Nach der Klärung von F-1 gegebenenfalls ‚Rot ohne und grün mit Fix (Belege und nicht ausgeführte Läufe im PR zu #709)' schreiben."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+      "line": 1109,
+      "title": "D5 Zeile 104: Vermerk beginnt mit ‚Entfällt' statt ‚entfällt'",
+      "detail": "AC-030 gibt den Vermerk als ‚entfällt seit #709 (Dateien und Tests nicht mehr im Repository)' vor. B-7 Nr. 1 prüft per Grep. Bei Groß- und Kleinschreibung ergibt das einen Fehltreffer.",
+      "fix": "Den Grep in B-7 ohne Beachtung der Groß- und Kleinschreibung ausführen oder den Vermerk wörtlich klein schreiben."
+    }
+  ],
+  "summary": "Die Tests sind inhaltlich geeignet, rückverfolgbar und auf dem Teilstand wie geplant rot (+3 -1 bzw. +1 -5). Der Dokumentationsplan deckt AC-026 bis AC-034 vollständig ab. Der Entwurf erfüllt aber AC-004 sowie Teile von AC-005, AC-036 und AC-039 wegen der Randbedingung ‚kein Worktree' wissentlich nicht. Er legt dem Menschen nur die Frage Closes/Refs vor statt einer Anpassung der verbindlichen AC.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Die Tests sind inhaltlich geeignet, rückverfolgbar und auf dem Teilstand wie geplant rot (+3 -1 bzw. +1 -5). Der Dokumentationsplan deckt AC-026 bis AC-034 vollständig ab. Der Entwurf erfüllt aber AC-004 sowie Teile von AC-005, AC-036 und AC-039 wegen der Randbedingung ‚kein Worktree' wissentlich nicht. Er legt dem Menschen nur die Frage Closes/Refs vor statt einer Anpassung der verbindlichen AC.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-02",
+        "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+        "line": 16,
+        "title": "Verbindliche Beleg-AC (AC-004, AC-005 Wegwerf-Probe, AC-036 Vorher-JSON, AC-039 Ableitung) werden nach Entwurf nicht erfüllt",
+        "detail": "requirements.md AC-004 verlangt Rot-Läufe auf Stand 3016bd43 plus nur der neuen Datei (+2 -2 bzw. +0 -6), und zwar ‚in einem Wegwerf-Worktree'. AC-005, letzter Punkt, verlangt die Probe in einem Wegwerf-Worktree. AC-036 verlangt die Vorher-Namen per `flutter test --reporter json` auf 3016bd43. AC-039 verlangt die Ableitung je Datei aus dem JSON-Reporter und die Begründung von 4972 gegenüber 4950. Der Entwurf (Bezug Z. 16-20, B-2, Liste ‚Offen' O-1 bis O-5, Z. 1015-1023) erklärt diese Belege für nicht ausführbar. Er ersetzt sie durch den Teilstand, auf dem T1 und S1 schon grün sind (gemessen: Wächter +3 -1, Zustandstests +1 -5), durch Ableitungen aus git-Objekten und durch eine Probe am Arbeitsbaum. Rot ohne Implementierung ist damit für T1 (AC-001) und S1 (AC-012) nicht durch einen Lauf belegt, nur abgeleitet. Q-03 (Z. 1266-1269) fragt den Menschen nur nach Closes oder Refs im PR, nicht danach, ob die freigegebenen AC geändert werden. Bei der Abnahme wären AC-004, AC-005 (Probe), AC-036 und gegebenenfalls AC-039 so FAIL, und es müsste nachgearbeitet werden.",
+        "fix": "Vor der Freigabe zur Implementierung den Konflikt zwischen der Randbedingung ‚kein Worktree/Export' und AC-004, AC-005 (Probe), AC-036 und AC-039 dem Menschen als Änderung der Anforderungen vorlegen. Entweder die AC auf den Teilstand plus die abgeleiteten Belege (B-0 Nr. 7 bis 9, Probe an N3, Kopie-Gegenprobe S1, CI-Log) umformulieren und requirements.md neu freigeben. Oder eine Sitzung mit Worktree vorsehen, in der O-1 bis O-5 ausgeführt werden. Q-03 entsprechend umformulieren. Der übrige Entwurf kann unverändert bleiben."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+        "line": 1139,
+        "title": "Codetestplan-Zeile #709: ‚Rot ohne und grün mit Fix' für T1 und S1 nur abgeleitet",
+        "detail": "Der Dokumentationsplan sagt: ‚Kein Dokument behauptet einen Lauf, der nicht ausgeführt ist' (Z. 1037). Die D10-Zeile sagt pauschal ‚Rot ohne und grün mit Fix'. Für T1 und S1 ist das Rot ohne Fix nur abgeleitet (O-1, O-2).",
+        "fix": "Nach der Klärung von F-1 gegebenenfalls ‚Rot ohne und grün mit Fix (Belege und nicht ausgeführte Läufe im PR zu #709)' schreiben."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+        "line": 1109,
+        "title": "D5 Zeile 104: Vermerk beginnt mit ‚Entfällt' statt ‚entfällt'",
+        "detail": "AC-030 gibt den Vermerk als ‚entfällt seit #709 (Dateien und Tests nicht mehr im Repository)' vor. B-7 Nr. 1 prüft per Grep. Bei Groß- und Kleinschreibung ergibt das einen Fehltreffer.",
+        "fix": "Den Grep in B-7 ohne Beachtung der Groß- und Kleinschreibung ausführen oder den Vermerk wörtlich klein schreiben."
+      }
+    ],
+    "evidence": [
+      "git status --short: alle 24 Testpfade gestaged (M/A/D), nichts ungestaged; nur .quality/runs/ unversioniert",
+      "git diff --cached --stat: 24 Dateien, +394 -1392",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart: +4 -6; Wächter T2 rot ([/store/, /docs/export-compliance/]), T1, T3, T4 grün; Zustand S1 grün, S2 ‚es fehlt die Zeile „# Store-Texte, …“', S3 Exit 1, S4 0 Überschriften, S5 Hinweis leer, S6 Treffer ['](store/']",
+      "git grep 3016bd43 colour|weekend: wording_test.dart:29 mit ‚at the weekend', store_wording_test.dart:23 und play_screenshots_test.dart mit defence|\\btick(s|ed)?\\b; Kommentar AC-013 sachlich richtig",
+      "Gelesen: removed_paths_test.dart (4 Tests, Hinweis mit 25 AC-IDs in 4 Zeilen), removed_paths_state_test.dart (6 Tests, V-1 umgesetzt), Diffs der Ersatztests und Kürzungen, README Z. 148-158, docs/STORE.md Z. 1-31, privacy_policy_links.dart",
+      "git ls-files CHANGELOG.md CHANGELOG docs/adr: leer (kein CHANGELOG, keine ADR-Ablage; E-116 nach Projektkonvention)"
+    ],
+    "ac_results": []
+  }
+}

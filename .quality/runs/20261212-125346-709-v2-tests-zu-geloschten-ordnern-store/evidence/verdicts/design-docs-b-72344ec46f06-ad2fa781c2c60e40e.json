@@ -1,0 +1,127 @@
+{
+  "agentId": "ad2fa781c2c60e40e",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-12T16:43:47.600Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "startStand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/tool/removed_paths_test.dart",
+      "line": 26,
+      "title": "Kopfkommentar sagt „aus zwei Literalen“, die Beispiele in Test 4 bestehen aus drei bzw. vier Teilen",
+      "detail": "`'// ' 'store/' 'privacy' '/x.md'` hat vier Literale, `'test/' 'store/' 'privacy_policy_x_test.dart'` hat drei. Der Satz „Jedes Muster, jede erwartete Zeile und jedes Beispiel ist aus zwei Literalen zusammengesetzt“ stimmt also nur für die Muster und die Zeilen. Der Punkt steht schon als Folgepunkt in D11 (docs B F-5, Iteration 3); die Testdatei bleibt eingefroren.",
+      "fix": "In einem Folgeauftrag „aus mindestens zwei Literalen“ schreiben."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/tool/removed_paths_test.dart",
+      "line": 19,
+      "title": "Unter „Grenzen“ fehlen benachbarte Literale als Umgehung",
+      "detail": "Der Kommentar nennt nur „zur Laufzeit zusammengesetzte Pfade (Interpolation, `+`, Rückwärtsschrägstrich)“. Benachbarte Literale wie `'store/' 'privacy/x.md'` werden beim Übersetzen verbunden, fallen bei T1 nicht auf und werden dort nicht genannt. D10 und der PR-Text nennen sie (R23), deshalb kein Widerspruch zur Doku.",
+      "fix": "Folgepunkt: die Grenze im Kopfkommentar um „benachbarte Literale“ ergänzen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "lib/domain/privacy_policy_links.dart",
+      "line": 2,
+      "title": "TSDoc nennt nur docs/STORE.md als Stelle, die die URLs wörtlich enthält",
+      "detail": "Nach D3 enthält auch README.md beide Adressen wörtlich, und S6 bindet README an `PrivacyPolicyLinks`. Der TSDoc sagt dann weniger, als gilt, ist aber nicht falsch. Die Datei liegt unter `lib/` und ist nach AC-040 gesperrt. Der Punkt steht schon als Folgepunkt in D11.",
+      "fix": "Folgepunkt außerhalb dieses Laufs: README.md als zweite Stelle im TSDoc nennen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 179,
+      "title": "Das Linkmuster in S6 erfasst keine Referenzlinks und keine Linkziele in spitzen Klammern",
+      "detail": "Ein README mit `[pp]: store/privacy/x.md` oder `[x](<store/x.md>)` bliebe grün. AC-028 schreibt genau das Muster `\\]\\(\\s*(\\./|/)?store/` vor, der Test erfüllt das AC also. Das ist nur eine Anregung zur Lücke.",
+      "fix": "Optional in einem Folgeauftrag: Referenzlinks (`^\\[[^\\]]+\\]:\\s*(\\./|/)?store/`) und `](<` ergänzen."
+    }
+  ],
+  "summary": "Aus Sicht der Domäne docs führt der Entwurf ohne Nacharbeit zu bestehendem Code. Alle 40 AC stehen in der Tabelle AC → Umsetzung. Die 15 AC mit Test haben Tests mit AC-ID im Namen, und diese Tests prüfen den Inhalt des AC. Für die übrigen 25 AC gilt die vom Herausgeber freigegebene Ausnahme von STD-TEST-01, sie sind einzeln im Hinweis aufgeführt. Der Dokumentationsplan ist vollständig: E-116 statt ADR, README, STORE.md und Testpläne; es gibt kein exportiertes Symbol und keinen CHANGELOG im Repository. Es bleiben nur INFO-Punkte.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Aus Sicht der Domäne docs führt der Entwurf ohne Nacharbeit zu bestehendem Code. Alle 40 AC stehen in der Tabelle AC → Umsetzung. Die 15 AC mit Test haben Tests mit AC-ID im Namen, und diese Tests prüfen den Inhalt des AC. Für die übrigen 25 AC gilt die vom Herausgeber freigegebene Ausnahme von STD-TEST-01, sie sind einzeln im Hinweis aufgeführt. Der Dokumentationsplan ist vollständig: E-116 statt ADR, README, STORE.md und Testpläne; es gibt kein exportiertes Symbol und keinen CHANGELOG im Repository. Es bleiben nur INFO-Punkte.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/tool/removed_paths_test.dart",
+        "line": 26,
+        "title": "Kopfkommentar sagt „aus zwei Literalen“, die Beispiele in Test 4 bestehen aus drei bzw. vier Teilen",
+        "detail": "`'// ' 'store/' 'privacy' '/x.md'` hat vier Literale, `'test/' 'store/' 'privacy_policy_x_test.dart'` hat drei. Der Satz „Jedes Muster, jede erwartete Zeile und jedes Beispiel ist aus zwei Literalen zusammengesetzt“ stimmt also nur für die Muster und die Zeilen. Der Punkt steht schon als Folgepunkt in D11 (docs B F-5, Iteration 3); die Testdatei bleibt eingefroren.",
+        "fix": "In einem Folgeauftrag „aus mindestens zwei Literalen“ schreiben."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/tool/removed_paths_test.dart",
+        "line": 19,
+        "title": "Unter „Grenzen“ fehlen benachbarte Literale als Umgehung",
+        "detail": "Der Kommentar nennt nur „zur Laufzeit zusammengesetzte Pfade (Interpolation, `+`, Rückwärtsschrägstrich)“. Benachbarte Literale wie `'store/' 'privacy/x.md'` werden beim Übersetzen verbunden, fallen bei T1 nicht auf und werden dort nicht genannt. D10 und der PR-Text nennen sie (R23), deshalb kein Widerspruch zur Doku.",
+        "fix": "Folgepunkt: die Grenze im Kopfkommentar um „benachbarte Literale“ ergänzen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "lib/domain/privacy_policy_links.dart",
+        "line": 2,
+        "title": "TSDoc nennt nur docs/STORE.md als Stelle, die die URLs wörtlich enthält",
+        "detail": "Nach D3 enthält auch README.md beide Adressen wörtlich, und S6 bindet README an `PrivacyPolicyLinks`. Der TSDoc sagt dann weniger, als gilt, ist aber nicht falsch. Die Datei liegt unter `lib/` und ist nach AC-040 gesperrt. Der Punkt steht schon als Folgepunkt in D11.",
+        "fix": "Folgepunkt außerhalb dieses Laufs: README.md als zweite Stelle im TSDoc nennen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 179,
+        "title": "Das Linkmuster in S6 erfasst keine Referenzlinks und keine Linkziele in spitzen Klammern",
+        "detail": "Ein README mit `[pp]: store/privacy/x.md` oder `[x](<store/x.md>)` bliebe grün. AC-028 schreibt genau das Muster `\\]\\(\\s*(\\./|/)?store/` vor, der Test erfüllt das AC also. Das ist nur eine Anregung zur Lücke.",
+        "fix": "Optional in einem Folgeauftrag: Referenzlinks (`^\\[[^\\]]+\\]:\\s*(\\./|/)?store/`) und `](<` ergänzen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (633 Zeilen) und design.md (Abschnitte Bezug bis Behandlung früherer Befunde) vollständig gelesen",
+      "git diff --cached --stat: 24 files, 394+, 1392−; 3 A (removed_paths_test, removed_paths_state_test, notifications_claim_test), 8 D, 13 M, wie im Entwurf",
+      "Read test/tool/removed_paths_test.dart und test/tool/removed_paths_state_test.dart: entsprechen N1 bzw. N3 im Entwurf; Testnamen mit AC-001/002/003/005 und AC-012/024–028; Hinweis am Dateiende mit 4 Zeilen und genau 25 AC-IDs",
+      "git diff --cached für die Ersatztests und gekürzten Dateien: Testnamen AC-006 bis AC-010 im vorgegebenen Wortlaut; neue Kommentare nennen nur Dateinamen ohne Ordner (Kommentarregel); britische Liste gegen wording_test.dart Zeile 29 geprüft, der berichtigte Kommentar stimmt",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart (Teilstand): +4 -6 gesamt; Wächter T2 rot, T1/T3/T4 grün; Zustandstests S1 grün, S2–S6 rot mit den Meldungen aus B-2 (z. B. „es fehlt die Zeile „# Store-Texte, …““, „Statt genau einer Überschrift „## E-116 …“ stehen 0 da“, „[](store/]“)",
+      "flutter test für notifications, wording, privacy_summary, terminology, play_screenshots, cash_book: +66 All tests passed!",
+      "flutter analyze auf die neuen und geänderten Testdateien: No issues found!",
+      "git grep -P '(?<!test/)(store/(privacy|metadata|drafts|screenshots)|docs/export-compliance)' -- test integration_test: kein Treffer (Literalregel erfüllt, auch für Nicht-Dart-Dateien)",
+      "git ls-files -ci --exclude-standard: leer (S3 (c) lokal ohne Fehlalarm)",
+      "git ls-files CHANGELOG.md docs/adr: leer, also kein CHANGELOG und kein ADR-Ordner; Projektkonvention ist ENTSCHEIDUNGEN.md",
+      "git log 650d7aa8 / 4e5ee067: beide am 2026-12-09, das Datum im Hinweis von D2 und in E-116 stimmt",
+      "git grep in tool/make_icons.py und compose_store_images.py: die Ausgaben gehen nach store/graphics bzw. store/screenshots/android, die Aussage in D2 stimmt",
+      "test/docs/testplan_1_56_test.dart und docs_consistency_test.dart gelesen: D3, D4, D6 und D8 verletzen keine dort gebundene Wendung"
+    ],
+    "ac_results": []
+  }
+}

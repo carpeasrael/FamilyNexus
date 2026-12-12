@@ -1,0 +1,86 @@
+{
+  "agentId": "a729fc3f6742e0e16",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-12T16:04:00.589Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "73f909d1cce5c7934210f7351ee07d113ba9e3a3945d2852836ced1f6cc0f29a",
+  "startStand": "73f909d1cce5c7934210f7351ee07d113ba9e3a3945d2852836ced1f6cc0f29a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 88,
+      "title": "'/store/' dreifach als Literal, Exportzeile als Konstante",
+      "detail": "Zeilen 36, 88 und 113 wiederholen '/store/' als Literal, während die zweite Zeile als _exportLine benannt ist; asymmetrisch, aber korrekt.",
+      "fix": "Bei der nächsten Änderung der Datei const String _storeLine = '/store/'; einführen und an allen drei Stellen nutzen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-06",
+      "file": "test/l10n/privacy_summary_claims_test.dart",
+      "line": 355,
+      "title": "Meldung zu (c) nennt die Sprache nicht",
+      "detail": "reason: 'die E-Mail steht je ARB genau einmal' ohne $lang, anders als die vorige Erwartung mit Sprache und Treffern.",
+      "fix": "reason: 'die E-Mail steht in app_$lang.arb nicht genau einmal' o. ä."
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests passen zu Projektmustern (material_ui_guard_test, strict-Analyzer-Optionen), haben ein beschriebenes Fehlerkonzept (ein catch mit fail und Ursache, kein Überspringen) und sind analyzer-sauber; der Teilstand verhält sich genau wie im Entwurf vorhergesagt. Adversariale Gegenproben ergaben nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und gestagte Tests passen zu Projektmustern (material_ui_guard_test, strict-Analyzer-Optionen), haben ein beschriebenes Fehlerkonzept (ein catch mit fail und Ursache, kein Überspringen) und sind analyzer-sauber; der Teilstand verhält sich genau wie im Entwurf vorhergesagt. Adversariale Gegenproben ergaben nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 88,
+        "title": "'/store/' dreifach als Literal, Exportzeile als Konstante",
+        "detail": "Zeilen 36, 88 und 113 wiederholen '/store/' als Literal, während die zweite Zeile als _exportLine benannt ist; asymmetrisch, aber korrekt.",
+        "fix": "Bei der nächsten Änderung der Datei const String _storeLine = '/store/'; einführen und an allen drei Stellen nutzen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-06",
+        "file": "test/l10n/privacy_summary_claims_test.dart",
+        "line": 355,
+        "title": "Meldung zu (c) nennt die Sprache nicht",
+        "detail": "reason: 'die E-Mail steht je ARB genau einmal' ohne $lang, anders als die vorige Erwartung mit Sprache und Treffern.",
+        "fix": "reason: 'die E-Mail steht in app_$lang.arb nicht genau einmal' o. ä."
+      }
+    ],
+    "evidence": [
+      "flutter analyze test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart test/l10n test/store test/architecture_contacts_test.dart integration_test/store_screenshots_test.dart -> No issues found!",
+      "flutter analyze (ganzes Projekt) -> No issues found!",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart test/l10n test/store test/architecture_contacts_test.dart -> genau 6 rot: T2 (fehlende .gitignore-Zeilen) und S2–S6 (Abschnitt fehlt, check-ignore Exit 1, E-116 fehlt, STORE.md-Hinweis leer, README-Treffer '](store/'); T1, T3, T4, S1 und alle gekürzten/Ersatztests grün = Teilstand +3 -1 / +1 -5 wie im Entwurf",
+      "git diff --cached --stat -> 24 Dateien, 394+, 1392-, nur test/ und integration_test/",
+      "git ls-files -ci --exclude-standard -> leer (S3 (c) heute kein Fehlalarm)",
+      "git ls-files *.gitignore -> nur Wurzel und Plattformordner, kein docs/.gitignore, das S3 (a) verfälschen könnte",
+      "git grep auf die acht gelöschten Testdateinamen -> keine Referenz in tool/, .github/, lib/; nur Doku (im Plan) und die eigenen neuen Tests",
+      "git grep 'flutter test'/'runs-on' in .github/workflows -> flutter test nur auf ubuntu-latest (Ausgabeformat von git in S3 unkritisch)",
+      "Read test/support/release_markers.dart -> MARKE nur als eigene Zeile; S4 mit trimLeft().startsWith('MARKE:') strenger",
+      "Read wording_test.dart Z. 29 -> Kommentar zur britischen Liste in play_screenshots_test.dart sachlich korrekt",
+      "dart format --set-exit-if-changed: vom Hook nicht freigegeben; Projekt nutzt 120 Zeichen pro Zeile (material_ui_guard_test.dart), CI prüft kein Format",
+      "mcp__ide__getDiagnostics: in dieser Sitzung nicht verfügbar"
+    ],
+    "ac_results": []
+  }
+}

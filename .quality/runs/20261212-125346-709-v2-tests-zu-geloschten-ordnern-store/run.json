@@ -1,0 +1,161 @@
+{
+  "id": "20261212-125346-709-v2-tests-zu-geloschten-ordnern-store",
+  "title": "#709 (v2): Tests zu gelöschten Ordnern store/ und docs/export-compliance/ entfernen, Wächter und .gitignore",
+  "createdAt": "2026-12-12T12:53:46.230Z",
+  "kitVersion": "2.0.0",
+  "phase": "code",
+  "tier": "high",
+  "level": "high",
+  "tierHistory": [
+    {
+      "at": "2026-12-12T12:54:14.755Z",
+      "from": null,
+      "to": "high",
+      "reason": "Eigene Bewertung und Gegenprüfung übereinstimmend high: rund 33 Dateien (> 15), Löschung von 8 Testdateien > 600 Zeilen; inhaltlich medium (kein lib/-Code, Risiko Testabschwächung nach STD-TEST). settings_recommend_test.dart nennt nur play.google.com/store/apps (v1 Out of Scope).",
+      "floor": "high",
+      "tierCheck": "high"
+    }
+  ],
+  "levelHistory": [
+    {
+      "at": "2026-12-12T12:54:14.756Z",
+      "from": null,
+      "to": "high",
+      "cause": "Komplexität"
+    }
+  ],
+  "tierCheck": {
+    "tier": "high",
+    "reasons": [
+      "> 15 Dateien: 8 gelöschte Testdateien unter test/store/ (u. a. store_wording_test.dart, release_notes_test.dart, privacy_policy_parity_test.dart), 10 gekürzte Tests (test/l10n/*_claim(s)_test.dart, terminology_test.dart, test/store/play_screenshots_test.dart, integration_test/store_screenshots_test.dart), 2 neue Dateien (test/l10n/notifications_claim_test.dart, test/tool/removed_paths_test.dart), .gitignore und rund 10 Doku-Dateien (docs/ENTSCHEIDUNGEN.md, docs/STORE.md, README.md, docs/ARCHITEKTUR.md, User E2E Test/), zusammen etwa 33 Dateien",
+      "> 600 Zeilen wahrscheinlich, weil 8 Testdateien ganz gelöscht und 10 weitere gekürzt werden",
+      "medium-Kriterium mehrere Module: test/store, test/l10n, test/tool, docs, .gitignore",
+      "medium-Kriterium Wächterlogik: test/tool/removed_paths_test.dart prüft Testquellen und .gitignore",
+      "Kein Sicherheits-, Datenmodell- oder Schnittstellenrisiko und kein App-Code unter lib/. Die Einstufung high folgt allein aus dem Umfang",
+      "Offener Punkt: test/features/settings_recommend_test.dart hat 3 Treffer für store/ bzw. export-compliance und ist im Auftrag nicht genannt; prüfen, ob es Verweise auf die entfernten Ordner sind"
+    ],
+    "at": "2026-12-12T12:54:11.107Z",
+    "agentId": "adf74987ca1f6244b"
+  },
+  "reqLock": {
+    "hash": "4299f1c2642fb31243766e9a520ec4a4e8e691af6e98294d63178a631b73088e",
+    "acs": [
+      "AC-001",
+      "AC-002",
+      "AC-003",
+      "AC-004",
+      "AC-005",
+      "AC-006",
+      "AC-007",
+      "AC-008",
+      "AC-009",
+      "AC-010",
+      "AC-011",
+      "AC-012",
+      "AC-013",
+      "AC-014",
+      "AC-015",
+      "AC-016",
+      "AC-017",
+      "AC-018",
+      "AC-019",
+      "AC-020",
+      "AC-021",
+      "AC-022",
+      "AC-023",
+      "AC-024",
+      "AC-025",
+      "AC-026",
+      "AC-027",
+      "AC-028",
+      "AC-029",
+      "AC-030",
+      "AC-031",
+      "AC-032",
+      "AC-033",
+      "AC-034",
+      "AC-035",
+      "AC-036",
+      "AC-037",
+      "AC-038",
+      "AC-039",
+      "AC-040"
+    ],
+    "approvedBy": "Carpe Asrael",
+    "at": "2026-12-12T13:39:26.777Z",
+    "version": 1,
+    "level": "high"
+  },
+  "designGate": {
+    "stand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+    "stagedHash": "51d5c65ccdd5a6ceee72c36237c12b08fef2ba843ed756e7829d38237351b285",
+    "testsHash": "2c6ab558340512f3a15b1aef5ab180b0257e91b9a78b988b9236670c30a366cc",
+    "designHash": "52edcff1dde3dd550c457629ba0aa6d7de2deac13dd9a6e89ea4010a1056f042",
+    "level": "high",
+    "at": "2026-12-12T16:43:50.064Z"
+  },
+  "codeGate": {
+    "stand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+    "level": "high",
+    "at": "2026-12-12T18:14:48.665Z"
+  },
+  "iterations": {
+    "req": [
+      {
+        "n": 1,
+        "stand": "e1f36596ba896ce2700ecdb2becd18e0e39c1a8c3471b2496ae17ff47722c4da",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-12T13:09:04.851Z"
+      },
+      {
+        "n": 2,
+        "stand": "4299f1c2642fb31243766e9a520ec4a4e8e691af6e98294d63178a631b73088e",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-12T13:20:39.841Z"
+      }
+    ],
+    "design": [
+      {
+        "n": 1,
+        "stand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-12T14:31:45.069Z"
+      },
+      {
+        "n": 2,
+        "stand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-12T15:32:53.556Z"
+      },
+      {
+        "n": 3,
+        "stand": "73f909d1cce5c7934210f7351ee07d113ba9e3a3945d2852836ced1f6cc0f29a",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-12T16:06:27.237Z"
+      },
+      {
+        "n": 4,
+        "stand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-12T16:43:50.032Z"
+      }
+    ],
+    "code": [
+      {
+        "n": 1,
+        "stand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-12T18:14:48.664Z"
+      }
+    ]
+  },
+  "escalations": [],
+  "closedAt": null
+}

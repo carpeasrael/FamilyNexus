@@ -1,0 +1,83 @@
+{
+  "agentId": "a6fc01e8303b77d62",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-12T17:32:29.278Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "startStand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-04",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 105,
+      "title": "Hard-to-read parsing of the check-ignore output",
+      "detail": "The map comprehension calls `l.indexOf(':')` and `l.indexOf('\\t')` several times in a nested way. It is correct (source `.gitignore` contains no colon, paths are ASCII and not quoted by core.quotePath), but hard to read.",
+      "fix": "Optional: split each line once with `split('\\t')` and `split(':')` into named locals (source, pattern, path). Wording and behaviour stay the same."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 129,
+      "title": "S3 (c) depends on the local git setup",
+      "detail": "`git ls-files -ci --exclude-standard` also reads the global core.excludesFile. A developer whose global ignore file matches tracked paths (for example `.idea/`) would get a local red test. This is documented as R15 in the design and accepted. The message names the files. It is green locally (git config of this Mac).",
+      "fix": "None needed. If reports of false red runs come up later, note it in E-116 / PR text."
+    }
+  ],
+  "summary": "I found no standards violations in the staged code for #709. flutter analyze reports no issues, all 208 tests in the new and changed test files pass, and the new files `removed_paths_test.dart` and `removed_paths_state_test.dart` match the approved design (N1/N3) character for character. I did not get a complete run of the whole suite myself: my `flutter test` run was moved to the background after 600 s and had no end result when I finished. The tester must cover AC-039.",
+  "raw": {
+    "result": "PASS",
+    "summary": "I found no standards violations in the staged code for #709. flutter analyze reports no issues, all 208 tests in the new and changed test files pass, and the new files `removed_paths_test.dart` and `removed_paths_state_test.dart` match the approved design (N1/N3) character for character. I did not get a complete run of the whole suite myself: my `flutter test` run was moved to the background after 600 s and had no end result when I finished. The tester must cover AC-039.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-04",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 105,
+        "title": "Hard-to-read parsing of the check-ignore output",
+        "detail": "The map comprehension calls `l.indexOf(':')` and `l.indexOf('\\t')` several times in a nested way. It is correct (source `.gitignore` contains no colon, paths are ASCII and not quoted by core.quotePath), but hard to read.",
+        "fix": "Optional: split each line once with `split('\\t')` and `split(':')` into named locals (source, pattern, path). Wording and behaviour stay the same."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 129,
+        "title": "S3 (c) depends on the local git setup",
+        "detail": "`git ls-files -ci --exclude-standard` also reads the global core.excludesFile. A developer whose global ignore file matches tracked paths (for example `.idea/`) would get a local red test. This is documented as R15 in the design and accepted. The message names the files. It is green locally (git config of this Mac).",
+        "fix": "None needed. If reports of false red runs come up later, note it in E-116 / PR text."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 35 files, 458+, 1425-, exactly the 35 paths from 'Erwartete Änderungsbereiche'; nothing under lib/, tool/, .github/, .claude/, .quality/, .githooks/, Sprint/, store/, docs/export-compliance/",
+      "flutter analyze: 'No issues found! (ran in 4.2s)' (covers strict-casts/raw-types/inference, avoid_dynamic_calls, directives_ordering, require_trailing_commas, prefer_final_locals)",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart test/l10n test/store test/architecture_contacts_test.dart: '+208: All tests passed!' (T1–T4 and S1–S6 green)",
+      "flutter test --no-pub --reporter failures-only (whole suite): moved to the background after the 600 s limit, no end result received. Not used as evidence, AC-039 is up to the tester",
+      "Diff review: no skip:, .skip, .only, eslint-disable/ignore, debugger/print added; the only added existsSync is S1 (AC-012, intended)",
+      "Diff review: N1 removed_paths_test.dart and N3 removed_paths_state_test.dart match the design snippets; imports of N1 only dart:io + flutter_test; patterns/lines/examples built from adjacent literals (T3 green)",
+      "Error handling: _git catches ProcessException and fails with git/#709 in the message (no empty catch, no skip); addTearDown cleans up the temp folder; no floating futures (all calls synchronous)",
+      "Comment check: the british-list comment in play_screenshots_test.dart matches wording_test.dart line 29 (wording_test has 'at the weekend' and \\btick\\b; play has defence and \\btick(s|ed)?\\b); new comments name files only by file name",
+      "Unused helpers removed (_flat in read_receipts/restore_chat/anniversaries, _locales/_maxBytes/_dir/_chunks/dart:typed_data in play_screenshots, cash_book.dart import), confirmed by analyze with no issues"
+    ],
+    "ac_results": []
+  }
+}

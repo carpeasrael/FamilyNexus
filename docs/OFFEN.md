@@ -35,8 +35,8 @@ Stand: 2026-11-18. Alles, was nicht (oder nur eingeschränkt) umgesetzt ist, mit
   Kalender und Chat ab 1000 dp, iPad-Familie `1,2`, Android `resizeableActivity`). **Offen, nur am Zielgerät prüfbar:**
   echtes Android-Tablet und echtes iPad (Start in beiden Ausrichtungen, wiederholtes Drehen, Rotationssperre, Split View und
   Fenstergrößen), Bildschirmtastatur auf echten Geräten, Desktop-Fenster unter macOS, Windows und Linux. Für den App Store werden
-  **iPad-Screenshots Pflicht**, sobald die App als iPad-fähig eingereicht wird (`docs/STORE.md` und `store/` sind noch iPhone-only und
-  unverändert). Der Nachtest steht als Schritt B-25 im Testplan.
+  **iPad-Screenshots Pflicht**, sobald die App als iPad-fähig eingereicht wird (`docs/STORE.md` ist noch iPhone-only und
+  unverändert; `store/`: nicht mehr im Repository (#709)). Der Nachtest steht als Schritt B-25 im Testplan.
 
 - **Aufgabenlisten mit neuen Regeln oder Erklärung (E-58)** sind für App-Versionen vor dieser Änderung unsichtbar (Format v2); umgestellte Listen bleiben dort auf der letzten v1-Fassung stehen. Bearbeitet ein Moderator mit älterer App eine umgestellte Liste, gehen Regel und Erklärung verloren.
 

@@ -2,13 +2,13 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:family_nexus/data/db/sql_data_inventory.dart';
-import 'package:family_nexus/domain/cash_book.dart';
 import 'package:family_nexus/l10n/gen/app_localizations_de.dart';
 import 'package:family_nexus/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// #311, E-113 (Teil 4b): Pflichtinhalt der Datenschutztexte zum Kassenbuch (App und Store) und Wächter für die Store-Texte,
-/// solange die Funktion gesperrt ist. Belege der Aussagen im Code: Löschen erzeugt ein neues Ereignis
+/// #311, E-113 (Teil 4b): Pflichtinhalt der Datenschutztexte zum Kassenbuch in der App und in `STORE.md`. Die
+/// Prüfung der Store-Datenschutzerklärung und der Store-Texte ist mit #709 entfallen (Dateien nur lokal beim
+/// Herausgeber, E-116). Belege der Aussagen im Code: Löschen erzeugt ein neues Ereignis
 /// (`CashBookCodec`-Tombstone, nur die Bon-Datei wird in `book_receipts.dart` geschwärzt), `history_visibility: shared`
 /// (`book_room_spec.dart`), EXIF/ICC leert `ReceiptPhotoProcessing` (`receipt_photo_processing_test.dart`), der Ersteller
 /// verlässt beim Familienwechsel automatisch (`cash_book_sync_test.dart`, Gruppe „Familienwechsel“), `canLeave`
@@ -96,69 +96,12 @@ void main() {
     }
   });
 
-  group('Store-Datenschutzerklärung', () {
-    final texts = <String, String>{
-      'de': _flat(File('store/privacy/privacy-policy.de.md').readAsStringSync()),
-      'en': _flat(File('store/privacy/privacy-policy.en.md').readAsStringSync()),
-    };
-    final store = <String, List<String>>{
-      'de': <String>[
-        '| Kassenbücher (Datum, Geschäft, Betrag, Währung, Notiz, optional ein verkleinertes Foto des Bons ohne Kameradaten und Ortsangaben)',
-        'Alle Mitglieder eines Buchs sehen alle Einträge und Bons, auch den bisherigen Verlauf',
-        '- **Kassenbuch:** Jedes Buch ist ein eigener verschlüsselter Raum.',
-        'auch für später Eingeladene (bisheriger Verlauf, auch frühere Fassungen von Einträgen)',
-        'im Klartext, dass der Raum ein Kassenbuch der Familie ist, nicht den Inhalt',
-        'Aufgaben, Geburts- und Gedenktage, Avatar-Fotos und Kassenbücher dieses Kontos vom Gerät',
-        'frühere Fassungen bleiben im Verlauf, nur die eigene Bon-Datei wird nach bestem Bemühen geschwärzt',
-        'Der Ersteller kann ein Buch nicht von Hand verlassen; wechselt er die Familie, verlässt sein Gerät das Buch automatisch',
-        'bis der Abgleich auf dem Gerät des Erstellers (online, selbst in der Familie) ihn entfernt',
-        'auch, wenn er nicht mehr Moderator ist',
-        'sowie Geburts- und Gedenktage sind',
-      ],
-      'en': <String>[
-        '| Cash books (date, store, amount, currency, note, optionally a reduced-size photo of the receipt without camera data and location data)',
-        'All members of a book see all entries and receipts, including the earlier history',
-        '- **Cash book:** Each book is a separate encrypted room.',
-        'including those invited later (earlier history, including earlier versions of entries)',
-        'in plain text, that the room is a cash book of the family, but not the content',
-        'tasks, birthdays and memorial days, avatar photos and cash books of this account from the device',
-        'earlier versions remain in the history, and only your own receipt file is redacted on a best-effort basis',
-        'The creator cannot leave a book by hand; if they switch families, their device leaves the book automatically',
-        'until the reconciliation on the creator\'s device (online, itself in the family) removes them',
-        'this also applies if they are no longer a moderator',
-      ],
-    };
-    for (final lang in <String>['de', 'en']) {
-      test('$lang: nennt Kassenbuch, Verlauf, Löschen, Ersteller und Austritt; Datum geändert', () {
-        for (final n in store[lang]!) {
-          expect(texts[lang]!, contains(_flat(n)), reason: n);
-        }
-        expect(texts[lang]!, contains(lang == 'de' ? '**Stand: 2. Dezember 2026**' : '**Last updated: 2 December 2026**'));
-      });
-    }
-    test('Wortlisten (store_wording_test): „Einkaufszettel“ statt „Einkaufsliste“, „Datenübersicht“ statt „Datenprotokoll“', () {
-      expect(texts['de'], isNot(contains('Einkaufsliste')));
-      expect(texts['de'], isNot(contains('Datenprotokoll')));
-      expect(texts['en'], isNot(contains('data log')));
-    });
-  });
-
   test('docs/STORE.md: Kassenbuch-Zeile, Finanzen als Zahlungs- und Kontodaten, Metadaten, Sperrhinweis', () {
     final t = File('docs/STORE.md').readAsStringSync();
     expect(t, contains('| Kassenbuch (Datum, Geschäft, Betrag, Währung, Notiz;'));
     expect(t, contains('| Standort, Kontakte, Fotos (automatisch), Gesundheit, Zahlungs- und Kontodaten | nein |'));
     expect(t, contains('bei Kassenbüchern Mitglieder, Zeitpunkte und Größen der Ereignisse'));
     expect(t, contains('Funktion freigeschaltet'));
-  });
-
-  test('solange das Kassenbuch gesperrt ist, nennen weder Beschreibung noch Release-Notes noch Store-Metadaten die Funktion', () {
-    if (CashBookFlags.enabled) return; // der Freigabe-PR ändert diese Texte bewusst
-    final files = Directory('store/metadata').listSync(recursive: true).whereType<File>().toList(); // jede Dateiart, nicht nur .txt
-    expect(files, isNotEmpty);
-    for (final f in files) {
-      final t = f.readAsStringSync();
-      expect(t.contains('Kassenbuch') || t.toLowerCase().contains('cash book'), isFalse, reason: f.path);
-    }
   });
 
   test('logoutBody: jede lokal gespeicherte Datenart der Datenbank ist benannt oder ausdrücklich ausgenommen', () {

@@ -1,0 +1,156 @@
+{
+  "agentId": "a51b66f34e3270fda",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-12T14:31:15.447Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "startStand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-02",
+      "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+      "line": 16,
+      "title": "Entwurf weicht bei AC-004/AC-005/AC-036/AC-039 von den gesperrten Anforderungen ab, ohne Anforderungsänderung",
+      "detail": "requirements.md AC-004: 'Alle vier Läufe sind mit Ausgabe belegt, die Rot-Läufe in einem Wegwerf-Worktree' auf 3016bd43 (+2 -2, +0 -6). AC-005 letzter Punkt: Wegwerf-Probe 'in einem Wegwerf-Worktree'. AC-036: Vorher-Namen per 'flutter test --reporter json' auf 3016bd43. AC-039: Abweichung 4972/4950 'wird begründet'. design.md Z. 16-20, B-2, B-3 Nr. 3 und die Liste 'Offen' O-1 bis O-5 erklären diese Belege wegen einer 'Randbedingung des Herausgebers' (kein Worktree, kein Export) für nicht ausgeführt und 'zählt nicht als bestanden'. Diese Randbedingung steht nicht in requirements.md. Q-03 fragt nur nach Closes/Refs, nicht nach einer Änderung der AC. Bei exakter Umsetzung ist AC-004 im Code-Gate nicht erfüllt, Nacharbeit ist also vorprogrammiert. Der Rot-Nachweis von T1 und S1 ohne Fix beruht nur auf statischer Ableitung (B-0 Nr. 7 bis 9).",
+      "fix": "Vor der Freigabe zur Implementierung: entweder ändert der Herausgeber AC-004, AC-005 (letzter Punkt), AC-036 und AC-039 in requirements.md auf die mögliche Beweisführung (Teilstand +3 -1/+1 -5, Ableitung aus git-Objekten, CI-Log, Probe an der eigenen unversionierten Datei) und sperrt sie neu (reqLock). Oder der Entwurf nennt einen zulässigen Weg zu einem echten Lauf auf 3016bd43, z. B. 'git clone --no-hardlinks' in /tmp, checkout 3016bd43, nur N1 bzw. N3 hineinkopieren und flutter test, sofern das nicht unter 'kein Export' fällt. Q-03 entsprechend um die Frage nach der AC-Änderung erweitern."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/tool/removed_paths_test.dart",
+      "line": 19,
+      "title": "Grenzen des Wächters nennen benachbarte Literale nicht",
+      "detail": "Kopfkommentar: 'zur Laufzeit zusammengesetzte Pfade (Interpolation, `+`, Rückwärtsschrägstrich) fallen nicht auf'; E-116 (D1): 'keine Pfade, die aus Variablen zusammengesetzt werden'. Benachbarte Literale wie 'store/' 'privacy' werden zur Übersetzungszeit verbunden, umgehen T1 ebenfalls und sind genau die Technik, die die Literalregel vorschreibt. Szenario: Ein künftiger Test mit File('store/' 'privacy/x.md') ist für T1 grün und bricht auf frischem Checkout.",
+      "fix": "Im Kopfkommentar und in E-116 (f) bzw. der Codetestplan-Zeile 'benachbarte Literale' als Umgehung ausdrücklich nennen, z. B. '(benachbarte Literale, Interpolation, `+`, Rückwärtsschrägstrich)'."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+      "line": 599,
+      "title": "Abgleichstabelle und Zeilenangaben im Entwurf veraltet",
+      "detail": "Die Tabelle 'Abgleich mit dem Arbeitsbaum' führt N1 als AM, N3 als ?? und drei Dateien als MM; V-1 gilt als noch umzusetzen. Laut git status ist alles gestaged (A/M/D), und _firstDeviation steht in removed_paths_state_test.dart. Das existsSync-Vorkommen steht in Zeile 76, nicht 72 (design.md Z. 412, 619).",
+      "fix": "Tabelle, V-1/V-2 und die Zeilenangabe auf den gestagten Stand nachziehen."
+    }
+  ],
+  "summary": "Tests sind nachvollziehbar, inhaltlich wirksam und auf dem Teilstand wie entworfen rot (+3 -1, +1 -5). Der Entwurf lässt jedoch AC-004 (Rot-Läufe auf 3016bd43 im Wegwerf-Worktree) sowie Teile von AC-005, AC-036 und AC-039 bewusst unerfüllt, gestützt auf eine Randbedingung, die nicht in den freigegebenen Anforderungen steht; das Code-Gate müsste AC-004 zwingend als FAIL werten.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Tests sind nachvollziehbar, inhaltlich wirksam und auf dem Teilstand wie entworfen rot (+3 -1, +1 -5). Der Entwurf lässt jedoch AC-004 (Rot-Läufe auf 3016bd43 im Wegwerf-Worktree) sowie Teile von AC-005, AC-036 und AC-039 bewusst unerfüllt, gestützt auf eine Randbedingung, die nicht in den freigegebenen Anforderungen steht; das Code-Gate müsste AC-004 zwingend als FAIL werten.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-02",
+        "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+        "line": 16,
+        "title": "Entwurf weicht bei AC-004/AC-005/AC-036/AC-039 von den gesperrten Anforderungen ab, ohne Anforderungsänderung",
+        "detail": "requirements.md AC-004: 'Alle vier Läufe sind mit Ausgabe belegt, die Rot-Läufe in einem Wegwerf-Worktree' auf 3016bd43 (+2 -2, +0 -6). AC-005 letzter Punkt: Wegwerf-Probe 'in einem Wegwerf-Worktree'. AC-036: Vorher-Namen per 'flutter test --reporter json' auf 3016bd43. AC-039: Abweichung 4972/4950 'wird begründet'. design.md Z. 16-20, B-2, B-3 Nr. 3 und die Liste 'Offen' O-1 bis O-5 erklären diese Belege wegen einer 'Randbedingung des Herausgebers' (kein Worktree, kein Export) für nicht ausgeführt und 'zählt nicht als bestanden'. Diese Randbedingung steht nicht in requirements.md. Q-03 fragt nur nach Closes/Refs, nicht nach einer Änderung der AC. Bei exakter Umsetzung ist AC-004 im Code-Gate nicht erfüllt, Nacharbeit ist also vorprogrammiert. Der Rot-Nachweis von T1 und S1 ohne Fix beruht nur auf statischer Ableitung (B-0 Nr. 7 bis 9).",
+        "fix": "Vor der Freigabe zur Implementierung: entweder ändert der Herausgeber AC-004, AC-005 (letzter Punkt), AC-036 und AC-039 in requirements.md auf die mögliche Beweisführung (Teilstand +3 -1/+1 -5, Ableitung aus git-Objekten, CI-Log, Probe an der eigenen unversionierten Datei) und sperrt sie neu (reqLock). Oder der Entwurf nennt einen zulässigen Weg zu einem echten Lauf auf 3016bd43, z. B. 'git clone --no-hardlinks' in /tmp, checkout 3016bd43, nur N1 bzw. N3 hineinkopieren und flutter test, sofern das nicht unter 'kein Export' fällt. Q-03 entsprechend um die Frage nach der AC-Änderung erweitern."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/tool/removed_paths_test.dart",
+        "line": 19,
+        "title": "Grenzen des Wächters nennen benachbarte Literale nicht",
+        "detail": "Kopfkommentar: 'zur Laufzeit zusammengesetzte Pfade (Interpolation, `+`, Rückwärtsschrägstrich) fallen nicht auf'; E-116 (D1): 'keine Pfade, die aus Variablen zusammengesetzt werden'. Benachbarte Literale wie 'store/' 'privacy' werden zur Übersetzungszeit verbunden, umgehen T1 ebenfalls und sind genau die Technik, die die Literalregel vorschreibt. Szenario: Ein künftiger Test mit File('store/' 'privacy/x.md') ist für T1 grün und bricht auf frischem Checkout.",
+        "fix": "Im Kopfkommentar und in E-116 (f) bzw. der Codetestplan-Zeile 'benachbarte Literale' als Umgehung ausdrücklich nennen, z. B. '(benachbarte Literale, Interpolation, `+`, Rückwärtsschrägstrich)'."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+        "line": 599,
+        "title": "Abgleichstabelle und Zeilenangaben im Entwurf veraltet",
+        "detail": "Die Tabelle 'Abgleich mit dem Arbeitsbaum' führt N1 als AM, N3 als ?? und drei Dateien als MM; V-1 gilt als noch umzusetzen. Laut git status ist alles gestaged (A/M/D), und _firstDeviation steht in removed_paths_state_test.dart. Das existsSync-Vorkommen steht in Zeile 76, nicht 72 (design.md Z. 412, 619).",
+        "fix": "Tabelle, V-1/V-2 und die Zeilenangabe auf den gestagten Stand nachziehen."
+      }
+    ],
+    "evidence": [
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart: '+4 -6: Some tests failed.' Wächter: T1, T3, T4 grün, T2 rot ('In .gitignore fehlen diese Zeilen: [/store/, /docs/export-compliance/]'). Zustandstests: S1 grün, S2 'es fehlt die Zeile „# Store-Texte, …“', S3 Exit 1 statt 0, S4 0 Überschriften E-116, S5 Hinweis leer, S6 Treffer ['](store/'], wie im Entwurf (B-2: +3 -1, +1 -5).",
+      "git status --short: alle eigenen Testdateien gestaged (A/M/D), keine ungestagten Änderungen, nur .quality/runs/ unversioniert.",
+      "git diff --cached --stat: 24 Dateien, 394 Einfügungen, 1392 Löschungen; Inhalte von N1, N3, N2, K1–K10, E1, C1, C2 gegen AC und Kommentarregel gelesen.",
+      "git ls-files -ci --exclude-standard: keine Ausgabe (S3 (c) heute grünfähig).",
+      "git ls-files CHANGELOG.md docs/adr: leer (Projekt führt keinen CHANGELOG und kein ADR-Verzeichnis; E-116 als Projektkonvention).",
+      "lib/domain/privacy_policy_links.dart: Uri.parse der Adressen, toString ist zeichengleich mit den geplanten README-Linkzielen (S6)."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "T1 '#709 Testquellen verweisen nicht auf entfernte Ordner (AC-001)' grün auf dem Teilstand; Rot auf 3016bd43 nur abgeleitet (F-1)"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "T2 rot mit beiden fehlenden Zeilen und #709"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "T3 grün; Hinweis am Dateiende mit 4 Zeilen und 25 AC-IDs"
+      },
+      {
+        "ac": "AC-004",
+        "status": "FAIL",
+        "evidence": "Rot-Läufe auf 3016bd43 im Worktree laut Entwurf nicht ausgeführt (O-1, O-2), siehe F-1"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "T4 grün, Kontrolldatei in systemTemp; Wegwerf-Probe nicht im Worktree (Teil von F-1)"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "S1 vorhanden, grün auf dem Teilstand"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "S2 rot mit der ersten fehlenden Zeile (V-1 umgesetzt)"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "S3 rot (Exit 1 statt 0)"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "S4 rot (0 Überschriften)"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "S5 rot (Hinweis leer)"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "S6 rot (Treffer ](store/)"
+      }
+    ]
+  }
+}

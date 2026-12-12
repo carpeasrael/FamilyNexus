@@ -1,0 +1,104 @@
+{
+  "agentId": "aa28fe75dc0701667",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-12T16:41:45.863Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "startStand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 106,
+      "title": "Zerlegung der check-ignore-Ausgabe mit verschachtelten indexOf-Aufrufen",
+      "detail": "Die Map-Comprehension in Zeile 106-112 ist korrekt und fail-closed, aber schwer zu lesen. Der Entwurf (S3, letzter Punkt) erkennt das an und lässt die Datei bewusst unverändert.",
+      "fix": "Optional später: kleiner Helfer, der eine Zeile mit benannten Indizes (firstColon, secondColon, tab) in (Quelle, Muster, Pfad) zerlegt."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/tool/removed_paths_test.dart",
+      "line": 19,
+      "title": "Grenzen-Liste nennt benachbarte Literale nicht ausdrücklich",
+      "detail": "Der Kopfkommentar spricht nur von 'zur Laufzeit zusammengesetzten Pfaden (Interpolation, +, Rückwärtsschrägstrich)'. Benachbarte Literale werden beim Übersetzen verbunden und umgehen T1 ebenso. Zeile 26-27 beschreibt die Technik nur für die eigene Datei. Der Entwurf hat das unter R23 bewusst so entschieden (D10 und PR-Text nennen es).",
+      "fix": "Optional: in Zeile 19-20 'benachbarte Literale' in die Klammer aufnehmen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-07",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 141,
+      "title": "Abschnittsende über var und break statt indexWhere",
+      "detail": "Die Schleife mit 'var end' und 'break' (Zeile 141-147) ist korrekt. lines.indexWhere((l) => l.startsWith('## '), start + 1) mit Ersatz durch lines.length wäre kürzer und käme ohne veränderliche Variable aus.",
+      "fix": "Optional: final next = lines.indexWhere((l) => l.startsWith('## '), start + 1); final end = next < 0 ? lines.length : next;"
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests passen zu den Projektmustern (material_ui_guard_test.dart), haben keine öffentliche Schnittstelle und eine beschriebene, fail-closed Fehlerbehandlung mit genau einem catch samt Ursache. flutter analyze ist für die geänderten Dateien und das ganze Projekt ohne Befund; die gekürzten Dateien laufen grün, die neuen Dateien zeigen auf dem Teilstand das erwartete Rot.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und gestagte Tests passen zu den Projektmustern (material_ui_guard_test.dart), haben keine öffentliche Schnittstelle und eine beschriebene, fail-closed Fehlerbehandlung mit genau einem catch samt Ursache. flutter analyze ist für die geänderten Dateien und das ganze Projekt ohne Befund; die gekürzten Dateien laufen grün, die neuen Dateien zeigen auf dem Teilstand das erwartete Rot.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 106,
+        "title": "Zerlegung der check-ignore-Ausgabe mit verschachtelten indexOf-Aufrufen",
+        "detail": "Die Map-Comprehension in Zeile 106-112 ist korrekt und fail-closed, aber schwer zu lesen. Der Entwurf (S3, letzter Punkt) erkennt das an und lässt die Datei bewusst unverändert.",
+        "fix": "Optional später: kleiner Helfer, der eine Zeile mit benannten Indizes (firstColon, secondColon, tab) in (Quelle, Muster, Pfad) zerlegt."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/tool/removed_paths_test.dart",
+        "line": 19,
+        "title": "Grenzen-Liste nennt benachbarte Literale nicht ausdrücklich",
+        "detail": "Der Kopfkommentar spricht nur von 'zur Laufzeit zusammengesetzten Pfaden (Interpolation, +, Rückwärtsschrägstrich)'. Benachbarte Literale werden beim Übersetzen verbunden und umgehen T1 ebenso. Zeile 26-27 beschreibt die Technik nur für die eigene Datei. Der Entwurf hat das unter R23 bewusst so entschieden (D10 und PR-Text nennen es).",
+        "fix": "Optional: in Zeile 19-20 'benachbarte Literale' in die Klammer aufnehmen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-07",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 141,
+        "title": "Abschnittsende über var und break statt indexWhere",
+        "detail": "Die Schleife mit 'var end' und 'break' (Zeile 141-147) ist korrekt. lines.indexWhere((l) => l.startsWith('## '), start + 1) mit Ersatz durch lines.length wäre kürzer und käme ohne veränderliche Variable aus.",
+        "fix": "Optional: final next = lines.indexWhere((l) => l.startsWith('## '), start + 1); final end = next < 0 ? lines.length : next;"
+      }
+    ],
+    "evidence": [
+      "flutter analyze <16 geänderte Testdateien>: No issues found!",
+      "flutter analyze (ganzes Projekt): No issues found!",
+      "flutter test <13 gekürzte, erweiterte und kommentierte Testdateien>: +161, All tests passed!",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart (Teilstand): +4 -6; rot nur T2 und S2-S6 mit #709-Meldungen, T1, T3, T4 und S1 grün",
+      "git diff --cached --stat: 24 Dateien, 394+, 1392-; nur Pfade unter test/ und integration_test/",
+      "git diff --cached -G 'skip|solo:|.only|existsSync|print(|debugger|ignore:': einziges hinzugefügtes Vorkommen ist existsSync in S1 (removed_paths_state_test.dart:76), keine Unterdrückung, kein skip/only, kein print",
+      "Abgleich mit dem Vorbild test/tool/material_ui_guard_test.dart: gleiche Muster (zusammengesetzte Literale, Prüfung der Dateizahl, systemTemp + addTearDown)",
+      "analysis_options.yaml gelesen: flutter_lints, strict-casts/raw-types/inference, 12 Zusatzregeln, wie im Entwurf beschrieben",
+      "dart format --set-exit-if-changed: vom QG-Guard gesperrt, nicht ausgeführt (laut Entwurf ohnehin keine CI-Abnahme)",
+      "ESLint/Prettier/tsc und mcp__ide__getDiagnostics: nicht anwendbar (Dart/Flutter-Projekt); an ihrer Stelle flutter analyze"
+    ],
+    "ac_results": []
+  }
+}

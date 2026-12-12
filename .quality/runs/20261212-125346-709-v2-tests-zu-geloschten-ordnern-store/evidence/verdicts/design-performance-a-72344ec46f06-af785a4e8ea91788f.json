@@ -1,0 +1,59 @@
+{
+  "agentId": "af785a4e8ea91788f",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-12T16:40:24.960Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "startStand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 66,
+      "title": "Process.runSync ohne Zeitlimit (R14)",
+      "detail": "Ein hängendes git kann vom Test-Timeout nicht unterbrochen werden; der CI-Job build hat kein timeout-minutes (Standard 360 min). AC-025 verlangt runSync. Im Entwurf ist das als R14 mit Folgepunkt erfasst.",
+      "fix": "Kein Handlungsbedarf in diesem Lauf. Folgepunkt beim Herausgeber: timeout-minutes für den CI-Job build setzen (.github/ ist für Agenten gesperrt)."
+    }
+  ],
+  "summary": "Ein Performance-Budget mit Messweg (je Testdatei < 5 s, JSON-Reporter) ist vorhanden. Entwurf und Tests sind bei den realen Datenmengen (ca. 410 Dateien, einige MB) linear und speicherschonend (Datei für Datei lesen, nur die Befundliste bleibt im Speicher). Gemessen am Teilstand: Wächter ca. 125 ms, Zustandstests ca. 90 ms, weit unter dem Budget.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Ein Performance-Budget mit Messweg (je Testdatei < 5 s, JSON-Reporter) ist vorhanden. Entwurf und Tests sind bei den realen Datenmengen (ca. 410 Dateien, einige MB) linear und speicherschonend (Datei für Datei lesen, nur die Befundliste bleibt im Speicher). Gemessen am Teilstand: Wächter ca. 125 ms, Zustandstests ca. 90 ms, weit unter dem Budget.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 66,
+        "title": "Process.runSync ohne Zeitlimit (R14)",
+        "detail": "Ein hängendes git kann vom Test-Timeout nicht unterbrochen werden; der CI-Job build hat kein timeout-minutes (Standard 360 min). AC-025 verlangt runSync. Im Entwurf ist das als R14 mit Folgepunkt erfasst.",
+        "fix": "Kein Handlungsbedarf in diesem Lauf. Folgepunkt beim Herausgeber: timeout-minutes für den CI-Job build setzen (.github/ ist für Agenten gesperrt)."
+      }
+    ],
+    "evidence": [
+      "git diff --stat: keine Ausgabe (Arbeitsbaum = Index, daher die gestagten Testdateien per Read geprüft)",
+      "Read test/tool/removed_paths_test.dart und test/tool/removed_paths_state_test.dart: entsprechen N1/N3 des Entwurfs; Suche linear (feste Alternation aus 5 Literalen, Lookbehind fester Länge), Dateien einzeln gelesen, nichts zwischengespeichert",
+      "flutter test --reporter json test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart (Teilstand): Exit 1 wie erwartet; Wächter 3 bestanden / 1 rot (nur T2), Dauern T1 105 ms, T2 13 ms, T3 4 ms, T4 3 ms, zusammen ca. 125 ms; Zustandstests 1 bestanden / 5 rot, S1 13, S2 17, S3 27 (Abbruch nach dem ersten git-Aufruf), S4 16, S5 11, S6 6 ms, zusammen ca. 90 ms; Budget je 5000 ms",
+      "git ls-files -ci --exclude-standard: keine Ausgabe, sofort beendet",
+      "requirements.md NFR Performance: Budget < 5 s je Datei mit Messweg, kein Speicherbudget, stattdessen die Review-Regel; design.md 'Algorithmen, Datenmengen und Ressourcen' und B-8 Nr. 4: Komplexität je Test, Messung nach dem Fix (3 Läufe je Datei, durations.py, Dateizahl, git ls-files | wc -l)"
+    ],
+    "ac_results": []
+  }
+}

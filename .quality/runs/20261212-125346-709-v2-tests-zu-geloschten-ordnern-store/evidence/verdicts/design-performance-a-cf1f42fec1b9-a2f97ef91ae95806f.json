@@ -1,0 +1,79 @@
+{
+  "agentId": "a2f97ef91ae95806f",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-12T14:28:43.463Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "startStand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 66,
+      "title": "Process.runSync ohne Zeitlimit (R14)",
+      "detail": "Ein hängendes git blockiert das Isolate. Das Zeitlimit von package:test greift dann nicht, erst das Zeitlimit des CI-Jobs. AC-025 verlangt runSync, der Entwurf nennt das offen als R14 und begründet es (nur lesende Befehle, kein Pager, kein Netz).",
+      "fix": "Keine Änderung in diesem Lauf. Optional später per Anforderungsänderung Process.run mit .timeout(), falls git-Hänger einmal beobachtet werden."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF",
+      "file": "design.md",
+      "line": 999,
+      "title": "Budget-Messung von S3 vollständig erst nach dem Fix",
+      "detail": "Auf dem Teilstand bricht S3 nach dem ersten git-Aufruf ab (19 ms). Die Dauer mit allen drei git-Aufrufen ist erst mit dem Fix messbar. B-8 Nr. 4 sieht das mit drei Läufen je Datei vor.",
+      "fix": "B-8 Nr. 4 wie geplant nach dem Fix ausführen und die Summe je Datei in ms in den Beleg schreiben."
+    }
+  ],
+  "summary": "Performance-Budget mit Datenmengen und Messweg liegt vor; die Hot Paths des Entwurfs (lineare Suche über rund 410 Dateien, Datei für Datei gelesen, kein Zwischenspeicher) sind tragfähig und im gestagten Code so umgesetzt. Die Messung auf dem Teilstand ergibt 67 ms bzw. 56 ms bei einem Budget von je 5000 ms.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Budget mit Datenmengen und Messweg liegt vor; die Hot Paths des Entwurfs (lineare Suche über rund 410 Dateien, Datei für Datei gelesen, kein Zwischenspeicher) sind tragfähig und im gestagten Code so umgesetzt. Die Messung auf dem Teilstand ergibt 67 ms bzw. 56 ms bei einem Budget von je 5000 ms.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 66,
+        "title": "Process.runSync ohne Zeitlimit (R14)",
+        "detail": "Ein hängendes git blockiert das Isolate. Das Zeitlimit von package:test greift dann nicht, erst das Zeitlimit des CI-Jobs. AC-025 verlangt runSync, der Entwurf nennt das offen als R14 und begründet es (nur lesende Befehle, kein Pager, kein Netz).",
+        "fix": "Keine Änderung in diesem Lauf. Optional später per Anforderungsänderung Process.run mit .timeout(), falls git-Hänger einmal beobachtet werden."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF",
+        "file": "design.md",
+        "line": 999,
+        "title": "Budget-Messung von S3 vollständig erst nach dem Fix",
+        "detail": "Auf dem Teilstand bricht S3 nach dem ersten git-Aufruf ab (19 ms). Die Dauer mit allen drei git-Aufrufen ist erst mit dem Fix messbar. B-8 Nr. 4 sieht das mit drei Läufen je Datei vor.",
+        "fix": "B-8 Nr. 4 wie geplant nach dem Fix ausführen und die Summe je Datei in ms in den Beleg schreiben."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md (NFR Performance, Teststrategie), design.md (Abschnitt 'Algorithmen, Datenmengen und Ressourcen', R14, B-8 Nr. 4)",
+      "git diff --cached --stat: 24 Dateien, darunter die neuen test/tool/removed_paths_test.dart (125 Zeilen) und test/tool/removed_paths_state_test.dart (185 Zeilen)",
+      "git status --short: Index und Arbeitsbaum stimmen überein (nur A/M/D, kein MM/AM/??)",
+      "Gelesen: beide neuen Testdateien. _findings liest jede Datei einzeln; der Ausdruck _hit ist eine Alternation fester Literale mit Lookbehind fester Länge; _occurrences ist O(n·k)",
+      "flutter test --reporter json auf beide Dateien (Teilstand): Wächter T1 51 ms, T2 11 ms, T3 2 ms, T4 3 ms, Summe 67 ms (+3 -1); Zustandstests S1 8, S2 8, S3 19, S4 10, S5 7, S6 4, Summe 56 ms (+1 -5); Budget je 5000 ms"
+    ],
+    "ac_results": []
+  }
+}

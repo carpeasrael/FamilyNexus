@@ -9,8 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 /// verbotene Formulierungen, dieser die Pflichtaussagen.
 Map<String, dynamic> _arb(String lang) => json.decode(File('lib/l10n/app_$lang.arb').readAsStringSync()) as Map<String, dynamic>;
 
-String _flat(String s) => s.replaceAll(RegExp(r'\s+'), ' ');
-
 void main() {
   final de = _arb('de');
   final en = _arb('en');
@@ -36,22 +34,6 @@ void main() {
   test('accountDeleteBody: angelegte Einträge bleiben für die Familie bestehen (de und en)', () {
     expect(de['accountDeleteBody'], contains('Geburts- und Gedenktage, die du angelegt hast, bleiben für die Familie bestehen'));
     expect(en['accountDeleteBody'], contains('Birthdays and memorial days you created remain for the family'));
-  });
-
-  test('Datenschutzerklärung de: Datentabelle, Familienraum, Kontolöschung', () {
-    final t = _flat(File('store/privacy/privacy-policy.de.md').readAsStringSync());
-    expect(t, contains('| Geburts- und Gedenktage (frei gewählter Name'));
-    expect(t, contains('auch von Dritten und Verstorbenen'));
-    expect(t, contains('sowie Geburts- und Gedenktage sind'));
-    expect(t, contains('Geburts- und Gedenktage, die du angelegt hast, bleiben für die Familie bestehen'));
-  });
-
-  test('Datenschutzerklärung en: Datentabelle, Familienraum, Kontolöschung', () {
-    final t = _flat(File('store/privacy/privacy-policy.en.md').readAsStringSync());
-    expect(t, contains('| Birthdays and memorial days (freely chosen name'));
-    expect(t, contains('including third parties and deceased people'));
-    expect(t, contains('and birthdays and memorial days are'));
-    expect(t, contains('Birthdays and memorial days you created remain for the family'));
   });
 
   test('docs/STORE.md (Datensicherheit) nennt die Kategorie und das Bestehenbleiben', () {

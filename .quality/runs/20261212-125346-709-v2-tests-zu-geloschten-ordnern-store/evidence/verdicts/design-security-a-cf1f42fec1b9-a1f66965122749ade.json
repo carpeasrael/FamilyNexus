@@ -1,0 +1,104 @@
+{
+  "agentId": "a1f66965122749ade",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-12T14:29:18.238Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "startStand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "design.md",
+      "line": 805,
+      "title": "Belegdaten unter /tmp/fn709/ nicht als Aufräumschritt vorgesehen",
+      "detail": "Der Belegplan legt das CI-Log (gh run view --log), Probeeingaben und JSON-Reporter-Ausgaben unter /tmp/fn709/ ab. B-9 Nr. 8 prüft Reste nur unter test/ und integration_test/. CI-Logs sind von GitHub maskiert, Geheimnisse sind nicht zu erwarten.",
+      "fix": "Nach dem Lauf rm -rf /tmp/fn709 als letzten Schritt im Belegplan nennen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-03",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 66,
+      "title": "git wird über den geerbten PATH aufgelöst",
+      "detail": "Process.runSync('git', ...) nutzt PATH und Umgebung des Testprozesses (vgl. R17 für GIT_*-Variablen). In der Test- und CI-Umgebung ist das unkritisch; Argumente stammen nicht aus Eingaben.",
+      "fix": "Keine Änderung nötig (AC-025 legt den Aufruf fest). Im PR-Text bei den Risiken zusammen mit R17 nennen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-03",
+      "file": "test/tool/removed_paths_test.dart",
+      "line": 1,
+      "title": "semgrep lokal nicht verfügbar",
+      "detail": "semgrep scan ... endete mit 'command not found' (Exit 127). Die statische Sicherheitsprüfung beruht für diesen Lauf auf Durchsicht. Im CODE-Gate sollte das Werkzeug verfügbar sein.",
+      "fix": "semgrep vor dem Code-Gate installieren oder den Werkzeuglauf im Bericht als nicht ausgeführt vermerken."
+    }
+  ],
+  "summary": "Der Entwurf benennt alle Vertrauensgrenzen mit STRIDE. Der git-Aufruf ist ohne Shell, mit fester Argumentliste und fail-closed. Die gestagten Tests enthalten keine Geheimnisse und keine Injection- oder ReDoS-Muster. Es gibt nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf benennt alle Vertrauensgrenzen mit STRIDE. Der git-Aufruf ist ohne Shell, mit fester Argumentliste und fail-closed. Die gestagten Tests enthalten keine Geheimnisse und keine Injection- oder ReDoS-Muster. Es gibt nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "design.md",
+        "line": 805,
+        "title": "Belegdaten unter /tmp/fn709/ nicht als Aufräumschritt vorgesehen",
+        "detail": "Der Belegplan legt das CI-Log (gh run view --log), Probeeingaben und JSON-Reporter-Ausgaben unter /tmp/fn709/ ab. B-9 Nr. 8 prüft Reste nur unter test/ und integration_test/. CI-Logs sind von GitHub maskiert, Geheimnisse sind nicht zu erwarten.",
+        "fix": "Nach dem Lauf rm -rf /tmp/fn709 als letzten Schritt im Belegplan nennen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-03",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 66,
+        "title": "git wird über den geerbten PATH aufgelöst",
+        "detail": "Process.runSync('git', ...) nutzt PATH und Umgebung des Testprozesses (vgl. R17 für GIT_*-Variablen). In der Test- und CI-Umgebung ist das unkritisch; Argumente stammen nicht aus Eingaben.",
+        "fix": "Keine Änderung nötig (AC-025 legt den Aufruf fest). Im PR-Text bei den Risiken zusammen mit R17 nennen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-03",
+        "file": "test/tool/removed_paths_test.dart",
+        "line": 1,
+        "title": "semgrep lokal nicht verfügbar",
+        "detail": "semgrep scan ... endete mit 'command not found' (Exit 127). Die statische Sicherheitsprüfung beruht für diesen Lauf auf Durchsicht. Im CODE-Gate sollte das Werkzeug verfügbar sein.",
+        "fix": "semgrep vor dem Code-Gate installieren oder den Werkzeuglauf im Bericht als nicht ausgeführt vermerken."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: ~21.46 KB gescannt, 'no leaks found'",
+      "semgrep scan --config p/owasp-top-ten --config p/typescript --error --metrics=off <4 Dateien>: Exit 127, semgrep nicht installiert (nicht ausgeführt)",
+      "npm audit: nicht anwendbar (keine neuen Abhängigkeiten, Flutter-Projekt)",
+      "git diff --cached --stat: 24 Dateien, nur test/ und integration_test/, nichts unter store/ oder docs/export-compliance/",
+      "git ls-files -ci --exclude-standard: leere Ausgabe (S3 (c) heute erfüllt)",
+      "git ls-files store docs/export-compliance: leere Ausgabe (nichts Versioniertes verdeckt)",
+      "git grep auf tool/build_export_pdfs.py, tool/make_icons.py, tool/preview/compose_store_images.py: Ausgaben nur unter docs/export-compliance/ bzw. store/graphics, store/screenshots (durch .gitignore-Abschnitt abgedeckt)",
+      "git grep in 650d7aa8~1 auf store/metadata/*/review_notes.txt: Notfall-Schlüssel nur als Platzhalter '<EMERGENCY KEY OF THE REVIEW ACCOUNT>', kein echtes Geheimnis in der Historie",
+      "Durchsicht test/tool/removed_paths_test.dart und removed_paths_state_test.dart: Process.runSync ohne Shell mit festen Argumenten, einziges catch auf ProcessException mit fail, createTempSync + addTearDown, lineare Regex (feste Alternation, Lookbehind fester Länge), keine Inhalte fremder Dateien in Meldungen",
+      "Durchsicht design.md: Abschnitte 'Datenfluss und Vertrauensgrenzen', STRIDE-Tabelle, 'Fehlerbehandlung', Risiken R14 bis R19, Belegplan mit Schutzregeln"
+    ],
+    "ac_results": []
+  }
+}

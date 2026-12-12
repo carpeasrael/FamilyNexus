@@ -1,0 +1,143 @@
+{
+  "agentId": "ac2d292be7b4bc493",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-12T16:06:24.691Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "73f909d1cce5c7934210f7351ee07d113ba9e3a3945d2852836ced1f6cc0f29a",
+  "startStand": "73f909d1cce5c7934210f7351ee07d113ba9e3a3945d2852836ced1f6cc0f29a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 1264,
+      "title": "D10: Vermerk in Codetestplan Zeile 28 deckt die entfallenen Stand-Datum-Prüfungen der drei l10n-Dateien nicht ab (AC-034)",
+      "detail": "Codetestplan_Offene_Issues.md Zeile 28 (#637) sagt: 'Stand-Datum 2. Dezember 2026 in test/store/privacy_policy_parity_test.dart, test/l10n/cash_book_claims_test.dart, read_receipts_claim_test.dart, restore_chat_claim_test.dart nachgezogen'. D10 setzt den Vermerk nur hinter privacy_policy_contact_test.dart und privacy_policy_parity_test.dart. Die Stand-Datum-Prüfungen in den drei l10n-Dateien entfallen aber mit AC-014 (Gruppe 'Store-Datenschutzerklärung'), AC-020 und AC-021. Beleg: 'git grep --cached \"Dezember 2026\\|December 2026\" -- test' liefert keinen Treffer. Nach D10 behauptet der Plan also weiter, das Datum werde in drei Testdateien geprüft. Das widerspricht E-116 (b) Nr. 1 ('Stand') und B-19 (b) neu. AC-034 verlangt den Vermerk am betroffenen Test. Die Prüfung der übrigen Spalten (design.md Zeile 1274) hat bei Zeile 28 nur 'Lücke' und 'Plattform-Pflichtschritt' betrachtet, nicht den Rest der Spalte 'Code-Test'.",
+      "fix": "In D10 für Zeile 28 den Vermerk ans Ende des ganzen Stand-Datum-Teils setzen, z. B. '… `restore_chat_claim_test.dart` nachgezogen (Test seit #709 entfallen)' statt nur hinter privacy_policy_parity_test.dart; den Vermerk hinter privacy_policy_contact_test.dart behalten. Danach B-7 Nr. 1 (Soll-Zahl der Vorkommen und Aufschlüsselung je Zeile) entsprechend anpassen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-02",
+      "file": "design.md",
+      "line": 844,
+      "title": "Rohausgaben der Rot-Läufe O-1/O-2 sind nicht unter build/fn709-belege abgelegt",
+      "detail": "Die Tabelle 'Ausgeführt' verweist auf Rohdaten unter build/fn709-belege/. Dort liegen nur after_*, before_*, ci*, local_ok.json und o4*. Für O-1 (+2 -2) und O-2 (+0 -6) gibt es nur die Zusammenfassung im Entwurf.",
+      "fix": "Der Tester-Agent erhebt AC-004 im Wegwerf-Worktree neu und legt die Ausgabe ab, damit sie in den PR-Text übernommen werden kann."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/STORE.md",
+      "line": 30,
+      "title": "STORE.md: 'Längen sind gegen die Store-Grenzen geprüft' bleibt ohne Test",
+      "detail": "Der Hinweis D2 sagt, die im Dokument genannten Tests seien entfallen. Dieser Satz nennt aber keinen Test, die Längenprüfung (description_test) entfällt trotzdem. Der übrige Text bleibt nach AC-027 unverändert, deshalb nur ein Hinweis.",
+      "fix": "Folgepunkt für den Herausgeber im PR-Text nennen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 130,
+      "title": "S3 (c) hängt von der lokalen git-Konfiguration ab",
+      "detail": "'git ls-files -ci --exclude-standard' berücksichtigt core.excludesFile und .git/info/exclude. Hier und in der CI ist die Ausgabe heute leer. Der Befehl ist von AC-025 vorgegeben und als R15 dokumentiert.",
+      "fix": "Keine Änderung; im PR-Text bei den Risiken nennen (geplant)."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/tool/removed_paths_test.dart",
+      "line": 26,
+      "title": "Kopfkommentar: 'aus zwei Literalen' ist für drei- und vierteilige Beispiele ungenau",
+      "detail": "'test/' 'store/' 'privacy_policy_x_test.dart' und die Konstante comment bestehen aus mehr als zwei Literalen. Sachlich unschädlich, die Datei ist eingefroren.",
+      "fix": "Bei einer späteren Überarbeitung 'aus mindestens zwei Literalen' schreiben."
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests sind gegen die Anforderungen weitgehend schlüssig: Rückverfolgbarkeit AC→Umsetzung vollständig, 15 AC mit AC-ID-Tests, 25 AC unter der freigegebenen Ausnahme, Rot-Nachweis auf dem Teilstand reproduziert (+3 -1, +1 -5). Ein MINOR-Befund im Dokumentationsplan D10: Codetestplan Zeile 28 behält die Aussage, das Stand-Datum sei in cash_book_claims_test, read_receipts_claim_test und restore_chat_claim_test geprüft, obwohl genau diese Prüfungen entfallen.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf und gestagte Tests sind gegen die Anforderungen weitgehend schlüssig: Rückverfolgbarkeit AC→Umsetzung vollständig, 15 AC mit AC-ID-Tests, 25 AC unter der freigegebenen Ausnahme, Rot-Nachweis auf dem Teilstand reproduziert (+3 -1, +1 -5). Ein MINOR-Befund im Dokumentationsplan D10: Codetestplan Zeile 28 behält die Aussage, das Stand-Datum sei in cash_book_claims_test, read_receipts_claim_test und restore_chat_claim_test geprüft, obwohl genau diese Prüfungen entfallen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 1264,
+        "title": "D10: Vermerk in Codetestplan Zeile 28 deckt die entfallenen Stand-Datum-Prüfungen der drei l10n-Dateien nicht ab (AC-034)",
+        "detail": "Codetestplan_Offene_Issues.md Zeile 28 (#637) sagt: 'Stand-Datum 2. Dezember 2026 in test/store/privacy_policy_parity_test.dart, test/l10n/cash_book_claims_test.dart, read_receipts_claim_test.dart, restore_chat_claim_test.dart nachgezogen'. D10 setzt den Vermerk nur hinter privacy_policy_contact_test.dart und privacy_policy_parity_test.dart. Die Stand-Datum-Prüfungen in den drei l10n-Dateien entfallen aber mit AC-014 (Gruppe 'Store-Datenschutzerklärung'), AC-020 und AC-021. Beleg: 'git grep --cached \"Dezember 2026\\|December 2026\" -- test' liefert keinen Treffer. Nach D10 behauptet der Plan also weiter, das Datum werde in drei Testdateien geprüft. Das widerspricht E-116 (b) Nr. 1 ('Stand') und B-19 (b) neu. AC-034 verlangt den Vermerk am betroffenen Test. Die Prüfung der übrigen Spalten (design.md Zeile 1274) hat bei Zeile 28 nur 'Lücke' und 'Plattform-Pflichtschritt' betrachtet, nicht den Rest der Spalte 'Code-Test'.",
+        "fix": "In D10 für Zeile 28 den Vermerk ans Ende des ganzen Stand-Datum-Teils setzen, z. B. '… `restore_chat_claim_test.dart` nachgezogen (Test seit #709 entfallen)' statt nur hinter privacy_policy_parity_test.dart; den Vermerk hinter privacy_policy_contact_test.dart behalten. Danach B-7 Nr. 1 (Soll-Zahl der Vorkommen und Aufschlüsselung je Zeile) entsprechend anpassen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-02",
+        "file": "design.md",
+        "line": 844,
+        "title": "Rohausgaben der Rot-Läufe O-1/O-2 sind nicht unter build/fn709-belege abgelegt",
+        "detail": "Die Tabelle 'Ausgeführt' verweist auf Rohdaten unter build/fn709-belege/. Dort liegen nur after_*, before_*, ci*, local_ok.json und o4*. Für O-1 (+2 -2) und O-2 (+0 -6) gibt es nur die Zusammenfassung im Entwurf.",
+        "fix": "Der Tester-Agent erhebt AC-004 im Wegwerf-Worktree neu und legt die Ausgabe ab, damit sie in den PR-Text übernommen werden kann."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/STORE.md",
+        "line": 30,
+        "title": "STORE.md: 'Längen sind gegen die Store-Grenzen geprüft' bleibt ohne Test",
+        "detail": "Der Hinweis D2 sagt, die im Dokument genannten Tests seien entfallen. Dieser Satz nennt aber keinen Test, die Längenprüfung (description_test) entfällt trotzdem. Der übrige Text bleibt nach AC-027 unverändert, deshalb nur ein Hinweis.",
+        "fix": "Folgepunkt für den Herausgeber im PR-Text nennen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 130,
+        "title": "S3 (c) hängt von der lokalen git-Konfiguration ab",
+        "detail": "'git ls-files -ci --exclude-standard' berücksichtigt core.excludesFile und .git/info/exclude. Hier und in der CI ist die Ausgabe heute leer. Der Befehl ist von AC-025 vorgegeben und als R15 dokumentiert.",
+        "fix": "Keine Änderung; im PR-Text bei den Risiken nennen (geplant)."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/tool/removed_paths_test.dart",
+        "line": 26,
+        "title": "Kopfkommentar: 'aus zwei Literalen' ist für drei- und vierteilige Beispiele ungenau",
+        "detail": "'test/' 'store/' 'privacy_policy_x_test.dart' und die Konstante comment bestehen aus mehr als zwei Literalen. Sachlich unschädlich, die Datei ist eingefroren.",
+        "fix": "Bei einer späteren Überarbeitung 'aus mindestens zwei Literalen' schreiben."
+      }
+    ],
+    "evidence": [
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart: Wächter +3 -1 (nur AC-002 rot, nennt [/store/, /docs/export-compliance/]), Zustandstests +1 -5 (AC-012 grün; AC-024, AC-025 (Exit 1), AC-026, AC-027, AC-028 rot mit #709-Meldungen), wie in B-2",
+      "git diff --cached --stat: 24 Dateien, 394+, 1392−",
+      "git diff --cached (l10n, play_screenshots, architecture_contacts, integration_test): Kommentarregel eingehalten, britische Liste korrekt kommentiert (wording_test.dart Zeile 29: '\\btick\\b|at the weekend'), keine skip-Konstrukte",
+      "git grep --cached 'Dezember 2026|December 2026' -- test: keine Treffer, Stand-Datum-Prüfungen entfallen (Beleg für F-1)",
+      "Codetestplan_Offene_Issues.md Zeile 28 gelesen: Stand-Datum-Aussage nennt die drei l10n-Dateien",
+      "git ls-files -ci --exclude-standard: leer; git ls-files test/store: nur docs_consistency_test.dart, play_screenshots_test.dart",
+      "git grep -l über die entfernten Pfade und Testnamen: alle lebenden Dokumente sind in D1 bis D10 erfasst oder als Verlauf ausgenommen",
+      "testplan_1_56_test.dart, docs_consistency_test.dart, privacy_full_policy_link_test.dart gelesen: D1 bis D10 brechen keine Bindung",
+      "git ls-files CHANGELOG.md docs/adr: leer, E-116 als Projektkonvention"
+    ],
+    "ac_results": []
+  }
+}

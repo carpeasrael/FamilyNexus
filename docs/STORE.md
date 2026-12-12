@@ -1,5 +1,7 @@
 # Veröffentlichung in Google Play und App Store
 
+> **Hinweis (#709, E-116):** Die Ordner `store/` und `docs/export-compliance/` liegen seit dem 09.12.2026 nicht mehr im Repository, sondern nur lokal beim Herausgeber, und sind in `.gitignore` ausgeschlossen. Die Pfadangaben in diesem Dokument beschreiben den lokalen Ablageort. Die im Dokument genannten Tests zu diesen Dateien sind entfallen. `privacyPublisherBody` wird nicht mehr gegen die Erklärung geprüft; ein Test bindet nur noch genau eine E-Mail-Adresse. Nach außen maßgeblich ist die veröffentlichte Datenschutzerklärung auf der Website; die Angabe „(maßgeblich)“ bei der deutschen Erklärung bezieht sich nur noch auf die lokale Vorlage. `tool/make_icons.py` und `tool/preview/compose_store_images.py` schreiben ihre Ausgaben lokal unter `store/`; eingecheckt wird davon nichts.
+
 Stand: 2026-12-04. Alles, was sich ohne Konten und Zugangsdaten vorbereiten lässt, ist erledigt. Was der Herausgeber noch
 tun muss, steht in Abschnitt 1. Rechtliche Angaben sind Hinweise, keine Rechtsberatung.
 

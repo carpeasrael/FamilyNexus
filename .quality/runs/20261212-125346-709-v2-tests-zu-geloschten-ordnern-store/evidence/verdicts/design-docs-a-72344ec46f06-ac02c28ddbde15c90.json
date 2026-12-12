@@ -1,0 +1,83 @@
+{
+  "agentId": "ac02c28ddbde15c90",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-12T16:42:40.705Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "startStand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/tool/removed_paths_test.dart",
+      "line": 19,
+      "title": "Grenzen im Kopfkommentar nennen benachbarte Literale nicht als Umgehung; „aus zwei Literalen“ ist bei den drei- und vierteiligen Beispielen ungenau",
+      "detail": "Zeile 19-20 nennt nur „zur Laufzeit zusammengesetzte Pfade (Interpolation, `+`, Rückwärtsschrägstrich)“. Benachbarte Literale werden beim Übersetzen verbunden und umgehen den Wächter ebenso; die Literalregel schreibt gerade sie vor. Zeile 26 sagt „aus zwei Literalen“, Test 4 hat aber auch Beispiele aus 3 und 4 Teilen (Zeile 98, 101). Der Entwurf führt das als R23 und als Folgepunkt in D11; D10 und der PR-Text nennen die Umgehung ausdrücklich. Die Anforderungen verlangen nur, dass der Kopfkommentar die vier Tests richtig beschreibt, und das tut er.",
+      "fix": "Optional bei einer späteren Änderung der Datei: unter „Grenzen“ ergänzen „auch nicht aus benachbarten Literalen“ und „aus zwei Literalen“ in „aus mindestens zwei Literalen“ ändern."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "lib/domain/privacy_policy_links.dart",
+      "line": 2,
+      "title": "TSDoc von PrivacyPolicyLinks nennt README.md nach D3 nicht als weitere Stelle der Adressen",
+      "detail": "„Einzige Stelle für diese URLs; `docs/STORE.md` nennt sie wörtlich (ein Test bindet beides).“ Nach D3 nennt auch README.md beide Adressen, und S6 bindet sie. Änderungen unter lib/ schließen die Anforderungen aus (AC-040). Der Entwurf führt den Punkt in D11 als Folgepunkt beim Herausgeber.",
+      "fix": "Folgepunkt beim Herausgeber, wie in D11 geplant: README.md im TSDoc als zweite Stelle nennen."
+    }
+  ],
+  "summary": "Der Entwurf bildet alle 40 AC ab: 15 haben Tests mit AC-ID im Namen, die übrigen 25 fallen unter die vom Herausgeber freigegebene Ausnahme von STD-TEST-01, die der Hinweis am Ende des Wächters einzeln aufführt. Die vorab geschriebenen Tests prüfen die AC inhaltlich, decken Negativ- und Grenzfälle ab und sind auf dem jetzigen Stand nachweislich rot (+4 -6). Der Dokumentationsplan (README, E-116 statt ADR, kein CHANGELOG im Projekt, Kommentarregel) ist vollständig; es gibt nur zwei INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf bildet alle 40 AC ab: 15 haben Tests mit AC-ID im Namen, die übrigen 25 fallen unter die vom Herausgeber freigegebene Ausnahme von STD-TEST-01, die der Hinweis am Ende des Wächters einzeln aufführt. Die vorab geschriebenen Tests prüfen die AC inhaltlich, decken Negativ- und Grenzfälle ab und sind auf dem jetzigen Stand nachweislich rot (+4 -6). Der Dokumentationsplan (README, E-116 statt ADR, kein CHANGELOG im Projekt, Kommentarregel) ist vollständig; es gibt nur zwei INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/tool/removed_paths_test.dart",
+        "line": 19,
+        "title": "Grenzen im Kopfkommentar nennen benachbarte Literale nicht als Umgehung; „aus zwei Literalen“ ist bei den drei- und vierteiligen Beispielen ungenau",
+        "detail": "Zeile 19-20 nennt nur „zur Laufzeit zusammengesetzte Pfade (Interpolation, `+`, Rückwärtsschrägstrich)“. Benachbarte Literale werden beim Übersetzen verbunden und umgehen den Wächter ebenso; die Literalregel schreibt gerade sie vor. Zeile 26 sagt „aus zwei Literalen“, Test 4 hat aber auch Beispiele aus 3 und 4 Teilen (Zeile 98, 101). Der Entwurf führt das als R23 und als Folgepunkt in D11; D10 und der PR-Text nennen die Umgehung ausdrücklich. Die Anforderungen verlangen nur, dass der Kopfkommentar die vier Tests richtig beschreibt, und das tut er.",
+        "fix": "Optional bei einer späteren Änderung der Datei: unter „Grenzen“ ergänzen „auch nicht aus benachbarten Literalen“ und „aus zwei Literalen“ in „aus mindestens zwei Literalen“ ändern."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "lib/domain/privacy_policy_links.dart",
+        "line": 2,
+        "title": "TSDoc von PrivacyPolicyLinks nennt README.md nach D3 nicht als weitere Stelle der Adressen",
+        "detail": "„Einzige Stelle für diese URLs; `docs/STORE.md` nennt sie wörtlich (ein Test bindet beides).“ Nach D3 nennt auch README.md beide Adressen, und S6 bindet sie. Änderungen unter lib/ schließen die Anforderungen aus (AC-040). Der Entwurf führt den Punkt in D11 als Folgepunkt beim Herausgeber.",
+        "fix": "Folgepunkt beim Herausgeber, wie in D11 geplant: README.md im TSDoc als zweite Stelle nennen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (633 Zeilen) und design.md (1567 Zeilen) vollständig; AC-Tabelle, Teststrategie, Belegplan B-0 bis B-9, Dokumentationsplan D1 bis D11 und Risiken R1 bis R23 abgeglichen",
+      "git diff --cached --stat: 24 Dateien, 394+, 1392-; deckungsgleich mit „Abgleich mit dem Index“ im Entwurf",
+      "git diff --cached für alle gekürzten Testdateien, die Kommentarstellen und die neuen Testdateien gelesen: Kommentarregel eingehalten, Testnamen nach Q-01, nur die genannten Tests entfallen",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart: +4 -6, Exit 1. Grün: AC-001, AC-003, AC-005, AC-012. Rot: AC-002 und AC-024 bis AC-028, je mit der erwarteten Meldung. Das entspricht B-2 (Wächter +3 -1, Zustandstests +1 -5)",
+      "Hinweis in removed_paths_test.dart Zeile 122-125: 4 Zeilen, dieselben 25 AC-IDs wie die Ausnahmeliste in requirements.md",
+      "wording_test.dart Zeile 29 gegen den berichtigten Kommentar in play_screenshots_test.dart: Aussage zu „at the weekend“, „defence“ und „ticks“/„ticked“ ist sachlich richtig",
+      "PrivacyPolicyLinks (de, en) und README.md Zeile 151/157 gegen D3 und S6 abgeglichen; docs/STORE.md Zeile 1-3 gegen D2 und S5",
+      "Codetestplan_Offene_Issues.md Zeile 3 und 26-41 gegen die Anker in D10 abgeglichen",
+      "git ls-files CHANGELOG.md docs/adr: leer, also kein CHANGELOG und kein ADR-Ordner; E-116 als Projektkonvention ist richtig"
+    ],
+    "ac_results": []
+  }
+}

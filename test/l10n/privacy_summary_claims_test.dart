@@ -3,32 +3,20 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// #635: Der Datenschutztext der App ist eine Zusammenfassung der maßgeblichen Erklärung
-/// (`store/privacy/privacy-policy.de.md`, englische Übersetzung `.en.md`) und darf ihr nicht widersprechen. Dieser Test
-/// bindet die Aussagen, die das Issue als Widerspruch oder Lücke nennt (Kinder, Online-Status, Rechte, Herausgeber,
-/// Föderation, Rechtsgrundlagen und Verarbeitungsorte, Kalender-Themen, Meldungen).
+/// #635: Der Datenschutztext der App ist eine Zusammenfassung der veröffentlichten, maßgeblichen Erklärung (Adressen in
+/// `PrivacyPolicyLinks`) und darf ihr nicht widersprechen. Der Abgleich mit der Erklärung ist seit #709 entfallen
+/// (Vorlage nur lokal beim Herausgeber, E-116): Name und Anschrift des Herausgebers prüft kein Test mehr gegen eine
+/// Quelle, gebunden ist nur genau eine E-Mail-Adresse. Dieser Test bindet die Aussagen, die das Issue als Widerspruch
+/// oder Lücke nennt (Kinder, Online-Status, Rechte, Herausgeber, Föderation, Rechtsgrundlagen und Verarbeitungsorte,
+/// Kalender-Themen, Meldungen).
 ///
 /// Grenze: Er prüft Pflichtwendungen, nicht den ganzen Wortlaut; die bewusst bleibenden Verkürzungen gegenüber der
 /// Erklärung (Nachtrag zu E-84) bindet kein Test.
 Map<String, dynamic> _arb(String lang) =>
     json.decode(File('lib/l10n/app_$lang.arb').readAsStringSync()) as Map<String, dynamic>;
 
-/// Name, Anschrift und E-Mail des Herausgebers aus Abschnitt 1 der Erklärung: die Zeile mit [nameLabel] und die
-/// zwei Folgezeilen, jeweils der fett gesetzte Wert.
-List<String> _publisher(String lang, String nameLabel) {
-  final lines = File('store/privacy/privacy-policy.$lang.md').readAsLinesSync();
-  final start = lines.indexWhere((l) => l.startsWith(nameLabel));
-  expect(start, isNonNegative, reason: 'Zeile „$nameLabel“ fehlt in privacy-policy.$lang.md');
-  final bold = RegExp(r'^- [^:]+: \*\*(.+)\*\*$');
-  return <String>[
-    for (final l in lines.sublist(start, start + 3))
-      () {
-        final m = bold.firstMatch(l);
-        expect(m, isNotNull, reason: 'unerwartete Zeile: $l');
-        return m!.group(1)!;
-      }(),
-  ];
-}
+/// E-Mail-Adresse im Text (ohne abschließenden Satzpunkt).
+final RegExp _mail = RegExp(r'[\w.+-]+@[\w-]+(\.[\w-]+)+');
 
 void main() {
   for (final lang in <String>['de', 'en']) {
@@ -72,18 +60,16 @@ void main() {
         expect(b, contains(isDe ? '„$title“' : '“$title”'), reason: 'der Verweis nennt den Titel des Abschnitts');
       });
 
-      test('privacyPublisherBody: Name, Anschrift und E-Mail wie in der Erklärung', () {
+      test('privacyPublisherBody: nicht leer, genau eine E-Mail-Adresse, sie steht je ARB genau einmal (AC-008)', () {
         final b = t('privacyPublisherBody');
-        final values = _publisher(lang, isDe ? '- Name bzw. Firma:' : '- Name or company:');
-        expect(values, hasLength(3));
-        for (final v in values) {
-          expect(v.trim(), isNotEmpty);
-          expect(b, contains(v), reason: 'Angabe aus privacy-policy.$lang.md fehlt im App-Text');
-        }
-        final mail = values.last;
-        expect(mail, contains('@'));
-        expect(mail.allMatches(File('lib/l10n/app_$lang.arb').readAsStringSync()), hasLength(1),
-            reason: 'die E-Mail steht je ARB genau einmal');
+        expect(b.trim(), isNotEmpty);
+        final mails = _mail.allMatches(b).map((m) => m.group(0)!).toList();
+        expect(mails, hasLength(1), reason: 'privacyPublisherBody ($lang) nennt nicht genau eine E-Mail-Adresse: $mails');
+        expect(
+          mails.single.allMatches(File('lib/l10n/app_$lang.arb').readAsStringSync()),
+          hasLength(1),
+          reason: 'die E-Mail steht je ARB genau einmal',
+        );
       });
 
       test('privacy3Body nennt die Föderation', () {

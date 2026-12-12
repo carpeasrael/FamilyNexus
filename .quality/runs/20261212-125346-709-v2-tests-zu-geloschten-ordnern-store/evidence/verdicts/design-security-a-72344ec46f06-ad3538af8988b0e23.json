@@ -1,0 +1,63 @@
+{
+  "agentId": "ad3538af8988b0e23",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-12T16:40:34.262Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "startStand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "design.md",
+      "line": 1115,
+      "title": "semgrep lokal nicht installiert (O-9)",
+      "detail": "`semgrep scan --config p/owasp-top-ten ...` auf die drei neuen Testdateien endet mit Exit 127 (command not found). Der Entwurf sieht das vor (B-8 Nr. 6, O-9) und nennt als Ersatz gitleaks und eine Durchsicht. Die Durchsicht dieses Prüfers ergab: keine Shell, feste Argumentlisten, lineare reguläre Ausdrücke, kein eval oder dynamischer Code, kein Pfad aus einer Eingabe.",
+      "fix": "Keine Änderung am Entwurf nötig. Im PR-Text O-9 wie geplant als nicht ausgeführt nennen und nicht als bestanden zählen."
+    }
+  ],
+  "summary": "Design und gestagte Tests sind aus Sicherheitssicht freigabefähig: Vertrauensgrenzen mit STRIDE vollständig benannt, git-Aufrufe ohne Shell mit fester Argumentliste und fail-closed, keine neuen Abhängigkeiten, keine Geheimnisse (gitleaks sauber, Historie enthält nur den Platzhalter). Einziger Hinweis: semgrep ist lokal nicht verfügbar, der Entwurf führt das als O-9 mit Ersatzprüfung.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Design und gestagte Tests sind aus Sicherheitssicht freigabefähig: Vertrauensgrenzen mit STRIDE vollständig benannt, git-Aufrufe ohne Shell mit fester Argumentliste und fail-closed, keine neuen Abhängigkeiten, keine Geheimnisse (gitleaks sauber, Historie enthält nur den Platzhalter). Einziger Hinweis: semgrep ist lokal nicht verfügbar, der Entwurf führt das als O-9 mit Ersatzprüfung.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "design.md",
+        "line": 1115,
+        "title": "semgrep lokal nicht installiert (O-9)",
+        "detail": "`semgrep scan --config p/owasp-top-ten ...` auf die drei neuen Testdateien endet mit Exit 127 (command not found). Der Entwurf sieht das vor (B-8 Nr. 6, O-9) und nennt als Ersatz gitleaks und eine Durchsicht. Die Durchsicht dieses Prüfers ergab: keine Shell, feste Argumentlisten, lineare reguläre Ausdrücke, kein eval oder dynamischer Code, kein Pfad aus einer Eingabe.",
+        "fix": "Keine Änderung am Entwurf nötig. Im PR-Text O-9 wie geplant als nicht ausgeführt nennen und nicht als bestanden zählen."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md (ganz), design.md Zeilen 1-1421 (Bezug, N1/N2/N3, Datenfluss und Vertrauensgrenzen, STRIDE, Fehlerbehandlung, Abhängigkeiten, Belegplan B-0 bis B-9, D1 bis D11, frühere Befunde)",
+      "git diff --cached --stat: 24 Dateien, 394+, 1392-, nur Testpfade",
+      "Gelesen: test/tool/removed_paths_test.dart, test/tool/removed_paths_state_test.dart, test/l10n/notifications_claim_test.dart; Diff von privacy_summary_claims_test.dart, wording_test.dart, play_screenshots_test.dart",
+      "gitleaks protect --staged --redact --no-banner: no leaks found",
+      "semgrep scan --config p/owasp-top-ten --error --metrics=off <3 neue Dateien>: Exit 127, command not found (O-9)",
+      "git grep in 650d7aa8~1 (review_notes.txt ios/macos): nur der Platzhalter <EMERGENCY KEY OF THE REVIEW ACCOUNT>, kein echter Schlüssel",
+      "git ls-files store docs/export-compliance: leer; git status --ignored für beide Ordner: leer",
+      "git ls-files -ci --exclude-standard: leer (Teil (c) des Wirkungstests ist auf dem heutigen Stand grün)",
+      "Durchsicht: Process.runSync('git', feste Liste) mit runInShell=false und ProcessException -> fail; listSync(followLinks: false); createTempSync plus addTearDown; Regex _hit/_mail/S6 linear auf eingecheckten Eingaben"
+    ],
+    "ac_results": []
+  }
+}

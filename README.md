@@ -148,13 +148,13 @@ without `FN_E2E`).
 ## Release
 
 Preparation for Google Play and the App Store (versions, icons, store texts, privacy, build scripts, checklists):
-[`docs/STORE.md`](docs/STORE.md); contents of the listings under `store/`. Release bundles:
+[`docs/STORE.md`](docs/STORE.md). Release bundles:
 `tool/build_release.sh aab`, `tool/build_ios_release.sh`, `tool/build_flatpak.sh` (Linux).
 
 ## Own server, privacy
 
 - Run your own homeserver: [`docs/EIGENER_SERVER.md`](docs/EIGENER_SERVER.md).
-- [Privacy policy / Datenschutzerklärung (Deutsch)](store/privacy/privacy-policy.de.md) for iOS, macOS, Windows,
+- Privacy policy (published on the website): [Datenschutzerklärung (Deutsch)](https://familynexus.inneso.de/datenschutz.html) and [English translation](https://familynexus.inneso.de/en/datenschutz.html), for iOS, macOS, Windows,
   Linux (also Flatpak), Android and the web app. Privacy information and "Delete all local data" are also available in the app under *Settings → Privacy*.
 - Dependencies, licenses, SBOM: [`docs/ABHAENGIGKEITEN.md`](docs/ABHAENGIGKEITEN.md) (`python3 tool/sbom.py`).
 - Architecture: [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md); planning and acceptance: [`docs/PLAN.md`](docs/PLAN.md);

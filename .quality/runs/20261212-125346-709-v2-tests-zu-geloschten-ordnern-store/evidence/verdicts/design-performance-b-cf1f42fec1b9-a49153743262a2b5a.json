@@ -1,0 +1,78 @@
+{
+  "agentId": "a49153743262a2b5a",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-12T14:29:12.626Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "startStand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF",
+      "file": "design.md",
+      "line": 1240,
+      "title": "Process.runSync ist nicht durch das Zeitlimit von flutter test unterbrechbar",
+      "detail": "R14 beschreibt das richtig: Ein hängendes git würde den Isolate blockieren, greifen würde erst das Zeitlimit des CI-Jobs. AC-025 verlangt runSync. Die Befehle (check-ignore, ls-files) lesen nur, brauchen weder Netz noch Sperre noch Pager. Auf dem Teilstand endete der erste Aufruf mit Exit 1 nach 19 ms.",
+      "fix": "Keine Änderung nötig. Wie geplant im Abschlussbericht nennen. Wird AC-025 später gelockert, Process.run mit .timeout() erwägen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 40,
+      "title": "_occurrences legt je Startindex einen Iterable.generate an",
+      "detail": "Aufwand O(Zeilen · 5) mit kleiner Allokation je Index. Bei 84 Zeilen in .gitignore ist das vernachlässigbar (S2 gemessen: 8 ms).",
+      "fix": "Keine Änderung nötig."
+    }
+  ],
+  "summary": "Das Laufzeitbudget aus den Anforderungen (je Datei unter 5 s) ist samt Messweg im Entwurf übernommen, und die Komplexität ist tragfähig: alles linear, Dateien werden einzeln gelesen, nichts wird zwischengespeichert. Gemessen auf dem Teilstand: Wächter ≈ 64 ms, Zustandstests ≈ 56 ms. Es bleiben nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Das Laufzeitbudget aus den Anforderungen (je Datei unter 5 s) ist samt Messweg im Entwurf übernommen, und die Komplexität ist tragfähig: alles linear, Dateien werden einzeln gelesen, nichts wird zwischengespeichert. Gemessen auf dem Teilstand: Wächter ≈ 64 ms, Zustandstests ≈ 56 ms. Es bleiben nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF",
+        "file": "design.md",
+        "line": 1240,
+        "title": "Process.runSync ist nicht durch das Zeitlimit von flutter test unterbrechbar",
+        "detail": "R14 beschreibt das richtig: Ein hängendes git würde den Isolate blockieren, greifen würde erst das Zeitlimit des CI-Jobs. AC-025 verlangt runSync. Die Befehle (check-ignore, ls-files) lesen nur, brauchen weder Netz noch Sperre noch Pager. Auf dem Teilstand endete der erste Aufruf mit Exit 1 nach 19 ms.",
+        "fix": "Keine Änderung nötig. Wie geplant im Abschlussbericht nennen. Wird AC-025 später gelockert, Process.run mit .timeout() erwägen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 40,
+        "title": "_occurrences legt je Startindex einen Iterable.generate an",
+        "detail": "Aufwand O(Zeilen · 5) mit kleiner Allokation je Index. Bei 84 Zeilen in .gitignore ist das vernachlässigbar (S2 gemessen: 8 ms).",
+        "fix": "Keine Änderung nötig."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (NFR Performance: Budget je Datei < 5 s, Messweg JSON-Reporter, Regel zum Speicher) und design.md (Abschnitt 'Algorithmen, Datenmengen und Ressourcen', B-8 Nr. 4, R14)",
+      "git diff --cached --stat: 24 Dateien, 394 Zeilen hinzu, 1392 entfernt; die neuen Dateien test/tool/removed_paths_test.dart (125 Zeilen) und test/tool/removed_paths_state_test.dart (185 Zeilen, V-1 mit _firstDeviation schon umgesetzt) gelesen",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart: +4 -6 (Wächter +3 -1 mit T2 rot, Zustandstests +1 -5), wie im Entwurf für den Teilstand erwartet",
+      "flutter test --reporter json (dieselben Dateien): Testdauern ohne hidden: T1 49 ms, T2 11 ms, T3 1 ms, T4 3 ms (Summe ≈ 64 ms); S1 7, S2 8, S3 19, S4 10, S5 7, S6 5 ms (Summe ≈ 56 ms), beide weit unter 5000 ms"
+    ],
+    "ac_results": []
+  }
+}

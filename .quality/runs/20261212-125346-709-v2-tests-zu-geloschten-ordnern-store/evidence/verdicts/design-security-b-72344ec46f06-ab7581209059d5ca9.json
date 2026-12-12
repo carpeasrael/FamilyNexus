@@ -1,0 +1,106 @@
+{
+  "agentId": "ab7581209059d5ca9",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-12T16:41:11.148Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "startStand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "design.md",
+      "line": 690,
+      "title": "git clean -x löscht künftig die einzigen Kopien der lokalen Unterlagen",
+      "detail": "Nach G1 sind store/ und docs/export-compliance/ ignoriert. `git clean -fdX` oder `-fdx` entfernt dann die nur lokal liegenden Store-Texte, Review-Notizen (mit dem echten Notfall-Schlüssel nach dem Ausfüllen) und Exportunterlagen ohne Kopie im Repository. Vorher löschte schon `git clean -fd` sie; netto ist das eine Verbesserung, im Bedrohungsmodell (Verfügbarkeit) aber nicht genannt.",
+      "fix": "Optional in E-116 oder im Hinweis in STORE.md einen Halbsatz ergänzen: Die Ordner sind nicht im Repository gesichert, git clean -x entfernt sie, eine Sicherung liegt beim Herausgeber."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "test/store/play_screenshots_test.dart",
+      "line": 22,
+      "title": "Entfallene Prüfung auf Metadaten-Chunks in den Store-Bildern",
+      "detail": "Die entfernte Prüfung `_chunks` stellte sicher, dass veröffentlichte PNGs keine tEXt/iTXt/eXIf-Chunks mit Autor oder Pfad enthalten (Schutz vor Informationsabfluss). Sie entfällt plangemäß mit den Bildern und steht in der Liste der entfallenen Zusicherungen für den PR-Beleg (design.md ab Zeile 927).",
+      "fix": "Keine Änderung nötig. Optional im PR-Text empfehlen, dass der Herausgeber vor dem Hochladen lokal prüft, ob die Bilder Metadaten enthalten."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "design.md",
+      "line": 787,
+      "title": "semgrep nicht installiert",
+      "detail": "`semgrep scan …` endet mit `command not found` (Exit 127). Für Dart-Testquellen ist der Regelsatz p/typescript ohnehin nicht aussagekräftig. Der Entwurf nennt semgrep schon als „falls installiert“.",
+      "fix": "Im Beleg (B-8 Nr. 6) ausdrücklich als nicht ausgeführt vermerken, nicht als bestanden."
+    }
+  ],
+  "summary": "Der Entwurf schützt die nur lokalen Unterlagen wirksam vor dem Veröffentlichen: .gitignore-Abschnitt, geprüft über Zeilen (T2), Wortlaut (S2) und Wirkung samt Erkennung von git add -f (S3). Die Vertrauensgrenzen sind nach STRIDE behandelt, git läuft ohne Shell mit fester Argumentliste, das Verhalten ist fail-closed und in den Meldungen stehen keine fremden Inhalte. Nur INFO-Hinweise, keine Befunde.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf schützt die nur lokalen Unterlagen wirksam vor dem Veröffentlichen: .gitignore-Abschnitt, geprüft über Zeilen (T2), Wortlaut (S2) und Wirkung samt Erkennung von git add -f (S3). Die Vertrauensgrenzen sind nach STRIDE behandelt, git läuft ohne Shell mit fester Argumentliste, das Verhalten ist fail-closed und in den Meldungen stehen keine fremden Inhalte. Nur INFO-Hinweise, keine Befunde.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "design.md",
+        "line": 690,
+        "title": "git clean -x löscht künftig die einzigen Kopien der lokalen Unterlagen",
+        "detail": "Nach G1 sind store/ und docs/export-compliance/ ignoriert. `git clean -fdX` oder `-fdx` entfernt dann die nur lokal liegenden Store-Texte, Review-Notizen (mit dem echten Notfall-Schlüssel nach dem Ausfüllen) und Exportunterlagen ohne Kopie im Repository. Vorher löschte schon `git clean -fd` sie; netto ist das eine Verbesserung, im Bedrohungsmodell (Verfügbarkeit) aber nicht genannt.",
+        "fix": "Optional in E-116 oder im Hinweis in STORE.md einen Halbsatz ergänzen: Die Ordner sind nicht im Repository gesichert, git clean -x entfernt sie, eine Sicherung liegt beim Herausgeber."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "test/store/play_screenshots_test.dart",
+        "line": 22,
+        "title": "Entfallene Prüfung auf Metadaten-Chunks in den Store-Bildern",
+        "detail": "Die entfernte Prüfung `_chunks` stellte sicher, dass veröffentlichte PNGs keine tEXt/iTXt/eXIf-Chunks mit Autor oder Pfad enthalten (Schutz vor Informationsabfluss). Sie entfällt plangemäß mit den Bildern und steht in der Liste der entfallenen Zusicherungen für den PR-Beleg (design.md ab Zeile 927).",
+        "fix": "Keine Änderung nötig. Optional im PR-Text empfehlen, dass der Herausgeber vor dem Hochladen lokal prüft, ob die Bilder Metadaten enthalten."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "design.md",
+        "line": 787,
+        "title": "semgrep nicht installiert",
+        "detail": "`semgrep scan …` endet mit `command not found` (Exit 127). Für Dart-Testquellen ist der Regelsatz p/typescript ohnehin nicht aussagekräftig. Der Entwurf nennt semgrep schon als „falls installiert“.",
+        "fix": "Im Beleg (B-8 Nr. 6) ausdrücklich als nicht ausgeführt vermerken, nicht als bestanden."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~21.46 KB gescannt)",
+      "semgrep scan …: command not found (nicht installiert, nicht ausgeführt)",
+      "git diff --cached --stat: 24 Dateien, 394+, 1392−, nur Testpfade, kein lib/, tool/, .github/, .quality/",
+      "git ls-files store docs/export-compliance: leer",
+      "git ls-files -ci --exclude-standard: leer (S3 (c) heute grün)",
+      "git status --short --ignored: weder store/ noch docs/export-compliance/ liegen im Arbeitsbaum; nichts davon gestaged",
+      "git show 650d7aa8~1:store/metadata/ios/review_notes.txt: nur der Platzhalter <EMERGENCY KEY OF THE REVIEW ACCOUNT>, kein echtes Geheimnis in der Historie",
+      "Read tool/build_export_pdfs.py: Ausgabe-PDFs neben den Quellen unter docs/export-compliance/ (durch den neuen Ignore-Eintrag abgedeckt)",
+      "Read .gitignore (79 Zeilen): keine Negationsmuster, die den neuen Abschnitt aushebeln",
+      "Read test/tool/removed_paths_state_test.dart: Process.runSync ohne Shell, feste Argumente, ProcessException -> fail, Meldungen ohne fremde Dateiinhalte",
+      "Read test/tool/removed_paths_test.dart: createTempSync + addTearDown, followLinks: false, lineare Regex mit fester Lookbehind-Länge",
+      "git diff --cached der Dateien privacy_summary_claims_test.dart, notifications_claim_test.dart, play_screenshots_test.dart: keine sicherheitsrelevanten Muster, E-Mail-Regex ohne ReDoS-Risiko"
+    ],
+    "ac_results": []
+  }
+}

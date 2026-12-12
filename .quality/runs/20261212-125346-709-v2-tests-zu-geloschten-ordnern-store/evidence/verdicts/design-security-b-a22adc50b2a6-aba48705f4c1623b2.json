@@ -1,0 +1,83 @@
+{
+  "agentId": "aba48705f4c1623b2",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-12T15:29:40.513Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "startStand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A09/Geheimnisse)",
+      "file": "design.md",
+      "line": 695,
+      "title": "Erkennung von `git add -f` ist nur detektiv, nach dem Push",
+      "detail": "Szenario: Der Herausgeber trägt lokal in den Review-Notizen unter store/ den echten Notfall-Schlüssel ein (die Vorlage sieht dafür einen Platzhalter vor) und führt `git add -f store/metadata/ios/review_notes.txt` aus. S3 (c) meldet die Datei erst bei einem Testlauf. In der CI ist das nach dem Push, der Schlüssel steht dann schon in der entfernten Historie. Die Standardregeln von gitleaks erkennen das Format des Matrix-Wiederherstellungsschlüssels (Base58 in Vierergruppen) vermutlich nicht. Der Entwurf nennt die Grenze als bewusst, die Prävention liegt außerhalb des Umfangs (.githooks gesperrt).",
+      "fix": "Keine Änderung in diesem Lauf. Als Folgepunkt für den Herausgeber im PR-Text nennen: eine eigene gitleaks-Regel für das Format des Wiederherstellungsschlüssels oder ein Pfadblock für store/ und docs/export-compliance/ im pre-commit-Hook."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A01/Fehlkonfiguration)",
+      "file": ".gitignore (G1)",
+      "line": 83,
+      "title": "Groß- und Kleinschreibung: `/store/` wirkt auf Linux nur für den kleingeschriebenen Ordner",
+      "detail": "Auf macOS (core.ignorecase=true) würde auch `Store/` ausgeschlossen, auf Linux nicht. Heute heißt der Ordner store/, daher ohne Wirkung. Ein umbenannter Ordner auf einem Linux-Rechner würde nicht ausgeschlossen, und S3 (c) würde ihn erst nach dem Einchecken melden.",
+      "fix": "Keine Änderung nötig. Optional in E-116 bzw. im PR-Text vermerken, dass die Ordnernamen klein geschrieben bleiben müssen."
+    }
+  ],
+  "summary": "Vertrauensgrenzen, STRIDE je Grenze, fail-closed-Fehlerverhalten und der Ausschluss der lokalen Ordner sind vollständig und belegbar entworfen. Der git-Aufruf läuft ohne Shell mit festen Argumenten, die Meldungen geben keine Dateiinhalte aus, der Temp-Ordner wird sicher angelegt und aufgeräumt, gitleaks findet nichts. Es bleiben nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Vertrauensgrenzen, STRIDE je Grenze, fail-closed-Fehlerverhalten und der Ausschluss der lokalen Ordner sind vollständig und belegbar entworfen. Der git-Aufruf läuft ohne Shell mit festen Argumenten, die Meldungen geben keine Dateiinhalte aus, der Temp-Ordner wird sicher angelegt und aufgeräumt, gitleaks findet nichts. Es bleiben nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A09/Geheimnisse)",
+        "file": "design.md",
+        "line": 695,
+        "title": "Erkennung von `git add -f` ist nur detektiv, nach dem Push",
+        "detail": "Szenario: Der Herausgeber trägt lokal in den Review-Notizen unter store/ den echten Notfall-Schlüssel ein (die Vorlage sieht dafür einen Platzhalter vor) und führt `git add -f store/metadata/ios/review_notes.txt` aus. S3 (c) meldet die Datei erst bei einem Testlauf. In der CI ist das nach dem Push, der Schlüssel steht dann schon in der entfernten Historie. Die Standardregeln von gitleaks erkennen das Format des Matrix-Wiederherstellungsschlüssels (Base58 in Vierergruppen) vermutlich nicht. Der Entwurf nennt die Grenze als bewusst, die Prävention liegt außerhalb des Umfangs (.githooks gesperrt).",
+        "fix": "Keine Änderung in diesem Lauf. Als Folgepunkt für den Herausgeber im PR-Text nennen: eine eigene gitleaks-Regel für das Format des Wiederherstellungsschlüssels oder ein Pfadblock für store/ und docs/export-compliance/ im pre-commit-Hook."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A01/Fehlkonfiguration)",
+        "file": ".gitignore (G1)",
+        "line": 83,
+        "title": "Groß- und Kleinschreibung: `/store/` wirkt auf Linux nur für den kleingeschriebenen Ordner",
+        "detail": "Auf macOS (core.ignorecase=true) würde auch `Store/` ausgeschlossen, auf Linux nicht. Heute heißt der Ordner store/, daher ohne Wirkung. Ein umbenannter Ordner auf einem Linux-Rechner würde nicht ausgeschlossen, und S3 (c) würde ihn erst nach dem Einchecken melden.",
+        "fix": "Keine Änderung nötig. Optional in E-116 bzw. im PR-Text vermerken, dass die Ordnernamen klein geschrieben bleiben müssen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (Zeile 1–381) und design.md (Zeile 1–1018, 1180–1434): STRIDE-Tabelle Zeile 690–701, Vertrauensgrenzen Zeile 679–688, Fehlerbehandlung Zeile 749–774, Risiken R14/R15/R17/R23",
+      "Read test/tool/removed_paths_state_test.dart: _git ohne Shell mit fester Liste, ein einziges catch (ProcessException) mit fail, Meldungen nur mit Pfaden und git-Ausgaben",
+      "Read test/tool/removed_paths_test.dart: createTempSync plus addTearDown, keine Schreibzugriffe unter test/, Regex mit fester Alternation und Lookbehind fester Länge",
+      "gitleaks protect --staged --redact --no-banner: ~21463 bytes gescannt, no leaks found",
+      "git show 650d7aa8 --stat: 120 gelöschte Dateien, darunter review_notes.txt für iOS und macOS",
+      "git show 650d7aa8~1:store/metadata/ios/review_notes.txt: nur der Platzhalter <EMERGENCY KEY OF THE REVIEW ACCOUNT>, kein echtes Geheimnis",
+      "Read tool/build_export_pdfs.py: Ziel-PDFs liegen neben den Quellen in docs/export-compliance/ und sind von /docs/export-compliance/ abgedeckt",
+      "Read lib/domain/privacy_policy_links.dart: nur HTTPS-Adressen",
+      "semgrep nicht ausgeführt: Dart wird von p/owasp-top-ten und p/typescript nicht abgedeckt, im DESIGN-Modus nicht verlangt"
+    ],
+    "ac_results": []
+  }
+}

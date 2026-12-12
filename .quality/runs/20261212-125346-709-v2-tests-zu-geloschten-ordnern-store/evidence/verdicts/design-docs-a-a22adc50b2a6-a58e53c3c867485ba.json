@@ -1,0 +1,64 @@
+{
+  "agentId": "a58e53c3c867485ba",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-12T15:32:28.160Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "startStand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+      "line": 9,
+      "title": "Zuordnung der echten Tests zu AC-025 bis AC-027 im Abschnitt Bezug",
+      "detail": "design.md schreibt die echten Tests für AC-025, AC-026 und AC-027 ausdrücklich der Entscheidung vom 12.12.2026 zu. requirements.md nennt für Option A nur AC-012, AC-024 und AC-028; AC-025 bis AC-027 folgen aus der Teststrategie (sie stehen nicht in der Ausnahmeliste). Inhaltlich folgerichtig, ohne Wirkung auf die Umsetzung.",
+      "fix": "Optional: im Bezug „folgt aus Option A (Ausnahmeliste) und der Teststrategie der Anforderungen“ formulieren."
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests sind aus Sicht der Domäne docs freigabefähig: AC→Umsetzung vollständig, 15 AC mit AC-ID im Testnamen, die übrigen 25 unter der freigegebenen Ausnahme von STD-TEST-01 mit dauerhaftem Hinweis im Wächter. Rot-Nachweis auf dem Teilstand reproduziert, Ersatz- und gekürzte Tests grün, Dokumentationsplan (E-116 statt ADR, kein CHANGELOG im Projekt, D1–D10 mit geprüften Ankern) vollständig und widerspruchsfrei.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und gestagte Tests sind aus Sicht der Domäne docs freigabefähig: AC→Umsetzung vollständig, 15 AC mit AC-ID im Testnamen, die übrigen 25 unter der freigegebenen Ausnahme von STD-TEST-01 mit dauerhaftem Hinweis im Wächter. Rot-Nachweis auf dem Teilstand reproduziert, Ersatz- und gekürzte Tests grün, Dokumentationsplan (E-116 statt ADR, kein CHANGELOG im Projekt, D1–D10 mit geprüften Ankern) vollständig und widerspruchsfrei.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+        "line": 9,
+        "title": "Zuordnung der echten Tests zu AC-025 bis AC-027 im Abschnitt Bezug",
+        "detail": "design.md schreibt die echten Tests für AC-025, AC-026 und AC-027 ausdrücklich der Entscheidung vom 12.12.2026 zu. requirements.md nennt für Option A nur AC-012, AC-024 und AC-028; AC-025 bis AC-027 folgen aus der Teststrategie (sie stehen nicht in der Ausnahmeliste). Inhaltlich folgerichtig, ohne Wirkung auf die Umsetzung.",
+        "fix": "Optional: im Bezug „folgt aus Option A (Ausnahmeliste) und der Teststrategie der Anforderungen“ formulieren."
+      }
+    ],
+    "evidence": [
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart: Wächter +3 -1 (nur AC-002 rot: [/store/, /docs/export-compliance/]), Zustandstests +1 -5 (AC-024 fehlende Kommentarzeile, AC-025 Exit 1, AC-026 0 Überschriften, AC-027 Hinweis leer, AC-028 Treffer ](store/), deckungsgleich mit B-2",
+      "flutter test test/l10n test/store test/architecture_contacts_test.dart test/features/privacy_sections_test.dart: +214 All tests passed!",
+      "flutter analyze test/tool test/l10n test/store test/architecture_contacts_test.dart integration_test/store_screenshots_test.dart: No issues found!",
+      "git diff --cached --stat: 24 files, 394+, 1392-",
+      "git grep -l -P '(?<!test/)(store/(privacy|metadata|drafts|screenshots)|docs/export-compliance)' 3016bd43 -- test integration_test: genau 20 Dateien (A-03 bestätigt)",
+      "git diff --cached -G 'skip|existsSync|\\.only' --stat: Hinzufügung nur in removed_paths_state_test.dart (S1, Zeile 76), sonst nur entfernte Zeilen",
+      "git show 3016bd43:test/store/privacy_policy_notifications_test.dart: Liste 'shared' wortgleich mit _terms in notifications_claim_test.dart",
+      "git log -1 4e5ee067 / 650d7aa8: beide 2026-12-09 (Datum im STORE.md-Hinweis konsistent)",
+      "git ls-files CHANGELOG.md docs/adr: leer (kein CHANGELOG und kein ADR-Ordner im Projekt, E-116 als Entscheidungsdokument)",
+      "Read: N1/N3 entsprechen dem Code im Entwurf; Anker für D3 (README Z. 151/157), D5 (TESTPLAN_KONTAKTE Z. 101/104/105), D6 (KONTAKTE Z. 58/536/538), D8 (Testplan G-03 Z. 267, P-111 Z. 733, 1.66 Z. 923, 7 bzw. 4 Spalten), D10 (Codetestplan Z. 3, Z. 74, 4 Spalten) vorhanden; PrivacyPolicyLinks.de/en zeichengleich mit D3"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "agentId": "aa11e7959d1166fbc",
+  "agentType": "qg-rev-security-b-high",
+  "phase": "code",
+  "startStand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "levelAtStart": "high",
+  "effort": null,
+  "at": "2026-12-12T17:19:31.609Z"
+}

@@ -1,0 +1,126 @@
+{
+  "agentId": "a0b53ede38c7a380e",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-12T17:32:29.317Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "startStand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 59,
+      "title": "Rückgabe am Ende von _firstDeviation ist praktisch unerreichbar",
+      "detail": "_firstDeviation wird nur aufgerufen, wenn _occurrences leer ist. Stimmen alle fünf Positionen ab anchor-1, hätte _occurrences den Abschnitt gefunden. Die letzte return-Anweisung dient nur dem Rückgabetyp.",
+      "fix": "Optional so lassen (defensiv, verständlich formuliert) oder durch StateError mit gleicher Meldung ersetzen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 75,
+      "title": "Pfad 'test/store/$name' zweimal gebildet",
+      "detail": "Im Listen-Literal von S1 wird derselbe interpolierte Pfad für existsSync und für den Listeneintrag doppelt geschrieben.",
+      "fix": "Optional: for (final path in _removedTests.map((n) => 'test/store/$n')) if (File(path).existsSync()) path."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 106,
+      "title": "Zerlegung der check-ignore-Ausgabe über verschachtelte indexOf-Aufrufe",
+      "detail": "Die Ausgabe 'Quelle:Zeile:Muster<TAB>Pfad' wird mit l.indexOf(':', l.indexOf(':') + 1) zerlegt. Das ist korrekt, aber schwer lesbar; der Kommentar darüber erklärt das Format.",
+      "fix": "Optional: RegExp(r'^([^:]+):\\d+:([^\\t]*)\\t(.+)$') mit benannten Gruppen verwenden."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-CODE-01",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 107,
+      "title": "Cast 'stdout as String' ohne vorherige Typprüfung",
+      "detail": "Process.runSync liefert mit der Standardkodierung String. Dasselbe Muster steht im Bestand (check_release_e2e_test.dart:29, web_smoke_lang_test.dart:30), strict-casts und avoid_dynamic_calls sind erfüllt. Projektkonform, daher kein Befund.",
+      "fix": "Keine Änderung nötig."
+    }
+  ],
+  "summary": "Gestagter Code entspricht dem freigegebenen Entwurf (Wächter und Zustandstests wörtlich), flutter analyze ohne Befunde, alle geänderten und neuen Testdateien grün; keine Unterdrückungen, keine Debug-Reste, keine verwaisten Helfer oder Importe, keine fremden Dateien im Index. Nur Hinweise ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Gestagter Code entspricht dem freigegebenen Entwurf (Wächter und Zustandstests wörtlich), flutter analyze ohne Befunde, alle geänderten und neuen Testdateien grün; keine Unterdrückungen, keine Debug-Reste, keine verwaisten Helfer oder Importe, keine fremden Dateien im Index. Nur Hinweise ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 59,
+        "title": "Rückgabe am Ende von _firstDeviation ist praktisch unerreichbar",
+        "detail": "_firstDeviation wird nur aufgerufen, wenn _occurrences leer ist. Stimmen alle fünf Positionen ab anchor-1, hätte _occurrences den Abschnitt gefunden. Die letzte return-Anweisung dient nur dem Rückgabetyp.",
+        "fix": "Optional so lassen (defensiv, verständlich formuliert) oder durch StateError mit gleicher Meldung ersetzen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 75,
+        "title": "Pfad 'test/store/$name' zweimal gebildet",
+        "detail": "Im Listen-Literal von S1 wird derselbe interpolierte Pfad für existsSync und für den Listeneintrag doppelt geschrieben.",
+        "fix": "Optional: for (final path in _removedTests.map((n) => 'test/store/$n')) if (File(path).existsSync()) path."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 106,
+        "title": "Zerlegung der check-ignore-Ausgabe über verschachtelte indexOf-Aufrufe",
+        "detail": "Die Ausgabe 'Quelle:Zeile:Muster<TAB>Pfad' wird mit l.indexOf(':', l.indexOf(':') + 1) zerlegt. Das ist korrekt, aber schwer lesbar; der Kommentar darüber erklärt das Format.",
+        "fix": "Optional: RegExp(r'^([^:]+):\\d+:([^\\t]*)\\t(.+)$') mit benannten Gruppen verwenden."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-CODE-01",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 107,
+        "title": "Cast 'stdout as String' ohne vorherige Typprüfung",
+        "detail": "Process.runSync liefert mit der Standardkodierung String. Dasselbe Muster steht im Bestand (check_release_e2e_test.dart:29, web_smoke_lang_test.dart:30), strict-casts und avoid_dynamic_calls sind erfüllt. Projektkonform, daher kein Befund.",
+        "fix": "Keine Änderung nötig."
+      }
+    ],
+    "evidence": [
+      "flutter analyze -> 'No issues found! (ran in 5.4s)'",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart test/l10n/ test/store/ test/architecture_contacts_test.dart -> '+208: All tests passed!' (T1 bis T4 und S1 bis S6 grün)",
+      "flutter test --reporter failures-only (ganze Suite) -> nach 600 s nicht abgeschlossen, im Hintergrund weiter; kein Ergebnis, daher nicht als Beleg gewertet (AC-039 gehört zur Domäne acceptance)",
+      "git diff --cached --stat -> 35 Dateien, 458+/1425-, entspricht den 'Erwarteten Änderungsbereichen' (35 Dateien)",
+      "git diff --stat (ungestagt) -> leer",
+      "git diff --cached --name-only -> nichts unter lib/, tool/, .github/, .claude/, .quality/, .githooks/, Sprint/, store/, docs/export-compliance/",
+      "git diff --cached -G 'skip|\\.only|ignore_for_file|ignore:|print\\(|existsSync' -> außer den gelöschten oder gekürzten Bestandsdateien nur removed_paths_state_test.dart (existsSync in S1 zu AC-012, beabsichtigt), keine neue Unterdrückung",
+      "git grep 'stdout as String' -- test -> gleiches Muster im Bestand (check_release_e2e_test.dart, web_smoke_lang_test.dart)",
+      "Durchsicht: removed_paths_test.dart und removed_paths_state_test.dart entsprechen design.md N1 und N3 wörtlich; Imports sortiert, Wächter nur dart:io und flutter_test; Hinweis am Dateiende 4 Zeilen mit 25 AC-IDs",
+      "Durchsicht der gekürzten Dateien: _flat, _publisher, _chunks, _dir, _locales, _maxBytes sowie die Imports dart:typed_data und cash_book.dart entfernt, soweit ungenutzt; übrige Tests mit unverändertem Namen",
+      "dart format --set-exit-if-changed: vom QG-Hook für Prüfer gesperrt; die CI prüft das Format nicht (design.md, Lint-Konfiguration)",
+      "mcp__ide__getDiagnostics: Werkzeug in dieser Sitzung nicht verfügbar, flutter analyze deckt die Analyzer-Diagnosen ab"
+    ],
+    "ac_results": []
+  }
+}

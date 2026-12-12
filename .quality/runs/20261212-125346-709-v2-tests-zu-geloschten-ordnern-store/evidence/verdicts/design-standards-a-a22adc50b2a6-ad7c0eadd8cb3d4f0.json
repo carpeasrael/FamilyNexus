@@ -1,0 +1,62 @@
+{
+  "agentId": "ad7c0eadd8cb3d4f0",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-12T15:29:33.841Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "startStand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 106,
+      "title": "Zerlegung der check-ignore-Ausgabe mit verschachtelten indexOf-Aufrufen schwer lesbar",
+      "detail": "Die Map-Comprehension (Zeile 106-112) ist korrekt und fail-closed, aber die Indizes für Quelle, Muster und Pfad sind nicht benannt. Der Entwurf (N3, S3, letzter Punkt) erkennt das an und friert die Testdatei bewusst ein.",
+      "fix": "Optional bei einer späteren Änderung: einen kleinen Helfer (z. B. _parseCheckIgnoreLine) mit benannten Indizes für Tab, ersten und zweiten Doppelpunkt anlegen. Für dieses Gate nicht nötig."
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests passen zu den bestehenden Mustern (material_ui_guard_test.dart). Die Fehlerbehandlung ist fail-closed mit genau einem begründeten catch, Casts sind typsicher, es gibt keine Unterdrückungen und keinen toten Code, und flutter analyze meldet für alle geänderten Testdateien keine Befunde. Einziger Hinweis (INFO): die schwer lesbare Zerlegung der git-Ausgabe in S3.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und gestagte Tests passen zu den bestehenden Mustern (material_ui_guard_test.dart). Die Fehlerbehandlung ist fail-closed mit genau einem begründeten catch, Casts sind typsicher, es gibt keine Unterdrückungen und keinen toten Code, und flutter analyze meldet für alle geänderten Testdateien keine Befunde. Einziger Hinweis (INFO): die schwer lesbare Zerlegung der git-Ausgabe in S3.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 106,
+        "title": "Zerlegung der check-ignore-Ausgabe mit verschachtelten indexOf-Aufrufen schwer lesbar",
+        "detail": "Die Map-Comprehension (Zeile 106-112) ist korrekt und fail-closed, aber die Indizes für Quelle, Muster und Pfad sind nicht benannt. Der Entwurf (N3, S3, letzter Punkt) erkennt das an und friert die Testdatei bewusst ein.",
+        "fix": "Optional bei einer späteren Änderung: einen kleinen Helfer (z. B. _parseCheckIgnoreLine) mit benannten Indizes für Tab, ersten und zweiten Doppelpunkt anlegen. Für dieses Gate nicht nötig."
+      }
+    ],
+    "evidence": [
+      "flutter analyze über 16 geänderte bzw. neue Testdateien (removed_paths_test, removed_paths_state_test, notifications_claim_test, privacy_summary_claims_test, terminology_test, wording_test, play_screenshots_test, cash_book_claims_test, metadata_claims_test, read_receipts_claim_test, restore_chat_claim_test, anniversaries_claim_test, avatar_photo_claims_test, private_events_claim_test, architecture_contacts_test, integration_test/store_screenshots_test): No issues found",
+      "flutter test über die beiden neuen test/tool-Dateien und 6 geänderte Testdateien auf dem Teilstand: +70 -6; rot genau T2 (AC-002) und S2 bis S6 (AC-024 bis AC-028), wie im Entwurf (B-2) erwartet. S2 meldet 'es fehlt die Zeile „# Store-Texte, …“' (_firstDeviation wirkt)",
+      "git diff --cached --stat: 24 Dateien, 394+, 1392-, nur Testpfade (keine lib/, tool/, .quality/ und ähnliche)",
+      "git ls-files -ci --exclude-standard: leere Ausgabe (S3 (c) lokal grün erreichbar)",
+      "git diff --cached der geänderten Testdateien gelesen: ungenutzte Helfer und Importe entfernt; kein skip, .only, ignore oder print; einziges neues existsSync in S1 (Zusicherung)",
+      "Vergleich mit test/tool/material_ui_guard_test.dart: gleiches Muster (zusammengesetzte Literale, Plausibilitätsprüfung, systemTemp mit addTearDown)",
+      "wording_test.dart Zeile 29 gelesen: der berichtigte Kommentar in play_screenshots_test.dart ist sachlich richtig",
+      "dart format --set-exit-if-changed: von der Prüfer-Allowlist blockiert, nicht ausgeführt (laut Entwurf kein CI-Abnahmekriterium)"
+    ],
+    "ac_results": []
+  }
+}

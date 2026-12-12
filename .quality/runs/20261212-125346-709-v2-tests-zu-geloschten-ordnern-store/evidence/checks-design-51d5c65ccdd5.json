@@ -1,0 +1,157 @@
+{
+  "phase": "design",
+  "key": "51d5c65ccdd5a6ceee72c36237c12b08fef2ba843ed756e7829d38237351b285",
+  "at": "2026-12-12T16:38:48.900Z",
+  "pass": true,
+  "results": [
+    {
+      "id": "secrets",
+      "cmd": "gitleaks protect --staged --redact --no-banner",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 79,
+      "output": "\u001b[90m5:24PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m0 commits scanned.\u001b[0m\n\u001b[90m5:24PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~21463 bytes (21.46 KB) in 36ms\u001b[0m\n\u001b[90m5:24PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m\n"
+    },
+    {
+      "id": "tests-red",
+      "cmd": "flutter test",
+      "required": true,
+      "expect": "fail",
+      "pass": true,
+      "exit": 1,
+      "ms": 851317,
+      "output": ".dart: Gruppen (#119, K4-2a) Testlücken aus dem Testbericht (K4-2a) N34: der Familienwechsel behält „verlassen“ (left überlebt clearRooms)\n13:56 +4980 ~130 -6: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Gruppen (#119, K4-2a) Testlücken aus dem Testbericht (K4-2a) L-F / N44: in Gruppen nie eine öffentliche Lesebestätigung (nur privat und fully_read), auch bei eingeschalteter Einstellung\n13:58 +4981 ~130 -6: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed nach 5000 und mehr anderen Signalen erhält ein neuer Zuhörer die Sperre noch (kein fail-open durch Verdrängung)\n13:59 +4982 ~130 -6: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed je (Raum, Absender, Ziel) nur die neueste Fassung; eine ältere ersetzt nichts\n13:59 +4983 ~130 -6: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed ein älteres Signal desselben (Absender, Ziel) überschreibt das neuere nie, weder nach ver noch nach Zeit\n14:01 +4984 ~130 -6: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy prüft canSet im Gateway: Ziel Moderator und Ziel ich ⇒ notAllowed, nichts gesendet; ein Mitglied als Ziel wird nicht abgewiesen\n14:02 +4985 ~130 -6: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed R1: ein Moderator mit 30 gesperrten Mitgliedern verliert keine Sperre; die Absender-Grenze lässt fremde Einträge unberührt\n14:03 +4986 ~130 -6: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Raumgrenze: es fällt nur beim Absender mit den meisten Einträgen, nie bei einem mit wenigen\n14:03 +4987 ~130 -6: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Leerung beim Familienwechsel und beim Abmelden\n14:04 +4988 ~130 -6: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed noFamilyConfirmed = keine Familie gebaut und „keine Familie“ gesichert\n14:06 +4989 ~130 -6: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy: ohne Verschlüsselung nie senden\n14:06 +4990 ~130 -6: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: (tearDownAll)\n14:06 +4990 ~130 -6: Some tests failed.\n\nFailing tests:\n  /Users/carpeasrael/Documents/projects/FamilyNexus2/test/tool/removed_paths_state_test.dart: #709 .gitignore enthält den Abschnitt zu den nur lokalen Ordnern wörtlich (AC-024)\n  /Users/carpeasrael/Documents/projects/FamilyNexus2/test/tool/removed_paths_state_test.dart: #709 E-116 steht genau einmal in ENTSCHEIDUNGEN.md und enthält keine Freigabemarke (AC-026)\n  /Users/carpeasrael/Documents/projects/FamilyNexus2/test/tool/removed_paths_state_test.dart: #709 README verlinkt die veröffentlichte Datenschutzerklärung, keine Datei im Repository (AC-028)\n  /Users/carpeasrael/Documents/projects/FamilyNexus2/test/tool/removed_paths_state_test.dart: #709 docs/STORE.md beginnt mit dem Hinweis auf die nur lokalen Ordner (AC-027)\n  ... and 2 more\n"
+    },
+    {
+      "id": "traceability",
+      "required": true,
+      "pass": true,
+      "ms": 85,
+      "output": "Alle 40 AC mit Tests verknüpft",
+      "map": {
+        "AC-001": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-002": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-003": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-004": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-005": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-006": [
+          "test/l10n/notifications_claim_test.dart"
+        ],
+        "AC-007": [
+          "test/l10n/wording_test.dart"
+        ],
+        "AC-008": [
+          "test/l10n/privacy_summary_claims_test.dart"
+        ],
+        "AC-009": [
+          "test/l10n/terminology_test.dart"
+        ],
+        "AC-010": [
+          "test/store/play_screenshots_test.dart"
+        ],
+        "AC-011": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-012": [
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-013": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-014": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-015": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-016": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-017": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-018": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-019": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-020": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-021": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-022": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-023": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-024": [
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-025": [
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-026": [
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-027": [
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-028": [
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-029": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-030": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-031": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-032": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-033": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-034": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-035": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-036": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-037": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-038": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-039": [
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-040": [
+          "test/tool/removed_paths_test.dart"
+        ]
+      }
+    }
+  ]
+}

@@ -35,22 +35,6 @@ void main() {
     expect(offenders, isEmpty);
   });
 
-  test('Store-Beschreibungen: kein „Wiederherstellungsschlüssel“ / „recovery key“', () {
-    final files = Directory('store/metadata')
-        .listSync(recursive: true)
-        .whereType<File>()
-        .where((f) {
-      final n = f.uri.pathSegments.last;
-      return n == 'description.txt' || n == 'full_description.txt';
-    }).toList();
-    expect(files, isNotEmpty);
-    final offenders = [
-      for (final f in files)
-        if (oldKey.hasMatch(f.readAsStringSync())) f.path,
-    ];
-    expect(offenders, isEmpty);
-  });
-
   // #659: Die Matrix-ID einer Person (@name:server) heißt in allen Nutzertexten „Benutzer-ID“ / “user ID”.
   // Verworfen sind „Kontakt-ID“, „Konto-ID“, „Matrix-ID“, „Nutzer-ID“ und das bloße „Kennung“ / “ID”.
   //
@@ -61,9 +45,8 @@ void main() {
   //   in der Konto-Kachel und der Datenübersicht, Folge-Issue #686).
   // - Er ist streng: Künftige Texte mit einer anderen Kennung („Face ID“, „Touch ID“, „Apple-ID“, „Raum-ID“,
   //   „Geräte-ID“ / “device ID”, “room ID”) brauchen einen Eintrag in der Ausnahmeliste.
-  // - Der Store-Test prüft nur description.txt, full_description.txt, short_description.txt und release_notes.txt;
-  //   promotional_text.txt, subtitle.txt, keywords.txt und review_notes.txt prüft er nicht (sie enthalten die Begriffe
-  //   heute nicht).
+  // - Store-Texte prüft er seit #709 nicht mehr: Sie liegen nur lokal beim Herausgeber, der frühere Store-Test ist mit
+  //   ihnen entfallen (E-116).
   group('#659: die Matrix-ID einer Person heißt „Benutzer-ID“ / “user ID”', () {
     final placeholder = RegExp(r'\{[A-Za-z0-9_]+\}');
     final rejectedDe = RegExp(
@@ -178,35 +161,8 @@ void main() {
       );
     });
 
-    test('5 Store-Beschreibungen und Release Notes: kein verworfener Personenbegriff', () {
-      const names = {'description.txt', 'full_description.txt', 'short_description.txt', 'release_notes.txt'};
-      final files = Directory('store/metadata')
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((f) => names.contains(f.uri.pathSegments.last))
-          .toList();
-      expect(files, isNotEmpty);
-      // Beide Muster gelten für jede Datei (ein verworfener Begriff der anderen Sprache bleibt ein Verstoß). Nur der
-      // gewählte Begriff der eigenen Sprache wird vorher herausgenommen: Sonst träfe das englische Muster „Benutzer-ID“
-      // in einem deutschen Text und das deutsche “user ID” in einem englischen. Die Sprache steht im Pfad (de-DE,
-      // en-US); ohne erkennbare Sprache wird nichts herausgenommen.
-      String withoutChosenTerm(File f) {
-        final text = f.readAsStringSync();
-        final segments = f.uri.pathSegments;
-        // Ganzes Segment prüfen: „description.txt“ beginnt auch mit „de“.
-        if (segments.any((s) => RegExp(r'^de(-[A-Z]{2})?$').hasMatch(s))) return text.replaceAll('Benutzer-ID', '');
-        if (segments.any((s) => RegExp(r'^en(-[A-Z]{2})?$').hasMatch(s))) {
-          return text.replaceAll(RegExp(r'\buser IDs?\b'), '');
-        }
-        return text;
-      }
-
-      final offenders = [
-        for (final f in files)
-          if (rejectedDe.hasMatch(withoutChosenTerm(f)) || rejectedEn.hasMatch(withoutChosenTerm(f))) f.path,
-      ];
-      expect(offenders, isEmpty);
-      // Der gewählte Begriff selbst ist in beiden Sprachen erlaubt.
+    // Selbstprüfung der Muster, früher Teil von Test 5 (Store-Texte, mit #709 entfallen); die Nummer 5 bleibt frei.
+    test('6 der gewählte Begriff ist in beiden Sprachen erlaubt (AC-009)', () {
       expect(rejectedDe.hasMatch('Deine Benutzer-ID sieht so aus.'), isFalse);
       expect(rejectedEn.hasMatch('Your user ID looks like this.'), isFalse);
     });

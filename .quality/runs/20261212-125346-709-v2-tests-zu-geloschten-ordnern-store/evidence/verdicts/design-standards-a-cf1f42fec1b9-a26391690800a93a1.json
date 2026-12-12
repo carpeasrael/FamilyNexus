@@ -1,0 +1,82 @@
+{
+  "agentId": "a26391690800a93a1",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-12T14:29:46.561Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "startStand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-04",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 106,
+      "title": "Zerlegung der check-ignore-Ausgabe ist dicht geschrieben",
+      "detail": "Die Map-Comprehension verschachtelt indexOf-Aufrufe (l.substring(l.indexOf(':', l.indexOf(':') + 1) + 1, l.indexOf('\\t'))). Sie ist korrekt und fail-closed, aber schwer lesbar. Der Entwurf hat den Helfer bewusst in den Test gezogen (N3).",
+      "fix": "Optional: einen privaten Helfer, z. B. `(String, String) _sourceAndPattern(String line)`, mit benannten Indizes (firstColon, secondColon, tab) einführen. Keine Pflicht."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-02",
+      "file": "design.md",
+      "line": 16,
+      "title": "Rot-Lauf auf 3016bd43 nur abgeleitet (außerhalb der Domäne)",
+      "detail": "Wegen der Randbedingung ohne Worktree wird AC-004 auf 3016bd43 (+2 -2 / +0 -6) nicht ausgeführt. Belegt wird nur der Teilstand (+3 -1 / +1 -5). Der Entwurf weist das offen als 'abgeleitet, nicht ausgeführt' aus. Die Bewertung liegt bei der Domäne acceptance/tests.",
+      "fix": "Keine Änderung für die Domäne standards. Im Bericht wie geplant als offen führen."
+    }
+  ],
+  "summary": "Der Entwurf passt zu Architektur und bestehenden Mustern; Wächter und Zustandstests folgen dem Vorbild material_ui_guard_test.dart. Fehlerbehandlung ist als Konzept beschrieben und im Code umgesetzt. Die gestagten Tests bestehen flutter analyze ohne Befund und verhalten sich auf dem Teilstand wie im Entwurf beschrieben. Keine Befunde der Stufe BLOCKER, MAJOR oder MINOR.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf passt zu Architektur und bestehenden Mustern; Wächter und Zustandstests folgen dem Vorbild material_ui_guard_test.dart. Fehlerbehandlung ist als Konzept beschrieben und im Code umgesetzt. Die gestagten Tests bestehen flutter analyze ohne Befund und verhalten sich auf dem Teilstand wie im Entwurf beschrieben. Keine Befunde der Stufe BLOCKER, MAJOR oder MINOR.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-04",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 106,
+        "title": "Zerlegung der check-ignore-Ausgabe ist dicht geschrieben",
+        "detail": "Die Map-Comprehension verschachtelt indexOf-Aufrufe (l.substring(l.indexOf(':', l.indexOf(':') + 1) + 1, l.indexOf('\\t'))). Sie ist korrekt und fail-closed, aber schwer lesbar. Der Entwurf hat den Helfer bewusst in den Test gezogen (N3).",
+        "fix": "Optional: einen privaten Helfer, z. B. `(String, String) _sourceAndPattern(String line)`, mit benannten Indizes (firstColon, secondColon, tab) einführen. Keine Pflicht."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-02",
+        "file": "design.md",
+        "line": 16,
+        "title": "Rot-Lauf auf 3016bd43 nur abgeleitet (außerhalb der Domäne)",
+        "detail": "Wegen der Randbedingung ohne Worktree wird AC-004 auf 3016bd43 (+2 -2 / +0 -6) nicht ausgeführt. Belegt wird nur der Teilstand (+3 -1 / +1 -5). Der Entwurf weist das offen als 'abgeleitet, nicht ausgeführt' aus. Die Bewertung liegt bei der Domäne acceptance/tests.",
+        "fix": "Keine Änderung für die Domäne standards. Im Bericht wie geplant als offen führen."
+      }
+    ],
+    "evidence": [
+      "git status --short: alle 24 Teständerungen im Index (M/A/D), keine ungestagten Reste; nur .quality/runs/ unversioniert",
+      "flutter analyze test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart test/l10n test/store test/architecture_contacts_test.dart integration_test/store_screenshots_test.dart -> No issues found!",
+      "flutter analyze (ganzes Projekt) -> No issues found!",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart -> +4 -6: Wächter T1, T3, T4 grün, T2 rot (beide .gitignore-Zeilen fehlen); Zustandstests S1 grün, S2 bis S6 rot mit Meldungen, die #709 nennen (entspricht dem Teilstand +3 -1 / +1 -5 laut design.md)",
+      "flutter test test/l10n test/store test/architecture_contacts_test.dart test/features/privacy_sections_test.dart -> +214 All tests passed!",
+      "git diff --cached über test/l10n, test/store/play_screenshots_test.dart, test/architecture_contacts_test.dart, integration_test/store_screenshots_test.dart gesichtet: keine Unterdrückungen, kein skip/only, kein print, kein toter Code; ungenutzte Helfer (_flat, _publisher, _chunks, Import cash_book.dart, dart:typed_data) entfernt",
+      "Abgleich mit dem Vorbild test/tool/material_ui_guard_test.dart: gleiches Muster (benachbarte Literale, listSync, Plausibilitätsprüfung, Kontrolldatei in Directory.systemTemp mit addTearDown)",
+      "ESLint, Prettier und tsc nicht anwendbar (Dart/Flutter-Projekt); ersetzt durch flutter analyze. dart format --set-exit-if-changed vom Gate-Hook nicht freigegeben, in der CI nicht erzwungen, Bestand nutzt lange Zeilen"
+    ],
+    "ac_results": []
+  }
+}
