@@ -8,7 +8,7 @@ Release 1.3 schließt die offenen Punkte aus 1.2.2 und 1.2.3 ab und liefert Term
 
 ## Stand
 
-- Milestone „Release v1.3“: **54 geschlossen, 29 offen**. Milestone „Release v1.3.1“: #704, #705, #716 offen. Milestone „Release v1.4“: 16 offen.
+- Milestone „Release v1.3“: **54 geschlossen, 29 offen** (seit 12.12. mit #744, ohne #730). Milestone „Release v1.3.1“: #704, #705, #716 offen. Milestone „Release v1.4“: 17 offen.
 - **`main` ist rot:** CI `build` mit 70 roten Tests, weil `store/` und `docs/export-compliance/` gelöscht sind (gewollt, Entscheidungen vom 09.12. und R2; Behebung #709).
 - **Release-Stand ist gemischt:** Tag `v1.3.0` → `b9a33aa6` (`1.3.0+33`), Pre-Release vom 07.12. nur mit Android; APK/AAB am Release seit 08.12. aus `b6e1d1ba` (`1.3.0+34`); iOS und macOS `1.3.0 (34)` am 10.12. an Transporter übergeben (TestFlight-Testbuild, ohne E2E-Beleg). Nach R1 werden Tag und Pre-Release beim endgültigen Release neu gesetzt (#636).
 - **Release-Review** `1.3.0+34`: 0 Observations, Bericht auf `main` (PR #712 gemergt). Für den Endstand nach dem Freeze erneut nötig.
@@ -59,8 +59,8 @@ Alle mit geprüfter Lösung im Issue (zwei unabhängige Prüfer, `OK`), Umsetzun
 | D5 | #626 | Foto senden im Chat | vor #704/#705 (legt `photo_metadata.dart` an) |
 | D6 | #684, #681, #664, #604 | Exportunterlagen, Kassenbuch-Leistung, Flatpak, Kalender Ferien | #681 nimmt Migration v11, #604 Migration v12 (drei PRs); #604 bei Zeitnot nach 1.3.1, #681 ist für 1.3.0 entschieden |
 | D7 | #702 | Release-Gate prüft Screenshots | README-Text trägt der Herausgeber selbst ein (geschützter Pfad) |
-| D8 | #715, #721 | Familienspeicher S1, WhatsApp C1 | Lösungen geprüft; Überschneidungen mit #563, #716 und #730 laut Nachträgen in den Issues |
-| D9 | #730 | Verschlüsselung: Inventar, Entscheidung, Wächtertest | Option A, keine eigene PQ-Schicht; Doku-PR mit `Refs #730`, danach #730 nach v1.4. Folge-Issues #731 bis #733 in v1.4, #734 bis #738 ohne Milestone |
+| D8 | #715, #721 | Familienspeicher S1, WhatsApp C1 | Lösungen geprüft; Überschneidungen mit #563 und #716 laut Nachträgen in den Issues (#730 ist in v1.4 und nimmt den Stand auf) |
+| D9 | ~~#730~~ | Verschlüsselung: Inventar, Entscheidung, Wächtertest | **seit 12.12. in v1.4** (Herausgeber), nicht Teil von 1.3.0. Lösung (Option A) bleibt gültig; Folge-Issues #731 bis #733 in v1.4, #734 bis #738 ohne Milestone |
 | – | #704, #705, #716 | Pixelgrenze/HEIC, EXIF im Vorschaubild, Familienspeicher S2 | Milestone v1.3.1 |
 
 Nicht umsetzbar ohne weiteren Schritt: **#670** (Fehlerseite in der Einrichtung, Ursache nicht belegt; Beleg von Hand am iPhone-Simulator), **#507** (Gerätebeleg), **#636** (Auslieferung durch den Herausgeber).
@@ -99,7 +99,7 @@ Nicht umsetzbar ohne weiteren Schritt: **#670** (Fehlerseite in der Einrichtung,
 |---|---|---|---|
 | 1 | sofort | D1 (#709), damit `main` grün ist (Termin 11.12. verpasst) | – |
 | 2 | 13.12. | D2 (#701, #710), `tool/e2e.sh` ergänzen | 1 |
-| 3 | 16.12. | D3 und D3a, D5 (#626), D7 (#702), D8 (#715, #721), D9 (#730), Block A (#576, #563) | 1 |
+| 3 | 16.12. | D3 und D3a, D5 (#626), D7 (#702), D8 (#715, #721), Block A (#576, #563) | 1 |
 | 4 | 18.12. | D6 und D4, soweit bis zum Freeze machbar; Rest nach 1.3.1 (außer #681) | 1 |
 | 5 | 18.12. | **Code-Freeze**, alle PRs gemergt, `main` grün | 1 bis 4 |
 | 6 | 21.12. | Release-Review für den Endstand, Release-Test 1.3 (Ordner nach dem Muster `User E2E Test/Release_1.2.3_v01/`, Grundlage Testplan v1.66 mit den Abschnitten I und J) | 5 |
@@ -130,9 +130,9 @@ Ohne passenden Release-Review und bestandenen E2E-Beleg je gebauter Plattform au
 
 | Risiko | Folge | Gegenmaßnahme |
 |---|---|---|
-| Über 25 Umsetzungen in 6 Tagen bis zum Freeze, dazu #715 und #721 | Freeze nicht haltbar | Reihenfolge D1 bis D9; D4 und #604 nach 1.3.1 |
+| Über 25 Umsetzungen in 6 Tagen bis zum Freeze, dazu #715 und #721 | Freeze nicht haltbar | Reihenfolge D1 bis D8; D4 und #604 nach 1.3.1 |
 | `main` bleibt rot | Kein PR lässt sich sauber prüfen | #709 zuerst |
-| Gestapelte und überlappende PRs (#675/#703/#711, #727/#728, #681/#604 mit Migration v11/v12, #715/#563/#730) | Merge-Konflikte, Texte und Tests passen nicht zusammen | Reihenfolge laut Issues einhalten; wer zuletzt merged, zieht nach |
+| Gestapelte und überlappende PRs (#675/#703/#711, #727/#728, #681/#604 mit Migration v11/v12, #715/#563; #730 in v1.4 nimmt den Stand auf) | Merge-Konflikte, Texte und Tests passen nicht zusammen | Reihenfolge laut Issues einhalten; wer zuletzt merged, zieht nach |
 | Neues Tag `v1.3.0` auf anderem Stand als die ausgegebenen Builds 33 und 34 | Stores verlangen für dieselbe Version eine höhere Build-Nummer | Build-Nummer beim Endstand erhöhen (Herausgeber) |
 | Geräte und Testpersonen fehlen in den Feiertagen | Release-Gate nicht erfüllbar | Termine früh festlegen (V5); sonst Release nur für Plattformen mit Beleg |
 | Code nach dem Freeze ändert den Fingerabdruck | Review und E2E-Belege ungültig | Merge-Stopp ab Freeze, nur Fixes für belegte Fehler |
