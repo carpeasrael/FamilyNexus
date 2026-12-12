@@ -1,118 +1,117 @@
 # Sprintplan Release 1.3
 
-Stand: **10.12.2026**, `main` @ `650d7aa8` (Version `1.3.0+34`). Milestone „Release v1.3“, fällig am 31.12.2026. Vorige Fassung: 21.11.2026 @ `6562801` (1.2.3+31). Dieser Plan ist ein **Vorschlag**: Umfang und Entscheidungen liegen beim Eigentümer.
+Stand: **12.12.2026**, `main` @ `bedc3825` (Version `1.3.0+34`). Milestone „Release v1.3“, fällig am 31.12.2026. Vorige Fassung: 10.12.2026 @ `650d7aa8`. Dieser Plan ist ein **Vorschlag**: Umfang und Entscheidungen liegen beim Eigentümer.
 
 ## Ziel
 
-Release 1.3 schließt die offenen Punkte aus 1.2.2 und 1.2.3 ab und liefert Termine durch Moderatoren, eigene Avatar-Fotos, **Kontakte und Gruppen** (#119) und das **Kassenbuch** (#311). Abweichend von der Fassung vom 21.11. sind Kontakte und Kassenbuch nicht nur vorbereitet, sondern umgesetzt und eingeschaltet (`lib/domain/contacts.dart:10`, `lib/domain/cash_book.dart:8`: `enabled = true`). Familienspeicher (#120) und WhatsApp (#121) kommen nicht in 1.3.
+Release 1.3 schließt die offenen Punkte aus 1.2.2 und 1.2.3 ab und liefert Termine durch Moderatoren, eigene Avatar-Fotos, **Kontakte und Gruppen** (#119) und das **Kassenbuch** (#311). Beide sind umgesetzt und eingeschaltet (`lib/domain/contacts.dart:10`, `lib/domain/cash_book.dart:8`: `enabled = true`) und werden ausgeliefert (E1, 11.12.). Vom **Familienspeicher** (#120) kommt nur die Phase S1 (#715), ausgeliefert hinter `StorageFlags.enabled = false`. Von **WhatsApp** (#121) kommt nur die Phase C1 (#721), die Trennung ohne WhatsApp-Code und ohne Verhaltensänderung. Alle weiteren Phasen kommen in 1.3.1 oder 1.4.
 
 ## Stand
 
-- Milestone „Release v1.3“: **30 geschlossen, 25 offen**. Milestone „Release v1.3.1“: #704, #705 offen.
-- **`main` ist rot:** CI `build` mit 70 roten Tests, weil `store/` und `docs/export-compliance/` gelöscht sind (gewollt, Entscheidung vom 09.12.; Behebung #709).
-- **Release-Stand ist gemischt:** Tag `v1.3.0` → `b9a33aa6` (`1.3.0+33`), Pre-Release vom 07.12. nur mit Android; APK/AAB am Release seit 08.12. aus `b6e1d1ba` (`1.3.0+34`); iOS und macOS `1.3.0 (34)` am 10.12. an Transporter übergeben (Lieferung durch den Eigentümer; TestFlight-Testbuild, ohne E2E-Beleg). Analyse und Entscheidungen dazu in #636.
-- **Release-Review** `1.3.0+34`: 0 Observations, Bericht in PR #712 (nicht gemergt). Für den Endstand nach dem Freeze erneut nötig.
+- Milestone „Release v1.3“: **54 geschlossen, 29 offen**. Milestone „Release v1.3.1“: #704, #705, #716 offen. Milestone „Release v1.4“: 16 offen.
+- **`main` ist rot:** CI `build` mit 70 roten Tests, weil `store/` und `docs/export-compliance/` gelöscht sind (gewollt, Entscheidungen vom 09.12. und R2; Behebung #709).
+- **Release-Stand ist gemischt:** Tag `v1.3.0` → `b9a33aa6` (`1.3.0+33`), Pre-Release vom 07.12. nur mit Android; APK/AAB am Release seit 08.12. aus `b6e1d1ba` (`1.3.0+34`); iOS und macOS `1.3.0 (34)` am 10.12. an Transporter übergeben (TestFlight-Testbuild, ohne E2E-Beleg). Nach R1 werden Tag und Pre-Release beim endgültigen Release neu gesetzt (#636).
+- **Release-Review** `1.3.0+34`: 0 Observations, Bericht auf `main` (PR #712 gemergt). Für den Endstand nach dem Freeze erneut nötig.
 - **E2E-Belege:** für 1.3.x keine (`docs/release-e2e/` enthält nur 1.2.3).
-- Die Umsetzung läuft über `claude --agent qg-orchestrator`; normale Sitzungen dürfen nicht committen (Quality-Gate-Hook). Reihenfolge und Aufträge: Kommentare in den Issues und Liste der QG-Aufträge.
+- **Offene PRs:** keine. Fast alle offenen Issues haben eine geprüfte Lösung im Issue, umgesetzt ist davon seit dem 10.12. noch keine.
+- Die Umsetzung läuft über `claude --agent qg-orchestrator`; normale Sitzungen dürfen keinen Code committen (Quality-Gate-Hook). Reihenfolge und Aufträge: Kommentare in den Issues.
 
 ## Umfang
 
 ### Block A: Reste aus 1.2.2 und 1.2.3
 
-| Issue | Thema | Stand 10.12. | Was fehlt |
+| Issue | Thema | Stand 12.12. | Was fehlt |
 |---|---|---|---|
 | #576 | App-Sperre unter Windows (Review-Fund) | Lösung geprüft (04.12.) | Umsetzung; Windows-Gerätebeleg im Release-Test |
-| #563 | Backups und Exporte verschlüsseln | Lösung geprüft (05.12.), drei gestapelte PRs | Umsetzung |
-| #507 | Einführungstour nach erneuter Anmeldung | Regressionstest auf `main` grün (10.12. erneut geprüft), Ursache nicht belegt | Gerätebeleg RT3-H-06, danach Entscheidung „gewollt oder Fehler“ |
-| #554, #317, #325, #330, #254, #268, #15 | – | geschlossen (bis 04.12.) | – |
-| #528 | Anmeldung ohne Browser | geschlossen „not planned“ (05.12., E-102) | – |
+| #563 | Backups und Exporte verschlüsseln | Lösung geprüft (05.12.), Neubewertung 11.12., drei gestapelte PRs | Umsetzung |
+| #507 | Einführungstour nach erneuter Anmeldung | Regressionstest auf `main` grün, Ursache nicht belegt | Gerätebeleg RT3-H-06, danach Entscheidung „gewollt oder Fehler“ |
 
 ### Block B: Entwicklung in 1.3
 
-| Issue | Thema | Stand 10.12. |
+| Issue | Thema | Stand 12.12. |
 |---|---|---|
-| #431 | Moderatoren ändern geteilte Termine | geschlossen 04.12. |
-| #434 | Eigenes Avatar-Foto | geschlossen 04.12. |
-| #568, #569 | CI-Festnagelung, Python-Hilfsskripte | geschlossen 21.11. |
-| #273 | Android: Meldungen im Hintergrund | Variante (a) „ehrlicher Text“ auf `main`; (b)/(c) nach **Release v1.4** verschoben (05.12.) |
+| #431, #434, #568, #569 | Moderatoren, Avatar-Foto, CI, Hilfsskripte | geschlossen |
+| #273 | Android: Meldungen im Hintergrund | Variante (a) auf `main`; (b)/(c) in **Release v1.4** |
 
 ### Block C: große Funktionen
 
-| Issue | Thema | Stand 10.12. | Vorschlag |
+| Issue | Thema | Stand 12.12. | Umfang in 1.3.0 |
 |---|---|---|---|
-| #119 | Kontakte und Gruppen | **umgesetzt**, geschlossen 01.12., eingeschaltet; Folge-Issues #675, #703, #711 offen | in 1.3 ausliefern (E1 bestätigen) |
-| #311 | Haushaltsbuch / Kassenbuch | **umgesetzt**, geschlossen 24.11., eingeschaltet; Folge-Issue #681 offen | in 1.3 ausliefern (E1 bestätigen) |
-| #120 | Familienspeicher (Nextcloud) | nicht umgesetzt, Milestone noch v1.3 | Milestone auf v1.4 |
-| #121 | WhatsApp-Kontakte | nicht umgesetzt (rechtliche Freigabe fehlt), Milestone noch v1.3 | Milestone auf v1.4 oder später |
+| #119 | Kontakte und Gruppen | umgesetzt, eingeschaltet; Folge-Issues #675, #703, #711, #727, #728, #729 | ausliefern (E1) |
+| #311 | Kassenbuch | umgesetzt, eingeschaltet; #681 (Summen in SQL, Migration v11) ausdrücklich für 1.3.0 | ausliefern (E1) |
+| #120 | Familienspeicher (Nextcloud) | Sammel-Issue in v1.4; Phasen-Issues angelegt | **nur S1 (#715)** hinter `StorageFlags.enabled = false`; S2 (#716) in v1.3.1 (F14), S3 bis S5 (#717 bis #719) in v1.4 |
+| #121 | WhatsApp, Weg C | Sammel-Issue in v1.4; rechtliche Freigabe G0 laut Herausgeber erteilt (11.12.) | **nur C1 (#721)**, ohne WhatsApp-Code; C0 (#720, nur Herausgeber und Testperson) und C2 bis C6 (#722 bis #726) in v1.4 |
 
-### Block D: neue Issues seit dem 21.11. (Reviews, Testläufe, Analysen)
+Die Verschiebung von #715 und #721 nach v1.4 am 12.12. ist zurückgenommen; beide stehen wieder in „Release v1.3“.
+
+### Block D: Issues aus Reviews, Testläufen und Analysen
 
 Alle mit geprüfter Lösung im Issue (zwei unabhängige Prüfer, `OK`), Umsetzung über `claude --agent qg-orchestrator`. Reihenfolge:
 
 | Nr. | Issues | Thema | Hinweis |
 |---|---|---|---|
-| D1 | #709 | 70 rote Tests nach dem Löschen von `store/` | **zuerst**, macht `main` grün. Vorher klären, ob `docs/export-compliance/` (wieder unversioniert im Arbeitsbaum) bleibt; der Wächter aus #709 verbietet den Pfad |
+| D1 | #709 | 70 rote Tests nach dem Löschen von `store/` | **zuerst**, macht `main` grün; `/store/` kommt zusätzlich in `.gitignore` (R2) |
 | D2 | #701 (Stufe 1, `Refs`), #710 | E2E-Zeitüberschreitungen, Hängen beim Raumbeitritt | danach `tool/e2e.sh` um `test/data/room_ready_test.dart` ergänzen (nur Herausgeber) |
 | D3 | #675 → #703 → #711 | Kontakte: Kennungen im Familienraum, Identitäts-Pins | gestapelt, genau in dieser Reihenfolge |
+| D3a | #727 → #728, #729 | Datenschutz- und Hinweistexte zu Kontakten und Gruppen | #728 nach #727 (gleiche Schlüssel); den Satz `f4account` nachziehen, falls #703 vorher gemergt wird |
 | D4 | #694, #688, #700, #682 | Tests, die unter Last scheitern | bei Zeitnot nach 1.3.1 |
 | D5 | #626 | Foto senden im Chat | vor #704/#705 (legt `photo_metadata.dart` an) |
-| D6 | #686, #685, #684, #681, #664, #604 | Beschriftung, Datenschutztexte, Exportunterlagen, Kassenbuch-Leistung, Flatpak, Kalender Ferien | #604 und #681 bei Zeitnot nach 1.3.1 |
+| D6 | #686, #685, #684, #681, #664, #604 | Beschriftung, Datenschutztexte, Exportunterlagen, Kassenbuch-Leistung, Flatpak, Kalender Ferien | #681 nimmt Migration v11, #604 Migration v12 (drei PRs); #604 bei Zeitnot nach 1.3.1, #681 ist für 1.3.0 entschieden |
 | D7 | #702 | Release-Gate prüft Screenshots | README-Text trägt der Herausgeber selbst ein (geschützter Pfad) |
-| – | #704, #705 | Pixelgrenze/HEIC, EXIF im Vorschaubild | Milestone v1.3.1 |
+| D8 | #715, #721 | Familienspeicher S1, WhatsApp C1 | Lösungen geprüft; Überschneidungen mit #563, #716 und #730 laut Nachträgen in den Issues |
+| D9 | #730 | Verschlüsselung: Inventar, Entscheidung, Wächtertest | Option A, keine eigene PQ-Schicht; Doku-PR mit `Refs #730`, danach #730 nach v1.4. Folge-Issues #731 bis #733 in v1.4, #734 bis #738 ohne Milestone |
+| – | #704, #705, #716 | Pixelgrenze/HEIC, EXIF im Vorschaubild, Familienspeicher S2 | Milestone v1.3.1 |
 
-Nicht umsetzbar ohne weiteren Schritt: **#670** (Fehlerseite in der Einrichtung, Ursache nicht belegt; Beleg von Hand am iPhone-Simulator), **#507** (Gerätebeleg), **#636** (Entscheidungen des Eigentümers).
+Nicht umsetzbar ohne weiteren Schritt: **#670** (Fehlerseite in der Einrichtung, Ursache nicht belegt; Beleg von Hand am iPhone-Simulator), **#507** (Gerätebeleg), **#636** (Auslieferung durch den Herausgeber).
 
 ## Voraussetzungen
 
 | Nr. | Voraussetzung | Stand |
 |---|---|---|
-| V1 | Entscheidungen bis zum Freeze | E1 und die Entscheidungen aus #636 offen (siehe unten) |
+| V1 | Entscheidungen bis zum Freeze | entschieden bis auf Einzelpunkte in den Issues (siehe unten) |
 | V2 | `main` als Basis aller Branches, CI grün | rot bis #709 |
 | V3 | Android-Werkzeuge auf dem Mac (JDK 17, Android SDK, Emulator, Rust) | nicht geprüft |
 | V4 | Docker Desktop läuft (`tool/e2e.sh`) | nicht geprüft |
 | V5 | Testpersonen und Geräte für iPhone, Mac, Windows, Linux | nicht geprüft |
-| V6 (neu) | Arbeitsbaum vollständig lokal | Die Dateien unter `Documents/` sind von iCloud ausgelagert („dataless“), Lesen hängt. Vor den Orchestrator-Sitzungen herunterladen (`brctl download …`) oder „Mac-Speicher optimieren“ ausschalten |
+| V6 | Arbeitsbaum vollständig lokal (iCloud lagert Dateien unter `Documents/` aus, Lesen hängt) | nicht geprüft |
 
 ## Entscheidungen
 
-| Nr. | Frage | Stand 10.12. |
+| Nr. | Frage | Stand 12.12. |
 |---|---|---|
-| E1 | Welche großen Funktionen kommen in 1.3? | **durch Umsetzung überholt:** #119 und #311 sind umgesetzt und eingeschaltet. Offen ist nur die Bestätigung, beide auszuliefern (dann ziehen Datenschutz, Datenübersicht und Store-Angaben nach), oder sie vor dem Freeze abzuschalten |
+| E1 | Große Funktionen in 1.3 | **entschieden 11.12.:** Kontakte (#119) und Kassenbuch (#311) werden ausgeliefert; Datenschutz, Datenübersicht und Store-Angaben ziehen nach |
 | E2 | #273 | entschieden 05.12.: (a) bleibt, (b)/(c) nach v1.4 |
-| E3 | #576 | Lösung geprüft 04.12. |
-| E4 | #528 | entschieden: geschlossen „not planned“ (05.12.) |
-| E5 | echtes matrix.org-Konto für #268 | erledigt: #268 geschlossen 04.12. |
-| E6 | #431 | entschieden 22.11.: ändern ja, löschen und Sichtbarkeit nein |
-| E7 | #434 | entschieden 21.11.: Ende-zu-Ende verschlüsselt im Familienraum |
-| E8 | #563 | Lösung geprüft 05.12. (drei gestapelte PRs) |
-| E9 | Workflows durch Agenten | erledigt mit #568 |
-| E10 | Version und Build | **überholt** (`1.3.0+32` gilt nicht mehr); ersetzt durch R1 |
-| R1 | Tag und Version des endgültigen Releases (#636, Entscheidung 1) | offen. Nach der Regel in #636: neues Tag mit neuem Versionsnamen (z. B. `v1.3.1`), `v1.3.0` bleibt Pre-Release |
-| R2 | Ablage von Store-Texten, Release Notes, Datenschutzerklärung und Exportangaben nach dem Löschen von `store/` (#636, Entscheidung 2) | offen; daran hängen die übergebenen Punkte aus #635, #637, #685, #686 und der Hinweis aus #626 |
-| R3 | macOS: Developer-ID-Zertifikat bzw. API-Rolle im Apple-Konto oder „nur Mac App Store“ (#636, Entscheidung 4) | offen; das DMG scheitert an „No signing certificate "Developer ID Application" found“ |
-| R4 | #120 und #121 aus dem Milestone v1.3 nehmen | offen |
+| E3, E8 | #576, #563 | Lösungen geprüft |
+| E4 | #528 | geschlossen „not planned“ (05.12.) |
+| E5, E6, E7, E9 | #268, #431, #434, Workflows | erledigt |
+| E10 | Version und Build | überholt, ersetzt durch R1 |
+| R1 | Tag und Version des endgültigen Releases | **entschieden 11.12.:** `v1.3.0` wird beim endgültigen Release auf den Endstand neu gesetzt, Tag und Pre-Release „Build 33“ neu angelegt (Release-Schritt nur durch den Herausgeber) |
+| R2 | Ablage von Store-Texten, Release Notes, Datenschutzerklärung | **entschieden 11.12.:** nur lokal beim Herausgeber; nach außen gilt die Erklärung auf der Website. Entwürfe für Release Notes und die Änderungsliste der Datenschutzerklärung haben Agenten vorbereitet |
+| R3 | macOS-Auslieferung | **entschieden 11.12.:** nur Mac App Store, kein DMG; die Website zeigt den App-Store-Link |
+| R4 | #120 und #121 | **entschieden 11.12. und 12.12.:** Sammel-Issues in v1.4; in 1.3.0 nur S1 (#715) und C1 (#721), S2 (#716) in v1.3.1 (F14), C0 (#720) in v1.4 |
+| F14 | Code-Freeze | **entschieden 11.12.:** Freeze am 18.12. bleibt |
+| R5 | #681 | **entschieden 11.12.:** in 1.3.0, mit Migration v11; kein Downgrade auf Builds vor 1.3.0 |
 
 ## Aufgaben
 
 | Nr. | Bis | Aufgabe | Abhängig von |
 |---|---|---|---|
-| 1 | sofort | Entscheidungen E1, R1 bis R4; PR #712 (Release-Review 1.3.0+34) mergen oder verwerfen | – |
-| 2 | 11.12. | D1 (#709), damit `main` grün ist | Klärung `docs/export-compliance/` |
-| 3 | 13.12. | D2 (#701, #710), `tool/e2e.sh` ergänzen | 2 |
-| 4 | 16.12. | D3 (#675 → #703 → #711), D5 (#626), D7 (#702), Block A (#576, #563) | 2 |
-| 5 | 18.12. | D6 und D4, soweit bis zum Freeze machbar; Rest nach 1.3.1 | 2 |
-| 6 | 18.12. | **Code-Freeze**, alle PRs gemergt, `main` grün | 2 bis 5 |
-| 7 | 21.12. | Release-Review für den Endstand, Release-Test 1.3 (Ordner nach dem Muster `User E2E Test/Release_1.2.3_v01/`, Grundlage Testplan v1.66 mit den Abschnitten I und J) | 6 |
-| 8 | 23.12. | E2E Android, Web, Linux | 7, V3 |
-| 9 | 29.12. | E2E iOS, macOS, Windows; Belege für Block A (#507, #576) und die Plattform-Pflichtschritte | 7, V5 |
-| 10 | 29.12. | Store-Texte, Release Notes, Datenschutzerklärung am neuen Ablageort; Website | R2, E1 |
-| 11 | 30.12. | Version nach R1, Build aller Plattformen aus einem Commit, Freigabe durch den Eigentümer | 7 bis 10, R1, R3 |
+| 1 | sofort | D1 (#709), damit `main` grün ist (Termin 11.12. verpasst) | – |
+| 2 | 13.12. | D2 (#701, #710), `tool/e2e.sh` ergänzen | 1 |
+| 3 | 16.12. | D3 und D3a, D5 (#626), D7 (#702), D8 (#715, #721), D9 (#730), Block A (#576, #563) | 1 |
+| 4 | 18.12. | D6 und D4, soweit bis zum Freeze machbar; Rest nach 1.3.1 (außer #681) | 1 |
+| 5 | 18.12. | **Code-Freeze**, alle PRs gemergt, `main` grün | 1 bis 4 |
+| 6 | 21.12. | Release-Review für den Endstand, Release-Test 1.3 (Ordner nach dem Muster `User E2E Test/Release_1.2.3_v01/`, Grundlage Testplan v1.66 mit den Abschnitten I und J) | 5 |
+| 7 | 23.12. | E2E Android, Web, Linux | 6, V3 |
+| 8 | 29.12. | E2E iOS, macOS, Windows; Belege für Block A (#507, #576) und die Plattform-Pflichtschritte (unter anderem „Migration mit großem Bestand“ für #681) | 6, V5 |
+| 9 | 29.12. | Release Notes und Datenschutzerklärung lokal beim Herausgeber (R2); Website, macOS-Link zum Mac App Store (R3) | E1 |
+| 10 | 30.12. | Build aller Plattformen aus einem Commit, Tag `v1.3.0` neu (R1), Freigabe durch den Eigentümer | 6 bis 9 |
 
 ## Zeitplan
 
 | Spätestens | Meilenstein |
 |---|---|
-| 11.12.2026 | Entscheidungen E1, R1 bis R4; `main` grün (#709) |
+| sofort | `main` grün (#709) |
 | 18.12.2026 | **Code-Freeze**, alle PRs gemergt |
 | 21.12.2026 | Release-Review für den Endstand, Release-Test 1.3 |
 | 23.12.2026 | E2E Android, Web, Linux |
@@ -130,23 +129,23 @@ Ohne passenden Release-Review und bestandenen E2E-Beleg je gebauter Plattform au
 
 | Risiko | Folge | Gegenmaßnahme |
 |---|---|---|
-| 20 Umsetzungen in 8 Tagen bis zum Freeze | Freeze nicht haltbar | Reihenfolge D1 bis D7; D4, #604, #681 nach 1.3.1 |
+| Über 25 Umsetzungen in 6 Tagen bis zum Freeze, dazu #715 und #721 | Freeze nicht haltbar | Reihenfolge D1 bis D9; D4 und #604 nach 1.3.1 |
 | `main` bleibt rot | Kein PR lässt sich sauber prüfen | #709 zuerst |
-| R1 zu spät | Kein eindeutiger Release-Stand, Stores und GitHub-Release zeigen verschiedene Builds | Entscheidung vor dem Freeze |
-| R2 zu spät | Datenschutzerklärung und Store-Texte passen nicht zur ausgelieferten App (Kontakte, Kassenbuch) | Entscheidung vor dem Freeze |
+| Gestapelte und überlappende PRs (#675/#703/#711, #727/#728, #681/#604 mit Migration v11/v12, #715/#563/#730) | Merge-Konflikte, Texte und Tests passen nicht zusammen | Reihenfolge laut Issues einhalten; wer zuletzt merged, zieht nach |
+| Neues Tag `v1.3.0` auf anderem Stand als die ausgegebenen Builds 33 und 34 | Stores verlangen für dieselbe Version eine höhere Build-Nummer | Build-Nummer beim Endstand erhöhen (Herausgeber) |
 | Geräte und Testpersonen fehlen in den Feiertagen | Release-Gate nicht erfüllbar | Termine früh festlegen (V5); sonst Release nur für Plattformen mit Beleg |
 | Code nach dem Freeze ändert den Fingerabdruck | Review und E2E-Belege ungültig | Merge-Stopp ab Freeze, nur Fixes für belegte Fehler |
-| Check `verify` (Quality-Gate-Nachweise) rot bei Commits außerhalb des Orchestrators | PRs nicht regulär mergebar | Umsetzung über den Orchestrator; Ausnahmen bewusst entscheiden |
+| Check `verify` rot bei Commits außerhalb des Orchestrators | PRs nicht regulär mergebar | Umsetzung über den Orchestrator; Ausnahmen bewusst entscheiden |
 | Arbeitsbaum von iCloud ausgelagert | Sitzungen hängen beim Lesen | V6 |
 
 ## Abnahme
 
 - [ ] Block A: #576 und #563 umgesetzt mit Code-Test; #507 Gerätebeleg im Release-Test geführt.
-- [ ] Block B: erledigt; #273 in v1.4.
-- [ ] Block C: E1 bestätigt; #120 und #121 aus dem Milestone v1.3 genommen.
+- [x] Block B: erledigt; #273 in v1.4.
+- [ ] Block C: E1 entschieden; #715 (hinter `StorageFlags.enabled = false`) und #721 (ohne WhatsApp-Code) umgesetzt; übrige Phasen von #120 und #121 außerhalb von v1.3.
 - [ ] Block D: jedes umgesetzte Issue mit Regressionstest (rot ohne, grün mit Fix), getrenntem Test und PR; nicht umgesetzte mit Grund nach 1.3.1 verschoben.
 - [ ] `flutter analyze` (0 Fehler, 0 Warnungen), `flutter test` und `tool/e2e.sh` grün; nicht ausgeführte Plattformen benannt.
 - [ ] Release-Review und E2E-Beleg passen zum Endstand (`tool/check_release_review.sh`, `tool/check_release_e2e.sh <plattform>`).
-- [ ] Ein Commit für alle Plattformen und Kanäle, Tag nach R1 (#636).
-- [ ] Texte in de und en; Datenschutzerklärung, Store-Texte, Release Notes am Ablageort nach R2; `docs/ENTSCHEIDUNGEN.md` und Testplan nachgezogen.
-- [ ] Release Notes nennen Änderungen mit Auswirkung auf bestehende Nutzer (Kontakte, Kassenbuch, Ereignisformat, „alle Geräte aktualisieren“).
+- [ ] Ein Commit für alle Plattformen und Kanäle, Tag `v1.3.0` neu gesetzt (R1).
+- [ ] Texte in de und en; Datenschutzerklärung und Release Notes lokal beim Herausgeber (R2) und auf der Website; `docs/ENTSCHEIDUNGEN.md` und Testplan nachgezogen.
+- [ ] Release Notes nennen Änderungen mit Auswirkung auf bestehende Nutzer (Kontakte, Kassenbuch, Migration v11 ohne Downgrade, Ereignisformat, „alle Geräte aktualisieren“).
