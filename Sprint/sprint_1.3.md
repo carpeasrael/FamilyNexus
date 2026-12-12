@@ -14,7 +14,7 @@ Release 1.3 schließt die offenen Punkte aus 1.2.2 und 1.2.3 ab und liefert Term
 - **Release-Review** `1.3.0+34`: 0 Observations, Bericht auf `main` (PR #712 gemergt). Für den Endstand nach dem Freeze erneut nötig.
 - **E2E-Belege:** für 1.3.x keine (`docs/release-e2e/` enthält nur 1.2.3).
 - **Offene PRs:** keine. Fast alle offenen Issues haben eine geprüfte Lösung im Issue, umgesetzt ist davon seit dem 10.12. noch keine.
-- Die Umsetzung läuft über `claude --agent qg-orchestrator`; normale Sitzungen dürfen keinen Code committen (Quality-Gate-Hook). Reihenfolge und Aufträge: Kommentare in den Issues.
+- Die Umsetzung läuft über `claude --agent qg-orchestrator`; normale Sitzungen dürfen keinen Code committen (Quality-Gate-Hook). Reihenfolge und Aufträge: Kommentare in den Issues, Auftragstexte in `docs/qg-auftraege-block-a.md` und `docs/qg-auftraege-release-1.3.md` (PR #741).
 
 ## Umfang
 
@@ -53,10 +53,10 @@ Alle mit geprüfter Lösung im Issue (zwei unabhängige Prüfer, `OK`), Umsetzun
 | D1 | #709 | 70 rote Tests nach dem Löschen von `store/` | **zuerst**, macht `main` grün; `/store/` kommt zusätzlich in `.gitignore` (R2) |
 | D2 | #701 (Stufe 1, `Refs`), #710 | E2E-Zeitüberschreitungen, Hängen beim Raumbeitritt | danach `tool/e2e.sh` um `test/data/room_ready_test.dart` ergänzen (nur Herausgeber) |
 | D3 | #675 → #703 → #711 | Kontakte: Kennungen im Familienraum, Identitäts-Pins | gestapelt, genau in dieser Reihenfolge |
-| D3a | #727 → #728, #729 | Datenschutz- und Hinweistexte zu Kontakten und Gruppen | #728 nach #727 (gleiche Schlüssel); den Satz `f4account` nachziehen, falls #703 vorher gemergt wird |
+| D3a | #686 → #685 → #727 → #728 → #729 | Beschriftung der Benutzer-ID, Datenschutz- und Hinweistexte zu Kontakten und Gruppen | **l10n-Kette**, genau in dieser Reihenfolge (gleiche ARB-Dateien und Testdateien), gemergt oder gestapelt; nach jedem Stapeln `flutter gen-l10n`, Planversion und P-Nummer zuletzt vergeben. Den Satz `f4account` nachziehen, falls #703 vor #728 gemergt wird |
 | D4 | #694, #688, #700, #682 | Tests, die unter Last scheitern | bei Zeitnot nach 1.3.1 |
 | D5 | #626 | Foto senden im Chat | vor #704/#705 (legt `photo_metadata.dart` an) |
-| D6 | #686, #685, #684, #681, #664, #604 | Beschriftung, Datenschutztexte, Exportunterlagen, Kassenbuch-Leistung, Flatpak, Kalender Ferien | #681 nimmt Migration v11, #604 Migration v12 (drei PRs); #604 bei Zeitnot nach 1.3.1, #681 ist für 1.3.0 entschieden |
+| D6 | #684, #681, #664, #604 | Exportunterlagen, Kassenbuch-Leistung, Flatpak, Kalender Ferien | #681 nimmt Migration v11, #604 Migration v12 (drei PRs); #604 bei Zeitnot nach 1.3.1, #681 ist für 1.3.0 entschieden |
 | D7 | #702 | Release-Gate prüft Screenshots | README-Text trägt der Herausgeber selbst ein (geschützter Pfad) |
 | D8 | #715, #721 | Familienspeicher S1, WhatsApp C1 | Lösungen geprüft; Überschneidungen mit #563, #716 und #730 laut Nachträgen in den Issues |
 | D9 | #730 | Verschlüsselung: Inventar, Entscheidung, Wächtertest | Option A, keine eigene PQ-Schicht; Doku-PR mit `Refs #730`, danach #730 nach v1.4. Folge-Issues #731 bis #733 in v1.4, #734 bis #738 ohne Milestone |
