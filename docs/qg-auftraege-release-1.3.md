@@ -2,7 +2,61 @@
 
 Ergänzt `docs/qg-auftraege-block-a.md` um die Issues, die dort fehlen (Stand 12.12.2026, `main` @ `bedc3825`). Je Issue eine eigene Orchestrator-Sitzung (oder nacheinander in einer). Den Auftragstext unten einfügen, `<NR>`, `<BRANCH>` und `<ABSCHLUSS>` ersetzen und den Hinweis der Zeile anhängen.
 
-**Voraussetzung für alle Zeilen: #709 ist gemergt** (`main` grün). Vorher nur #709 starten (Auftrag im Issue, Branch `fix/709-tests-geloeschte-ordner`, `Closes #709`).
+**Voraussetzung für alle Zeilen: #709 ist gemergt** (`main` grün). Vorher nur #709 starten, mit dem eigenen Auftrag im nächsten Abschnitt.
+
+## Zuerst: #709 (macht `main` grün)
+
+Vollständiger Auftrag, so einfügen. Empfohlen: #739 (Sprintplan) vorher mergen; nötig ist es nicht, weil #709 den Sprintplan nicht mehr ändert.
+
+```text
+Auftrag: GitHub-Issue #709 umsetzen. Vollständigen QG-Ablauf bis einschließlich Commit fahren.
+
+Ausgangslage
+- Die Lösung ist von zwei unabhängigen Agenten geprüft (beide OK) und steht in drei Kommentaren im Issue: `gh issue view 709 --comments`. Maßgeblich ist Fassung 5 vom 11.12.2026. Sie ergänzt Fassung 4 vom 10.12.2026, die vollständig gilt, soweit Fassung 5 sie nicht ersetzt (Abschnitt „Ebenfalls geändert“). Die „Hinweise der Prüfer für die Umsetzung“ zu Fassung 3 und zu Fassung 5 gelten beide. Die Lösung ist Anforderungs- und Entwurfsgrundlage.
+- Stand der Lösung: `main` @ `bedc3825`. Ist `main` weitergelaufen, Zeilenangaben am aktuellen Stand prüfen und nach Inhalt verankern.
+- Ursache: `store/` und `docs/export-compliance/` sind gelöscht (Entscheidung des Herausgebers vom 09.12.2026), 18 Testdateien lesen daraus, die CI hat 70 rote Tests.
+- Die Ordner `store/` und `docs/export-compliance/` können lokal beim Herausgeber liegen, ebenso lokale Änderungen, z. B. an `tool/build_export_pdfs.py`: nicht anfassen, nicht stagen. Nie `git add -A`.
+
+Wichtig für Design- und Code-Gate
+- Das Entfernen der Tests ist die ausdrückliche Entscheidung des Herausgebers vom 09.12.2026 („Die Tests entfallen mit den Dateien“). Es ist keine Abschwächung im Sinne von STD-TEST. Es entfällt genau, was eine gelöschte Datei liest. Die vier Ausnahmen aus Fassung 3, Abschnitt 2.1, bleiben erhalten oder sind belegt doppelt. Jede andere Zusicherung bleibt unverändert.
+- Kein Test wird übersprungen, gelockert oder auf „Datei fehlt, dann grün“ umgestellt.
+
+Abweichung von der Lösung (Sprintplan inzwischen neu gefasst)
+- `Sprint/sprint_1.3.md` NICHT ändern. Die in Fassung 4 und 5 genannten Stellen beziehen sich auf den Sprintplan vom 10.12. Der Sprintplan vom 12.12. (PR #739) enthält R2 als entschieden, D1 mit `.gitignore` und nicht mehr den falschen Satz „der Wächter aus #709 verbietet den Pfad“. Im PR als Abweichung nennen.
+
+Regeln
+- Branch `fix/709-tests-geloeschte-ordner` ab aktuellem `main` (`git fetch` vorher).
+- Kein Release, kein Merge, keine Geheimnisse. `tool/`, `.github/`, `.claude/` nicht ändern. Die Punkte `release.yml:498` und `review-consistency.md:19` bleiben beim Herausgeber.
+- `.gitignore`: genau die Zeilen `/store/` und `/docs/export-compliance/`, mit führendem Schrägstrich, im Abschnitt aus Fassung 5, 2.5.
+- Wächter `test/tool/removed_paths_test.dart` mit zwei Tests (Fassung 4/5, 2.4):
+  - Suchmuster und erwartete `.gitignore`-Zeilen aus zwei Teilen zusammengesetzt.
+  - Testnamen ohne die fünf Präfixe.
+  - Ein vorangestelltes `test/` zählt nicht als Treffer.
+  - Neue Kommentare nennen nur Dateinamen ohne Ordner.
+- Nummern:
+  - `docs/ENTSCHEIDUNGEN.md`: nächste freie, heute E-116.
+  - Testplan: Planversion 1.67, P-112.
+  - Alle Nummern vor dem Commit am aktuellen Stand prüfen.
+- Regressionstest: der Wächter, rot ohne Fix (beide Tests), grün mit Fix. Pflicht: `flutter analyze`, `flutter test` (ganze Suite, 0 fehlgeschlagen).
+- Kein Matrix-Ablauf, also kein `tool/e2e.sh` und kein Plattform-Pflichtschritt.
+- Belege aus Abschnitt 3 der Fassungen 4 und 5 im PR:
+  - Vorher-/Nachher-Vergleich der Testnamen je gekürzter Datei (`--reporter json`). Für `cash_book_claims_test.dart` gegen `96968b40`, abzüglich der plangemäß entfallenden Tests.
+  - Je ganz gelöschter Datei der Beleg, dass jedes `expect` eine gelöschte Datei liest.
+  - Zahl bestandener Tests gegen 4950.
+  - `git check-ignore -v` positiv und negativ, `git ls-files -ci --exclude-standard` leer.
+  - Die zwei heute wirkungslosen Tests nennen.
+- Danach nach CLAUDE.md Schritt 5 und 6: Testplan-Agent, getrennter Tester-Agent, PR mit `Closes #709`, CI abwarten (Job `build` grün), Ergebnis im Issue vermerken.
+- Im PR nennen, dass Zeile 12 des Sprintplans („`main` ist rot“) mit dem Merge überholt ist.
+- Nach dem PR in #684, #685, #563 und #636 je einen Kommentar mit Verweis auf #709 (Neubewertung nach dem Merge, Fassung 3, Abschnitt 5).
+
+Bericht am Ende:
+- Stand des QG-Runs: Stufe, Iterationen je Gate.
+- Commit-SHA und `git show --stat`.
+- Rot- und Grün-Beleg des Wächters mit Befehl und Ergebniszeile.
+- Ergebniszeilen von `flutter analyze` und `flutter test` mit der Zahl vorher und nachher.
+- Abweichungen von der Lösung im Issue.
+- Nicht Ausgeführtes.
+```
 
 ## Reihenfolge und Ketten
 
