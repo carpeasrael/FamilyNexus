@@ -65,7 +65,7 @@ Für **jeden** Build und jedes veröffentlichte Release gehört zu jeder gebaute
 
 ## Lokale Testumgebung
 
-`flutter` liegt unter `/home/carpeasrael/tools/flutter/bin/flutter`. E2E: `tool/e2e.sh` (Docker, Synapse). Der Host hat kein clang, Desktop-Integrationstests laufen daher nicht.
+Host ist ein MacBook (macOS). `flutter` liegt unter `/opt/homebrew/bin/flutter` (Homebrew, Flutter 3.50.1) und ist im `PATH`. E2E: `tool/e2e.sh` (Docker, Synapse). Xcode 27.2 mit Apple clang 21 ist installiert, die frühere Einschränkung „kein clang“ gilt nicht mehr. Ob macOS-Desktop-Integrationstests lokal durchlaufen, ist noch nicht geprüft; Linux- und Windows-Desktop lassen sich hier nicht bauen. Das Projekt liegt in `~/Documents` (iCloud): iOS-Codesign kann dort scheitern, Apple-Builds außerhalb davon ausführen.
 
 ## Quality-Gate (verbindlich)
 
