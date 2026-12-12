@@ -64,7 +64,8 @@ Bericht am Ende:
 - **Kette Kontakte/Identität:** #675 (Block A, Zeile 7) → **#703 → #711**, gestapelt.
 - **E2E:** #701 Stufe 1 → #710 → (Merge) → #701 Stufe 2.
 - **Direkt nach #709:** #744. Ein kleiner Fix ohne Abhängigkeiten. Er nimmt der Abnahme von #701 einen Fehler unter Last ab und sollte deshalb vor den E2E-Läufen von #701 und #710 auf `main` sein.
-- **Frei nach #709:** #715, #730; #721 nach #626 (Block A, Zeile 12).
+- **Frei nach #709:** #715; #721 nach #626 (Block A, Zeile 12).
+- **Nicht mehr in 1.3.0:** #730. Der Herausgeber hat es am 12.12.2026 nach „Release v1.4“ verschoben; Zeile 11 gilt für v1.4.
 
 | Reihenfolge | Issue | Branch | Abschluss | Hinweis |
 |---|---|---|---|---|
@@ -79,7 +80,7 @@ Bericht am Ende:
 | 8 | #729 | `fix/729-gruppe-annehmen-verlauf`, nach #728 | `Closes #729` | Lösung (2 Iterationen) und Stand-Kommentar vom 11.12.2026. Auch `docs/KONTAKTE.md:360–361` und Testplan I-25/I-29 mit altem Wortlaut nachziehen. Kein `tool/e2e.sh`, kein Plattform-Pflichtschritt |
 | 9 | #715 | `feat/715-storage-format`, darauf gestapelt `feat/715-storage-domain` | PR 1: `Refs #715`, `Refs #120`; PR 2: `Closes #715`, `Refs #120` | Lösung Teile 1 bis 4, Entscheidungen F1 und F12, Nachtrag vom 11.12.2026. Ausgeliefert hinter `StorageFlags.enabled = false`. **`cryptography: 2.9.0`** exakt gepinnt (`pubspec.yaml`, `pubspec.lock`, `docs/ABHAENGIGKEITEN.md`): Wer von #563 und #715 zuerst kommt, trägt es ein; `pubspec.*` sind Governance-Dateien, der Herausgeber prüft genau diesen Diff; Nachweis nach STD-SEC-09 vorher. Pflicht zusätzlich `dart tool/check_lib_size.dart`. Kein `tool/e2e.sh`. WebCrypto ist Plattform-Pflichtschritt erst für die Freigabe des Schalters |
 | 10 | #721 | `feat/721-whatsapp-trennung`, nach #626 | `Closes #721` und `Refs #121`, wenn A1 erteilt und A2 auf `main` ist (F5), sonst `Refs #721` | Lösung Teile 1 bis 3, Entscheidungen A1 (Skript im PR) und F2 (Flavors erst in C2), Nachträge vom 11. und 12.12.2026. **Kein WhatsApp-Code, keine Verhaltensänderung.** Das Prüfskript `tool/check_*.sh` ist Governance-Datei: der Herausgeber prüft es im PR. Neuer Eintrag E-76 in `docs/ENTSCHEIDUNGEN.md`. QG-Stufe voraussichtlich hoch (~18 Dateien). Pflicht zusätzlich `dart tool/check_lib_size.dart`; `tool/e2e.sh` empfohlen. Tester baut Web und macOS und ruft das Prüfskript (6.4) |
-| 11 | #730 | `docs/730-kryptografie-inventar` | `Refs #730` (nie `Closes`) | Option A (Entscheidungen vom 11.12.2026): `docs/KRYPTOGRAFIE.md`, Eintrag „E-⟨nächste freie Nummer⟩ Post-Quanten-Kryptografie“ in `docs/ENTSCHEIDUNGEN.md`, Wächtertest mit den Negativfällen aus der Lösung, Folge-Issues #731 bis #738 schon angelegt (nicht neu anlegen). Einfügestellen nach Inhalt verankern. PR-Milestone ausdrücklich „Release v1.3“ setzen. Nach dem Merge verschiebt der Herausgeber #730 nach v1.4. Kein `tool/e2e.sh` |
+| 11 (v1.4) | #730 | `docs/730-kryptografie-inventar` | `Refs #730` (nie `Closes`) | Option A (Entscheidungen vom 11.12.2026): `docs/KRYPTOGRAFIE.md`, Eintrag „E-⟨nächste freie Nummer⟩ Post-Quanten-Kryptografie“ in `docs/ENTSCHEIDUNGEN.md`, Wächtertest mit den Negativfällen aus der Lösung, Folge-Issues #731 bis #738 schon angelegt (nicht neu anlegen). Einfügestellen nach Inhalt verankern. **Seit 12.12.2026 in Milestone „Release v1.4“**, nicht Teil von 1.3.0: erst nach dem Release 1.3.0 starten, PR-Milestone „Release v1.4“. Die Überschneidungen mit #715 und #563 (`docs/KRYPTOGRAFIE.md`, `cryptography`) hängen nicht an der Reihenfolge, laut den Nachträgen in beiden Issues nimmt #730 den Stand auf. Nummer in `docs/ENTSCHEIDUNGEN.md` beim Start neu bestimmen. Kein `tool/e2e.sh` |
 
 ## Auftragstext
 
