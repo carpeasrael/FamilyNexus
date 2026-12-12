@@ -67,10 +67,10 @@ Bericht am Ende:
 
 | Reihenfolge | Issue | Branch | Abschluss | Hinweis |
 |---|---|---|---|---|
-| 1 | #701 Stufe 1 | `fix/701-e2e-wartebedingungen` | `Refs #701` | Maßgeblich: Lösung **Fassung 2** vom 10.12.2026 (ersetzt Fassung 1); die „Hinweise der Prüfer“ zu Fassung 1 gelten weiter. Stufe 1 = T1, T2, T3, T6 (Tests 1 bis 4), T7, T8 ohne den Satz zur Testgrenze. Kommentar an `waitTimeout` für Stufe 1 anpassen (die 3-Minuten-Annotation kommt erst mit T5). T3 ist in der einzucheckenden Fassung noch nicht gelaufen: der Tester belegt Rot und Grün mit Docker. `tool/` nicht ändern (F5). Docker ist installiert: `tool/e2e.sh` versuchen, sonst als nicht getestet vermerken |
+| 1 | #701 Stufe 1 | `fix/701-e2e-wartebedingungen` | `Refs #701` | Maßgeblich: Lösung **Fassung 2** vom 10.12.2026 (ersetzt Fassung 1); die „Hinweise der Prüfer“ zu Fassung 1 gelten weiter. Stufe 1 = T1, T2, T3, T6 (Tests 1 bis 4), T7, T8 ohne den Satz zur Testgrenze. Kommentar an `waitTimeout` für Stufe 1 anpassen (die 3-Minuten-Annotation kommt erst mit T5). T3 ist in der einzucheckenden Fassung noch nicht gelaufen: der Tester belegt Rot und Grün mit Docker. `tool/` nicht ändern (F5). `tool/e2e.sh` ist Pflicht (Docker verfügbar) |
 | 2 | #710 | `fix/710-raum-im-sync` | `Closes #710` mit belegtem Code-Test und `tool/e2e.sh`, sonst `Refs #710` | Lösung Teile 1 bis 3 (Fassung 2, 09.12.2026), Entscheidungen F1 bis F6 und N1, Hinweise der Prüfer (Iteration 2). Rückkehr erst bei `finished`, nicht bei `cleaningUp`. V1 bis V8 (`test/data/room_ready_test.dart`) laufen nur mit vodozemac: der Tester führt sie mit `FN_VOD_LIB` aus und belegt, dass nichts übersprungen wurde. **`tool/e2e.sh` ergänzt der Herausgeber** (F2a), nicht der Orchestrator. Plattform-Pflichtschritte aus Abschnitt 6 ins Release-Gate |
 | 3 | #701 Stufe 2 | `fix/701-e2e-testgrenze` ab `main`, **erst nach dem Merge von #710** (vorher macht die Annotation die Suite grün, obwohl die App 30 s hängt) | `Closes #701` nur mit den Abnahmeläufen aus 3.3 | T5, T6 Test 5, Rest von T7 und T8. Abnahme: `tool/e2e.sh` dreimal ohne Last, zweimal unter Last, kein Test erreicht 30 s. Ohne diese Läufe `Refs #701`. Überschneidung mit #682 (`read_receipts_e2e_test.dart`, Kopf der Datei): wer zuletzt kommt, rebased |
-| 4 | #703 | `fix/703-gruppen-pin-nicht-beigetretene`, gestapelt auf den Branch von #675 | `Closes #703` mit belegtem `tool/e2e.sh`, sonst `Refs #703` | Lösung vom 09.12.2026 (Teile 1 bis 4, Fassung 5) **plus Neubewertung vom 11.12.2026**: Satz `f4account` in `privacyContactsBody` nach #728 anpassen (je nachdem, ob #728 schon gemergt ist; beide Fälle stehen in der Neubewertung), I-34 im Testplan nachziehen, Vermerke „überholt durch #703“ an den #728-Stellen. Tests in eigener Datei `test/data/identity_branch_703_test.dart`. `tool/e2e.sh` ist Pflicht (Matrix-Ablauf, neuer E2E-Fall), Docker erst versuchen. Prototyp-Diff aus der Lösung nur als Vorlage |
+| 4 | #703 | `fix/703-gruppen-pin-nicht-beigetretene`, gestapelt auf den Branch von #675 | `Closes #703` mit belegtem `tool/e2e.sh`, sonst `Refs #703` | Lösung vom 09.12.2026 (Teile 1 bis 4, Fassung 5) **plus Neubewertung vom 11.12.2026**: Satz `f4account` in `privacyContactsBody` nach #728 anpassen (je nachdem, ob #728 schon gemergt ist; beide Fälle stehen in der Neubewertung), I-34 im Testplan nachziehen, Vermerke „überholt durch #703“ an den #728-Stellen. Tests in eigener Datei `test/data/identity_branch_703_test.dart`. `tool/e2e.sh` ist Pflicht (Matrix-Ablauf, neuer E2E-Fall). Prototyp-Diff aus der Lösung nur als Vorlage |
 | 5 | #711 | `fix/711-pins-inaktive-ablage`, gestapelt auf `fix/703-…` | `Closes #711` mit `flutter analyze`, `flutter test` und `tool/e2e.sh` belegt, sonst `Refs #711` | Lösung **Fassung 10** (Teile 1 bis 4, 10 Iterationen, Iterationen 6 bis 10 vom Herausgeber freigegeben). Kein neues Format der Kontodaten. D1/D2/D3 in `identity_branch_703_test.dart` auf das behobene Verhalten umstellen (Erwartung `k4` bzw. `k3`), neue Tests aus Teil 4. Codetestplan-Zeile #711, Plattform-Pflichtschritt „keiner“ |
 | 6 | #727 | `fix/727-datenschutz-kontakte`, nach #686 und #685 (gemergt oder gestapelt) | `Closes #727` | Entscheidungen des Herausgebers vom 11.12.2026 am Anfang der Lösung. `lib/l10n/gen/*` neu erzeugen. Ausnahme `allowedEn['privacyContactsBody'] = 'room ID'` in `terminology_test.dart` nach Inhalt verankern (#709 ändert die Datei an anderen Stellen). Positivliste nach #686: 19 Texte. Kein Matrix-Ablauf, kein `tool/e2e.sh`; einzige Geräteprüfung ist die Sichtprüfung I-34 im Release-E2E |
 | 7 | #728 | `fix/728-datenschutz-kontakte-ergaenzungen`, nach #727 | `Closes #728` | Lösung **Fassung 6** (6 Iterationen, Iteration 6 vom Herausgeber freigegeben) mit der redaktionellen Berichtigung vom 11.12. (Verweise „#675 Punkt 1“ meinen #703). Ist #703 schon gemergt: Fassung des Satzes `f4account` aus der #703-Neubewertung übernehmen. Alle Belege nach #709, #686, #685, #727 neu erheben. Kein `tool/e2e.sh` |
@@ -92,11 +92,30 @@ Ausgangslage
 Regeln
 - Branch `<BRANCH>` ab aktuellem `main` (`git fetch` vorher), bei gestapelten Branches ab dem genannten Branch; das Stapeln im PR nennen.
 - Bestehende Tests nicht abschwächen. Kein Release, kein Merge, keine Geheimnisse. `tool/`, Workflows, `pubspec.*` nur, wo die Zeile es ausdrücklich vorsieht; der Herausgeber prüft diesen Diff.
-- Regressionstest rot ohne und grün mit dem Fix. Pflicht: `flutter analyze`, `flutter test`; `tool/e2e.sh` bei Matrix-Abläufen (Docker ist installiert, erst versuchen; scheitert er, als nicht getestet vermerken).
+- Regressionstest rot ohne und grün mit dem Fix. Pflicht: `flutter analyze`, `flutter test`; `tool/e2e.sh` bei Matrix-Abläufen Pflicht, Ablauf und Ausnahmen nach „E2E mit Docker“ unten.
 - Nutzertexte über l10n (de und en). Weichen Verhalten oder Datenmodell ab: `docs/ENTSCHEIDUNGEN.md`, Testplan und `User E2E Test/Codetestplan_Offene_Issues.md` nachziehen.
 - Danach nach CLAUDE.md Schritt 5 und 6: Testplan-Agent, getrennter Tester-Agent, PR mit `<ABSCHLUSS>`, CI abwarten, Ergebnis im Issue vermerken.
 
 Bericht am Ende: Stand des QG-Runs (Stufe, Iterationen je Gate), Commit-SHA, `git show --stat`, Rot- und Grün-Beleg mit Befehl und Ergebniszeile, Ergebniszeilen von `flutter analyze`, `flutter test` und gegebenenfalls `tool/e2e.sh`, Abweichungen von der Lösung im Issue, nicht Ausgeführtes.
+
+## E2E mit Docker (seit 12.12.2026)
+
+Gilt für alle Aufträge hier und in Block A.
+
+- **Docker ist auf dem MacBook verfügbar** (Docker Desktop 29.10.1). Läuft er nicht: `open -a Docker` und warten, bis `docker info` antwortet.
+- **Referenzlauf:** `tool/e2e.sh` auf `main` @ `4c9678b6` vom 12.12.2026, ohne Last: `07:30 +126: All tests passed!`, Exit-Code 0, Dauer etwa 7,5 Minuten. Vermerkt in #701.
+- **Pflicht** bei jedem Issue mit Matrix-Ablauf:
+  - Das betrifft #675, #681, #701, #703, #710 und #711.
+  - #682 braucht den Lauf ebenfalls, als Rot- und Grün-Beleg seiner Teständerung.
+  - Der Tester-Agent führt `tool/e2e.sh` auf dem Commit des PRs aus und nennt die Ergebniszeile und die Last (`uptime`).
+- **Rot wegen der Änderung:** Der Testschritt ist fehlgeschlagen. Zurück zu CLAUDE.md Schritt 6 („Fehlgeschlagen“), nicht mit `Refs` weiter.
+- **Rot in einem der Tests, die #701 als wackelig nennt:**
+  - Betroffen sind `gateway_security` (#138), `gateway_invite` und `gateway_family`.
+  - Den Lauf einmal wiederholen und beide Läufe im PR nennen.
+  - Ein grüner Wiederholungslauf zählt nur, wenn der rote Test die Änderung nicht berührt.
+  - Ergänzend im Issue #701 vermerken: Testname, Meldung, Last.
+- **`Refs` statt `Closes`** nur noch, wenn `tool/e2e.sh` aus einem Grund außerhalb der Änderung nicht läuft. Gemeint sind Docker, das Synapse-Image oder der Bau von vodozemac. Grund und Ausgabe stehen dann im PR, der Schritt gilt als nicht getestet.
+- Die Synapse-Container räumt das Skript am Ende selbst ab. Ein abgebrochener Lauf hinterlässt sie, dann `tool/synapse/password_variants.sh down; tool/synapse/down.sh` aufrufen.
 
 ## Hinweise zu Block A (`docs/qg-auftraege-block-a.md`)
 

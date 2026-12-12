@@ -71,7 +71,7 @@ Nicht umsetzbar ohne weiteren Schritt: **#670** (Fehlerseite in der Einrichtung,
 | V1 | Entscheidungen bis zum Freeze | entschieden bis auf Einzelpunkte in den Issues (siehe unten) |
 | V2 | `main` als Basis aller Branches, CI grün | rot bis #709 |
 | V3 | Android-Werkzeuge auf dem Mac (JDK 17, Android SDK, Emulator, Rust) | nicht geprüft |
-| V4 | Docker Desktop läuft (`tool/e2e.sh`) | nicht geprüft |
+| V4 | Docker Desktop läuft (`tool/e2e.sh`) | **erfüllt 12.12.:** `tool/e2e.sh` auf `4c9678b6` grün (`+126`), vermerkt in #701 |
 | V5 | Testpersonen und Geräte für iPhone, Mac, Windows, Linux | nicht geprüft |
 | V6 | Arbeitsbaum vollständig lokal (iCloud lagert Dateien unter `Documents/` aus, Lesen hängt) | nicht geprüft |
 
