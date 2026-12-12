@@ -51,6 +51,7 @@ Alle mit geprüfter Lösung im Issue (zwei unabhängige Prüfer, `OK`), Umsetzun
 | Nr. | Issues | Thema | Hinweis |
 |---|---|---|---|
 | D1 | #709 | 70 rote Tests nach dem Löschen von `store/` | **zuerst**, macht `main` grün; `/store/` kommt zusätzlich in `.gitignore` (R2) |
+| D1a | #744 | Gateway nach `dispose` benutzt (Fehler unter Last im E2E-Lauf vom 12.12.) | direkt nach #709, vor D2: nimmt der Abnahme von #701 einen Fehler ab; Lösung geprüft (3 Iterationen) |
 | D2 | #701 (Stufe 1, `Refs`), #710 | E2E-Zeitüberschreitungen, Hängen beim Raumbeitritt | danach `tool/e2e.sh` um `test/data/room_ready_test.dart` ergänzen (nur Herausgeber) |
 | D3 | #675 → #703 → #711 | Kontakte: Kennungen im Familienraum, Identitäts-Pins | gestapelt, genau in dieser Reihenfolge |
 | D3a | #686 → #685 → #727 → #728 → #729 | Beschriftung der Benutzer-ID, Datenschutz- und Hinweistexte zu Kontakten und Gruppen | **l10n-Kette**, genau in dieser Reihenfolge (gleiche ARB-Dateien und Testdateien), gemergt oder gestapelt; nach jedem Stapeln `flutter gen-l10n`, Planversion und P-Nummer zuletzt vergeben. Den Satz `f4account` nachziehen, falls #703 vor #728 gemergt wird |

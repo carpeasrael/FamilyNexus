@@ -2,7 +2,7 @@
 
 Ergänzt `docs/qg-auftraege-block-a.md` um die Issues, die dort fehlen (Stand 12.12.2026, `main` @ `bedc3825`). Je Issue eine eigene Orchestrator-Sitzung (oder nacheinander in einer). Den Auftragstext unten einfügen, `<NR>`, `<BRANCH>` und `<ABSCHLUSS>` ersetzen und den Hinweis der Zeile anhängen.
 
-**Voraussetzung für alle Zeilen: #709 ist gemergt** (`main` grün). Vorher nur #709 starten, mit dem eigenen Auftrag im nächsten Abschnitt.
+**Voraussetzung für alle Zeilen: #709 ist gemergt** (`main` grün). Vorher nur #709 starten, mit dem eigenen Auftrag im nächsten Abschnitt. Danach als Erstes #744 (Zeile 0).
 
 ## Zuerst: #709 (macht `main` grün)
 
@@ -63,10 +63,12 @@ Bericht am Ende:
 - **Kette l10n/Datenschutz:** #686 → #685 (Block A, Zeilen 4 und 5) → **#727 → #728 → #729**. Gleiche ARB-Dateien und Testdateien; gemergt oder gestapelt, nach jedem Stapeln `flutter gen-l10n` neu ausführen, Planversion und P-Nummer im Testplan zuletzt vergeben.
 - **Kette Kontakte/Identität:** #675 (Block A, Zeile 7) → **#703 → #711**, gestapelt.
 - **E2E:** #701 Stufe 1 → #710 → (Merge) → #701 Stufe 2.
+- **Direkt nach #709:** #744. Ein kleiner Fix ohne Abhängigkeiten. Er nimmt der Abnahme von #701 einen Fehler unter Last ab und sollte deshalb vor den E2E-Läufen von #701 und #710 auf `main` sein.
 - **Frei nach #709:** #715, #730; #721 nach #626 (Block A, Zeile 12).
 
 | Reihenfolge | Issue | Branch | Abschluss | Hinweis |
 |---|---|---|---|---|
+| 0 | #744 | `fix/744-gateway-nach-dispose` | `Closes #744` mit belegtem Code-Test und `tool/e2e.sh`, sonst `Refs #744` | Lösung vom 12.12.2026 (Fassung 3, 3 Iterationen) samt „Hinweisen der Prüfer“ (Iteration 3). Fünf Sperren auf `_disposed`: `_scheduleRefresh`, Eingang von `_refresh()`, `catch` und Schleife in `_refresh()`, `whenComplete` in `_firstRefresh`, `live_baseline.dart`. Der Code steht als Diff in der Lösung. Neue Testdatei `test/data/gateway_dispose_refresh_test.dart` mit T1, T1a, T2, T3, T4, ohne Docker. T1a zählt Timer über eine Zone aus `dart:async`, **kein `fake_async`** (stünde nicht in `pubspec.yaml`). T4 als `test()`, nicht als `testWidgets`. Gegenproben aus 3.3 in den PR (je eine Sperre entfernt). Schleifenbedingung und `live_baseline` als „ohne Test“ nennen. Codetestplan-Zeile #744, kein Plattform-Pflichtschritt. `tool/e2e.sh` Pflicht, dazu ein Lauf unter Last wie in #701. Er zählt auch für #701; bis #710 kann er an der bekannten 30-s-Grenze scheitern, für #744 zählt dann nur, dass „used after being disposed“ nicht mehr auftritt. Berührt `sdk_matrix_gateway.dart` wie #710: wer zuletzt kommt, rebased |
 | 1 | #701 Stufe 1 | `fix/701-e2e-wartebedingungen` | `Refs #701` | Maßgeblich: Lösung **Fassung 2** vom 10.12.2026 (ersetzt Fassung 1); die „Hinweise der Prüfer“ zu Fassung 1 gelten weiter. Stufe 1 = T1, T2, T3, T6 (Tests 1 bis 4), T7, T8 ohne den Satz zur Testgrenze. Kommentar an `waitTimeout` für Stufe 1 anpassen (die 3-Minuten-Annotation kommt erst mit T5). T3 ist in der einzucheckenden Fassung noch nicht gelaufen: der Tester belegt Rot und Grün mit Docker. `tool/` nicht ändern (F5). `tool/e2e.sh` ist Pflicht (Docker verfügbar) |
 | 2 | #710 | `fix/710-raum-im-sync` | `Closes #710` mit belegtem Code-Test und `tool/e2e.sh`, sonst `Refs #710` | Lösung Teile 1 bis 3 (Fassung 2, 09.12.2026), Entscheidungen F1 bis F6 und N1, Hinweise der Prüfer (Iteration 2). Rückkehr erst bei `finished`, nicht bei `cleaningUp`. V1 bis V8 (`test/data/room_ready_test.dart`) laufen nur mit vodozemac: der Tester führt sie mit `FN_VOD_LIB` aus und belegt, dass nichts übersprungen wurde. **`tool/e2e.sh` ergänzt der Herausgeber** (F2a), nicht der Orchestrator. Plattform-Pflichtschritte aus Abschnitt 6 ins Release-Gate |
 | 3 | #701 Stufe 2 | `fix/701-e2e-testgrenze` ab `main`, **erst nach dem Merge von #710** (vorher macht die Annotation die Suite grün, obwohl die App 30 s hängt) | `Closes #701` nur mit den Abnahmeläufen aus 3.3 | T5, T6 Test 5, Rest von T7 und T8. Abnahme: `tool/e2e.sh` dreimal ohne Last, zweimal unter Last, kein Test erreicht 30 s. Ohne diese Läufe `Refs #701`. Überschneidung mit #682 (`read_receipts_e2e_test.dart`, Kopf der Datei): wer zuletzt kommt, rebased |
