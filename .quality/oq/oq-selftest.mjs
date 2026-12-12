@@ -12,8 +12,10 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const SRC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const T = fs.mkdtempSync(path.join(os.tmpdir(), 'qg-oq-'));
-const X = fs.mkdtempSync(path.join(os.tmpdir(), 'qg-oq-tr-'));
+// realpathSync: Unter macOS ist /var ein Symlink auf /private/var. git rev-parse --show-toplevel
+// liefert den aufgelösten Pfad; ohne Auflösung hält der Schreibschutz jede Datei für projektfremd.
+const T = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'qg-oq-')));
+const X = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'qg-oq-tr-')));
 const QG = path.join(T, '.quality', 'bin', 'qg.mjs');
 const results = [];
 const sh = (cmd, args, o = {}) => spawnSync(cmd, args, { cwd: T, encoding: 'utf8', env: { ...process.env, CLAUDE_PROJECT_DIR: T, QG_ADMIN: '', ...o.env }, input: o.input });
@@ -34,6 +36,8 @@ cfg.checks = [{ id: 'test', cmd: 'node --test', required: true }, { id: 'traceab
 cfg.testGlobs = [...new Set([...cfg.testGlobs, 'tests/**', '**/*.test.mjs'])];
 cfg.governanceGlobs = [...new Set([...cfg.governanceGlobs, 'package.json'])];
 cfg.protectedGlobs = [...new Set([...cfg.protectedGlobs, '.idea/**', '.claude/**', '.quality/**'])];
+// Der Selbsttest prüft die Sperre des git pre-commit, unabhängig vom Modus des Projekts ("warn"/"off")
+cfg.gitHook = { ...cfg.gitHook, mode: 'block' };
 fs.writeFileSync(cfgP, JSON.stringify(cfg, null, 2));
 w('.gitignore', '.quality/state/\nnode_modules/\n');
 sh('git', ['init', '-q', '-b', 'main']); sh('git', ['config', 'user.email', 'oq@example.invalid']); sh('git', ['config', 'user.name', 'OQ']); sh('git', ['config', 'core.hooksPath', '.githooks']);
@@ -174,7 +178,9 @@ r = pre('qg-rev-standards-a-highx', 'Bash', { command: 'echo x > src/add.mjs' })
 r = pre('qg-rev-standards-a-highx', 'Read', { file_path: path.join(T, `.quality/state/${RID}/verdicts/x.json`) }); tc('OQ-57', 'Prüfer: fremde Ergebnisse nicht lesbar (Unabhängigkeit)', r.status === 2, r.stderr);
 r = pre('qg-rev-standards-a-highx', 'Read', { file_path: path.join(T, DES) }); tc('OQ-58', 'Prüfer: Entwurf lesbar', r.status === 0, r.stderr);
 r = pre('qg-impl-highx', 'Bash', { command: 'git commit -m "x"' }); tc('OQ-59', 'Implementierer committet nicht', r.status === 2, r.stderr);
-r = pre(O, 'Bash', { command: 'git add .' }); tc('OQ-60', 'Orchestrator: Staging nur über qg stage', r.status === 2, r.stderr);
+// Option B (Beschluss 2026-11-19): Der Orchestrator darf git/gh frei nutzen; Netzwerkwerkzeuge bleiben gesperrt (--no-verify: OQ-61)
+{ const a = pre(O, 'Bash', { command: 'git add .' }); const n = pre(O, 'Bash', { command: 'curl https://example.org' });
+  tc('OQ-60', 'Orchestrator: git add erlaubt (Option B), Netzwerkwerkzeuge gesperrt', a.status === 0 && n.status === 2, a.stderr + n.stderr); }
 r = pre(O, 'Bash', { command: 'git commit --no-verify -m "x"' }); tc('OQ-61', 'Commit mit --no-verify blockiert', r.status === 2, r.stderr);
 r = pre(undefined, 'Bash', { command: 'git -c core.hooksPath=/dev/null commit -m x' }); tc('OQ-62', 'Hook-Umgehung per git -c blockiert', r.status === 2, r.stderr);
 r = pre('qg-impl-highx', 'Bash', { command: 'curl https://example.org' }); tc('OQ-63', 'Netzwerkwerkzeuge gesperrt', r.status === 2, r.stderr);
