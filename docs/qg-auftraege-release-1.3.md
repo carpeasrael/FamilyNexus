@@ -1,0 +1,51 @@
+# Aufträge für `claude --agent qg-orchestrator` (Release 1.3, Ergänzung zu Block A)
+
+Ergänzt `docs/qg-auftraege-block-a.md` um die Issues, die dort fehlen (Stand 12.12.2026, `main` @ `bedc3825`). Je Issue eine eigene Orchestrator-Sitzung (oder nacheinander in einer). Den Auftragstext unten einfügen, `<NR>`, `<BRANCH>` und `<ABSCHLUSS>` ersetzen und den Hinweis der Zeile anhängen.
+
+**Voraussetzung für alle Zeilen: #709 ist gemergt** (`main` grün). Vorher nur #709 starten (Auftrag im Issue, Branch `fix/709-tests-geloeschte-ordner`, `Closes #709`).
+
+## Reihenfolge und Ketten
+
+- **Kette l10n/Datenschutz:** #686 → #685 (Block A, Zeilen 4 und 5) → **#727 → #728 → #729**. Gleiche ARB-Dateien und Testdateien; gemergt oder gestapelt, nach jedem Stapeln `flutter gen-l10n` neu ausführen, Planversion und P-Nummer im Testplan zuletzt vergeben.
+- **Kette Kontakte/Identität:** #675 (Block A, Zeile 7) → **#703 → #711**, gestapelt.
+- **E2E:** #701 Stufe 1 → #710 → (Merge) → #701 Stufe 2.
+- **Frei nach #709:** #715, #730; #721 nach #626 (Block A, Zeile 12).
+
+| Reihenfolge | Issue | Branch | Abschluss | Hinweis |
+|---|---|---|---|---|
+| 1 | #701 Stufe 1 | `fix/701-e2e-wartebedingungen` | `Refs #701` | Maßgeblich: Lösung **Fassung 2** vom 10.12.2026 (ersetzt Fassung 1); die „Hinweise der Prüfer“ zu Fassung 1 gelten weiter. Stufe 1 = T1, T2, T3, T6 (Tests 1 bis 4), T7, T8 ohne den Satz zur Testgrenze. Kommentar an `waitTimeout` für Stufe 1 anpassen (die 3-Minuten-Annotation kommt erst mit T5). T3 ist in der einzucheckenden Fassung noch nicht gelaufen: der Tester belegt Rot und Grün mit Docker. `tool/` nicht ändern (F5). Docker ist installiert: `tool/e2e.sh` versuchen, sonst als nicht getestet vermerken |
+| 2 | #710 | `fix/710-raum-im-sync` | `Closes #710` mit belegtem Code-Test und `tool/e2e.sh`, sonst `Refs #710` | Lösung Teile 1 bis 3 (Fassung 2, 09.12.2026), Entscheidungen F1 bis F6 und N1, Hinweise der Prüfer (Iteration 2). Rückkehr erst bei `finished`, nicht bei `cleaningUp`. V1 bis V8 (`test/data/room_ready_test.dart`) laufen nur mit vodozemac: der Tester führt sie mit `FN_VOD_LIB` aus und belegt, dass nichts übersprungen wurde. **`tool/e2e.sh` ergänzt der Herausgeber** (F2a), nicht der Orchestrator. Plattform-Pflichtschritte aus Abschnitt 6 ins Release-Gate |
+| 3 | #701 Stufe 2 | `fix/701-e2e-testgrenze` ab `main`, **erst nach dem Merge von #710** (vorher macht die Annotation die Suite grün, obwohl die App 30 s hängt) | `Closes #701` nur mit den Abnahmeläufen aus 3.3 | T5, T6 Test 5, Rest von T7 und T8. Abnahme: `tool/e2e.sh` dreimal ohne Last, zweimal unter Last, kein Test erreicht 30 s. Ohne diese Läufe `Refs #701`. Überschneidung mit #682 (`read_receipts_e2e_test.dart`, Kopf der Datei): wer zuletzt kommt, rebased |
+| 4 | #703 | `fix/703-gruppen-pin-nicht-beigetretene`, gestapelt auf den Branch von #675 | `Closes #703` mit belegtem `tool/e2e.sh`, sonst `Refs #703` | Lösung vom 09.12.2026 (Teile 1 bis 4, Fassung 5) **plus Neubewertung vom 11.12.2026**: Satz `f4account` in `privacyContactsBody` nach #728 anpassen (je nachdem, ob #728 schon gemergt ist; beide Fälle stehen in der Neubewertung), I-34 im Testplan nachziehen, Vermerke „überholt durch #703“ an den #728-Stellen. Tests in eigener Datei `test/data/identity_branch_703_test.dart`. `tool/e2e.sh` ist Pflicht (Matrix-Ablauf, neuer E2E-Fall), Docker erst versuchen. Prototyp-Diff aus der Lösung nur als Vorlage |
+| 5 | #711 | `fix/711-pins-inaktive-ablage`, gestapelt auf `fix/703-…` | `Closes #711` mit `flutter analyze`, `flutter test` und `tool/e2e.sh` belegt, sonst `Refs #711` | Lösung **Fassung 10** (Teile 1 bis 4, 10 Iterationen, Iterationen 6 bis 10 vom Herausgeber freigegeben). Kein neues Format der Kontodaten. D1/D2/D3 in `identity_branch_703_test.dart` auf das behobene Verhalten umstellen (Erwartung `k4` bzw. `k3`), neue Tests aus Teil 4. Codetestplan-Zeile #711, Plattform-Pflichtschritt „keiner“ |
+| 6 | #727 | `fix/727-datenschutz-kontakte`, nach #686 und #685 (gemergt oder gestapelt) | `Closes #727` | Entscheidungen des Herausgebers vom 11.12.2026 am Anfang der Lösung. `lib/l10n/gen/*` neu erzeugen. Ausnahme `allowedEn['privacyContactsBody'] = 'room ID'` in `terminology_test.dart` nach Inhalt verankern (#709 ändert die Datei an anderen Stellen). Positivliste nach #686: 19 Texte. Kein Matrix-Ablauf, kein `tool/e2e.sh`; einzige Geräteprüfung ist die Sichtprüfung I-34 im Release-E2E |
+| 7 | #728 | `fix/728-datenschutz-kontakte-ergaenzungen`, nach #727 | `Closes #728` | Lösung **Fassung 6** (6 Iterationen, Iteration 6 vom Herausgeber freigegeben) mit der redaktionellen Berichtigung vom 11.12. (Verweise „#675 Punkt 1“ meinen #703). Ist #703 schon gemergt: Fassung des Satzes `f4account` aus der #703-Neubewertung übernehmen. Alle Belege nach #709, #686, #685, #727 neu erheben. Kein `tool/e2e.sh` |
+| 8 | #729 | `fix/729-gruppe-annehmen-verlauf`, nach #728 | `Closes #729` | Lösung (2 Iterationen) und Stand-Kommentar vom 11.12.2026. Auch `docs/KONTAKTE.md:360–361` und Testplan I-25/I-29 mit altem Wortlaut nachziehen. Kein `tool/e2e.sh`, kein Plattform-Pflichtschritt |
+| 9 | #715 | `feat/715-storage-format`, darauf gestapelt `feat/715-storage-domain` | PR 1: `Refs #715`, `Refs #120`; PR 2: `Closes #715`, `Refs #120` | Lösung Teile 1 bis 4, Entscheidungen F1 und F12, Nachtrag vom 11.12.2026. Ausgeliefert hinter `StorageFlags.enabled = false`. **`cryptography: 2.9.0`** exakt gepinnt (`pubspec.yaml`, `pubspec.lock`, `docs/ABHAENGIGKEITEN.md`): Wer von #563 und #715 zuerst kommt, trägt es ein; `pubspec.*` sind Governance-Dateien, der Herausgeber prüft genau diesen Diff; Nachweis nach STD-SEC-09 vorher. Pflicht zusätzlich `dart tool/check_lib_size.dart`. Kein `tool/e2e.sh`. WebCrypto ist Plattform-Pflichtschritt erst für die Freigabe des Schalters |
+| 10 | #721 | `feat/721-whatsapp-trennung`, nach #626 | `Closes #721` und `Refs #121`, wenn A1 erteilt und A2 auf `main` ist (F5), sonst `Refs #721` | Lösung Teile 1 bis 3, Entscheidungen A1 (Skript im PR) und F2 (Flavors erst in C2), Nachträge vom 11. und 12.12.2026. **Kein WhatsApp-Code, keine Verhaltensänderung.** Das Prüfskript `tool/check_*.sh` ist Governance-Datei: der Herausgeber prüft es im PR. Neuer Eintrag E-76 in `docs/ENTSCHEIDUNGEN.md`. QG-Stufe voraussichtlich hoch (~18 Dateien). Pflicht zusätzlich `dart tool/check_lib_size.dart`; `tool/e2e.sh` empfohlen. Tester baut Web und macOS und ruft das Prüfskript (6.4) |
+| 11 | #730 | `docs/730-kryptografie-inventar` | `Refs #730` (nie `Closes`) | Option A (Entscheidungen vom 11.12.2026): `docs/KRYPTOGRAFIE.md`, Eintrag „E-⟨nächste freie Nummer⟩ Post-Quanten-Kryptografie“ in `docs/ENTSCHEIDUNGEN.md`, Wächtertest mit den Negativfällen aus der Lösung, Folge-Issues #731 bis #738 schon angelegt (nicht neu anlegen). Einfügestellen nach Inhalt verankern. PR-Milestone ausdrücklich „Release v1.3“ setzen. Nach dem Merge verschiebt der Herausgeber #730 nach v1.4. Kein `tool/e2e.sh` |
+
+## Auftragstext
+
+Auftrag: GitHub-Issue #<NR> umsetzen. Vollständigen QG-Ablauf bis einschließlich Commit fahren.
+
+Ausgangslage
+- Die Lösung ist von zwei unabhängigen Agenten geprüft (beide OK) und steht als Kommentar im Issue: `gh issue view <NR> --comments`. Maßgeblich ist die in der Zeile genannte Fassung samt späteren Nachträgen, Neubewertungen und „Hinweisen der Prüfer“; sie ist Anforderungs- und Entwurfsgrundlage (Ursache, Änderung je Datei, Tests, Risiken, Ausgeschlossenes).
+- Die Lösung nennt den Stand `main` @ `650d7aa8` oder `bedc3825`; ist `main` inzwischen weitergelaufen (insbesondere durch #709), Zeilenangaben vor der Umsetzung am aktuellen Stand prüfen und Stellen nach Inhalt verankern.
+- Wächter aus #709: neue Testtexte und Kommentare unter `test/` und `integration_test/` ohne die Präfixe `store/privacy`, `store/metadata`, `store/drafts`, `store/screenshots`, `docs/export-compliance`.
+- Fremde, unversionierte Dateien im Arbeitsbaum nicht anfassen, nicht stagen. Nie `git add -A`.
+
+Regeln
+- Branch `<BRANCH>` ab aktuellem `main` (`git fetch` vorher), bei gestapelten Branches ab dem genannten Branch; das Stapeln im PR nennen.
+- Bestehende Tests nicht abschwächen. Kein Release, kein Merge, keine Geheimnisse. `tool/`, Workflows, `pubspec.*` nur, wo die Zeile es ausdrücklich vorsieht; der Herausgeber prüft diesen Diff.
+- Regressionstest rot ohne und grün mit dem Fix. Pflicht: `flutter analyze`, `flutter test`; `tool/e2e.sh` bei Matrix-Abläufen (Docker ist installiert, erst versuchen; scheitert er, als nicht getestet vermerken).
+- Nutzertexte über l10n (de und en). Weichen Verhalten oder Datenmodell ab: `docs/ENTSCHEIDUNGEN.md`, Testplan und `User E2E Test/Codetestplan_Offene_Issues.md` nachziehen.
+- Danach nach CLAUDE.md Schritt 5 und 6: Testplan-Agent, getrennter Tester-Agent, PR mit `<ABSCHLUSS>`, CI abwarten, Ergebnis im Issue vermerken.
+
+Bericht am Ende: Stand des QG-Runs (Stufe, Iterationen je Gate), Commit-SHA, `git show --stat`, Rot- und Grün-Beleg mit Befehl und Ergebniszeile, Ergebniszeilen von `flutter analyze`, `flutter test` und gegebenenfalls `tool/e2e.sh`, Abweichungen von der Lösung im Issue, nicht Ausgeführtes.
+
+## Hinweise zu Block A (`docs/qg-auftraege-block-a.md`)
+
+- Zeile 13 (#681): Die Klärung „Schemaänderung für 1.3.0 ausgeschlossen“ ist erledigt. Der Herausgeber hat #681 am 11.12.2026 ausdrücklich für 1.3.0 entschieden (Migration v11, kein Downgrade auf Builds vor 1.3.0, Plattform-Pflichtschritt „Migration mit großem Bestand“).
+- Zeile 14 (#604): nimmt Migration v12, nach #681.
+- Alle Block-A-Zeilen nennen `main` @ `0e2a4a02`; seitdem ist `main` weitergelaufen, insbesondere durch #709.
