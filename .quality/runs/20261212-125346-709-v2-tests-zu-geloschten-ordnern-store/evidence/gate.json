@@ -1,0 +1,32 @@
+{
+  "phase": "code",
+  "pass": true,
+  "complete": true,
+  "reasons": [],
+  "domains": {
+    "standards": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "security": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "performance": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "docs": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "acceptance": {
+      "a": "PASS",
+      "b": "PASS"
+    }
+  },
+  "stand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "level": "high",
+  "evaluatedAt": "2026-12-12T18:14:48.665Z",
+  "runId": "20261212-125346-709-v2-tests-zu-geloschten-ordnern-store"
+}

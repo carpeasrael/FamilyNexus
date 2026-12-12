@@ -1,0 +1,82 @@
+{
+  "agentId": "a895a731e9f80ad5c",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-12T15:29:24.960Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "startStand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-07",
+      "file": "design.md",
+      "line": 747,
+      "title": "Reason given for 'no load test' is inaccurate",
+      "detail": "The design writes 'Ein Lasttest ist nicht nötig (STD-TEST-07: kein Budget mit Lastbezug)' (no load test needed, no budget with load relevance). A budget does exist (NFR performance, 5 s per file). STD-TEST-07 is in fact met by the measuring run B-8 Nr. 4 (JSON reporter, three runs, sums in ms), not by the absence of a budget.",
+      "fix": "Optional: in the 'Gesamtsuite' paragraph, name B-8 Nr. 4 as the measurement required by STD-TEST-07."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "design.md",
+      "line": 724,
+      "title": "Index size for `ls-files -ci` probably understated",
+      "detail": "The design estimates about 2,000 index entries. The output of `git ls-files` is 224.3 KB, which at typical path lengths points to several thousand entries. Effect on the budget is negligible: the call itself returned without output in the review run.",
+      "fix": "Optional: correct the number after B-8 Nr. 4 (count the entries of `git ls-files`)."
+    }
+  ],
+  "summary": "The requirements contain a test-runtime budget per file with a measuring method; the design covers complexity, memory, measurement after the fix (B-8 Nr. 4) and the runSync timeout risk (R14). Measured on the staged state: guard about 71 ms, state tests about 69 ms (S3 stops early), far below 5 s. Only INFO notes.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The requirements contain a test-runtime budget per file with a measuring method; the design covers complexity, memory, measurement after the fix (B-8 Nr. 4) and the runSync timeout risk (R14). Measured on the staged state: guard about 71 ms, state tests about 69 ms (S3 stops early), far below 5 s. Only INFO notes.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-07",
+        "file": "design.md",
+        "line": 747,
+        "title": "Reason given for 'no load test' is inaccurate",
+        "detail": "The design writes 'Ein Lasttest ist nicht nötig (STD-TEST-07: kein Budget mit Lastbezug)' (no load test needed, no budget with load relevance). A budget does exist (NFR performance, 5 s per file). STD-TEST-07 is in fact met by the measuring run B-8 Nr. 4 (JSON reporter, three runs, sums in ms), not by the absence of a budget.",
+        "fix": "Optional: in the 'Gesamtsuite' paragraph, name B-8 Nr. 4 as the measurement required by STD-TEST-07."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "design.md",
+        "line": 724,
+        "title": "Index size for `ls-files -ci` probably understated",
+        "detail": "The design estimates about 2,000 index entries. The output of `git ls-files` is 224.3 KB, which at typical path lengths points to several thousand entries. Effect on the budget is negligible: the call itself returned without output in the review run.",
+        "fix": "Optional: correct the number after B-8 Nr. 4 (count the entries of `git ls-files`)."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md in full: NFR performance has a budget of 5 s per file, a JSON-reporter measuring method and a review rule for memory",
+      "Read design.md in full: sections 'Algorithmen, Datenmengen und Ressourcen', 'Timeouts', R14, B-8 Nr. 4, handling of earlier performance A/B findings",
+      "Read the staged files test/tool/removed_paths_test.dart and test/tool/removed_paths_state_test.dart; both match N1/N3 of the design",
+      "git diff --cached --stat: 24 files, 394+, 1392-",
+      "flutter test --no-pub --reporter json test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart: guard T1 53 ms, T2 12 ms, T3 2 ms, T4 4 ms (sum about 71 ms); state tests S1 9, S2 10, S3 23 (stops after the first git call), S4 12, S5 9, S6 6 ms (sum about 69 ms); T2 and S2-S6 red as expected because the fix is not applied yet",
+      "ls -l: docs/ENTSCHEIDUNGEN.md 594013 B, README.md 15285 B, docs/STORE.md 23937 B, .gitignore 1738 B",
+      "git ls-files -ci --exclude-standard: no output (S3 (c) expected to be green)",
+      "git ls-files: 224.3 KB of output (estimate of index size)"
+    ],
+    "ac_results": []
+  }
+}

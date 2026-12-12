@@ -7,7 +7,7 @@
 //          Der Lauf endet mit "+1 -1" durch einen Werkzeugfehler (VmServiceProxyGoldenFileComparator), maßgeblich sind die PNG-Zeilen.)
 // macOS:   flutter test integration_test/store_screenshots_test.dart -d macos (rendert 2560×1600 ohne Fensterrahmen; PNGs als "PNG <name> <base64>" auf stdout, kein Bildschirmaufnahme-Recht nötig)
 // Aufnahmen: 1-heute … 6-familie, danach 7-datenschutz (Menü → Datenschutzerklärung; nur statischer App-Text, keine Nutzerdaten).
-// Siehe store/screenshots/README.md und tool/preview/README.md.
+// Siehe tool/preview/README.md.
 import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;

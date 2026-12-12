@@ -1,0 +1,37 @@
+{
+  "agentId": "ab3f0216c307a19f7",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-12T15:29:28.957Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "startStand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Performance budget (each test file under 5 s, measured via the JSON reporter) is set, the design states complexity, data volumes and the measurement method, and the staged tests stay far inside it (79 ms and 63 ms measured on the partial state). Adversarial load scenarios (10^5 files, local store/ folders, parallel runs, large git output) reveal nothing non-linear or unbounded; the open point (R14, runSync without timeout) is documented as a known INFO.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance budget (each test file under 5 s, measured via the JSON reporter) is set, the design states complexity, data volumes and the measurement method, and the staged tests stay far inside it (79 ms and 63 ms measured on the partial state). Adversarial load scenarios (10^5 files, local store/ folders, parallel runs, large git output) reveal nothing non-linear or unbounded; the open point (R14, runSync without timeout) is documented as a known INFO.",
+    "findings": [],
+    "evidence": [
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart --reporter json: guard +3 -1 (T2 red as expected on the partial state), test durations T1 59 ms, T2 14 ms, T3 2 ms, T4 4 ms = 79 ms; state tests +1 -5 (S1 green, S2-S6 red as expected), S1 8, S2 9, S3 21 (stops after the first git call), S4 11, S5 8, S6 6 = 63 ms; budget 5000 ms per file met by a wide margin",
+      "git ls-files -ci --exclude-standard: empty output, returned immediately (S3 c cheap, scans only the index, not untracked local folders)",
+      "Review of test/tool/removed_paths_test.dart: _findings reads each file one at a time with readAsStringSync, keeps only the findings list; regex (?<!test/)(a|b|c|d|e) linear; listSync with followLinks:false",
+      "Review of test/tool/removed_paths_state_test.dart: _occurrences O(lines*5), S4 one linear read (~580 KB), S6 regex without nested repetition, three Process.runSync calls with fixed, read-only arguments",
+      "design.md section 'Algorithmen, Datenmengen und Ressourcen' and B-8 Nr. 4: complexity, data volumes, memory argument and post-fix measurement method (3 runs, sums in ms) present; R14 documents that runSync is not interruptible"
+    ],
+    "ac_results": []
+  }
+}

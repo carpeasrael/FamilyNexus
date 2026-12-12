@@ -1,0 +1,107 @@
+{
+  "agentId": "a0f0bb7ba4c7036ea",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-12T15:32:50.243Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "startStand": "a22adc50b2a66254367e0e9582fc08bce66d2deec550b46cfc64eb1a4397af49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 1261,
+      "title": "D10: veraltete Aussagen zu gelöschten Wächtern in der Spalte „Lücke“ der Codetestplan-Zeilen 38 und 39",
+      "detail": "D10 setzt „Test seit #709 entfallen“ nur in der Spalte „Code-Test“. In User E2E Test/Codetestplan_Offene_Issues.md Zeile 39 (#659) steht in der Spalte „Lücke“ weiter: „T5 prüft promotional_text.txt, subtitle.txt, keywords.txt, review_notes.txt nicht. Der Store-Wächter (Test 5) prüft jede Store-Datei gegen beide Muster …“; Test 5 ist entfallen, der Ersatz Test 6 (AC-009) wird nicht genannt, anders als in Zeile 40 („Ersatz: genau eine E-Mail-Adresse“). In Zeile 38 (#655) steht „Zusätzlicher Wächter: iOS und macOS tragen dieselben Release Notes.“; dieser Wächter war Teil von release_notes_test.dart, das gelöscht wird. Szenario: Ein Tester arbeitet den Plan für #659/#655 ab und sucht „Test 5“ bzw. den Paritätswächter, den es nicht mehr gibt. Damit widerspricht die nachgezogene Doku dem Code (Konsistenzpunkt im Prüfkatalog), obwohl AC-034 verlangt, dass Zeilen mit einem gelöschten Test einen Vermerk tragen.",
+      "fix": "In D10 ergänzen: Zeile 39, Spalte „Lücke“: hinter „T5 prüft … nicht“ und hinter „Der Store-Wächter (Test 5)“ je „(Test seit #709 entfallen)“; dazu in der Spalte „Code-Test“ hinter dem T5-Vermerk „; Ersatz: Test 6 (Selbstprüfung der Muster, AC-009)“. Zeile 38, Spalte „Lücke“: hinter „Zusätzlicher Wächter: iOS und macOS tragen dieselben Release Notes“ „(Test seit #709 entfallen)“. B-7 Nr. 1 um die erwartete Anzahl der Vermerke anpassen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/tool/removed_paths_test.dart",
+      "line": 19,
+      "title": "Grenzen des Wächters an drei Stellen unterschiedlich beschrieben",
+      "detail": "Der Kopfkommentar nennt als Umgehung „Interpolation, `+`, Rückwärtsschrägstrich“, nicht aber benachbarte Literale, die die Literalregel selbst vorschreibt; E-116 sagt „aus Variablen zusammengesetzt“, nur D10 und der PR-Text nennen benachbarte Literale (R23). Ein Pfad wie File('store/' 'privacy/x.md') lässt T1 grün, fällt aber in der CI als PathNotFoundException auf.",
+      "fix": "Optional: im Kopfkommentar „(Interpolation, benachbarte Literale, `+`, Rückwärtsschrägstrich)“ schreiben; dann gilt der Wortlaut einheitlich."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "lib/domain/privacy_policy_links.dart",
+      "line": 2,
+      "title": "TSDoc nennt nach D3 nicht mehr alle Fundstellen der URLs",
+      "detail": "„Einzige Stelle für diese URLs; `docs/STORE.md` nennt sie wörtlich (ein Test bindet beides).“ Nach D3 nennt auch README.md die Adressen, gebunden durch S6. lib/ liegt außerhalb des Umfangs.",
+      "fix": "Als Folgepunkt für den Herausgeber vermerken (PR-Text, „Offen beim Herausgeber“)."
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests sind tragfähig: Rückverfolgbarkeit AC → Umsetzung vollständig, Wächter und Zustandstests prüfen die AC inhaltlich und sind rot ohne Fix (lokal +4 -6 auf dem Teilstand, 20 Dateien auf 3016bd43 statisch bestätigt). Ein MINOR-Befund im Dokumentationsplan D10: In den Codetestplan-Zeilen 38 und 39 bleiben in der Spalte „Lücke“ Aussagen über gelöschte Wächter im Präsens stehen, ohne Vermerk.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf und gestagte Tests sind tragfähig: Rückverfolgbarkeit AC → Umsetzung vollständig, Wächter und Zustandstests prüfen die AC inhaltlich und sind rot ohne Fix (lokal +4 -6 auf dem Teilstand, 20 Dateien auf 3016bd43 statisch bestätigt). Ein MINOR-Befund im Dokumentationsplan D10: In den Codetestplan-Zeilen 38 und 39 bleiben in der Spalte „Lücke“ Aussagen über gelöschte Wächter im Präsens stehen, ohne Vermerk.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 1261,
+        "title": "D10: veraltete Aussagen zu gelöschten Wächtern in der Spalte „Lücke“ der Codetestplan-Zeilen 38 und 39",
+        "detail": "D10 setzt „Test seit #709 entfallen“ nur in der Spalte „Code-Test“. In User E2E Test/Codetestplan_Offene_Issues.md Zeile 39 (#659) steht in der Spalte „Lücke“ weiter: „T5 prüft promotional_text.txt, subtitle.txt, keywords.txt, review_notes.txt nicht. Der Store-Wächter (Test 5) prüft jede Store-Datei gegen beide Muster …“; Test 5 ist entfallen, der Ersatz Test 6 (AC-009) wird nicht genannt, anders als in Zeile 40 („Ersatz: genau eine E-Mail-Adresse“). In Zeile 38 (#655) steht „Zusätzlicher Wächter: iOS und macOS tragen dieselben Release Notes.“; dieser Wächter war Teil von release_notes_test.dart, das gelöscht wird. Szenario: Ein Tester arbeitet den Plan für #659/#655 ab und sucht „Test 5“ bzw. den Paritätswächter, den es nicht mehr gibt. Damit widerspricht die nachgezogene Doku dem Code (Konsistenzpunkt im Prüfkatalog), obwohl AC-034 verlangt, dass Zeilen mit einem gelöschten Test einen Vermerk tragen.",
+        "fix": "In D10 ergänzen: Zeile 39, Spalte „Lücke“: hinter „T5 prüft … nicht“ und hinter „Der Store-Wächter (Test 5)“ je „(Test seit #709 entfallen)“; dazu in der Spalte „Code-Test“ hinter dem T5-Vermerk „; Ersatz: Test 6 (Selbstprüfung der Muster, AC-009)“. Zeile 38, Spalte „Lücke“: hinter „Zusätzlicher Wächter: iOS und macOS tragen dieselben Release Notes“ „(Test seit #709 entfallen)“. B-7 Nr. 1 um die erwartete Anzahl der Vermerke anpassen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/tool/removed_paths_test.dart",
+        "line": 19,
+        "title": "Grenzen des Wächters an drei Stellen unterschiedlich beschrieben",
+        "detail": "Der Kopfkommentar nennt als Umgehung „Interpolation, `+`, Rückwärtsschrägstrich“, nicht aber benachbarte Literale, die die Literalregel selbst vorschreibt; E-116 sagt „aus Variablen zusammengesetzt“, nur D10 und der PR-Text nennen benachbarte Literale (R23). Ein Pfad wie File('store/' 'privacy/x.md') lässt T1 grün, fällt aber in der CI als PathNotFoundException auf.",
+        "fix": "Optional: im Kopfkommentar „(Interpolation, benachbarte Literale, `+`, Rückwärtsschrägstrich)“ schreiben; dann gilt der Wortlaut einheitlich."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "lib/domain/privacy_policy_links.dart",
+        "line": 2,
+        "title": "TSDoc nennt nach D3 nicht mehr alle Fundstellen der URLs",
+        "detail": "„Einzige Stelle für diese URLs; `docs/STORE.md` nennt sie wörtlich (ein Test bindet beides).“ Nach D3 nennt auch README.md die Adressen, gebunden durch S6. lib/ liegt außerhalb des Umfangs.",
+        "fix": "Als Folgepunkt für den Herausgeber vermerken (PR-Text, „Offen beim Herausgeber“)."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (633 Zeilen) und design.md (1434 Zeilen) vollständig",
+      "git diff --cached --stat: 24 Dateien, 394+, 1392−, wie im Entwurf angegeben",
+      "git diff --cached der geänderten Testdateien gelesen: Kürzungen, Kommentare und Ersatztests entsprechen K1–K10, E1, C1, C2, N2",
+      "Read test/tool/removed_paths_test.dart und removed_paths_state_test.dart: stimmen mit N1/N3 überein; Hinweis am Ende mit 4 Zeilen und 25 AC-IDs",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart: +4 -6 (T2 und S2–S6 rot mit den im Entwurf genannten Ursachen; T1, T3, T4, S1 grün)",
+      "git grep -P -l '(?<!test/)(store/(privacy|metadata|drafts|screenshots)|docs/export-compliance)' 3016bd43 -- test integration_test: genau 20 Dateien (A-03/O-1)",
+      "git ls-files -ci --exclude-standard: leer (S3 (c) ohne Fehlalarm im Arbeitsbaum)",
+      "git grep nach Namen der gelöschten Tests in test/lib/tool: nur erlaubte Dateinamen-Nennungen in den neuen Kommentaren und der Liste von S1",
+      "git grep '^## ' docs/ENTSCHEIDUNGEN.md: E-115 ist der letzte Eintrag (Zeile 1395), E-116 ist frei",
+      "Testplan Zeile 160, 267, 270, 387, 717, 733, Codetestplan Zeile 3–74, 86–89, 128, TESTPLAN_KONTAKTE 101–105, KONTAKTE 536–538, OFFEN 38–39, README 151/157, STORE.md 1–3/31 gelesen: Zeilenangaben der Entwürfe D2–D10 stimmen",
+      "wording_test.dart Zeile 29 gelesen: der berichtigte Kommentar zur britischen Liste in play_screenshots_test.dart ist sachlich richtig",
+      "testplan_1_56_test.dart, architecture_contacts_test.dart Zeile 166–179, docs_consistency_test.dart (README-Tests) gelesen: D1, D3 und D8 brechen sie nicht",
+      "git ls-files CHANGELOG.md docs/adr: nicht vorhanden, Verzicht auf CHANGELOG/ADR zulässig"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "agentId": "aa4fa9fb106fcb901",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-12T17:21:27.792Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "startStand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 64,
+      "title": "Process.runSync has no timeout, and the flutter test timeout cannot interrupt it",
+      "detail": "Scenario: a hanging git (for example a core.fsmonitor hook or a blocking iCloud read in ~/Documents) blocks the isolate synchronously. The per-test timeout of flutter test is a timer and cannot fire. The NFR sentence in requirements.md ('am Zeitlimit von flutter test scheitern') is therefore inaccurate for runSync. Design R14 and the CI note on missing timeout-minutes (performance B F-1 from design iteration 3) already record this. AC-025 requires runSync, so it is not a finding against the code.",
+      "fix": "Follow-up outside this run: set timeout-minutes on the CI build job, and if AC-025 is ever revised, use Process.start/run with .timeout() and kill(). Correct the NFR wording in a later requirements update."
+    }
+  ],
+  "summary": "Both new test files are far under their 5 s budget (measured about 430 ms and about 290 ms in one run). Every hot path is linear and reads each file once without caching; the rest of the diff only removes tests. The only remaining note is the known, documented risk R14 (`Process.runSync` has no timeout), which AC-025 requires.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Both new test files are far under their 5 s budget (measured about 430 ms and about 290 ms in one run). Every hot path is linear and reads each file once without caching; the rest of the diff only removes tests. The only remaining note is the known, documented risk R14 (`Process.runSync` has no timeout), which AC-025 requires.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 64,
+        "title": "Process.runSync has no timeout, and the flutter test timeout cannot interrupt it",
+        "detail": "Scenario: a hanging git (for example a core.fsmonitor hook or a blocking iCloud read in ~/Documents) blocks the isolate synchronously. The per-test timeout of flutter test is a timer and cannot fire. The NFR sentence in requirements.md ('am Zeitlimit von flutter test scheitern') is therefore inaccurate for runSync. Design R14 and the CI note on missing timeout-minutes (performance B F-1 from design iteration 3) already record this. AC-025 requires runSync, so it is not a finding against the code.",
+        "fix": "Follow-up outside this run: set timeout-minutes on the CI build job, and if AC-025 is ever revised, use Process.start/run with .timeout() and kill(). Correct the NFR wording in a later requirements update."
+      }
+    ],
+    "evidence": [
+      "flutter test --no-pub --reporter json test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart -> success:true, 10/10 green",
+      "Guard: T1 30322->30549 (227 ms), T2 5 ms, T3 30555->30724 (169 ms), T4 30725->30753 (28 ms); total about 429 ms < 5000 ms",
+      "State tests: S1 36 ms, S2 83 ms, S3 (3x git) 138 ms, S4 18 ms, S5 9 ms, S6 5 ms; total about 289 ms < 5000 ms",
+      "git diff --cached -- test/tool/removed_paths_test.dart: matches design N1 verbatim (_findings reads files one at a time, only the findings list is kept)",
+      "git diff --cached -- test/tool/removed_paths_state_test.dart: _occurrences O(lines*5), _firstDeviation only on failure, git with a fixed argument list",
+      "git diff --cached on terminology/cash_book/play_screenshots/wording/privacy_summary/notifications: only removals or small checks on a single ARB file, no new hot path"
+    ],
+    "ac_results": []
+  }
+}

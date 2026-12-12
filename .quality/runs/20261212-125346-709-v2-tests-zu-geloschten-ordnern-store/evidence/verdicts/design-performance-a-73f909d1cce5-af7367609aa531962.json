@@ -1,0 +1,37 @@
+{
+  "agentId": "af7367609aa531962",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-12T16:01:25.863Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "73f909d1cce5c7934210f7351ee07d113ba9e3a3945d2852836ced1f6cc0f29a",
+  "startStand": "73f909d1cce5c7934210f7351ee07d113ba9e3a3945d2852836ced1f6cc0f29a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Performance-Budget (je Testdatei < 5 s) mit Messweg ist in den Anforderungen festgelegt und im Entwurf über Belegplan B-8 Nr. 4 eingeplant; Komplexität aller Hot Paths ist linear, Speicher je Datei begrenzt. Messung auf dem Teilstand: Wächter 83 ms, Zustandstests 67 ms.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Budget (je Testdatei < 5 s) mit Messweg ist in den Anforderungen festgelegt und im Entwurf über Belegplan B-8 Nr. 4 eingeplant; Komplexität aller Hot Paths ist linear, Speicher je Datei begrenzt. Messung auf dem Teilstand: Wächter 83 ms, Zustandstests 67 ms.",
+    "findings": [],
+    "evidence": [
+      "Read requirements.md (NFR Performance: Budget je Datei < 5 s, Messweg JSON-Reporter, kein Speicherbudget mit begründeter Review-Regel)",
+      "Read design.md Abschnitt 'Algorithmen, Datenmengen und Ressourcen' (T1 O(Σ Dateigröße), linearer Regex ohne Backtracking, S2 O(Zeilen·5), S3 drei git-Aufrufe, R14 runSync ohne Zeitlimit) und B-8 Nr. 4 (Budgetmessung nach dem Fix, dreimal je Datei)",
+      "Read test/tool/removed_paths_test.dart und test/tool/removed_paths_state_test.dart (gestagt): _findings liest jede Datei einzeln, keine verschachtelten Schleifen über Sammlungen, keine Caches",
+      "git diff --cached --stat: 24 Dateien, 394+, 1392-",
+      "flutter test --no-pub --reporter json test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart: Wächter T1 62 ms, T2 14 ms, T3 3 ms, T4 4 ms (Summe 83 ms, +3 -1 auf dem Teilstand wie erwartet); Zustandstests 8+10+23+11+9+6 = 67 ms (+1 -5 wie erwartet; S3 bricht nach dem ersten git-Aufruf ab, volle Messung nach dem Fix laut B-8 Nr. 4)"
+    ],
+    "ac_results": []
+  }
+}

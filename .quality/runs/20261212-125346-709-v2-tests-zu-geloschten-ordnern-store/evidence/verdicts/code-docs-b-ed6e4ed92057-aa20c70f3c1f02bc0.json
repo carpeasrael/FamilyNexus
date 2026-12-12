@@ -1,0 +1,231 @@
+{
+  "agentId": "aa20c70f3c1f02bc0",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-12T17:37:31.130Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "startStand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/tool/removed_paths_test.dart",
+      "line": 19,
+      "title": "Header comment names only runtime-composed paths as a bypass, not adjacent literals",
+      "detail": "'store/' 'privacy' is joined at compile time and still gets past test 1. The header calls the limit 'zur Laufzeit zusammengesetzte Pfade', and the E-116 section 'Bewusste Grenzen' says 'aus Variablen zusammengesetzt'. Only the Codetestplan (#709 row) names adjacent literals explicitly. This is a known follow-up in the design (R23, docs B F-2) because the test files are frozen.",
+      "fix": "In a later issue, add 'benachbarte Literale' to the 'Grenzen' list in the header comment."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 6,
+      "title": "File header is a /// block directly before the doc comment of _removedTests",
+      "detail": "Lines 6-14 are a /// block separated only by a blank line from the /// doc comment of _removedTests (line 16). Doc tools can attach both blocks to the constant. flutter analyze reports nothing. This is a known follow-up from the design (standards B F-3).",
+      "fix": "Later, turn the header into a library doc comment (library;) or a normal // comment."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-04",
+      "file": "docs/ENTSCHEIDUNGEN.md",
+      "line": 1408,
+      "title": "E-116 has no 'Verworfen' bullet, although the file preamble names the format 'Frage · gewählt · verworfen · Begründung'",
+      "detail": "The rejected alternatives (tests on a missing folder, removed files as test data, skip conditions) appear only implicitly ('Kein Test auf das Fehlen der Ordner ...'). The text of the entry is fixed word for word in the approved design (D1), and AC-026 does not require a 'Verworfen' bullet.",
+      "fix": "Optionally add a '- **Verworfen:** …' bullet in a later docs PR; not needed for this gate."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/app/contact_wiring_test.dart",
+      "line": 79,
+      "title": "Unrelated timing failure when the whole suite runs under load",
+      "detail": "flutter test (whole suite, failures-only) showed '+450 -1' at 'Fabrik freigeschaltet mit Ablage: … Lebenszyklus' (expected a sent record, got 0 events). Run alone, the file is '+18: All tests passed!'. The diff touches neither lib/ nor test/app/ (git diff --cached --name-only -- lib test/app test/support is empty), so #709 did not cause this. The full suite did not finish within 600 s in this review run.",
+      "fix": "Outside this run: have the tester agent check the result of the whole suite (AC-039) and track the flaky test as its own issue if it fails again."
+    }
+  ],
+  "summary": "The documentation (E-116, STORE.md note, README links, ARCHITEKTUR, OFFEN, KONTAKTE, TESTPLAN_KONTAKTE, Testplan 1.67/P-112, Checkliste, Codetestplan) agrees with the requirements, the design and the test code. Every AC with a test requirement has a test with its AC-ID in the name. The test comments follow the comment rule and are factually correct, including the corrected British-forms comment. flutter analyze is clean and all affected tests are green.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The documentation (E-116, STORE.md note, README links, ARCHITEKTUR, OFFEN, KONTAKTE, TESTPLAN_KONTAKTE, Testplan 1.67/P-112, Checkliste, Codetestplan) agrees with the requirements, the design and the test code. Every AC with a test requirement has a test with its AC-ID in the name. The test comments follow the comment rule and are factually correct, including the corrected British-forms comment. flutter analyze is clean and all affected tests are green.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/tool/removed_paths_test.dart",
+        "line": 19,
+        "title": "Header comment names only runtime-composed paths as a bypass, not adjacent literals",
+        "detail": "'store/' 'privacy' is joined at compile time and still gets past test 1. The header calls the limit 'zur Laufzeit zusammengesetzte Pfade', and the E-116 section 'Bewusste Grenzen' says 'aus Variablen zusammengesetzt'. Only the Codetestplan (#709 row) names adjacent literals explicitly. This is a known follow-up in the design (R23, docs B F-2) because the test files are frozen.",
+        "fix": "In a later issue, add 'benachbarte Literale' to the 'Grenzen' list in the header comment."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 6,
+        "title": "File header is a /// block directly before the doc comment of _removedTests",
+        "detail": "Lines 6-14 are a /// block separated only by a blank line from the /// doc comment of _removedTests (line 16). Doc tools can attach both blocks to the constant. flutter analyze reports nothing. This is a known follow-up from the design (standards B F-3).",
+        "fix": "Later, turn the header into a library doc comment (library;) or a normal // comment."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-04",
+        "file": "docs/ENTSCHEIDUNGEN.md",
+        "line": 1408,
+        "title": "E-116 has no 'Verworfen' bullet, although the file preamble names the format 'Frage · gewählt · verworfen · Begründung'",
+        "detail": "The rejected alternatives (tests on a missing folder, removed files as test data, skip conditions) appear only implicitly ('Kein Test auf das Fehlen der Ordner ...'). The text of the entry is fixed word for word in the approved design (D1), and AC-026 does not require a 'Verworfen' bullet.",
+        "fix": "Optionally add a '- **Verworfen:** …' bullet in a later docs PR; not needed for this gate."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/app/contact_wiring_test.dart",
+        "line": 79,
+        "title": "Unrelated timing failure when the whole suite runs under load",
+        "detail": "flutter test (whole suite, failures-only) showed '+450 -1' at 'Fabrik freigeschaltet mit Ablage: … Lebenszyklus' (expected a sent record, got 0 events). Run alone, the file is '+18: All tests passed!'. The diff touches neither lib/ nor test/app/ (git diff --cached --name-only -- lib test/app test/support is empty), so #709 did not cause this. The full suite did not finish within 600 s in this review run.",
+        "fix": "Outside this run: have the tester agent check the result of the whole suite (AC-039) and track the flaky test as its own issue if it fails again."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 35 files, 458+, 1425- (8 D, 3 A, 24 M), matching 'Erwartete Änderungsbereiche'",
+      "flutter analyze: No issues found!",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart test/l10n test/store test/architecture_contacts_test.dart test/docs test/features/privacy_sections_test.dart: +237 All tests passed! (guard 4/4, state tests 6/6)",
+      "flutter test test/app/contact_wiring_test.dart (alone): +18 All tests passed! (failure in the whole-suite run is a load flake, not related to #709)",
+      "git diff --cached -G 'skip:|\\.skip|\\.only|existsSync' -- test integration_test: only removals, plus one existsSync line added in removed_paths_state_test.dart (S1, the assertion itself)",
+      "git grep for the folder prefixes in lib and test/support: no hits; remaining docs hits are all marked or out of scope (P-93/P-111, Release-Tests, WHATSAPP_KONTAKTE, .claude, tool)",
+      "git show 3016bd43:test/store/store_wording_test.dart vs wording_test.dart:29: the British-forms comment is correct ('at the weekend' missing; 'defence' and 'ticks/ticked' added)",
+      "git log 650d7aa8 / 4e5ee067: both 2026-12-09, matching 'seit dem 09.12.2026' in STORE.md and E-116",
+      "git grep in tool/make_icons.py and compose_store_images.py: outputs go to store/graphics and store/screenshots/android, matching E-116 and the STORE.md note",
+      "Guard note at end of file: 4 comment lines, 25 AC-IDs listed one by one (AC-004, 011, 013-023, 029-040)",
+      "git ls-files CHANGELOG.md docs/adr: none; the project convention is ENTSCHEIDUNGEN.md (E-116 instead of an ADR)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "'#709 Testquellen verweisen nicht auf entfernte Ordner (AC-001)' green"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "'#709: die Ordner … in .gitignore ausgeschlossen (AC-002)' green"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "'#709 der Wächter enthält keines der Muster als Literal (AC-003)' green; header comment describes T1-T4 correctly; note has 4 lines and 25 IDs"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "'#709 Grenzfälle des Musters (AC-005)' green; control file in systemTemp with addTearDown"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "de/en '#296, E-88: privacy5Body … (AC-006)' green"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "'E-112: eventReadOnly … (AC-007)' green"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "de/en 'privacyPublisherBody: nicht leer, genau eine E-Mail-Adresse … (AC-008)' green; header comment updated, _publisher removed"
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "'6 der gewählte Begriff ist in beiden Sprachen erlaubt (AC-009)' green"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "'#349 die Reihenfolge beginnt mit den vier Funktionen des Issues (AC-010)' green"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "'#709 die acht entfernten Testdateien gibt es nicht mehr (AC-012)' green; 8 D in the diff"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "'#709 .gitignore enthält den Abschnitt … wörtlich (AC-024)' green; .gitignore diff +5 at the end of the file"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "'#709 git schließt beide Ordner über .gitignore aus … (AC-025)' green"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "'#709 E-116 steht genau einmal … (AC-026)' green; review: content (a)-(f) present, no MARKE line, no outdated sentences"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "'#709 docs/STORE.md beginnt mit dem Hinweis … (AC-027)' green; STORE.md diff +2/-0"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "'#709 README verlinkt die veröffentlichte Datenschutzerklärung … (AC-028)' green; half-sentence in '## Release' removed"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "ARCHITEKTUR.md half-sentence replaced; docs_consistency 'ARCHITEKTUR.md folgt dem Code (#657)' green"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "TESTPLAN_KONTAKTE lines 101/104/105 and KONTAKTE lines 58/536/538 carry the note; git grep finds no unmarked folder path"
+      },
+      {
+        "ac": "AC-031",
+        "status": "PASS",
+        "evidence": "OFFEN.md line 38-39 note present"
+      },
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "Planversion 1.67 (12.12.2026), history row 1.67, P-112, G-03/G-06/B-19/I-34/matrix updated; testplan_1_56_test green"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "Checkliste #119 K6 (3) has 'entfällt seit #709' twice"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "Codetestplan: 'Stand:' line updated, #709 row with both test files, notes in lines 28/37/38/39/40/44/56/57/61/62/88/89/128"
+      }
+    ]
+  }
+}

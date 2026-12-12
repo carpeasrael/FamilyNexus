@@ -1,0 +1,82 @@
+{
+  "agentId": "af6951ea0bc449beb",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-12T17:21:09.032Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "startStand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "docs/ENTSCHEIDUNGEN.md",
+      "line": 1408,
+      "title": "Entfernte Ordnerinhalte bleiben in der git-Historie",
+      "detail": "store/ (120 Dateien) und docs/export-compliance/ (5 Dateien) sind nur im Arbeitsstand entfernt, ihre Inhalte stehen weiter in der Historie bis einschließlich zum Elternstand von 650d7aa8. Laut Anforderungen (NFR Sicherheit) können die Review-Notizen einen Platzhalter für den Notfall-Schlüssel enthalten. Die Historie zu bereinigen liegt außerhalb des Umfangs.",
+      "fix": "Keine Änderung in diesem Lauf. Der Herausgeber prüft, ob dort je ein echter Wert stand, und entscheidet dann über Bereinigen und Rotieren."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 66,
+      "title": "git wird über den PATH und mit der Repository-Konfiguration ausgeführt",
+      "detail": "Process.runSync('git', …) ohne Shell mit fester Argumentliste ist korrekt. Die Programmdatei kommt aber aus dem PATH, und die Repository-Konfiguration gilt mit. Beides ist entwicklerkontrolliert und im Projekt üblich (andere Tests rufen ebenfalls externe Programme auf), also keine neue Vertrauensgrenze.",
+      "fix": "Keine Änderung nötig."
+    }
+  ],
+  "summary": "Security-Prüfung des gestagten Codes zu #709 ohne Befund der Stufen BLOCKER, MAJOR oder MINOR. git-Aufruf ohne Shell mit fester Argumentliste, fail-closed; keine Geheimnisse (gitleaks sauber); .gitignore wirkt nachweislich; nichts aus store/ oder docs/export-compliance ist eingecheckt oder gestaged.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Security-Prüfung des gestagten Codes zu #709 ohne Befund der Stufen BLOCKER, MAJOR oder MINOR. git-Aufruf ohne Shell mit fester Argumentliste, fail-closed; keine Geheimnisse (gitleaks sauber); .gitignore wirkt nachweislich; nichts aus store/ oder docs/export-compliance ist eingecheckt oder gestaged.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "docs/ENTSCHEIDUNGEN.md",
+        "line": 1408,
+        "title": "Entfernte Ordnerinhalte bleiben in der git-Historie",
+        "detail": "store/ (120 Dateien) und docs/export-compliance/ (5 Dateien) sind nur im Arbeitsstand entfernt, ihre Inhalte stehen weiter in der Historie bis einschließlich zum Elternstand von 650d7aa8. Laut Anforderungen (NFR Sicherheit) können die Review-Notizen einen Platzhalter für den Notfall-Schlüssel enthalten. Die Historie zu bereinigen liegt außerhalb des Umfangs.",
+        "fix": "Keine Änderung in diesem Lauf. Der Herausgeber prüft, ob dort je ein echter Wert stand, und entscheidet dann über Bereinigen und Rotieren."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 66,
+        "title": "git wird über den PATH und mit der Repository-Konfiguration ausgeführt",
+        "detail": "Process.runSync('git', …) ohne Shell mit fester Argumentliste ist korrekt. Die Programmdatei kommt aber aus dem PATH, und die Repository-Konfiguration gilt mit. Beides ist entwicklerkontrolliert und im Projekt üblich (andere Tests rufen ebenfalls externe Programme auf), also keine neue Vertrauensgrenze.",
+        "fix": "Keine Änderung nötig."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: ~77.38 KB geprüft, no leaks found",
+      "semgrep scan …: nicht ausführbar (semgrep nicht installiert, exit 127); stattdessen die drei neuen Testdateien von Hand auf Injection, Prozessaufrufe, Dateischreiben und ReDoS geprüft",
+      "npm audit: nicht anwendbar (keine neuen Abhängigkeiten, Dart/Flutter-Projekt)",
+      "flutter test --no-pub test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart test/l10n/notifications_claim_test.dart test/l10n/privacy_summary_claims_test.dart: +30, All tests passed!",
+      "git ls-files store docs/export-compliance: leer",
+      "git status --short --ignored -- store docs/export-compliance: leer",
+      "git diff --cached --name-only: 35 Dateien, nur die Dateien aus 'Erwartete Änderungsbereiche', kein lib/, tool/, .github/, .claude/, .quality/, .githooks/, store/, docs/export-compliance/",
+      "Abgleich README-Links mit lib/domain/privacy_policy_links.dart: identische HTTPS-Adressen (de, en)"
+    ],
+    "ac_results": []
+  }
+}

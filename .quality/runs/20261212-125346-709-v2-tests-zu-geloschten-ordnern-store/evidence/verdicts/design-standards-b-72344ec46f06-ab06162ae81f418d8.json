@@ -1,0 +1,124 @@
+{
+  "agentId": "ab06162ae81f418d8",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-12T16:43:04.504Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "startStand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 54,
+      "title": "Boolescher Name ohne is/has-Präfix",
+      "detail": "`final inRange = i >= 0 && i < lines.length;` in `_firstDeviation`. In Dart üblich, entspricht aber nicht wörtlich der Regel „Booleans als is/has/can…“.",
+      "fix": "Optional in `isInRange` umbenennen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-07",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 141,
+      "title": "Veränderliche Schleifenvariable statt indexWhere",
+      "detail": "S4 bestimmt `end` mit `var end` und einer for/break-Schleife.",
+      "fix": "Optional `final next = lines.indexWhere((l) => l.startsWith('## '), start + 1); final end = next < 0 ? lines.length : next;`."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 179,
+      "title": "S6 erkennt nur Inline-Links",
+      "detail": "Das Muster `\\]\\(\\s*(\\./|/)?store/` findet keine Referenz-Links (`[p]: store/privacy/x.md`) und keine `<store/...>`-Ziele. Eine solche README-Zeile wäre grün. AC-028 gibt das Muster genau so vor, deshalb ist das kein Verstoß.",
+      "fix": "Folgepunkt: Referenz-Definitionen `^\\[[^\\]]+\\]:\\s*(\\./|/)?store/` mitprüfen, falls AC-028 später erweitert wird."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 107,
+      "title": "Zerlegung der git-Ausgabe nur an LF",
+      "detail": "`split('\\n')`: Gäbe git unter Windows CRLF aus, endete der Pfad-Schlüssel auf `\\r` und S3 (a) wäre rot. Heute läuft flutter test nur auf ubuntu-latest und lokal auf macOS.",
+      "fix": "Optional `LineSplitter.split(...)` aus dart:convert verwenden, dann ohne `\\r`."
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests halten STD-CODE und die Projektkonventionen ein: flutter analyze ohne Befund, keine Unterdrückungen, Fehlerbehandlung fail-closed mit Ursache, Muster des bestehenden Wächters wiederverwendet, keine öffentliche Schnittstelle. Der Teilstand liefert die im Entwurf genannten Rot-Ergebnisse (+3 -1, +1 -5). Es bleiben nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und gestagte Tests halten STD-CODE und die Projektkonventionen ein: flutter analyze ohne Befund, keine Unterdrückungen, Fehlerbehandlung fail-closed mit Ursache, Muster des bestehenden Wächters wiederverwendet, keine öffentliche Schnittstelle. Der Teilstand liefert die im Entwurf genannten Rot-Ergebnisse (+3 -1, +1 -5). Es bleiben nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 54,
+        "title": "Boolescher Name ohne is/has-Präfix",
+        "detail": "`final inRange = i >= 0 && i < lines.length;` in `_firstDeviation`. In Dart üblich, entspricht aber nicht wörtlich der Regel „Booleans als is/has/can…“.",
+        "fix": "Optional in `isInRange` umbenennen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-07",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 141,
+        "title": "Veränderliche Schleifenvariable statt indexWhere",
+        "detail": "S4 bestimmt `end` mit `var end` und einer for/break-Schleife.",
+        "fix": "Optional `final next = lines.indexWhere((l) => l.startsWith('## '), start + 1); final end = next < 0 ? lines.length : next;`."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 179,
+        "title": "S6 erkennt nur Inline-Links",
+        "detail": "Das Muster `\\]\\(\\s*(\\./|/)?store/` findet keine Referenz-Links (`[p]: store/privacy/x.md`) und keine `<store/...>`-Ziele. Eine solche README-Zeile wäre grün. AC-028 gibt das Muster genau so vor, deshalb ist das kein Verstoß.",
+        "fix": "Folgepunkt: Referenz-Definitionen `^\\[[^\\]]+\\]:\\s*(\\./|/)?store/` mitprüfen, falls AC-028 später erweitert wird."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 107,
+        "title": "Zerlegung der git-Ausgabe nur an LF",
+        "detail": "`split('\\n')`: Gäbe git unter Windows CRLF aus, endete der Pfad-Schlüssel auf `\\r` und S3 (a) wäre rot. Heute läuft flutter test nur auf ubuntu-latest und lokal auf macOS.",
+        "fix": "Optional `LineSplitter.split(...)` aus dart:convert verwenden, dann ohne `\\r`."
+      }
+    ],
+    "evidence": [
+      "flutter analyze (ganzes Projekt): No issues found!",
+      "flutter analyze test/tool/... test/l10n test/store test/architecture_contacts_test.dart integration_test/store_screenshots_test.dart: No issues found!",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart: Wächter +3 -1 (nur AC-002 rot, fehlende Zeilen [/store/, /docs/export-compliance/]); Zustandstests +1 -5 (S1 grün; S2 bis S6 rot wie in B-2)",
+      "flutter test test/l10n test/store test/architecture_contacts_test.dart test/features/privacy_sections_test.dart: +214 All tests passed!",
+      "git ls-files -ci --exclude-standard: leere Ausgabe",
+      "git ls-files lib/data/platform/store_launcher.dart test/store: Negativpfade aus S3 (b) sind eingecheckt, unter test/store/ bleiben nur docs_consistency_test.dart und play_screenshots_test.dart",
+      "git diff --cached -G 'skip:|\\.skip|\\.only\\(|debugger|print\\(' --stat: nur gelöschte Zeilen",
+      "git diff --cached -G 'ignore:|ignore_for_file|existsSync' --stat: neu nur removed_paths_state_test.dart (existsSync in S1, vom Entwurf gedeckt), keine ignore-Kommentare",
+      "Quelltext gelesen: removed_paths_test.dart, removed_paths_state_test.dart, cash_book_claims_test.dart, material_ui_guard_test.dart (Vorbild), check_release_e2e_test.dart (Vorbild für den git-Aufruf), privacy_policy_links.dart; Diffs der gekürzten und neuen Dateien",
+      "dart format: vom Hook nicht freigegeben, nicht ausgeführt (keine Zeilenbreite konfiguriert, Bestand nutzt lange Zeilen)"
+    ],
+    "ac_results": []
+  }
+}

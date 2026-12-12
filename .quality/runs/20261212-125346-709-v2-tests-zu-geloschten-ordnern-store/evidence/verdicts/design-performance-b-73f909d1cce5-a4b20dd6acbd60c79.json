@@ -1,0 +1,61 @@
+{
+  "agentId": "a4b20dd6acbd60c79",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-12T16:02:04.474Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "73f909d1cce5c7934210f7351ee07d113ba9e3a3945d2852836ced1f6cc0f29a",
+  "startStand": "73f909d1cce5c7934210f7351ee07d113ba9e3a3945d2852836ced1f6cc0f29a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF",
+      "file": "design.md",
+      "line": 1431,
+      "title": "R14: Folge eines hängenden git ist bezifferbar (bis 360 min CI-Blockade)",
+      "detail": "R14 sagt richtig, dass Process.runSync das Isolate blockiert und erst 'das Zeitlimit des CI-Jobs' greift. .github/workflows/dart.yml, Job build (Zeile 13-44), setzt kein timeout-minutes, es gilt also der GitHub-Standard von 360 min. Szenario: Ein git, das hängt (etwa durch einen fsmonitor- oder Credential-Hook aus geerbter Konfiguration), hielte den Job bis zu 6 h. Die Wahrscheinlichkeit ist sehr gering: nur lesende Befehle, kein Netz, keine Sperren. AC-025 schreibt runSync vor, und .github/ ist gesperrt.",
+      "fix": "Keine Änderung in diesem Lauf. Im PR-Text bei R14 die konkrete Folge nennen (Standard 360 min, kein timeout-minutes in dart.yml). Als Folgepunkt dem Herausgeber vorschlagen, timeout-minutes für den Job build zu setzen."
+    }
+  ],
+  "summary": "Performance-Budget (je Datei < 5 s Testlaufzeit) ist mit Messweg festgelegt; der Entwurf gibt Komplexität, Datenmengen, Speicherverhalten und Messplan (B-8 Nr. 4) tragfähig an. Messung auf dem gestagten Teilstand: Wächter ca. 109 ms, Zustandstests ca. 81 ms (S3 nur mit dem ersten git-Aufruf, 22 ms); keine Befunde außer einem Hinweis zu R14.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Budget (je Datei < 5 s Testlaufzeit) ist mit Messweg festgelegt; der Entwurf gibt Komplexität, Datenmengen, Speicherverhalten und Messplan (B-8 Nr. 4) tragfähig an. Messung auf dem gestagten Teilstand: Wächter ca. 109 ms, Zustandstests ca. 81 ms (S3 nur mit dem ersten git-Aufruf, 22 ms); keine Befunde außer einem Hinweis zu R14.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF",
+        "file": "design.md",
+        "line": 1431,
+        "title": "R14: Folge eines hängenden git ist bezifferbar (bis 360 min CI-Blockade)",
+        "detail": "R14 sagt richtig, dass Process.runSync das Isolate blockiert und erst 'das Zeitlimit des CI-Jobs' greift. .github/workflows/dart.yml, Job build (Zeile 13-44), setzt kein timeout-minutes, es gilt also der GitHub-Standard von 360 min. Szenario: Ein git, das hängt (etwa durch einen fsmonitor- oder Credential-Hook aus geerbter Konfiguration), hielte den Job bis zu 6 h. Die Wahrscheinlichkeit ist sehr gering: nur lesende Befehle, kein Netz, keine Sperren. AC-025 schreibt runSync vor, und .github/ ist gesperrt.",
+        "fix": "Keine Änderung in diesem Lauf. Im PR-Text bei R14 die konkrete Folge nennen (Standard 360 min, kein timeout-minutes in dart.yml). Als Folgepunkt dem Herausgeber vorschlagen, timeout-minutes für den Job build zu setzen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (NFR Performance: Budget je Datei < 5 s, Messweg JSON-Reporter, kein Speicherbudget, Review-Regel 'jede Datei einzeln lesen')",
+      "Read design.md: 'Algorithmen, Datenmengen und Ressourcen' (T1 O(Σ Dateigröße), linearer Ausdruck, S2 O(Zeilen·5), S3 drei Prozessstarts), B-8 Nr. 4 (dreimal je Datei, Summen in ms), R14",
+      "git diff --cached --stat: 24 files, 394+, 1392-; git diff --cached -- test/tool/removed_paths_state_test.dart gelesen (runSync ohne Shell, feste Argumentlisten, Dateien einzeln gelesen)",
+      "flutter test --reporter json test/tool/removed_paths_test.dart: T1 92 ms, T2 11 ms, T3 2 ms, T4 3 ms (Summe ca. 109 ms, Budget 5000 ms); +3 -1 auf dem Teilstand wie im Entwurf erwartet",
+      "flutter test --reporter json test/tool/removed_paths_state_test.dart: S1 10 ms, S2 11 ms, S3 22 ms (nur erster git-Aufruf), S4 13 ms, S5 9 ms, S6 7 ms (Summe ca. 81 ms); +1 -5 auf dem Teilstand wie im Entwurf erwartet",
+      "git ls-files -ci --exclude-standard: leere Ausgabe, sofort zurück",
+      "Read .github/workflows/dart.yml: Job build ohne timeout-minutes (Standard 360 min), flutter test nur auf ubuntu-latest"
+    ],
+    "ac_results": []
+  }
+}

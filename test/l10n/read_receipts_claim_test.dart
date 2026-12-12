@@ -6,11 +6,10 @@ import 'package:family_nexus/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// E-106 (#526): Der öffentliche Lesemarker ist kein Ende-zu-Ende-verschlüsselter Inhalt, sondern für den Server und den
-/// Anbieter der Gesprächspartner sichtbar; Standard an, abschaltbar, nicht zurücknehmbar. Datenschutztexte, Schalter und
-/// Store-Angaben nennen das (Pflichtaussagen; `metadata_claims_test.dart` prüft verbotene Formulierungen).
+/// Anbieter der Gesprächspartner sichtbar; Standard an, abschaltbar, nicht zurücknehmbar. Datenschutztexte der App,
+/// Schalter und `STORE.md` nennen das (Pflichtaussagen; `metadata_claims_test.dart` prüft verbotene Formulierungen).
+/// Die Prüfung der Datenschutzerklärung ist mit #709 entfallen (E-116).
 Map<String, dynamic> _arb(String lang) => json.decode(File('lib/l10n/app_$lang.arb').readAsStringSync()) as Map<String, dynamic>;
-
-String _flat(String s) => s.replaceAll(RegExp(r'\s+'), ' ');
 
 void main() {
   final de = _arb('de');
@@ -74,26 +73,6 @@ void main() {
   test('privacy2Body: Lesestand der Mitglieder liegt lokal', () {
     expect(de['privacy2Body'], contains('Lesestand der Mitglieder'));
     expect(en['privacy2Body'], contains('read state'));
-  });
-
-  test('Datenschutzerklärung de: Datentabelle, Metadaten, Abschnitt Online-Status, Stand', () {
-    final t = _flat(File('store/privacy/privacy-policy.de.md').readAsStringSync());
-    expect(t, contains('**Stand: 2. Dezember 2026**'));
-    expect(t, contains('| Lesestatus (öffentlicher Lesemarker'));
-    expect(t, contains('nicht Ende-zu-Ende-verschlüsselt und für den Anbieter sowie den Anbieter deiner Gesprächspartner sichtbar'));
-    expect(t, contains('Dazu gehören öffentliche Lesebestätigungen'));
-    expect(t, contains('Einstellungen → Datenschutz → Lesebestätigung senden'));
-    expect(t, contains('Bereits gesendete öffentliche Marker lassen sich nicht zurücknehmen'));
-  });
-
-  test('Datenschutzerklärung en: Datentabelle, Metadaten, Abschnitt Online-Status, Stand', () {
-    final t = _flat(File('store/privacy/privacy-policy.en.md').readAsStringSync());
-    expect(t, contains('**Last updated: 2 December 2026**'));
-    expect(t, contains('| Read state (public read marker'));
-    expect(t, contains('not end-to-end encrypted and is visible to the provider and to the provider of your chat partners'));
-    expect(t, contains('This includes public read receipts'));
-    expect(t, contains('Settings → Privacy → Send read receipts'));
-    expect(t, contains('Public markers already sent cannot be taken back'));
   });
 
   test('docs/STORE.md (Datensicherheit) nennt den Lesestatus', () {

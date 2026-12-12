@@ -1,0 +1,60 @@
+{
+  "agentId": "a4e8737b87c2e8b05",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-12T16:40:39.846Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "startStand": "72344ec46f0639b4e7f28b651bb0c55473d721cf984e39740f79d76aeffcc4ab",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF",
+      "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+      "line": 1535,
+      "title": "Process.runSync in S3 ohne Zeitlimit (R14), weiter nur dokumentiert",
+      "detail": "Ein hängendes git blockiert das Isolate. Das Zeitlimit von package:test greift dann nicht, erst das Job-Limit der CI (dart.yml ohne timeout-minutes, Standard 360 min). AC-025 verlangt runSync. Der Entwurf begründet das geringe Risiko (nur lesende Befehle, kein Pager, kein Netz) und führt es in R14, D11 und den Offenen Punkten.",
+      "fix": "Keine Änderung in diesem Lauf. Folgepunkt beim Herausgeber: timeout-minutes für den Job build setzen oder, falls AC-025 gelockert wird, Process.run mit .timeout() verwenden."
+    }
+  ],
+  "summary": "Budget mit Datenmengen, Messweg und Komplexität je Hot Path stehen in Anforderung und Entwurf und sind tragfähig. Gemessen auf dem Teilstand: Wächter ca. 73 ms, Zustandstests ca. 71 ms, Budget je 5000 ms. Kein Befund außer einem bereits behandelten Hinweis zum fehlenden Zeitlimit von Process.runSync (R14).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Budget mit Datenmengen, Messweg und Komplexität je Hot Path stehen in Anforderung und Entwurf und sind tragfähig. Gemessen auf dem Teilstand: Wächter ca. 73 ms, Zustandstests ca. 71 ms, Budget je 5000 ms. Kein Befund außer einem bereits behandelten Hinweis zum fehlenden Zeitlimit von Process.runSync (R14).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF",
+        "file": ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/design.md",
+        "line": 1535,
+        "title": "Process.runSync in S3 ohne Zeitlimit (R14), weiter nur dokumentiert",
+        "detail": "Ein hängendes git blockiert das Isolate. Das Zeitlimit von package:test greift dann nicht, erst das Job-Limit der CI (dart.yml ohne timeout-minutes, Standard 360 min). AC-025 verlangt runSync. Der Entwurf begründet das geringe Risiko (nur lesende Befehle, kein Pager, kein Netz) und führt es in R14, D11 und den Offenen Punkten.",
+        "fix": "Keine Änderung in diesem Lauf. Folgepunkt beim Herausgeber: timeout-minutes für den Job build setzen oder, falls AC-025 gelockert wird, Process.run mit .timeout() verwenden."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 24 files, 394+, 1392−, entspricht dem Entwurf",
+      "flutter test --no-pub --reporter json test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart auf dem Teilstand: Wächter T1 56 ms, T2 11 ms, T3 2 ms, T4 4 ms (ca. 73 ms); Zustandstests S1 11, S2 13, S3 22 (Abbruch nach dem ersten git-Aufruf), S4 12, S5 8, S6 5 ms (ca. 71 ms); Rot-Fälle T2 und S2 bis S6 wie für den Teilstand erwartet; Budget je 5000 ms",
+      "git ls-files -ci --exclude-standard: leere Ausgabe, Exit 0",
+      "Durchsicht test/tool/removed_paths_test.dart: _findings liest jede Datei einzeln, RegExp (?<!test/)(a|b|c|d|e) linear, listSync mit followLinks: false",
+      "Durchsicht test/tool/removed_paths_state_test.dart: _occurrences O(Zeilen*5), drei git-Aufrufe mit fester Argumentliste, keine Zwischenspeicherung",
+      "design.md, Abschnitt 'Algorithmen, Datenmengen und Ressourcen' und B-8 Nr. 4 (Budgetmessung nach dem Fix, dreimal je Datei, Summen in ms) geprüft"
+    ],
+    "ac_results": []
+  }
+}

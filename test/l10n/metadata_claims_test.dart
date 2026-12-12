@@ -3,9 +3,9 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// #146: Die Texte der App und der englischen Datenschutzerklärung versprechen nicht, ein eigener Server
-/// „vermeide“ Metadaten oder der Server sehe „nur verschlüsselte Ereignisse“. Raum- und Profilnamen
-/// (u. a. der Familienname) gehen im Klartext zum Server; ein eigener Server bestimmt, wer sie sieht.
+/// #146: Die Texte der App versprechen nicht, ein eigener Server „vermeide“ Metadaten oder der Server sehe „nur
+/// verschlüsselte Ereignisse“. Raum- und Profilnamen (u. a. der Familienname) gehen im Klartext zum Server; ein eigener
+/// Server bestimmt, wer sie sieht. Die Prüfung der Datenschutzerklärung ist mit #709 entfallen (E-116).
 void main() {
   Map<String, dynamic> arb(String lang) =>
       json.decode(File('lib/l10n/app_$lang.arb').readAsStringSync()) as Map<String, dynamic>;
@@ -67,22 +67,4 @@ void main() {
       });
     });
   }
-
-  test('englische Datenschutzerklärung: keine Zusage, ein eigener Server vermeide Metadaten', () {
-    final text = File('store/privacy/privacy-policy.en.md').readAsStringSync();
-    expect(text, isNot(contains('Use your own server to avoid')));
-    expect(RegExp('only sees encrypted events', caseSensitive: false).hasMatch(text), isFalse);
-  });
-
-  test('#422, E-101: Store-Datenschutzerklärungen nennen die Avatar-Wahl (Datenart, sichtbares Metadatum, Löschung)', () {
-    for (final (file, avatar, notE2ee, stays) in <(String, String, String, String)>[
-      ('store/privacy/privacy-policy.de.md', 'Avatar', 'nicht Ende-zu-Ende-verschlüsselt', 'bleibt auch nach dem Entfernen'),
-      ('store/privacy/privacy-policy.en.md', 'avatar', 'not end-to-end encrypted', 'stays\nin the family room'),
-    ]) {
-      final text = File(file).readAsStringSync();
-      expect(RegExp(avatar).allMatches(text).length, greaterThanOrEqualTo(3), reason: file);
-      expect(text, contains(notE2ee), reason: file);
-      expect(text, contains(stays), reason: '$file: die Wahl bleibt nach Entfernen oder Kontolöschung stehen');
-    }
-  });
 }

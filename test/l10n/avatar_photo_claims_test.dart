@@ -146,40 +146,6 @@ void main() {
       ),
       ('docs/EIGENER_SERVER.md', ['Avatar-Foto', 'Ende-zu-Ende-verschlüsselt', 'Größe und Zeitpunkt']),
       ('Concept.md', ['an avatar photo is encrypted like all content']),
-      ('docs/export-compliance/encryption-description-en.md', ['avatar photo', 'Megolm-encrypted room event']),
-      ('docs/export-compliance/description-chiffrement-fr.md', ["photo d'avatar", 'chiffré avec Megolm']),
-    ]) {
-      final text = File(file).readAsStringSync();
-      for (final n in needles) {
-        expect(text, contains(n), reason: '$file: $n');
-      }
-    }
-  });
-
-  test('Store-Datenschutzerklärungen: Foto als Datenart, Ende-zu-Ende, Größe und Zeitpunkt, Kontolöschung, Schwärzen nach bestem Bemühen', () {
-    for (final (file, needles) in <(String, List<String>)>[
-      (
-        'store/privacy/privacy-policy.de.md',
-        [
-          'Avatar-Foto (optional',
-          'Ende-zu-Ende-verschlüsselt als Ereignis',
-          'nur Größe und Zeitpunkt',
-          'Foto zuerst entfernen',
-          'nur nach bestem Bemühen geschwärzt',
-          'Sorgeberechtigte einwilligen',
-        ],
-      ),
-      (
-        'store/privacy/privacy-policy.en.md',
-        [
-          'Avatar photo (optional',
-          'end-to-end encrypted as an event',
-          'only sees size and time',
-          'Remove photo first',
-          'best-effort basis',
-          'parents or guardians should consent',
-        ],
-      ),
     ]) {
       final text = File(file).readAsStringSync();
       for (final n in needles) {

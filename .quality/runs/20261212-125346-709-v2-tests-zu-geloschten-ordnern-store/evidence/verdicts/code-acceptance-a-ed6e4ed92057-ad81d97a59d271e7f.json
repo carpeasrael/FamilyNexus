@@ -1,0 +1,308 @@
+{
+  "agentId": "ad81d97a59d271e7f",
+  "agentType": "qg-rev-acceptance-a-high",
+  "recordedAt": "2026-12-12T18:06:21.018Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "acceptance",
+  "slot": "a",
+  "level": "high",
+  "stand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "startStand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST",
+      "file": "build/fn709-belege/after_all.txt",
+      "line": 6699,
+      "title": "Der Lauf der ganzen Suite des Orchestrators ist unvollständig (+4814 ~130 -1)",
+      "detail": "after_all.txt endet mit 'Some tests failed': book_gateway_sync_test.dart wurde nicht fertig ('Cannot close sink while adding stream'). Mein Lauf auf demselben Stand ergab +4996 ~130 mit Exit 0. Allein ausgeführt ergab die Datei bei hoher Last +309 -1 (TimeoutException nach 30 s). Die Datei ist unverändert und war in CI 48256372501 grün, also keine Regression.",
+      "fix": "Als Beleg für AC-039 im PR einen vollständigen grünen Lauf nehmen (z. B. +4996 ~130), nicht after_all.txt; beim CI-Lauf auf diese Zeitüberschreitung achten."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-02",
+      "file": "build/fn709-belege/",
+      "line": 0,
+      "title": "Rohausgaben von O-1 und O-2 fehlen noch",
+      "detail": "Im Ordner liegen kein o1.txt und kein o2.txt. Statisch ist das Rot belegt: git grep auf 3016bd43 nennt genau die 20 Dateien, .gitignore hat die Zeilen nicht, es gibt kein E-116, keinen Hinweis in STORE.md, und das README verlinkt eine Datei unter store/. Die Läufe selbst müssen aber im PR stehen.",
+      "fix": "O-1 und O-2 im Wegwerf-Worktree neu erheben (+2 -2 und +0 -6) und mit Ausgabe in den PR-Text übernehmen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC",
+      "file": "PR-Text",
+      "line": 0,
+      "title": "Pflichtangaben im PR-Text erst nach dem PR prüfbar",
+      "detail": "AC-040 (a) und (b) sowie die Belege aus AC-035, AC-036, AC-037 und AC-039 stehen im PR-Text, den es noch nicht gibt.",
+      "fix": "Beim Schreiben des PR beide Pflichtangaben und die Belege aufnehmen."
+    }
+  ],
+  "summary": "Die ganze Suite ist auf dem gestagten Stand grün (+4996 ~130, 0 Fehler, 0 Ladefehler), genau 4972 + 11 + 13 wie erwartet. flutter analyze meldet nichts. Alle 40 AC sind per Test, Lauf oder Prüfung des Diffs belegt, ohne Regression.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die ganze Suite ist auf dem gestagten Stand grün (+4996 ~130, 0 Fehler, 0 Ladefehler), genau 4972 + 11 + 13 wie erwartet. flutter analyze meldet nichts. Alle 40 AC sind per Test, Lauf oder Prüfung des Diffs belegt, ohne Regression.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST",
+        "file": "build/fn709-belege/after_all.txt",
+        "line": 6699,
+        "title": "Der Lauf der ganzen Suite des Orchestrators ist unvollständig (+4814 ~130 -1)",
+        "detail": "after_all.txt endet mit 'Some tests failed': book_gateway_sync_test.dart wurde nicht fertig ('Cannot close sink while adding stream'). Mein Lauf auf demselben Stand ergab +4996 ~130 mit Exit 0. Allein ausgeführt ergab die Datei bei hoher Last +309 -1 (TimeoutException nach 30 s). Die Datei ist unverändert und war in CI 48256372501 grün, also keine Regression.",
+        "fix": "Als Beleg für AC-039 im PR einen vollständigen grünen Lauf nehmen (z. B. +4996 ~130), nicht after_all.txt; beim CI-Lauf auf diese Zeitüberschreitung achten."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-02",
+        "file": "build/fn709-belege/",
+        "line": 0,
+        "title": "Rohausgaben von O-1 und O-2 fehlen noch",
+        "detail": "Im Ordner liegen kein o1.txt und kein o2.txt. Statisch ist das Rot belegt: git grep auf 3016bd43 nennt genau die 20 Dateien, .gitignore hat die Zeilen nicht, es gibt kein E-116, keinen Hinweis in STORE.md, und das README verlinkt eine Datei unter store/. Die Läufe selbst müssen aber im PR stehen.",
+        "fix": "O-1 und O-2 im Wegwerf-Worktree neu erheben (+2 -2 und +0 -6) und mit Ausgabe in den PR-Text übernehmen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC",
+        "file": "PR-Text",
+        "line": 0,
+        "title": "Pflichtangaben im PR-Text erst nach dem PR prüfbar",
+        "detail": "AC-040 (a) und (b) sowie die Belege aus AC-035, AC-036, AC-037 und AC-039 stehen im PR-Text, den es noch nicht gibt.",
+        "fix": "Beim Schreiben des PR beide Pflichtangaben und die Belege aufnehmen."
+      }
+    ],
+    "evidence": [
+      "flutter test --no-pub --reporter failures-only => '+4996 ~130: All other tests passed!', Exit 0",
+      "flutter test --no-pub (erster Lauf) => bei ca. +2550 ~130 ohne Fehler vom Zeitlimit für Hintergrundbefehle gestoppt",
+      "flutter analyze => 'No issues found! (ran in 11.4s)'",
+      "flutter test --reporter json test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart => 10/10 grün; Summe Wächter 460 ms, Zustandstests 313 ms (Budget je 5 s)",
+      "flutter test --reporter expanded (16 Dateien: notifications, wording, privacy_summary, terminology, play_screenshots, cash_book, private_events, avatar_photo, metadata, read_receipts, restore_chat, anniversaries, privacy_sections, architecture_contacts, docs_consistency, testplan_1_56) => '+204: All tests passed!'",
+      "flutter test test/data/book_gateway_sync_test.dart (allein, hohe Last) => +309 -1 (TimeoutException nach 30 s, Datei unverändert)",
+      "git diff --cached --stat => 35 Dateien, 458+, 1425-; keine Pfade unter lib/, tool/, .github/, .claude/, .quality/, .githooks/ oder Sprint/",
+      "git diff --cached --name-only --diff-filter=D => genau die 8 Dateien aus AC-012",
+      "git grep -l -E 'store/(privacy|metadata|drafts|screenshots)|docs/export-compliance' 3016bd43 -- test integration_test => genau 20 Dateien",
+      "git ls-files -ci --exclude-standard => leer",
+      "git diff --cached -G 'skip|existsSync|return;' => außer bei existsSync in removed_paths_state_test.dart (AC-012) nur gelöschte Zeilen",
+      "git status --short -- test integration_test lib tool .github Sprint => nur gestagte A/M/D, nichts ungestagt",
+      "ls -d store docs/export-compliance => beide fehlen lokal (wie in der CI)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "'#709 Testquellen verweisen nicht auf entfernte Ordner (AC-001)' grün (JSON-Lauf); nur dart:io und flutter_test importiert; Lookbehind (?<!test/); Meldung mit Pfad: Muster und #709"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "'#709: die Ordner der Store-Texte und der Exportunterlagen sind in .gitignore ausgeschlossen (AC-002)' grün; .gitignore Zeilen 83 und 84"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "'#709 der Wächter enthält keines der Muster als Literal (AC-003)' grün; Kopfkommentar beschreibt die 4 Tests; Hinweis am Ende in 4 Zeilen mit allen 25 AC-IDs"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Grün mit Fix: Wächter 4/4, Zustandstests 6/6. Rot ist statisch nachvollzogen: auf 3016bd43 nennen 20 Dateien die Präfixe (T1 rot), die .gitignore-Zeilen fehlen (T2 rot), T3 und T4 sind unabhängig, S1 bis S6 hängen am Fix. Das ergibt +2 -2 und +0 -6. Die Rohausgaben von O-1 und O-2 kommen in den PR (F-2)"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "'#709 Grenzfälle des Musters (AC-005)' grün; Beispiele aus zwei Literalen zusammengesetzt; Kontrolldatei per createTempSync mit addTearDown; Erwartung ['test/x_test.dart: store/privacy']"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "notifications_claim_test.dart de und en '#296, E-88: privacy5Body … (AC-006)' grün; je 5 Begriffe; Meldung nennt Sprache und Begriff"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "wording_test.dart 'E-112: eventReadOnly nennt Moderatoren … (AC-007)' grün; nutzt die Variable de"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "privacy_summary_claims_test.dart de und en 'privacyPublisherBody: nicht leer, genau eine E-Mail-Adresse … (AC-008)' grün; _publisher entfernt; _mail wie vorgegeben"
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "terminology_test.dart '6 der gewählte Begriff ist in beiden Sprachen erlaubt (AC-009)' grün, mit beiden Erwartungen"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "play_screenshots_test.dart '#349 die Reihenfolge beginnt mit den vier Funktionen des Issues (AC-010)' grün"
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "privacy_sections_test.dart nicht im Diff und im Lauf grün"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "'#709 die acht entfernten Testdateien gibt es nicht mehr (AC-012)' grün; die Löschungen im Diff sind genau diese 8"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "Diff: Bildgruppen, Bildvergleich, _locales, _maxBytes, _dir, _chunks und dart:typed_data entfernt; Kopfkommentar nennt play_captions.json; Kommentar zur britischen Liste stimmt mit wording_test.dart Zeile 29 überein; RegExp unverändert"
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "Diff: Gruppe 'Store-Datenschutzerklärung', Test zur Sperre und Import cash_book.dart entfernt; _flat bleibt; die 6 Tests grün, darunter accountDeleteBody, docs/STORE.md und logoutBody"
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "Diff: beide Store-Tests entfernt, Kommentar nachgezogen; Lauf grün"
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "_files enthält genau 4 Einträge; die 6 Tests grün"
+      },
+      {
+        "ac": "AC-017",
+        "status": "PASS",
+        "evidence": "Diff: 2 Tupel der Exportunterlagen und der Test zu den Store-Erklärungen entfernt; Test 'Store-Angaben und Dokumente … (E-111)' grün"
+      },
+      {
+        "ac": "AC-018",
+        "status": "PASS",
+        "evidence": "Diff: 2 Tests entfernt, Kopfkommentar nachgezogen; 8 Tests grün"
+      },
+      {
+        "ac": "AC-019",
+        "status": "PASS",
+        "evidence": "18 Tests grün, keine weiteren Änderungen am Namen"
+      },
+      {
+        "ac": "AC-020",
+        "status": "PASS",
+        "evidence": "Diff: 2 Tests und _flat entfernt, Kopfkommentar mit STORE.md; Lauf grün"
+      },
+      {
+        "ac": "AC-021",
+        "status": "PASS",
+        "evidence": "Diff: 2 Tests und _flat entfernt; 4 Tests grün"
+      },
+      {
+        "ac": "AC-022",
+        "status": "PASS",
+        "evidence": "Diff: 2 Tests und _flat entfernt; 6 Tests grün"
+      },
+      {
+        "ac": "AC-023",
+        "status": "PASS",
+        "evidence": "Diff: in beiden Dateien nur eine Kommentarzeile geändert"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "'#709 .gitignore enthält den Abschnitt … wörtlich (AC-024)' grün; .gitignore Zeilen 80 bis 84 direkt nach .quality/state/"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "'#709 git schließt beide Ordner über .gitignore aus … (AC-025)' grün (223 ms); git ls-files -ci --exclude-standard leer; _git ruft fail ohne skip"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "'#709 E-116 steht genau einmal … (AC-026)' grün; Inhalt (a) bis (f) im Diff geprüft; keine MARKE:-Zeile; architecture_contacts_test grün"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "'#709 docs/STORE.md beginnt mit dem Hinweis … (AC-027)' grün; numstat docs/STORE.md 2 0, also 0 gelöschte Zeilen"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "'#709 README verlinkt die veröffentlichte Datenschutzerklärung … (AC-028)' grün; Halbsatz in Release gestrichen; docs_consistency_test und private_events_claim_test grün"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "Diff ARCHITEKTUR.md: Halbsatz ersetzt durch 'liegen nicht mehr im Repository (#709)'; docs_consistency_test (Gruppe #657) grün"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "Word-Diff: Vermerk in TESTPLAN_KONTAKTE.md Zeile 101, 104 und 105 (nur bei release_notes_test und privacy_policy_parity_test) und in KONTAKTE.md Zeile 58, 536 und 538"
+      },
+      {
+        "ac": "AC-031",
+        "status": "PASS",
+        "evidence": "Diff OFFEN.md: 'store/: nicht mehr im Repository (#709)', der Teil zu STORE.md bleibt"
+      },
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "Word-Diff Testplan: Kopfzeile 1.67 (12.12.2026), Historie 1.67, P-112, G-03, G-06, B-19 (a) bis (c), I-34 und die Matrix (Zeilen 502 und 567) geändert; P-93 und P-111 unverändert; testplan_1_56_test grün"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "Diff Checkliste: K6 (3) mit 'entfällt seit #709'"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "Diff Codetestplan: Stand-Zeile ergänzt, neue Zeile #709 mit 2+2 und 6 Tests, Vermerke in den Zeilen 28, 37 bis 40, 44, 56, 57, 61, 62, 88, 89 und 128, Zeile 61 mit 'Bildprüfung entfallen …'"
+      },
+      {
+        "ac": "AC-035",
+        "status": "PASS",
+        "evidence": "Ausnahmen geprüft: Ausnahme 1 und 4 mit privacy_sections_test grün, Ausnahme 2 mit AC-006 grün, Ausnahme 3 mit AC-007 grün; Liste je Datei im Entwurf B-1a, gehört in den PR-Text (F-3)"
+      },
+      {
+        "ac": "AC-036",
+        "status": "PASS",
+        "evidence": "Diff-Hunks je gekürzter Datei zeigen nur die geplanten Entfernungen und Umbenennungen (AC-008 bis AC-010); alle übrigen Namen laufen grün (Lauf mit +204)"
+      },
+      {
+        "ac": "AC-037",
+        "status": "PASS",
+        "evidence": "Diff cash_book: 'if (CashBookFlags.enabled) return;' entfernt; die Fälle in contacts_drafts sind mit der Datei gelöscht; Nennung im PR (F-3)"
+      },
+      {
+        "ac": "AC-038",
+        "status": "PASS",
+        "evidence": "flutter analyze => 'No issues found!'"
+      },
+      {
+        "ac": "AC-039",
+        "status": "PASS",
+        "evidence": "flutter test => +4996 ~130, 0 Fehler, 0 Ladefehler. Rechnung: 4972 vorher + 11 (gekürzte Dateien inkl. 6 wieder ladender in cash_book) + 13 (4 Wächter, 6 Zustand, 2 notifications, 1 wording) = 4996. after_all.txt des Orchestrators ist unvollständig (F-1)"
+      },
+      {
+        "ac": "AC-040",
+        "status": "PASS",
+        "evidence": "Diff nur an den 35 erwarteten Dateien; kein skip:, .skip oder neues 'Datei fehlt, dann grün'; kein Überspringen bei fehlendem git; nichts unter store/ oder docs/export-compliance gestaged; Pflichtangaben (a) und (b) für den PR-Text offen (F-3)"
+      }
+    ]
+  }
+}

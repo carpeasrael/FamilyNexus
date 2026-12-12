@@ -1,0 +1,185 @@
+{
+  "agentId": "a02d1d30c622cac79",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-12T17:29:16.087Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "startStand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/tool/removed_paths_test.dart",
+      "line": 26,
+      "title": "Kopfkommentar 'aus zwei Literalen' trifft auf drei- und vierteilige Beispiele in Test 4 nicht wörtlich zu",
+      "detail": "Zeile 26-27: 'Jedes Muster, jede erwartete Zeile und jedes Beispiel ist aus zwei Literalen zusammengesetzt'. Zeile 98 und 101 bestehen aus vier bzw. drei Teilen. Der Entwurf führt das als Folgepunkt (docs B F-5, Testdatei eingefroren).",
+      "fix": "Später 'aus mindestens zwei Literalen' schreiben (Folgepunkt aus D11)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/tool/removed_paths_test.dart",
+      "line": 19,
+      "title": "Grenzen nennen die Umgehung über benachbarte Literale nicht ausdrücklich",
+      "detail": "Kopfkommentar und E-116 'Bewusste Grenzen' nennen nur Interpolation, '+' und Variablen. Benachbarte Literale nennt nur die Codetestplan-Zeile #709. Das ist eine bewusste Entscheidung im Entwurf (R23, Wortlaut von Fassung 5).",
+      "fix": "Bei der nächsten Änderung des Wächters benachbarte Literale im Kopfkommentar ergänzen (Folgepunkt aus D11)."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/STORE.md",
+      "line": 32,
+      "title": "Satz 'Längen sind gegen die Store-Grenzen geprüft' bleibt nach AC-027 unverändert",
+      "detail": "Der neue Hinweis in Zeile 3 erklärt die im Dokument genannten Tests für entfallen, der Einzelsatz bleibt Zeichen für Zeichen (AC-027 verlangt 0 gelöschte Zeilen). Der Entwurf führt ihn als Folgepunkt (docs B F-3).",
+      "fix": "In einem Folge-Issue nachziehen."
+    }
+  ],
+  "summary": "Rückverfolgbarkeit, Testqualität und Dokumentation sind vollständig und entsprechen dem freigegebenen Entwurf. flutter analyze ist ohne Befunde, die neuen, geänderten und doku-gebundenen Tests sind grün (+70, +153). Es bleiben nur drei bekannte, im Entwurf als Folgepunkt geführte INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Rückverfolgbarkeit, Testqualität und Dokumentation sind vollständig und entsprechen dem freigegebenen Entwurf. flutter analyze ist ohne Befunde, die neuen, geänderten und doku-gebundenen Tests sind grün (+70, +153). Es bleiben nur drei bekannte, im Entwurf als Folgepunkt geführte INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/tool/removed_paths_test.dart",
+        "line": 26,
+        "title": "Kopfkommentar 'aus zwei Literalen' trifft auf drei- und vierteilige Beispiele in Test 4 nicht wörtlich zu",
+        "detail": "Zeile 26-27: 'Jedes Muster, jede erwartete Zeile und jedes Beispiel ist aus zwei Literalen zusammengesetzt'. Zeile 98 und 101 bestehen aus vier bzw. drei Teilen. Der Entwurf führt das als Folgepunkt (docs B F-5, Testdatei eingefroren).",
+        "fix": "Später 'aus mindestens zwei Literalen' schreiben (Folgepunkt aus D11)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/tool/removed_paths_test.dart",
+        "line": 19,
+        "title": "Grenzen nennen die Umgehung über benachbarte Literale nicht ausdrücklich",
+        "detail": "Kopfkommentar und E-116 'Bewusste Grenzen' nennen nur Interpolation, '+' und Variablen. Benachbarte Literale nennt nur die Codetestplan-Zeile #709. Das ist eine bewusste Entscheidung im Entwurf (R23, Wortlaut von Fassung 5).",
+        "fix": "Bei der nächsten Änderung des Wächters benachbarte Literale im Kopfkommentar ergänzen (Folgepunkt aus D11)."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/STORE.md",
+        "line": 32,
+        "title": "Satz 'Längen sind gegen die Store-Grenzen geprüft' bleibt nach AC-027 unverändert",
+        "detail": "Der neue Hinweis in Zeile 3 erklärt die im Dokument genannten Tests für entfallen, der Einzelsatz bleibt Zeichen für Zeichen (AC-027 verlangt 0 gelöschte Zeilen). Der Entwurf führt ihn als Folgepunkt (docs B F-3).",
+        "fix": "In einem Folge-Issue nachziehen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 35 files, 458+, 1425-. --name-status: 8 D, 3 A, 24 M, deckungsgleich mit 'Erwartete Änderungsbereiche'.",
+      "git diff --stat (Arbeitsbaum gegen Index): leer.",
+      "git diff --cached --diff-filter=AM -G 'existsSync|skip:|[.]skip|[.]only' --stat -- test integration_test: nur play_screenshots_test.dart (Zeilen entfernt) und removed_paths_state_test.dart (S1-Zusicherung).",
+      "flutter analyze: No issues found!",
+      "flutter test für removed_paths_test, removed_paths_state_test, notifications_claim_test, wording_test, privacy_summary_claims_test, terminology_test, play_screenshots_test: +70 All tests passed!",
+      "flutter test --reporter failures-only für docs_consistency_test, privacy_full_policy_link_test, testplan_1_56_test, architecture_contacts_test, read_receipts, restore_chat, private_events, cash_book, anniversaries, avatar_photo, metadata_claims, privacy_sections_test: +153 All tests passed!",
+      "Ganze Suite (flutter test) gestartet, wegen Systemlast nicht bis zum Ende abgewartet (~730 Tests in ~6 min): AC-039 von diesem Prüfer nicht belegt.",
+      "Durchgesehen: Kopfkommentare und Hinweis der neuen Testdateien, nachgezogene Kommentare (Kommentarregel), E-116 (a) bis (f), STORE.md-Hinweis, README, ARCHITEKTUR, TESTPLAN_KONTAKTE, KONTAKTE, OFFEN, Checkliste, Testplan (1.67, P-112, G-03, G-06, B-19, I-34, Matrix), Codetestplan (18 Vermerke, Zeile #709, Zeile 37, 61).",
+      "git ls-files CHANGELOG.md docs/adr: leer (Projektkonvention: ENTSCHEIDUNGEN.md statt ADR, kein CHANGELOG).",
+      "Coverage: keine Änderung unter lib/, daher Coverage geänderter Zeilen nicht anwendbar."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "'#709 Testquellen verweisen nicht auf entfernte Ordner (AC-001)' grün"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "'#709: die Ordner ... in .gitignore ausgeschlossen (AC-002)' grün"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "'#709 der Wächter enthält keines der Muster als Literal (AC-003)' grün; Hinweis mit 25 AC-IDs in 4 Zeilen"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "'#709 Grenzfälle des Musters (AC-005)' grün, Kontrolldatei in Directory.systemTemp"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "notifications_claim_test de/en (AC-006) grün"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "'E-112: eventReadOnly nennt Moderatoren ... (AC-007)' grün"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "privacyPublisherBody (AC-008) de/en grün"
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "'6 der gewählte Begriff ist in beiden Sprachen erlaubt (AC-009)' grün"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "'#349 die Reihenfolge beginnt ... (AC-010)' grün"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "S1 (AC-012) grün; 8 Dateien als D im Index"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "S2 (AC-024) grün; .gitignore-Diff nur die 5 angehängten Zeilen"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "S3 (AC-025) grün"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "S4 (AC-026) grün; Inhalt (a) bis (f) per Durchsicht"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "S5 (AC-027) grün; STORE.md-Diff +2/-0"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "S6 (AC-028) grün; Halbsatz in 'Release' gestrichen"
+      },
+      {
+        "ac": "AC-038",
+        "status": "PASS",
+        "evidence": "flutter analyze: No issues found!"
+      }
+    ]
+  }
+}

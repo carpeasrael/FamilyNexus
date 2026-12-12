@@ -20,12 +20,6 @@ const _forbidden = <String>[
 const _files = <String>[
   'lib/l10n/app_de.arb',
   'lib/l10n/app_en.arb',
-  'store/metadata/ios/de-DE/description.txt',
-  'store/metadata/ios/en-US/description.txt',
-  'store/metadata/macos/de-DE/description.txt',
-  'store/metadata/macos/en-US/description.txt',
-  'store/metadata/android/de-DE/full_description.txt',
-  'store/metadata/android/en-US/full_description.txt',
   'README.md',
   'Concept.md',
 ];

@@ -143,4 +143,9 @@ void main() {
     // Desktop läuft im Hintergrund weiter: dieser Satz bleibt.
     expect(de.privacy6DesktopNote, contains('solange die App läuft'));
   });
+
+  // Aus dem Release-Notes-Test (#655), entfallen mit #709: Bindung an die App, Moderatoren bearbeiten geteilte Termine.
+  test('E-112: eventReadOnly nennt Moderatoren als Bearbeiter geteilter Termine (AC-007)', () {
+    expect(de.eventReadOnly, contains('Moderatoren'));
+  });
 }

@@ -1,0 +1,103 @@
+{
+  "agentId": "a5a0fd80b1052bf49",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-12T14:31:23.099Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "startStand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 412,
+      "title": "Zeilenangabe zu existsSync veraltet",
+      "detail": "Der Entwurf nennt Zeile 72 als einziges existsSync-Vorkommen in removed_paths_state_test.dart. Nach V-1 steht es in Zeile 76. git diff --cached -G 'existsSync|skip:|\\.skip' --stat zeigt: Hinzugefügt wird so eine Zeile nur in removed_paths_state_test.dart, die Aussage von B-9 Nr. 2 gilt also weiter.",
+      "fix": "Zeilenangabe in design.md auf 76 setzen oder nur über den Inhalt verankern (S1)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-02",
+      "file": "design.md",
+      "line": 17,
+      "title": "AC-004: Rot-Läufe auf 3016bd43 nur abgeleitet (Q-03 beim Menschen)",
+      "detail": "Wegen der Vorgabe ohne Worktree laufen T1 und S1 nur auf dem Teilstand (dort schon grün); ihr Rot auf 3016bd43 ist abgeleitet. Der Entwurf benennt das offen (O-1, O-2, Q-03) und ersetzt es durch die Wegwerf-Probe und die Kopie-Gegenprobe. Die Bewertung liegt bei der Domäne acceptance und beim Menschen.",
+      "fix": "Keine Änderung am Entwurf nötig. Q-03 vor dem PR entscheiden lassen und O-1, O-2 im PR-Text als nicht ausgeführt nennen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 64,
+      "title": "Zustandstest AC-025 hängt von git-Umgebung und -Konfiguration ab",
+      "detail": "_git erbt die Umgebung (GIT_DIR, GIT_INDEX_FILE) und die globale Konfiguration (core.excludesFile); Process.runSync lässt sich vom Zeitlimit von package:test nicht unterbrechen. Das ist im Entwurf als R14, R15, R17 und R18 bewusst festgehalten, die Befehle lesen nur, und nur ubuntu-latest führt flutter test aus (.github/workflows/dart.yml).",
+      "fix": "Keine. Die neue Voraussetzung (git und ein git-Arbeitsbaum) wie geplant im PR-Text nennen."
+    }
+  ],
+  "summary": "Der Entwurf und die gestagten Tests halten die Standards ein: flutter analyze im ganzen Projekt ohne Befund, die neuen Dateien folgen dem bestehenden Muster aus material_ui_guard_test.dart, Fehlerbehandlung und Selbstschutz sind belegt. Die Rot-Läufe auf dem Teilstand passen zum Entwurf (+3 -1, +1 -5), die bestehenden Tests der gekürzten Dateien sind grün. Es gibt nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf und die gestagten Tests halten die Standards ein: flutter analyze im ganzen Projekt ohne Befund, die neuen Dateien folgen dem bestehenden Muster aus material_ui_guard_test.dart, Fehlerbehandlung und Selbstschutz sind belegt. Die Rot-Läufe auf dem Teilstand passen zum Entwurf (+3 -1, +1 -5), die bestehenden Tests der gekürzten Dateien sind grün. Es gibt nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 412,
+        "title": "Zeilenangabe zu existsSync veraltet",
+        "detail": "Der Entwurf nennt Zeile 72 als einziges existsSync-Vorkommen in removed_paths_state_test.dart. Nach V-1 steht es in Zeile 76. git diff --cached -G 'existsSync|skip:|\\.skip' --stat zeigt: Hinzugefügt wird so eine Zeile nur in removed_paths_state_test.dart, die Aussage von B-9 Nr. 2 gilt also weiter.",
+        "fix": "Zeilenangabe in design.md auf 76 setzen oder nur über den Inhalt verankern (S1)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-02",
+        "file": "design.md",
+        "line": 17,
+        "title": "AC-004: Rot-Läufe auf 3016bd43 nur abgeleitet (Q-03 beim Menschen)",
+        "detail": "Wegen der Vorgabe ohne Worktree laufen T1 und S1 nur auf dem Teilstand (dort schon grün); ihr Rot auf 3016bd43 ist abgeleitet. Der Entwurf benennt das offen (O-1, O-2, Q-03) und ersetzt es durch die Wegwerf-Probe und die Kopie-Gegenprobe. Die Bewertung liegt bei der Domäne acceptance und beim Menschen.",
+        "fix": "Keine Änderung am Entwurf nötig. Q-03 vor dem PR entscheiden lassen und O-1, O-2 im PR-Text als nicht ausgeführt nennen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 64,
+        "title": "Zustandstest AC-025 hängt von git-Umgebung und -Konfiguration ab",
+        "detail": "_git erbt die Umgebung (GIT_DIR, GIT_INDEX_FILE) und die globale Konfiguration (core.excludesFile); Process.runSync lässt sich vom Zeitlimit von package:test nicht unterbrechen. Das ist im Entwurf als R14, R15, R17 und R18 bewusst festgehalten, die Befehle lesen nur, und nur ubuntu-latest führt flutter test aus (.github/workflows/dart.yml).",
+        "fix": "Keine. Die neue Voraussetzung (git und ein git-Arbeitsbaum) wie geplant im PR-Text nennen."
+      }
+    ],
+    "evidence": [
+      "git status --short / git diff --stat: Arbeitsbaum = Index; 8 D, 3 A, 13 M gestaged, nur eigene Testdateien; .quality/runs/ unversioniert und nicht gestaged",
+      "flutter analyze (ganzes Projekt): No issues found!",
+      "flutter analyze test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart test/l10n test/store test/architecture_contacts_test.dart integration_test/store_screenshots_test.dart: No issues found!",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart: Wächter T2 rot (fehlende Zeilen /store/, /docs/export-compliance/), T1, T3, T4 grün; Zustandstests S1 grün, S2 bis S6 rot mit den erwarteten Meldungen (gesamt +4 -6 = +3 -1 und +1 -5)",
+      "flutter test test/l10n test/store test/architecture_contacts_test.dart test/features/privacy_sections_test.dart: +214 All tests passed!",
+      "git ls-files -ci --exclude-standard: leer",
+      "git diff --cached -G 'existsSync|skip:|\\.skip' --stat: Hinzugefügt nur in removed_paths_state_test.dart (S1), sonst nur entfernte Zeilen",
+      "git grep '^## E-11' docs/ENTSCHEIDUNGEN.md: Überschriften im Format '## E-NNN <Titel>', passend zur Prüfung '## E-116 ' in S4",
+      "Read: material_ui_guard_test.dart (Vorbild: zusammengesetzte Muster, Kontrolldatei in Directory.systemTemp, addTearDown), docs/STORE.md Zeile 1 bis 3, .gitignore (endet mit .quality/state/), .github/workflows/dart.yml (flutter test nur auf ubuntu-latest)"
+    ],
+    "ac_results": []
+  }
+}

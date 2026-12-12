@@ -1,0 +1,136 @@
+{
+  "agentId": "ac8832b5a25aac003",
+  "agentType": "qg-reqcheck-high",
+  "recordedAt": "2026-12-12T13:20:37.782Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "high",
+  "stand": "4299f1c2642fb31243766e9a520ec4a4e8e691af6e98294d63178a631b73088e",
+  "startStand": "4299f1c2642fb31243766e9a520ec4a4e8e691af6e98294d63178a631b73088e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-025 (c) prüft das ganze Repository und hängt von der lokalen git-Konfiguration ab",
+      "detail": "`git ls-files -ci --exclude-standard` liest auch core.excludesFile der Maschine und meldet jede künftig mit -f eingecheckte ignorierte Datei, auch wenn sie nichts mit #709 zu tun hat. Heute ist die Ausgabe leer, die CI hat keine globalen Ausnahmen.",
+      "fix": "Im Entwurf erwägen, den Test auf `-- store docs/export-compliance` einzugrenzen. Der Beleg im PR bleibt wie im Auftrag über das ganze Repository."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-027: „nicht leer“ ohne Angabe zum Leerraum",
+      "detail": "Zwischen Überschrift und „Stand:“ steht heute eine Leerzeile. Ohne trim() wäre der Text nicht leer. Rot wird der Test trotzdem durch die geforderten Bezeichner.",
+      "fix": "„nach trim() nicht leer“ schreiben."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-SCOPE",
+      "file": "requirements.md",
+      "title": "Echte Tests für AC-025 und AC-027 gehen über die Nennung des Herausgebers hinaus",
+      "detail": "Folgerichtig aus der Ausnahmeliste und aus STD-TEST-01, aber sie bringen einen git-Prozessaufruf in die Testsuite.",
+      "fix": "Im Abschlussbericht dem Herausgeber nennen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "Kommentare in #684, #685, #563 und #636: „nach dem Merge“ statt „nach dem PR“",
+      "detail": "Der Auftrag sagt „Nach dem PR“, die Anforderungen sagen „nach dem Merge“. Beides liegt außerhalb des QG-Laufs (bis Commit).",
+      "fix": "Im Abschlussbericht als offenen Folgeschritt nennen."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "Literalregel sagt „keine Datei“, Wächter-Test 1 prüft nur *.dart",
+      "detail": "A-03 deckt das ab. Es geht nur um den Wortlaut.",
+      "fix": "Optional „keine Dart-Datei“ schreiben."
+    }
+  ],
+  "summary": "Anforderungen v2 decken Issue #709 (über den Auftragstext in docs/qg-auftraege-release-1.3.md) und alle Vorgaben des Herausgebers vollständig ab: Option A (Wächter 2+2, `+2 -2` ohne Fix, 4/4 mit Fix), Ausnahme von STD-TEST-01 mit genau der freigegebenen AC-Liste, echte Tests für AC-012/024/028 und begründet für AC-025/026/027, Befunde standards B F-1/F-2 und docs B F-3/F-4 eingearbeitet, Q-01/Q-02 übernommen, Messwerte und PR-Pflichtangaben enthalten. Die Fakten sind am Stand 3016bd43 nachgeprüft. Keine blockierenden Befunde.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Anforderungen v2 decken Issue #709 (über den Auftragstext in docs/qg-auftraege-release-1.3.md) und alle Vorgaben des Herausgebers vollständig ab: Option A (Wächter 2+2, `+2 -2` ohne Fix, 4/4 mit Fix), Ausnahme von STD-TEST-01 mit genau der freigegebenen AC-Liste, echte Tests für AC-012/024/028 und begründet für AC-025/026/027, Befunde standards B F-1/F-2 und docs B F-3/F-4 eingearbeitet, Q-01/Q-02 übernommen, Messwerte und PR-Pflichtangaben enthalten. Die Fakten sind am Stand 3016bd43 nachgeprüft. Keine blockierenden Befunde.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-025 (c) prüft das ganze Repository und hängt von der lokalen git-Konfiguration ab",
+        "detail": "`git ls-files -ci --exclude-standard` liest auch core.excludesFile der Maschine und meldet jede künftig mit -f eingecheckte ignorierte Datei, auch wenn sie nichts mit #709 zu tun hat. Heute ist die Ausgabe leer, die CI hat keine globalen Ausnahmen.",
+        "fix": "Im Entwurf erwägen, den Test auf `-- store docs/export-compliance` einzugrenzen. Der Beleg im PR bleibt wie im Auftrag über das ganze Repository."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-027: „nicht leer“ ohne Angabe zum Leerraum",
+        "detail": "Zwischen Überschrift und „Stand:“ steht heute eine Leerzeile. Ohne trim() wäre der Text nicht leer. Rot wird der Test trotzdem durch die geforderten Bezeichner.",
+        "fix": "„nach trim() nicht leer“ schreiben."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-SCOPE",
+        "file": "requirements.md",
+        "title": "Echte Tests für AC-025 und AC-027 gehen über die Nennung des Herausgebers hinaus",
+        "detail": "Folgerichtig aus der Ausnahmeliste und aus STD-TEST-01, aber sie bringen einen git-Prozessaufruf in die Testsuite.",
+        "fix": "Im Abschlussbericht dem Herausgeber nennen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "Kommentare in #684, #685, #563 und #636: „nach dem Merge“ statt „nach dem PR“",
+        "detail": "Der Auftrag sagt „Nach dem PR“, die Anforderungen sagen „nach dem Merge“. Beides liegt außerhalb des QG-Laufs (bis Commit).",
+        "fix": "Im Abschlussbericht als offenen Folgeschritt nennen."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "Literalregel sagt „keine Datei“, Wächter-Test 1 prüft nur *.dart",
+        "detail": "A-03 deckt das ab. Es geht nur um den Wortlaut.",
+        "fix": "Optional „keine Dart-Datei“ schreiben."
+      }
+    ],
+    "evidence": [
+      ".quality/runs/20261212-125346-709-v2-tests-zu-geloschten-ordnern-store/requirements.md",
+      "docs/qg-auftraege-release-1.3.md (Auftrag #709)",
+      "git grep der fünf Präfixe in test/ und integration_test/ auf 3016bd43 (20 Dateien, kein Treffer hinter test/)",
+      "git show 3016bd43:.gitignore; git ls-files -ci --exclude-standard (leer); git ls-files *.gitignore",
+      "lib/domain/privacy_policy_links.dart, README.md Z. 148-161, docs/STORE.md Z. 1-31",
+      "lib/l10n/app_de.arb und app_en.arb: E-Mail je einmal, privacy5Body, eventReadOnly",
+      "test/l10n/terminology_test.dart, privacy_summary_claims_test.dart, cash_book_claims_test.dart, test/store/play_screenshots_test.dart (3016bd43)",
+      "test/tool/material_ui_guard_test.dart (Vorbild Kontrollfall), gestagte Fassungen von test/tool/removed_paths_test.dart und test/l10n/notifications_claim_test.dart",
+      "test/architecture_contacts_test.dart Z. 168-177 (Prüfung auf MARKE), test/store/docs_consistency_test.dart Z. 193-207",
+      "docs/ENTSCHEIDUNGEN.md (Überschriften, letzte E-115), User E2E Test/Testplan_FamilyNexus.md (1.66, P-111, Z. 160/267/270/387/717/733/895), Codetestplan_Offene_Issues.md, Checkliste_Geraetenachtests.md Z. 58, docs/ARCHITEKTUR.md Z. 119, docs/KONTAKTE.md Z. 58/536/538, docs/TESTPLAN_KONTAKTE.md Z. 101/104/105, docs/OFFEN.md Z. 38",
+      ".github/workflows/dart.yml (Job build: ubuntu-latest, checkout, flutter test)",
+      "git diff --stat 650d7aa8 3016bd43 (leer für test/, integration_test/, .gitignore, README.md, docs/STORE.md, docs/ENTSCHEIDUNGEN.md, User E2E Test/); Commit-Daten 4e5ee067 und 650d7aa8 (09.12.2026)",
+      "Nicht geprüft: Wortlaut von Fassung 4/5 im Issue #709 (gh issue view für Prüfer gesperrt). Geprüft wurde über den Auftragstext."
+    ]
+  }
+}

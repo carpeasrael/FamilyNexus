@@ -1,0 +1,63 @@
+{
+  "agentId": "a121b0e5feab744ef",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-12T17:21:10.819Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "startStand": "ed6e4ed92057535d01b49f8d5a3f57e52b2d36fce58fa5887f9f580a416c1c05",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 66,
+      "title": "Process.runSync ohne Zeitlimit: das Zeitlimit von flutter test kann einen hängenden git-Aufruf nicht abbrechen",
+      "detail": "Die NFR (STRIDE, Grenze Test → git) sagt, ein hängendes git lasse den Test „am Zeitlimit von flutter test scheitern“. Process.runSync blockiert aber das Test-Isolate, und das Zeitlimit je Test läuft über einen Timer in genau diesem Isolate. Es kann also nicht auslösen, und ein hängendes git würde den ganzen Lauf anhalten. Praktisch ist das Risiko vernachlässigbar: check-ignore und ls-files lesen nur lokal, ohne Netzwerk und ohne Eingabeaufforderung. Gemessen dauert S3 125 bzw. 208 ms. Außerdem schreibt AC-025 Process.runSync ausdrücklich vor, und der Entwurf führt das bewusst als R14. Deshalb ist das kein Standardverstoß.",
+      "fix": "Keine Codeänderung nötig. Optional bei nächster Gelegenheit die NFR- bzw. R14-Formulierung richtigstellen: Ein hängendes git hält den Lauf an, statt am Zeitlimit zu scheitern. Für eine echte Begrenzung wären Process.run mit .timeout() und kill nötig, was eine Änderung von AC-025 erfordert."
+    }
+  ],
+  "summary": "Der gestagte Stand hält das Laufzeitbudget aus den Anforderungen mit großem Abstand ein. In zwei Läufen kam der Wächter auf 189 bzw. 450 ms, die Zustandstests auf 228 bzw. 350 ms; das Budget liegt bei 5000 ms je Datei. Kein Hot Path ist quadratisch, jede Datei wird einzeln gelesen und nichts zwischengespeichert, wie es die NFR verlangen. Es bleibt ein INFO-Befund zur Zeitlimit-Aussage für die git-Aufrufe.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Stand hält das Laufzeitbudget aus den Anforderungen mit großem Abstand ein. In zwei Läufen kam der Wächter auf 189 bzw. 450 ms, die Zustandstests auf 228 bzw. 350 ms; das Budget liegt bei 5000 ms je Datei. Kein Hot Path ist quadratisch, jede Datei wird einzeln gelesen und nichts zwischengespeichert, wie es die NFR verlangen. Es bleibt ein INFO-Befund zur Zeitlimit-Aussage für die git-Aufrufe.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 66,
+        "title": "Process.runSync ohne Zeitlimit: das Zeitlimit von flutter test kann einen hängenden git-Aufruf nicht abbrechen",
+        "detail": "Die NFR (STRIDE, Grenze Test → git) sagt, ein hängendes git lasse den Test „am Zeitlimit von flutter test scheitern“. Process.runSync blockiert aber das Test-Isolate, und das Zeitlimit je Test läuft über einen Timer in genau diesem Isolate. Es kann also nicht auslösen, und ein hängendes git würde den ganzen Lauf anhalten. Praktisch ist das Risiko vernachlässigbar: check-ignore und ls-files lesen nur lokal, ohne Netzwerk und ohne Eingabeaufforderung. Gemessen dauert S3 125 bzw. 208 ms. Außerdem schreibt AC-025 Process.runSync ausdrücklich vor, und der Entwurf führt das bewusst als R14. Deshalb ist das kein Standardverstoß.",
+        "fix": "Keine Codeänderung nötig. Optional bei nächster Gelegenheit die NFR- bzw. R14-Formulierung richtigstellen: Ein hängendes git hält den Lauf an, statt am Zeitlimit zu scheitern. Für eine echte Begrenzung wären Process.run mit .timeout() und kill nötig, was eine Änderung von AC-025 erfordert."
+      }
+    ],
+    "evidence": [
+      "flutter test --no-pub --reporter json test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart (Lauf 1): alle 10 Tests grün. Wächter T1 142 + T2 19 + T3 11 + T4 17 = 189 ms; Zustandstests S1 26 + S2 10 + S3 125 + S4 40 + S5 23 + S6 4 = 228 ms (testDone.time - testStart.time, ohne hidden)",
+      "Gleicher Befehl (Lauf 2, Ladevorgänge parallel): Wächter 355 + 61 + 24 + 10 = 450 ms; Zustandstests 45 + 60 + 208 + 21 + 11 + 5 = 350 ms; beide unter dem Budget von 5000 ms je Datei",
+      "git diff --stat: leer, Arbeitsbaum gleich Index; geprüft wurde also genau der gestagte Stand",
+      "git diff --cached --stat: 35 Dateien, 458+, 1425-",
+      "git ls-files test/*.dart integration_test/*.dart: rund 410 Dateien als Eingabe von T1",
+      "Review N1 _findings/_patternsIn: O(Σ Dateigröße), feste Alternation mit Lookbehind fester Länge, keine Rückverfolgungsexplosion; eine Datei nach der anderen per readAsStringSync, nur die Befundliste bleibt im Speicher (NFR Speicher erfüllt)",
+      "Review N3: _occurrences O(Zeilen·5) über rund 84 Zeilen; S4 liest ENTSCHEIDUNGEN.md einmal linear; S6-RegExp linear; drei git-Aufrufe mit fester Argumentliste",
+      "Review Ersatztests (notifications_claim_test, privacy_summary_claims_test, wording_test, terminology_test, play_screenshots_test): je Test höchstens ein ARB gelesen, _mail-RegExp ohne mehrdeutige Verschachtelung; die übrigen Hunks sind Entfernungen, die die Laufzeit senken",
+      "Kein npm run bench vorhanden (Flutter-Projekt); gemessen wurde über den JSON-Reporter, wie in der NFR vorgeschrieben"
+    ],
+    "ac_results": []
+  }
+}

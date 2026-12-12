@@ -1,0 +1,124 @@
+{
+  "agentId": "aefce1576a0df1764",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-12T14:29:58.240Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "startStand": "cf1f42fec1b9df2f06590f6d17dc8e25ce9d2343306345ed382cde92b806d03e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A08/A10, evidence)",
+      "file": "design.md",
+      "line": 672,
+      "title": "The force-add detection of S3 (c) holds, but is not backed by a negative test",
+      "detail": "The STRIDE table and E-116 (\"Weiter geprüft\") claim that `git ls-files -ci --exclude-standard` reports files added with `git add -f`. O-7 records that no negative case is run in this session. I checked it on a real path: `git ls-files -ci --exclude=/test/store/` lists `test/store/docs_consistency_test.dart` and `test/store/play_screenshots_test.dart`. So directory patterns are applied to the leading folders, and the claim is correct.",
+      "fix": "No change needed. Optionally, put this command and its output in the PR evidence (B-6) as a replacement for O-7."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "design.md",
+      "line": 671,
+      "title": "Deleting the folders does not remove them from git history; checked, and only placeholders are there",
+      "detail": "`store/` remains readable in history (`650d7aa8~1`). In `store/metadata/ios/review_notes.txt` line 9, the review notes hold only the placeholder `<EMERGENCY KEY OF THE REVIEW ACCOUNT>`. Username and password are only referenced (\"see Sign-in information\"). No real secret is exposed and no rotation is needed.",
+      "fix": "No change needed. Optionally, note in the PR text that history was checked and contains only placeholders."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-03",
+      "file": "test/tool/removed_paths_state_test.dart",
+      "line": 64,
+      "title": "On Windows, `Process.runSync('git', …)` also looks in the current folder",
+      "detail": "Windows CreateProcess searches the working directory (the package root) before PATH. A `git.exe` placed in the repository root would run. This adds no real attack surface: whoever controls the repository already controls the test code. CI runs on ubuntu-latest.",
+      "fix": "No change needed (AC-025 fixes the call). At most, mention it in R17 or R18."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-SEC (tooling)",
+      "file": "design.md",
+      "line": 1,
+      "title": "semgrep is not installed locally",
+      "detail": "`semgrep scan …` ended with `command not found` (exit 127). The tests were reviewed by hand instead: no eval, no shell, no untrusted input in paths or arguments. All regexes are linear (`_hit` is an alternation of five literals with a fixed lookbehind; the S6 pattern and `_mail` have no nested repetition that could backtrack).",
+      "fix": "In the code gate, run semgrep in CI or install it locally, or record its absence as not executed."
+    }
+  ],
+  "summary": "The design names every trust boundary (working tree to repository, test to git process, test to temp folder, README to website) with a STRIDE row each. The git calls are read-only, use fixed argument lists, run without a shell and fail closed. The .gitignore entries are anchored to the repository root and checked for both effect and over-reach. No secrets were found in the staged tests, and failure messages do not print the contents of other files.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The design names every trust boundary (working tree to repository, test to git process, test to temp folder, README to website) with a STRIDE row each. The git calls are read-only, use fixed argument lists, run without a shell and fail closed. The .gitignore entries are anchored to the repository root and checked for both effect and over-reach. No secrets were found in the staged tests, and failure messages do not print the contents of other files.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A08/A10, evidence)",
+        "file": "design.md",
+        "line": 672,
+        "title": "The force-add detection of S3 (c) holds, but is not backed by a negative test",
+        "detail": "The STRIDE table and E-116 (\"Weiter geprüft\") claim that `git ls-files -ci --exclude-standard` reports files added with `git add -f`. O-7 records that no negative case is run in this session. I checked it on a real path: `git ls-files -ci --exclude=/test/store/` lists `test/store/docs_consistency_test.dart` and `test/store/play_screenshots_test.dart`. So directory patterns are applied to the leading folders, and the claim is correct.",
+        "fix": "No change needed. Optionally, put this command and its output in the PR evidence (B-6) as a replacement for O-7."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "design.md",
+        "line": 671,
+        "title": "Deleting the folders does not remove them from git history; checked, and only placeholders are there",
+        "detail": "`store/` remains readable in history (`650d7aa8~1`). In `store/metadata/ios/review_notes.txt` line 9, the review notes hold only the placeholder `<EMERGENCY KEY OF THE REVIEW ACCOUNT>`. Username and password are only referenced (\"see Sign-in information\"). No real secret is exposed and no rotation is needed.",
+        "fix": "No change needed. Optionally, note in the PR text that history was checked and contains only placeholders."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-03",
+        "file": "test/tool/removed_paths_state_test.dart",
+        "line": 64,
+        "title": "On Windows, `Process.runSync('git', …)` also looks in the current folder",
+        "detail": "Windows CreateProcess searches the working directory (the package root) before PATH. A `git.exe` placed in the repository root would run. This adds no real attack surface: whoever controls the repository already controls the test code. CI runs on ubuntu-latest.",
+        "fix": "No change needed (AC-025 fixes the call). At most, mention it in R17 or R18."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-SEC (tooling)",
+        "file": "design.md",
+        "line": 1,
+        "title": "semgrep is not installed locally",
+        "detail": "`semgrep scan …` ended with `command not found` (exit 127). The tests were reviewed by hand instead: no eval, no shell, no untrusted input in paths or arguments. All regexes are linear (`_hit` is an alternation of five literals with a fixed lookbehind; the S6 pattern and `_mail` have no nested repetition that could backtrack).",
+        "fix": "In the code gate, run semgrep in CI or install it locally, or record its absence as not executed."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (v2, AC-001 to AC-040, NFR Sicherheit with STRIDE) and design.md in full (N1, N3, data flow and trust boundaries, error handling, R14 to R19).",
+      "git diff --cached (new and changed test files): removed_paths_test.dart, removed_paths_state_test.dart, notifications_claim_test.dart, privacy_summary_claims_test.dart. Process.runSync without a shell and with fixed arguments; the only catch is on ProcessException, which calls fail; temp folder via createTempSync plus addTearDown; no skip.",
+      "gitleaks protect --staged --redact --no-banner: no leaks found (about 21 KB scanned).",
+      "semgrep: command not found (exit 127), not executed.",
+      "git ls-files -ci --exclude-standard: empty output (S3 (c) is satisfiable today).",
+      "git ls-files -ci --exclude=/test/store/: lists both tracked files under test/store/, so directory patterns are detected and force-add detection works.",
+      "git grep on HEAD in tool/make_icons.py, compose_store_images.py and build_export_pdfs.py: outputs go to store/graphics, store/screenshots and docs/export-compliance, all covered by /store/ and /docs/export-compliance/.",
+      "Read .gitignore: no existing pattern collides with the new entries; the file ends with .quality/state/ (line 79).",
+      "lib/domain/privacy_policy_links.dart: both URLs are fixed HTTPS addresses, the single source for S6.",
+      "git grep 650d7aa8~1 in the deleted review_notes.txt: only the placeholder <EMERGENCY KEY OF THE REVIEW ACCOUNT>, no real credentials."
+    ],
+    "ac_results": []
+  }
+}
