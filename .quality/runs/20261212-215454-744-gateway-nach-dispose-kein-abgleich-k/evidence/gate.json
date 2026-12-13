@@ -1,0 +1,32 @@
+{
+  "phase": "code",
+  "pass": true,
+  "complete": true,
+  "reasons": [],
+  "domains": {
+    "standards": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "security": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "performance": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "docs": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "acceptance": {
+      "a": "PASS",
+      "b": "PASS"
+    }
+  },
+  "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "level": "high",
+  "evaluatedAt": "2026-12-13T01:21:15.602Z",
+  "runId": "20261212-215454-744-gateway-nach-dispose-kein-abgleich-k"
+}

@@ -1,0 +1,216 @@
+{
+  "agentId": "a2bb19c09d2c89eca",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-12T22:45:47.950Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "startStand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-03",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 159,
+      "title": "T4 does not follow the test design: no debugQuiet wait after restore(), no single teardown with dispose fallback",
+      "detail": "design.md T4 steps 2 and 4 require one teardown in fixed order (gate, g.dispose() if not yet disposed, hs.release(), dir.delete) and a wait for g.debugQuiet after restore(). The staged test registers three teardowns relying on reverse order, has no fallback dispose, and sets the hook directly after restore(). Scenario: reached.future.timeout(_reachTimeout) times out (e.g. the SDK changes when onSync fires), so the gateway is never disposed; the teardown releases _hold, the live gateway keeps sending /sync to the mock without pause while dir.delete removes its database, causing follow-on errors or a hang. Without the debugQuiet wait, a delayed refresh left over from restore()/_loginSub (:1125-1126) can hit the hook before _firstRefresh, which the design itself names as a risk.",
+      "fix": "Replace the three addTearDown calls with one: if (!gate.isCompleted) gate.complete(); if (!disposed) g.dispose(); hs.release(); await dir.delete(recursive: true). Introduce var disposed = false and set it right after g.dispose(). After await g.restore(), poll g.debugQuiet every 10 ms up to _reachTimeout (otherwise fail), and only then set debugBeforeRefresh."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 157,
+      "title": "Comment on the 45-s timer is wrong once the fix is in",
+      "detail": "The comment says the 45-s timer from .timeout(firstRefreshTimeout) 'bleibt nach dem Test offen; ohne Widget-Binding stört er nicht'. With S3 (done.complete()), .timeout completes and cancels its own timer, so the claim only holds without the fix. design.md T4 (F-4, refined) gives a different reason: in testWidgets the fake clock stops real I/O (SQLite FFI, mock HTTP), the first refresh would never finish and the timer would stay open; in test() the refresh finishes with the fix and .timeout cancels its timer.",
+      "fix": "Replace the comment above T4 with the F-4 wording from design.md (fake clock stops real I/O; in test() .timeout ends its timer itself once the fix is in)."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 78,
+      "title": "Test names differ from the design (no T labels)",
+      "detail": "design.md sets e.g. '#744 AC-001 (T1a): nach dispose legt refreshReadStates() keinen Abgleichs-Timer an'; the staged names have no (T1a)/(T1)/(T2)/(T3)/(T4), although Codetestplan and PR refer to them by T label. The AC ID is present, so STD-TEST-01 is met.",
+      "fix": "Use the test names from design.md."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 23,
+      "title": "_settle comment lacks the sentence the design requires",
+      "detail": "design.md 'Aufbau der Datei' also asks for: with the fix nothing happens during the wait, so the wait can only weaken the red check on a very slow machine, never the green run.",
+      "fix": "Add that sentence to the _settle comment."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-CODE-09",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 66,
+      "title": "Mock server uses isRejectionPoll against the design",
+      "detail": "design.md: 'kein isRejectionPoll'. The test imports ../support/sync_requests.dart and branches on it. Harmless (the original local_display_name_test.dart:85 does the same), but design and test disagree.",
+      "fix": "Either drop the branch and import, or correct the design text."
+    },
+    {
+      "id": "F-6",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 222,
+      "title": "Reason for AC-008 having no test looks refutable",
+      "detail": "Claim: the _trackLive callback cannot be triggered after dispose without changing the code. In the onSync listener (:1107, :1111), _trackLive first attaches seed.catchError(...).then(...) (microtask or later DB read), then _firstRefresh() synchronously calls _refresh() -> _refreshOnce() -> debugBeforeRefresh. A hook that calls g.dispose() before its first await disposes before the seed callback runs, using only existing test hooks. Not run; the exception itself is locked by Q-01.",
+      "fix": "Try a test with the hook disposing synchronously; if it is stable, add it as an AC-008 test, otherwise reword the reason to the actual limit (e.g. ordering against the DB read of _readLiveSeed is not deterministic)."
+    },
+    {
+      "id": "F-7",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 336,
+      "title": "SDK source reference for the login() ordering is left to the implementer",
+      "detail": "The G2 counter-check relies on matrix 14.2.0 client.login returning only after the first sync has been processed. The design defers the file/line reference. Reproduced empirically in my red run (stack connection.dart 75:13 _ConnectionModule.login, Expected: <1> Actual: <2>), so acceptable for the design gate.",
+      "fix": "By the code gate, put the SDK file and lines in the T4 comment and the PR."
+    }
+  ],
+  "summary": "Design and AC traceability are complete, and the staged tests are red for T1, T1a, T2 and T4 without the fix, with T3 green as intended. The staged test file is still the earlier draft and does not follow the approved test design for T4 (no debugQuiet wait, no single teardown with dispose fallback); its comment on the 45-s timer becomes wrong once the fix is in.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Design and AC traceability are complete, and the staged tests are red for T1, T1a, T2 and T4 without the fix, with T3 green as intended. The staged test file is still the earlier draft and does not follow the approved test design for T4 (no debugQuiet wait, no single teardown with dispose fallback); its comment on the 45-s timer becomes wrong once the fix is in.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-03",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 159,
+        "title": "T4 does not follow the test design: no debugQuiet wait after restore(), no single teardown with dispose fallback",
+        "detail": "design.md T4 steps 2 and 4 require one teardown in fixed order (gate, g.dispose() if not yet disposed, hs.release(), dir.delete) and a wait for g.debugQuiet after restore(). The staged test registers three teardowns relying on reverse order, has no fallback dispose, and sets the hook directly after restore(). Scenario: reached.future.timeout(_reachTimeout) times out (e.g. the SDK changes when onSync fires), so the gateway is never disposed; the teardown releases _hold, the live gateway keeps sending /sync to the mock without pause while dir.delete removes its database, causing follow-on errors or a hang. Without the debugQuiet wait, a delayed refresh left over from restore()/_loginSub (:1125-1126) can hit the hook before _firstRefresh, which the design itself names as a risk.",
+        "fix": "Replace the three addTearDown calls with one: if (!gate.isCompleted) gate.complete(); if (!disposed) g.dispose(); hs.release(); await dir.delete(recursive: true). Introduce var disposed = false and set it right after g.dispose(). After await g.restore(), poll g.debugQuiet every 10 ms up to _reachTimeout (otherwise fail), and only then set debugBeforeRefresh."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 157,
+        "title": "Comment on the 45-s timer is wrong once the fix is in",
+        "detail": "The comment says the 45-s timer from .timeout(firstRefreshTimeout) 'bleibt nach dem Test offen; ohne Widget-Binding stört er nicht'. With S3 (done.complete()), .timeout completes and cancels its own timer, so the claim only holds without the fix. design.md T4 (F-4, refined) gives a different reason: in testWidgets the fake clock stops real I/O (SQLite FFI, mock HTTP), the first refresh would never finish and the timer would stay open; in test() the refresh finishes with the fix and .timeout cancels its timer.",
+        "fix": "Replace the comment above T4 with the F-4 wording from design.md (fake clock stops real I/O; in test() .timeout ends its timer itself once the fix is in)."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 78,
+        "title": "Test names differ from the design (no T labels)",
+        "detail": "design.md sets e.g. '#744 AC-001 (T1a): nach dispose legt refreshReadStates() keinen Abgleichs-Timer an'; the staged names have no (T1a)/(T1)/(T2)/(T3)/(T4), although Codetestplan and PR refer to them by T label. The AC ID is present, so STD-TEST-01 is met.",
+        "fix": "Use the test names from design.md."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 23,
+        "title": "_settle comment lacks the sentence the design requires",
+        "detail": "design.md 'Aufbau der Datei' also asks for: with the fix nothing happens during the wait, so the wait can only weaken the red check on a very slow machine, never the green run.",
+        "fix": "Add that sentence to the _settle comment."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-CODE-09",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 66,
+        "title": "Mock server uses isRejectionPoll against the design",
+        "detail": "design.md: 'kein isRejectionPoll'. The test imports ../support/sync_requests.dart and branches on it. Harmless (the original local_display_name_test.dart:85 does the same), but design and test disagree.",
+        "fix": "Either drop the branch and import, or correct the design text."
+      },
+      {
+        "id": "F-6",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 222,
+        "title": "Reason for AC-008 having no test looks refutable",
+        "detail": "Claim: the _trackLive callback cannot be triggered after dispose without changing the code. In the onSync listener (:1107, :1111), _trackLive first attaches seed.catchError(...).then(...) (microtask or later DB read), then _firstRefresh() synchronously calls _refresh() -> _refreshOnce() -> debugBeforeRefresh. A hook that calls g.dispose() before its first await disposes before the seed callback runs, using only existing test hooks. Not run; the exception itself is locked by Q-01.",
+        "fix": "Try a test with the hook disposing synchronously; if it is stable, add it as an AC-008 test, otherwise reword the reason to the actual limit (e.g. ordering against the DB read of _readLiveSeed is not deterministic)."
+      },
+      {
+        "id": "F-7",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 336,
+        "title": "SDK source reference for the login() ordering is left to the implementer",
+        "detail": "The G2 counter-check relies on matrix 14.2.0 client.login returning only after the first sync has been processed. The design defers the file/line reference. Reproduced empirically in my red run (stack connection.dart 75:13 _ConnectionModule.login, Expected: <1> Actual: <2>), so acceptable for the design gate.",
+        "fix": "By the code gate, put the SDK file and lines in the T4 comment and the PR."
+      }
+    ],
+    "evidence": [
+      "git diff --cached: only test/data/gateway_dispose_refresh_test.dart (new, 226 lines) staged",
+      "flutter test test/data/gateway_dispose_refresh_test.dart (without fix): +1 -4; AC-001 red (timers Expected 0 Actual 1 plus Bad state used after being disposed), AC-002 red (calls 0 vs 1), AC-003 green, AC-004 red (unhandled Bad state from sdk_matrix_gateway.dart 1769), AC-005 red (Expected <1> Actual <2>, second call via connection.dart 75:13, plus unhandled Bad state)",
+      "Read sdk_matrix_gateway.dart :1028 (refreshReadStates -> _scheduleRefresh), :1102-1155 (onSync/_firstRefresh/_loginSub), :1174-1219 (restore -> await _refresh), :668-680 (debugQuiet true when _disposed), :1688-1786 (_scheduleRefresh/_refresh/_refreshOnce), :2010-2039 (dispose)",
+      "Read live_baseline.dart: _trackLive callback only checks generation (:49), notifyListeners :52",
+      "Read local_display_name_test.dart :57-116 (template: close() only without dispose, isRejectionPoll)",
+      "CHANGELOG.md does not exist (no CHANGELOG entry required); no new exported symbols (no TSDoc required)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "'#744 AC-001: nach dispose legt ein angestoßener Abgleich keinen Timer an' red without fix (timers 1, unhandled Bad state); design S1 covers it"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "'#744 AC-002: nach dispose stößt ein Abgleich keinen Durchlauf mehr an' red without fix (calls 1); design S1/S2"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "'#744 AC-003: ein vor dispose geplanter Abgleich läuft nicht mehr' green without fix, characterisation commented as required"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "'#744 AC-004: ein beim dispose laufender Abgleich endet ohne unbehandelten Fehler' red without fix (unhandled Bad state from catch :1769); design S3 verbatim"
+      },
+      {
+        "ac": "AC-005",
+        "status": "FAIL",
+        "evidence": "'#744 AC-005: ...' red without fix (Expected <1> Actual <2>), but test setup does not follow the design (no debugQuiet wait, no teardown with dispose fallback, wrong 45-s comment), see F-1/F-2"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "No test, exception per Q-01 documented in the closing comment; design S4 verbatim"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "No test, exception per Q-01 documented; design S6 with bool get _disposed; reason questionable, see F-6 (INFO)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "agentId": "a32ab1c983c802c7b",
+  "agentType": "qg-reqcheck-high",
+  "recordedAt": "2026-12-12T22:06:37.520Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "high",
+  "stand": "ba593580e107bbe904badf6c423a607be14d9f60ca8f6d62adf29afb81efb53f",
+  "startStand": "ba593580e107bbe904badf6c423a607be14d9f60ca8f6d62adf29afb81efb53f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "AC-006 und AC-009 bis AC-013 ohne Test und ohne Ausnahme von STD-TEST-01",
+      "detail": "STD-TEST-01 [M] verlangt für jedes Abnahmekriterium einen Test mit der AC-ID im Namen. Die Teststrategie weist AC-006 (Gegenproben), AC-009/AC-010 (Suite-, Analyse- und E2E-Läufe) und AC-011 bis AC-013 (Review des Diffs) keinen Test zu. Q-01 deckt nur AC-007 und AC-008 ab (Quelle Auftragsliste Zeile 72: nur 'Schleifenbedingung und live_baseline als ohne Test nennen'). AC-011 schreibt zudem vor, dass der Kommentar am Ende der Testdatei nur AC-007 und AC-008 nennt. So umgesetzt verstößt der Stand gegen STD-TEST-01 und scheitert voraussichtlich an der Pflichtprüfung 'traceability' (designChecks und checks). Vorbild #709 (test/tool/removed_paths_test.dart:122-125): Dort stehen alle AC ohne eigenen Test in der vom Herausgeber freigegebenen Ausnahme. Die Ausdehnung auf weitere AC ist eine fachliche Entscheidung des Herausgebers und keine stille Annahme.",
+      "fix": "Neue offene Frage Q-05 an den Herausgeber: Ausnahme von STD-TEST-01 auch für AC-006, AC-009, AC-010, AC-011, AC-012 und AC-013 (Nachweis per Befehl und Ausgabe im PR oder Review des Diffs)? Nach der Antwort AC-011, Teststrategie und Dokumentation so fassen, dass der Kommentar am Ende der Testdatei alle AC ohne eigenen Test nennt (wie bei #709). Alternative: für einzelne AC eigene Tests mit AC-ID vorsehen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "Zählung der Sperren",
+      "detail": "Die Auftragsliste spricht von 'Fünf Sperren', zählt aber sechs Stellen auf. Die Anforderung zählt fünf in sdk_matrix_gateway.dart und eine in live_baseline.dart, also sechs (AC-011). Das ist in sich stimmig.",
+      "fix": "Optional im Kontext vermerken, dass die Auftragsliste sechs Stellen meint."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-005 Teardown: close() nach dispose offen",
+      "detail": "Das Vorbild local_display_name_test.dart:104-107 räumt mit g.close() auf. AC-005 legt fest, dass der Teardown zuerst den Sync freigibt, dann das Verzeichnis löscht und nicht wirft, sagt aber nicht, ob close() nach dispose() noch aufgerufen werden darf.",
+      "fix": "Optional festhalten, dass im Teardown von T4 kein close() folgt, oder dass close() nach dispose() nicht wirft."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-010: Zeitüberschreitung auch bei der Wiederholung",
+      "detail": "AC-010 lässt bei einem einzelnen Fall mit Zeitüberschreitung eine Wiederholung zu, sagt aber nicht, was gilt, wenn die Wiederholung ebenfalls scheitert.",
+      "fix": "Optional ergänzen: Scheitert auch die Wiederholung, ist AC-010 nicht erfüllt (Refs #744)."
+    }
+  ],
+  "summary": "Ursache, Umfang und die Tests T1/T1a/T2/T3/T4 sind mit Datei und Zeile belegt und stimmen mit dem Code (main d5e48435) und der Auftragsliste Zeile 72 überein; die Rot-/Grün-Erwartungen in AC-006 folgen aus dem Code. Blockierend: Für AC-006 und AC-009 bis AC-013 fehlt eine Regelung zu STD-TEST-01 [M]: kein Test mit AC-ID, keine Ausnahme, keine offene Frage. AC-011 legt den Ausnahme-Kommentar ausdrücklich nur auf AC-007/AC-008 fest.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Ursache, Umfang und die Tests T1/T1a/T2/T3/T4 sind mit Datei und Zeile belegt und stimmen mit dem Code (main d5e48435) und der Auftragsliste Zeile 72 überein; die Rot-/Grün-Erwartungen in AC-006 folgen aus dem Code. Blockierend: Für AC-006 und AC-009 bis AC-013 fehlt eine Regelung zu STD-TEST-01 [M]: kein Test mit AC-ID, keine Ausnahme, keine offene Frage. AC-011 legt den Ausnahme-Kommentar ausdrücklich nur auf AC-007/AC-008 fest.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "AC-006 und AC-009 bis AC-013 ohne Test und ohne Ausnahme von STD-TEST-01",
+        "detail": "STD-TEST-01 [M] verlangt für jedes Abnahmekriterium einen Test mit der AC-ID im Namen. Die Teststrategie weist AC-006 (Gegenproben), AC-009/AC-010 (Suite-, Analyse- und E2E-Läufe) und AC-011 bis AC-013 (Review des Diffs) keinen Test zu. Q-01 deckt nur AC-007 und AC-008 ab (Quelle Auftragsliste Zeile 72: nur 'Schleifenbedingung und live_baseline als ohne Test nennen'). AC-011 schreibt zudem vor, dass der Kommentar am Ende der Testdatei nur AC-007 und AC-008 nennt. So umgesetzt verstößt der Stand gegen STD-TEST-01 und scheitert voraussichtlich an der Pflichtprüfung 'traceability' (designChecks und checks). Vorbild #709 (test/tool/removed_paths_test.dart:122-125): Dort stehen alle AC ohne eigenen Test in der vom Herausgeber freigegebenen Ausnahme. Die Ausdehnung auf weitere AC ist eine fachliche Entscheidung des Herausgebers und keine stille Annahme.",
+        "fix": "Neue offene Frage Q-05 an den Herausgeber: Ausnahme von STD-TEST-01 auch für AC-006, AC-009, AC-010, AC-011, AC-012 und AC-013 (Nachweis per Befehl und Ausgabe im PR oder Review des Diffs)? Nach der Antwort AC-011, Teststrategie und Dokumentation so fassen, dass der Kommentar am Ende der Testdatei alle AC ohne eigenen Test nennt (wie bei #709). Alternative: für einzelne AC eigene Tests mit AC-ID vorsehen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "Zählung der Sperren",
+        "detail": "Die Auftragsliste spricht von 'Fünf Sperren', zählt aber sechs Stellen auf. Die Anforderung zählt fünf in sdk_matrix_gateway.dart und eine in live_baseline.dart, also sechs (AC-011). Das ist in sich stimmig.",
+        "fix": "Optional im Kontext vermerken, dass die Auftragsliste sechs Stellen meint."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-005 Teardown: close() nach dispose offen",
+        "detail": "Das Vorbild local_display_name_test.dart:104-107 räumt mit g.close() auf. AC-005 legt fest, dass der Teardown zuerst den Sync freigibt, dann das Verzeichnis löscht und nicht wirft, sagt aber nicht, ob close() nach dispose() noch aufgerufen werden darf.",
+        "fix": "Optional festhalten, dass im Teardown von T4 kein close() folgt, oder dass close() nach dispose() nicht wirft."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-010: Zeitüberschreitung auch bei der Wiederholung",
+        "detail": "AC-010 lässt bei einem einzelnen Fall mit Zeitüberschreitung eine Wiederholung zu, sagt aber nicht, was gilt, wenn die Wiederholung ebenfalls scheitert.",
+        "fix": "Optional ergänzen: Scheitert auch die Wiederholung, ist AC-010 nicht erfüllt (Refs #744)."
+      }
+    ],
+    "evidence": [
+      "requirements.md (Run 20261212-215454-744)",
+      "docs/qg-auftraege-release-1.3.md:66,72",
+      "lib/data/matrix/sdk_matrix_gateway.dart:304,522,630,1028,1102-1160,1173-1219,1395-1434,1686-1897,2008-2039",
+      "lib/data/matrix/gateway/live_baseline.dart:1-55",
+      "lib/data/matrix/gateway/connection.dart:50-90",
+      "lib/data/matrix/gateway/{avatars,contact_group_admin,direct_chats}.dart (bool get _disposed;)",
+      "test/data/local_display_name_test.dart:1-140",
+      "test/tool/removed_paths_test.dart:122-125 (Vorbild Ausnahme STD-TEST-01)",
+      "User E2E Test/Codetestplan_Offene_Issues.md:3,22,75,77",
+      ".quality/standards/STANDARDS.md:39,43-47,56",
+      ".quality/config.json (designChecks/checks traceability)",
+      "GitHub-Issue #744 nicht lesbar (gh issue view vom Guard gesperrt)"
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "agentId": "a37a809743f1d68ae",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-13T00:09:16.225Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "startStand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+      "line": 1779,
+      "title": "The quiet catch after dispose drops error logs from the last run",
+      "detail": "`if (_disposed) { done.complete(); return; }` skips `AppLog.e` after dispose. This is not a security event (A09), and it only applies to a disposed gateway; a live gateway still logs, notifies and calls completeError as before (#77). The risk is documented in the design under 'Stiller catch verschluckt echte Fehler'.",
+      "fix": "None required. If wanted, write a debug-only log line in a follow-up issue."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "lib/data/matrix/gateway/connection.dart",
+      "line": 73,
+      "title": "`login()` after dispose still keeps the session (behaviour unchanged)",
+      "detail": "`_adoptProvider` in `login()` still runs after dispose and stores the session. That was already the case before this fix and is out of scope ('Abbruch laufender SDK-Anfragen'). With S2, `_refresh()` returns a completed Future, so `login()` ends without error and without notifying. This is no regression compared to before.",
+      "fix": "None in this run. Optionally take it into the follow-up issue proposed in the design ('Nachlauf eines laufenden Abgleichs')."
+    }
+  ],
+  "summary": "The six `_disposed` checks in sdk_matrix_gateway.dart and live_baseline.dart match the approved design (S1 to S6). They add no new trust boundary, input, dependency or secret, and they fail closed: after dispose nothing is scheduled, started or reported, and `done` is completed instead of being left open. gitleaks found no leaks; semgrep could not run because it is not installed.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The six `_disposed` checks in sdk_matrix_gateway.dart and live_baseline.dart match the approved design (S1 to S6). They add no new trust boundary, input, dependency or secret, and they fail closed: after dispose nothing is scheduled, started or reported, and `done` is completed instead of being left open. gitleaks found no leaks; semgrep could not run because it is not installed.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+        "line": 1779,
+        "title": "The quiet catch after dispose drops error logs from the last run",
+        "detail": "`if (_disposed) { done.complete(); return; }` skips `AppLog.e` after dispose. This is not a security event (A09), and it only applies to a disposed gateway; a live gateway still logs, notifies and calls completeError as before (#77). The risk is documented in the design under 'Stiller catch verschluckt echte Fehler'.",
+        "fix": "None required. If wanted, write a debug-only log line in a follow-up issue."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "lib/data/matrix/gateway/connection.dart",
+        "line": 73,
+        "title": "`login()` after dispose still keeps the session (behaviour unchanged)",
+        "detail": "`_adoptProvider` in `login()` still runs after dispose and stores the session. That was already the case before this fix and is out of scope ('Abbruch laufender SDK-Anfragen'). With S2, `_refresh()` returns a completed Future, so `login()` ends without error and without notifying. This is no regression compared to before.",
+        "fix": "None in this run. Optionally take it into the follow-up issue proposed in the design ('Nachlauf eines laufenden Abgleichs')."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: exactly 4 files (sdk_matrix_gateway.dart +21/-?, live_baseline.dart +4/-1, gateway_dispose_refresh_test.dart new with 260 lines, Codetestplan +3/-1); no change to pubspec.yaml, so no new dependency and npm audit does not apply (Dart/Flutter project)",
+      "git diff --cached -- lib: S1 `_scheduleRefresh` entry, S2 `_refresh` entry returning `Future<void>.value()`, S3 first statement in the catch, S4 `while (_refreshAgain && !_disposed)`, S5 `whenComplete` entry, S6 `_trackLive` callback plus `bool get _disposed;`; each has a #744 comment, matching the design",
+      "gitleaks protect --staged --redact --no-banner: 'no leaks found' (~16.9 KB scanned)",
+      "semgrep scan --config p/owasp-top-ten --config p/typescript ...: not run, 'command not found: semgrep' (exit 127). The checklist items were reviewed by hand: no eval, no child_process, no injection, no deserialization of untrusted data; the mock server only uses json.encode",
+      "flutter test test/data/gateway_dispose_refresh_test.dart: +5 'All tests passed!'",
+      "flutter analyze on the 3 changed Dart files: 'No issues found!'",
+      "Read connection.dart:51-90: the login validation (username regex, password length up to 1024) is unchanged; no credential is logged",
+      "Checklist: A01, A02, A04, A08 do not apply; A03 has no new dependencies; A05 shows no injection paths; A06 and DoS are slightly better (no timers or runs after dispose); A07 auth logic is unchanged and the test uses only mock credentials ('geheim123', 'tok', as in local_display_name_test.dart); A09 has no secrets or personal data in logs and no new logging; A10 fails closed, `finally` resets `_refreshRun`, no inconsistent state; the test's temp directory comes from `Directory.systemTemp.createTemp` and is only deleted by its own teardown"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "agentId": "aedda81133d49b0a8",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-12T23:23:51.732Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "startStand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "design.md",
+      "line": 52,
+      "title": "_refresh()/login()/restore() melden nach dispose Erfolg",
+      "detail": "Mit S2 und S3 endet login() nach dispose normal (connection.dart:75), ohne dass abgeglichen wurde. Ohne Fix hinge login() in Debug, weil der catch in _refresh() beim zweiten notifyListeners() wirft und done offen bleibt. Die Sitzung entsteht beim Server in beiden Fällen schon in client.login, die Sicherheitslage ändert sich also nicht. Der Entwurf nennt es als Risiko.",
+      "fix": "Im PR-Text festhalten, dass kein Aufrufer nach dispose sicherheitsrelevante Entscheidungen auf das Ergebnis von _refresh() stützt."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-06",
+      "file": "design.md",
+      "line": 200,
+      "title": "Laufender Durchlauf kann nach dispose noch eine periodische Ablehnungsabfrage starten",
+      "detail": "_refreshOnce ruft bei offener Beitrittsanfrage _watchJoinRequest() (sdk_matrix_gateway.dart:1824–1826). dispose() hat _rejectionTimer schon auf null gesetzt (:2017), also entsteht ein neuer Timer.periodic, der weiter beim Homeserver nachfragt, obwohl der HTTP-Client geschlossen ist. Nicht ausnutzbar; der Entwurf führt es als Out of Scope mit Vorschlag für ein Folge-Issue.",
+      "fix": "Das vorgeschlagene Folge-Issue (Sperre in _watchJoinRequest/_pollRejection) nach diesem Run anlegen."
+    }
+  ],
+  "summary": "Der Entwurf setzt sechs Sperren auf das vorhandene Feld _disposed. Er bringt keine neue Vertrauensgrenze, keine neue Eingabe, keine Krypto und keine Abhängigkeit; STRIDE ist abgedeckt, fail-closed gilt, der stille catch protokolliert nichts. Die gestagte Testdatei enthält nur Mock-Zugangsdaten wie das Vorbild, gitleaks meldet nichts.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf setzt sechs Sperren auf das vorhandene Feld _disposed. Er bringt keine neue Vertrauensgrenze, keine neue Eingabe, keine Krypto und keine Abhängigkeit; STRIDE ist abgedeckt, fail-closed gilt, der stille catch protokolliert nichts. Die gestagte Testdatei enthält nur Mock-Zugangsdaten wie das Vorbild, gitleaks meldet nichts.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "design.md",
+        "line": 52,
+        "title": "_refresh()/login()/restore() melden nach dispose Erfolg",
+        "detail": "Mit S2 und S3 endet login() nach dispose normal (connection.dart:75), ohne dass abgeglichen wurde. Ohne Fix hinge login() in Debug, weil der catch in _refresh() beim zweiten notifyListeners() wirft und done offen bleibt. Die Sitzung entsteht beim Server in beiden Fällen schon in client.login, die Sicherheitslage ändert sich also nicht. Der Entwurf nennt es als Risiko.",
+        "fix": "Im PR-Text festhalten, dass kein Aufrufer nach dispose sicherheitsrelevante Entscheidungen auf das Ergebnis von _refresh() stützt."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-06",
+        "file": "design.md",
+        "line": 200,
+        "title": "Laufender Durchlauf kann nach dispose noch eine periodische Ablehnungsabfrage starten",
+        "detail": "_refreshOnce ruft bei offener Beitrittsanfrage _watchJoinRequest() (sdk_matrix_gateway.dart:1824–1826). dispose() hat _rejectionTimer schon auf null gesetzt (:2017), also entsteht ein neuer Timer.periodic, der weiter beim Homeserver nachfragt, obwohl der HTTP-Client geschlossen ist. Nicht ausnutzbar; der Entwurf führt es als Out of Scope mit Vorschlag für ein Folge-Issue.",
+        "fix": "Das vorgeschlagene Folge-Issue (Sperre in _watchJoinRequest/_pollRejection) nach diesem Run anlegen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~13.6 KB gescannt)",
+      "Read requirements.md und design.md (vollständig, 627 Zeilen)",
+      "git diff --cached: neue Datei test/data/gateway_dispose_refresh_test.dart (260 Zeilen; MockClient, keine echten Geheimnisse, createTemp und Löschen im Teardown)",
+      "Read sdk_matrix_gateway.dart :1095–1219 (_syncSub, _firstRefresh, restore), :1680–1799 (_scheduleRefresh, _refresh, _refreshOnce), :2005–2040 (dispose), :298–307 (Feld _disposed)",
+      "Read live_baseline.dart (Rückruf in _trackLive :48–53) und connection.dart :30–91 (Pfad login() nach dispose)",
+      "Grep/rg/git grep nach allen Aufrufern von _refresh() vom QG-GUARD blockiert; nur login() und restore() per Read geprüft",
+      "semgrep nicht ausgeführt: Regelsätze p/owasp-top-ten und p/typescript passen nicht zu Dart, im Design-Modus noch kein Produktivcode"
+    ],
+    "ac_results": []
+  }
+}

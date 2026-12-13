@@ -1,0 +1,115 @@
+{
+  "agentId": "a04c145412fdcde8b",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-12T22:45:08.725Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "startStand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-02",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 161,
+      "title": "Gestagte Tests setzen den freigegebenen Testentwurf nicht um (Vorfassung statt Entwurfsfassung)",
+      "detail": "design.md (Testentwurf, Hinweis) sagt, die vorhandene Fassung sei 'nicht Grundlage dieses Entwurfs' und werde vom Implementierer ersetzt; genau diese ist gestagt. Abweichungen in T4: kein Warten auf g.debugQuiet nach await g.restore() (Entwurf Schritt 4; Risiko Nachzügler aus _loginSub laut design.md 'Risiken'); drei addTearDown statt eines mit fester Reihenfolge und ohne g.dispose() bei Abbruch vor dispose (Schritt 2b); Kommentar zu 'kein close()' ohne Codebeleg (:2036/:2037, _client bleibt gesetzt, :1277–1284); fehlender SDK-Beleg zur Reihenfolge in login (vom Entwurf vor der Implementierung verlangt). Testnamen ohne die im Entwurf festgelegten T-Kennungen ('(T1a)' usw.), auf die sich der Codetestplan stützt. Folge: Die Tests würden nach dem Design-Gate umgeschrieben, der Rot-Nachweis gälte für eine andere Fassung.",
+      "fix": "Vor der Freigabe die Testdatei nach design.md 'Testentwurf' neu fassen (debugQuiet-Wartebedingung mit _reachTimeout, ein Teardown in der Reihenfolge gate → dispose falls nicht disposed → hs.release → dir.delete, Kommentar mit Codebeleg, Testnamen wie im Entwurf), neu stagen und den Rot-Nachweis wiederholen; alternativ den Entwurf an die gestagte Datei anpassen und die Auslassungen begründen."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 159,
+      "title": "Kommentar zum 45-s-Timer gilt nur ohne Fix und widerspricht dem Entwurf (F-4)",
+      "detail": "Der Kommentar sagt 'dieser 45-s-Timer bleibt nach dem Test offen … ohne Widget-Binding stört er nicht'. Laut design.md (Weg 3, F-4) erfüllt die Sperre S3 mit Fix done, und .timeout bricht seinen Timer selbst ab. Der Kommentar beschreibt also den Stand ohne Fix und wäre nach der Implementierung falsch.",
+      "fix": "Wortlaut nach F-4: testWidgets läuft in Scheinzeit, echte Ein-/Ausgabe (SQLite über FFI, Mock-HTTP) schreitet nicht voran, der erste Abgleich endete nicht, und der Timer bliebe offen; in test() endet der Abgleich mit dem Fix, und .timeout bricht seinen Timer selbst ab."
+    }
+  ],
+  "summary": "Der Entwurf bildet alle ACs nachvollziehbar ab, und der Rot-Nachweis stimmt (T1, T1a, T2, T4 rot, T3 grün). Die gestagte Testdatei ist aber die Vorfassung, die laut Entwurf ersetzt werden soll: T4 weicht in Wartebedingung, Teardown und Kommentaren vom Testentwurf ab, und ein Kommentar zum 45-s-Timer widerspricht dem Entwurf.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Der Entwurf bildet alle ACs nachvollziehbar ab, und der Rot-Nachweis stimmt (T1, T1a, T2, T4 rot, T3 grün). Die gestagte Testdatei ist aber die Vorfassung, die laut Entwurf ersetzt werden soll: T4 weicht in Wartebedingung, Teardown und Kommentaren vom Testentwurf ab, und ein Kommentar zum 45-s-Timer widerspricht dem Entwurf.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-02",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 161,
+        "title": "Gestagte Tests setzen den freigegebenen Testentwurf nicht um (Vorfassung statt Entwurfsfassung)",
+        "detail": "design.md (Testentwurf, Hinweis) sagt, die vorhandene Fassung sei 'nicht Grundlage dieses Entwurfs' und werde vom Implementierer ersetzt; genau diese ist gestagt. Abweichungen in T4: kein Warten auf g.debugQuiet nach await g.restore() (Entwurf Schritt 4; Risiko Nachzügler aus _loginSub laut design.md 'Risiken'); drei addTearDown statt eines mit fester Reihenfolge und ohne g.dispose() bei Abbruch vor dispose (Schritt 2b); Kommentar zu 'kein close()' ohne Codebeleg (:2036/:2037, _client bleibt gesetzt, :1277–1284); fehlender SDK-Beleg zur Reihenfolge in login (vom Entwurf vor der Implementierung verlangt). Testnamen ohne die im Entwurf festgelegten T-Kennungen ('(T1a)' usw.), auf die sich der Codetestplan stützt. Folge: Die Tests würden nach dem Design-Gate umgeschrieben, der Rot-Nachweis gälte für eine andere Fassung.",
+        "fix": "Vor der Freigabe die Testdatei nach design.md 'Testentwurf' neu fassen (debugQuiet-Wartebedingung mit _reachTimeout, ein Teardown in der Reihenfolge gate → dispose falls nicht disposed → hs.release → dir.delete, Kommentar mit Codebeleg, Testnamen wie im Entwurf), neu stagen und den Rot-Nachweis wiederholen; alternativ den Entwurf an die gestagte Datei anpassen und die Auslassungen begründen."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 159,
+        "title": "Kommentar zum 45-s-Timer gilt nur ohne Fix und widerspricht dem Entwurf (F-4)",
+        "detail": "Der Kommentar sagt 'dieser 45-s-Timer bleibt nach dem Test offen … ohne Widget-Binding stört er nicht'. Laut design.md (Weg 3, F-4) erfüllt die Sperre S3 mit Fix done, und .timeout bricht seinen Timer selbst ab. Der Kommentar beschreibt also den Stand ohne Fix und wäre nach der Implementierung falsch.",
+        "fix": "Wortlaut nach F-4: testWidgets läuft in Scheinzeit, echte Ein-/Ausgabe (SQLite über FFI, Mock-HTTP) schreitet nicht voran, der erste Abgleich endete nicht, und der Timer bliebe offen; in test() endet der Abgleich mit dem Fix, und .timeout bricht seinen Timer selbst ab."
+      }
+    ],
+    "evidence": [
+      "git diff --cached: nur test/data/gateway_dispose_refresh_test.dart (neu, 226 Zeilen) gestagt",
+      "flutter test test/data/gateway_dispose_refresh_test.dart (ohne Fix): +1 -4; rot sind AC-001, AC-002, AC-004 und AC-005 (Bad state: used after being disposed; AC-005 zusätzlich Expected <1> Actual <2>, zweiter Aufruf über connection.dart 75:13); AC-003 grün",
+      "Gelesen: sdk_matrix_gateway.dart :660-684 (debugQuiet), :1140-1160, :1684-1783, :2005-2040; live_baseline.dart vollständig; Zeilenangaben des Entwurfs stimmen",
+      "Gelesen: Codetestplan_Offene_Issues.md Zeile 3 und 75 (passen zum Dokumentationsplan); docs/qg-auftraege-release-1.3.md Zeile 72 (Quelle für Q-01 und Q-02 bestätigt)",
+      "SDK-Quelltext (Pub-Cache) für Prüfer gesperrt, Reihenfolge in login nur über den Testlauf belegt"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-001: …' vorhanden, ohne Fix rot (timers 1 statt 0)"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-002: …' ohne Fix rot (calls 1, Assertion)"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-003: …' grün, Charakterisierung kommentiert"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-004: …' ohne Fix rot (unbehandelter Fehler aus catch :1769)"
+      },
+      {
+        "ac": "AC-005",
+        "status": "FAIL",
+        "evidence": "Test '#744 AC-005: …' ohne Fix rot (Expected 1, Actual 2), weicht aber vom Testentwurf ab (F-1, F-2)"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Ausnahme nach Q-01 im Schlusskommentar, S4 im Soll-Code des Entwurfs"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Ausnahme nach Q-01 im Schlusskommentar, S6 samt bool get _disposed im Soll-Code des Entwurfs"
+      }
+    ]
+  }
+}

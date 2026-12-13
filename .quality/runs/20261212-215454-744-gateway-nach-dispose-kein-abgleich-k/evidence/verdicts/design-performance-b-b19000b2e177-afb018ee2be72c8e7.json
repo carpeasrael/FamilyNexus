@@ -1,0 +1,82 @@
+{
+  "agentId": "afb018ee2be72c8e7",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-12T23:04:02.950Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "startStand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-07",
+      "file": "design.md",
+      "line": 197,
+      "title": "Run in progress at dispose can still create a Timer.periodic (already exists, out of scope)",
+      "detail": "invitations.dart:101 `_rejectionTimer ??= Timer.periodic(...)`: dispose() sets _rejectionTimer to null through _stopWatchingJoinRequest() (sdk_matrix_gateway.dart:2017). A _refreshOnce that continues afterwards with an open join request and no family calls _watchJoinRequest() and creates a timer that is never cancelled. This already exists today, the fix does not make it worse, and the locked requirements put it out of scope; the design documents it and proposes a follow-up issue.",
+      "fix": "Leave as is in this run; open the proposed follow-up issue (guard in _watchJoinRequest/_pollRejection, test via rejectionTimerActive)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": 234,
+      "title": "A first run that hangs after dispose keeps a 45-s timer",
+      "detail": "If _refreshOnce hangs in an SDK await after dispose, the .timeout timer in _firstRefresh (sdk_matrix_gateway.dart:1147) lives until it expires, then catchError logs and S5 returns. It is a single bounded timer and behaves as today.",
+      "fix": "No action needed; it may be mentioned in the PR under risks."
+    }
+  ],
+  "summary": "The six guards are O(1) reads of a bool and add no measurable load on the hot path _scheduleRefresh. After dispose there are verifiably no new refresh timers or runs, and the 45-s timeout timer is cancelled through done.complete(). The change does not handle data, so no budget is needed; the remaining run-over leak already exists, is out of scope and is documented in the design.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The six guards are O(1) reads of a bool and add no measurable load on the hot path _scheduleRefresh. After dispose there are verifiably no new refresh timers or runs, and the 45-s timeout timer is cancelled through done.complete(). The change does not handle data, so no budget is needed; the remaining run-over leak already exists, is out of scope and is documented in the design.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-07",
+        "file": "design.md",
+        "line": 197,
+        "title": "Run in progress at dispose can still create a Timer.periodic (already exists, out of scope)",
+        "detail": "invitations.dart:101 `_rejectionTimer ??= Timer.periodic(...)`: dispose() sets _rejectionTimer to null through _stopWatchingJoinRequest() (sdk_matrix_gateway.dart:2017). A _refreshOnce that continues afterwards with an open join request and no family calls _watchJoinRequest() and creates a timer that is never cancelled. This already exists today, the fix does not make it worse, and the locked requirements put it out of scope; the design documents it and proposes a follow-up issue.",
+        "fix": "Leave as is in this run; open the proposed follow-up issue (guard in _watchJoinRequest/_pollRejection, test via rejectionTimerActive)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": 234,
+        "title": "A first run that hangs after dispose keeps a 45-s timer",
+        "detail": "If _refreshOnce hangs in an SDK await after dispose, the .timeout timer in _firstRefresh (sdk_matrix_gateway.dart:1147) lives until it expires, then catchError logs and S5 returns. It is a single bounded timer and behaves as today.",
+        "fix": "No action needed; it may be mentioned in the PR under risks."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md: non-functional requirements Performance (no budget, O(1), 400 ms per test, file under 10 s)",
+      "Read design.md: sections on algorithms and resources, risks, test design",
+      "Read test/data/gateway_dispose_refresh_test.dart (staged): T1a counts timers via ZoneSpecification (createTimer and createPeriodicTimer), waits of 400 ms, T4 as test() with a teardown in fixed order",
+      "Read sdk_matrix_gateway.dart:1028 (refreshReadStates -> _scheduleRefresh), :1144-1160 (_firstRefresh/.timeout 45 s), :1688-1694 (_scheduleRefresh without guard), :1749-1778 (_refresh), :2011-2039 (dispose): design claims confirmed",
+      "Read live_baseline.dart:48-53: callback checks only the generation",
+      "Read invitations.dart:100-107, :132-164: Timer.periodic after dispose is possible (already exists)",
+      "Read calendar_data.dart:84-93: _backfill limited to backfillPages, no unbounded loop",
+      "Shell commands (grep/sed) were blocked by the QG guard; analysis done by reading files only, no test run in DESIGN mode"
+    ],
+    "ac_results": []
+  }
+}

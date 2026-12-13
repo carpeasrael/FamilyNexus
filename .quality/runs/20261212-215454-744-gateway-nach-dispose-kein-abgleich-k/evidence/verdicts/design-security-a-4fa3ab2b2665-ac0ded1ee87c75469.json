@@ -1,0 +1,100 @@
+{
+  "agentId": "ac0ded1ee87c75469",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-12T22:43:58.686Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "startStand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "design.md",
+      "line": 99,
+      "title": "Stiller catch nach dispose verschluckt jeden Fehler des letzten Durchlaufs",
+      "detail": "S3 `if (_disposed) { done.complete(); return; }` beendet nach dispose jeden Fehler ohne AppLog. Sicherheitsseitig unkritisch: Er greift nur bei _disposed, betrifft keine Sicherheitsereignisse (STD-SEC-11) und gibt keine Interna nach außen. Ein lebendes Gateway protokolliert wie bisher (sdk_matrix_gateway.dart:1764-1770). Der Entwurf nennt das Risiko (F-5).",
+      "fix": "Keine Pflicht. Optional im PR ausdrücklich festhalten, dass nach dispose keine sicherheitsrelevanten Fehler über diesen Pfad laufen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 59,
+      "title": "Mock-Zugangsdaten im Test",
+      "detail": "'access_token': 'tok' (Z. 59) und password: 'geheim123' (Z. 194) sind Platzhalter für den MockClient, wie im Vorbild test/data/local_display_name_test.dart:78/109. Kein echtes Geheimnis; gitleaks meldet nichts.",
+      "fix": "Keine."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 163,
+      "title": "Gestagte Testdatei weicht noch vom Testentwurf ab (außerhalb der Domäne)",
+      "detail": "Das Warten auf debugQuiet nach restore() fehlt. Statt eines einzigen addTearDown gibt es mehrere, und keiner ruft dispose() auf, wenn der Test vorher abbricht. In den Testnamen fehlen die T-Kennungen. Der Entwurf (Testentwurf, Hinweis Z. 229-231) kündigt an, die Datei zu ersetzen. Sicherheitsseitig ohne Wirkung.",
+      "fix": "Wie im Entwurf vorgesehen vor dem Code-Gate durch die entwurfsgetreue Fassung ersetzen."
+    }
+  ],
+  "summary": "Der Entwurf zu #744 setzt nur Sperren auf das vorhandene Feld _disposed. Er schafft keine neue Vertrauensgrenze, Eingabe, Abhängigkeit oder Kryptografie, ist fail-closed und enthält eine STRIDE-Betrachtung. Die gestagte Testdatei enthält nur Mock-Zugangsdaten nach bestehendem Vorbild; gitleaks meldet nichts.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf zu #744 setzt nur Sperren auf das vorhandene Feld _disposed. Er schafft keine neue Vertrauensgrenze, Eingabe, Abhängigkeit oder Kryptografie, ist fail-closed und enthält eine STRIDE-Betrachtung. Die gestagte Testdatei enthält nur Mock-Zugangsdaten nach bestehendem Vorbild; gitleaks meldet nichts.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "design.md",
+        "line": 99,
+        "title": "Stiller catch nach dispose verschluckt jeden Fehler des letzten Durchlaufs",
+        "detail": "S3 `if (_disposed) { done.complete(); return; }` beendet nach dispose jeden Fehler ohne AppLog. Sicherheitsseitig unkritisch: Er greift nur bei _disposed, betrifft keine Sicherheitsereignisse (STD-SEC-11) und gibt keine Interna nach außen. Ein lebendes Gateway protokolliert wie bisher (sdk_matrix_gateway.dart:1764-1770). Der Entwurf nennt das Risiko (F-5).",
+        "fix": "Keine Pflicht. Optional im PR ausdrücklich festhalten, dass nach dispose keine sicherheitsrelevanten Fehler über diesen Pfad laufen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 59,
+        "title": "Mock-Zugangsdaten im Test",
+        "detail": "'access_token': 'tok' (Z. 59) und password: 'geheim123' (Z. 194) sind Platzhalter für den MockClient, wie im Vorbild test/data/local_display_name_test.dart:78/109. Kein echtes Geheimnis; gitleaks meldet nichts.",
+        "fix": "Keine."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 163,
+        "title": "Gestagte Testdatei weicht noch vom Testentwurf ab (außerhalb der Domäne)",
+        "detail": "Das Warten auf debugQuiet nach restore() fehlt. Statt eines einzigen addTearDown gibt es mehrere, und keiner ruft dispose() auf, wenn der Test vorher abbricht. In den Testnamen fehlen die T-Kennungen. Der Entwurf (Testentwurf, Hinweis Z. 229-231) kündigt an, die Datei zu ersetzen. Sicherheitsseitig ohne Wirkung.",
+        "fix": "Wie im Entwurf vorgesehen vor dem Code-Gate durch die entwurfsgetreue Fassung ersetzen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md und design.md vollständig; Katalog DESIGN: Vertrauensgrenzen (keine neuen, Grenze Homeserver->SDK->Gateway unverändert), Autorisierung (nicht berührt), STRIDE (design.md Abschnitt 'Vertrauensgrenzen und STRIDE'), Geheimnisse/Krypto/Abhängigkeiten (keine, pubspec unverändert), fail-closed/Logging (S1-S6, kein neues Logging), Missbrauchstests (nicht anwendbar, keine neue Eingabe)",
+      "git diff --cached: nur neue Datei test/data/gateway_dispose_refresh_test.dart (226 Zeilen)",
+      "gitleaks protect --staged --redact --no-banner: no leaks found",
+      "Code gegengelesen: sdk_matrix_gateway.dart:1102-1160 (_syncSub, _loginSub, _firstRefresh), :1174-1220 (restore), :1688-1778 (_scheduleRefresh, _refresh), :2011-2039 (dispose); connection.dart:50-90 (login, nach :75 keine weitere Wirkung); live_baseline.dart:1-55: Ursachen und Zeilen stimmen mit dem Entwurf überein",
+      "test/support/sync_requests.dart und local_display_name_test.dart:57-116 als Vorbild für Mock-Server und Zugangsdaten bestätigt",
+      "semgrep/npm audit nicht anwendbar (Dart, DESIGN-Phase, keine Abhängigkeitsänderung)"
+    ],
+    "ac_results": []
+  }
+}

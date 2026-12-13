@@ -1,0 +1,96 @@
+{
+  "agentId": "ac6f803f97f7217aa",
+  "agentType": "qg-reqcheck-high",
+  "recordedAt": "2026-12-12T22:02:17.697Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "high",
+  "stand": "05d9366cdd85a66e4c3f7d9249b6cd0231dcdd29e7af720e571d9af0d9fb5508",
+  "startStand": "05d9366cdd85a66e4c3f7d9249b6cd0231dcdd29e7af720e571d9af0d9fb5508",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "REQ-ASSUMPTION",
+      "file": "requirements.md",
+      "title": "Lauf unter Last aus der Auftragsliste ohne Entscheidung herausgenommen (AC-010)",
+      "detail": "docs/qg-auftraege-release-1.3.md:72 verlangt: „`tool/e2e.sh` Pflicht, dazu ein Lauf unter Last wie in #701. Er zählt auch für #701; bis #710 kann er an der bekannten 30-s-Grenze scheitern, für #744 zählt dann nur, dass ‚used after being disposed‘ nicht mehr auftritt.“ AC-010 sagt dagegen: „Der Lauf unter Last ist nicht Teil dieser Sitzung (macht der Herausgeber, zählt auch für #701).“ Die Zuständigkeit des Herausgebers steht nicht in der Auftragsliste. Anders ist es bei #710, wo „`tool/e2e.sh` ergänzt der Herausgeber“ ausdrücklich steht. Unter „Entscheidungen“ gibt es dazu kein Q-xx. Das wiegt schwer, weil der Fehler aus #744 bisher nur unter Last aufgetreten ist. Der Lauf unter Last ist der einzige Beleg von Ende zu Ende, dass das Symptom verschwunden ist. So wie AC-010 jetzt formuliert ist, würde ein Tester ihn nicht ausführen.",
+      "fix": "Entweder ein AC aufnehmen: Ein Lauf von tool/e2e.sh unter Last wie in #701, Ausgabe im PR. Abnahme ist, dass „A SdkMatrixGateway was used after being disposed“ in der Ausgabe nicht vorkommt. Ein Scheitern an der bekannten 30-s-Grenze vor #710 wird vermerkt und blockiert nicht. Oder eine offene Frage Q-04 stellen, ob der Herausgeber den Lauf übernimmt, und das Ergebnis mit Quelle unter „Entscheidungen“ eintragen. In jedem Fall sollte die Abschlussregel aus Zeile 72 übernommen werden: „Closes #744 mit belegtem Code-Test und tool/e2e.sh, sonst Refs #744“. Bisher sagt die Dokumentations-NFR ohne Bedingung „Der PR schließt mit Closes #744“."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-COMPLETE",
+      "file": "requirements.md",
+      "title": "Wie die catch-Sperre `done` behandelt, ist offen",
+      "detail": "Laut Anforderung ist die Sperre nur die „erste Anweisung im catch“. Ob `done` danach mit complete() oder completeError(e) endet, steht nicht fest. Das bestimmt, ob login() in T4 in seinen eigenen catch läuft (connection.dart:81–85, dort notifyListeners :84 nach dispose). Der Fehler wird in T4 laut AC-005 abgefangen, deshalb prüfbar. Der Entwurf sollte es trotzdem festlegen.",
+      "fix": "Im Entwurf festhalten, ob nach dispose completeError(e) bleibt oder complete() gilt, und welche Folgen das für login() hat."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "Gegenprobe zur Eingangssperre (T4: 2-mal statt 1-mal) hängt vom Timing ab",
+      "detail": "Der zweite Durchlauf ohne Eingangssperre kommt vom `await _refresh()` in login() (connection.dart:75), nachdem _adoptProvider fertig ist. Kommt dieser Aufruf vor dem Ende des ersten Durchlaufs, setzt er nur _refreshAgain, und die Schleifenbedingung beendet den Durchlauf. Dann bliebe T4 auch ohne Eingangssperre grün. Das AC ist trotzdem prüfbar, denn die Gegenprobe wird ausgeführt und im PR belegt.",
+      "fix": "Im Entwurf und im Test begründen, warum der Aufruf aus login() sicher nach dem Ende des ersten Durchlaufs kommt (z. B. durch die Reihenfolge, in der Sync und Anmeldung im Mock-Server freigegeben werden)."
+    }
+  ],
+  "summary": "Die Anforderung ist fast vollständig und prüfbar. Ich habe die Ursachen gegen den Code auf main d5e48435 geprüft: dispose() :2011–2039, _scheduleRefresh :1689–1694, _refresh :1749–1778 mit notifyListeners im catch :1769, _firstRefresh/whenComplete :1144–1155, _refreshOnce :1780–1897 (notifyListeners :1785/:1828/:1896, bestehende Sperren :1837/:1844/:1850), live_baseline.dart:48–53, login() connection.dart:75, restore() :1211, refreshReadStates :1028. Alle Angaben stimmen. Die Tests T1, T1a, T2, T3 und T4 lassen sich so umsetzen, wie sie beschrieben sind. Ein Punkt blockiert: Die Auftragsliste (docs/qg-auftraege-release-1.3.md:72) verlangt neben tool/e2e.sh ausdrücklich einen Lauf unter Last wie in #701 und nennt dafür ein eigenes Abnahmekriterium. Die Anforderung nimmt diesen Lauf in AC-010 heraus und begründet das mit einer Behauptung („macht der Herausgeber“), die in keiner Quelle steht und nicht als Q-xx geklärt ist. Einschränkung: Den Lösungskommentar im Issue #744 konnte ich nicht lesen. Der Guard sperrt `gh issue view` und `gh api` für Prüfer. Abgeglichen habe ich deshalb nur gegen die Auftragsliste und den Code.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Die Anforderung ist fast vollständig und prüfbar. Ich habe die Ursachen gegen den Code auf main d5e48435 geprüft: dispose() :2011–2039, _scheduleRefresh :1689–1694, _refresh :1749–1778 mit notifyListeners im catch :1769, _firstRefresh/whenComplete :1144–1155, _refreshOnce :1780–1897 (notifyListeners :1785/:1828/:1896, bestehende Sperren :1837/:1844/:1850), live_baseline.dart:48–53, login() connection.dart:75, restore() :1211, refreshReadStates :1028. Alle Angaben stimmen. Die Tests T1, T1a, T2, T3 und T4 lassen sich so umsetzen, wie sie beschrieben sind. Ein Punkt blockiert: Die Auftragsliste (docs/qg-auftraege-release-1.3.md:72) verlangt neben tool/e2e.sh ausdrücklich einen Lauf unter Last wie in #701 und nennt dafür ein eigenes Abnahmekriterium. Die Anforderung nimmt diesen Lauf in AC-010 heraus und begründet das mit einer Behauptung („macht der Herausgeber“), die in keiner Quelle steht und nicht als Q-xx geklärt ist. Einschränkung: Den Lösungskommentar im Issue #744 konnte ich nicht lesen. Der Guard sperrt `gh issue view` und `gh api` für Prüfer. Abgeglichen habe ich deshalb nur gegen die Auftragsliste und den Code.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "REQ-ASSUMPTION",
+        "file": "requirements.md",
+        "title": "Lauf unter Last aus der Auftragsliste ohne Entscheidung herausgenommen (AC-010)",
+        "detail": "docs/qg-auftraege-release-1.3.md:72 verlangt: „`tool/e2e.sh` Pflicht, dazu ein Lauf unter Last wie in #701. Er zählt auch für #701; bis #710 kann er an der bekannten 30-s-Grenze scheitern, für #744 zählt dann nur, dass ‚used after being disposed‘ nicht mehr auftritt.“ AC-010 sagt dagegen: „Der Lauf unter Last ist nicht Teil dieser Sitzung (macht der Herausgeber, zählt auch für #701).“ Die Zuständigkeit des Herausgebers steht nicht in der Auftragsliste. Anders ist es bei #710, wo „`tool/e2e.sh` ergänzt der Herausgeber“ ausdrücklich steht. Unter „Entscheidungen“ gibt es dazu kein Q-xx. Das wiegt schwer, weil der Fehler aus #744 bisher nur unter Last aufgetreten ist. Der Lauf unter Last ist der einzige Beleg von Ende zu Ende, dass das Symptom verschwunden ist. So wie AC-010 jetzt formuliert ist, würde ein Tester ihn nicht ausführen.",
+        "fix": "Entweder ein AC aufnehmen: Ein Lauf von tool/e2e.sh unter Last wie in #701, Ausgabe im PR. Abnahme ist, dass „A SdkMatrixGateway was used after being disposed“ in der Ausgabe nicht vorkommt. Ein Scheitern an der bekannten 30-s-Grenze vor #710 wird vermerkt und blockiert nicht. Oder eine offene Frage Q-04 stellen, ob der Herausgeber den Lauf übernimmt, und das Ergebnis mit Quelle unter „Entscheidungen“ eintragen. In jedem Fall sollte die Abschlussregel aus Zeile 72 übernommen werden: „Closes #744 mit belegtem Code-Test und tool/e2e.sh, sonst Refs #744“. Bisher sagt die Dokumentations-NFR ohne Bedingung „Der PR schließt mit Closes #744“."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-COMPLETE",
+        "file": "requirements.md",
+        "title": "Wie die catch-Sperre `done` behandelt, ist offen",
+        "detail": "Laut Anforderung ist die Sperre nur die „erste Anweisung im catch“. Ob `done` danach mit complete() oder completeError(e) endet, steht nicht fest. Das bestimmt, ob login() in T4 in seinen eigenen catch läuft (connection.dart:81–85, dort notifyListeners :84 nach dispose). Der Fehler wird in T4 laut AC-005 abgefangen, deshalb prüfbar. Der Entwurf sollte es trotzdem festlegen.",
+        "fix": "Im Entwurf festhalten, ob nach dispose completeError(e) bleibt oder complete() gilt, und welche Folgen das für login() hat."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "Gegenprobe zur Eingangssperre (T4: 2-mal statt 1-mal) hängt vom Timing ab",
+        "detail": "Der zweite Durchlauf ohne Eingangssperre kommt vom `await _refresh()` in login() (connection.dart:75), nachdem _adoptProvider fertig ist. Kommt dieser Aufruf vor dem Ende des ersten Durchlaufs, setzt er nur _refreshAgain, und die Schleifenbedingung beendet den Durchlauf. Dann bliebe T4 auch ohne Eingangssperre grün. Das AC ist trotzdem prüfbar, denn die Gegenprobe wird ausgeführt und im PR belegt.",
+        "fix": "Im Entwurf und im Test begründen, warum der Aufruf aus login() sicher nach dem Ende des ersten Durchlaufs kommt (z. B. durch die Reihenfolge, in der Sync und Anmeldung im Mock-Server freigegeben werden)."
+      }
+    ],
+    "evidence": [
+      "/Users/carpeasrael/Documents/projects/FamilyNexus2/.quality/runs/20261212-215454-744-gateway-nach-dispose-kein-abgleich-k/requirements.md",
+      "/Users/carpeasrael/Documents/projects/FamilyNexus2/docs/qg-auftraege-release-1.3.md:61-72",
+      "/Users/carpeasrael/Documents/projects/FamilyNexus2/lib/data/matrix/sdk_matrix_gateway.dart:1015-1039, 1060-1224, 1680-1909, 2000-2044",
+      "/Users/carpeasrael/Documents/projects/FamilyNexus2/lib/data/matrix/gateway/live_baseline.dart",
+      "/Users/carpeasrael/Documents/projects/FamilyNexus2/lib/data/matrix/gateway/connection.dart",
+      "/Users/carpeasrael/Documents/projects/FamilyNexus2/lib/data/matrix/gateway/avatars.dart:11",
+      "/Users/carpeasrael/Documents/projects/FamilyNexus2/User E2E Test/Codetestplan_Offene_Issues.md:1-12, 55-84",
+      "/Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/local_display_name_test.dart:1-60",
+      "Nicht geprüft: Issue #744 samt Lösungskommentar (gh vom Prüfer-Guard gesperrt)"
+    ]
+  }
+}

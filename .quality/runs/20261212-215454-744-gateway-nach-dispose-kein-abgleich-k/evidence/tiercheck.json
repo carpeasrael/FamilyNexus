@@ -1,0 +1,21 @@
+{
+  "agentId": "aa3cf0c915c4e7271",
+  "agentType": "qg-tiercheck",
+  "recordedAt": "2026-12-12T21:55:33.236Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "valid": true,
+  "tier": "high",
+  "reasons": [
+    "Nebenläufigkeit: Wettlauf zwischen dispose() und asynchronem Abgleich (Debounce-Timer in _scheduleRefresh, serialisierte do-while-Schleife mit _refreshRun/_refreshAgain in _refresh(), Future-Kette timeout/catchError/whenComplete in _firstRefresh) in lib/data/matrix/sdk_matrix_gateway.dart Z. 1144-1155, 1689-1694, 1749-1778",
+    "Nebenläufigkeit: asynchroner seed.then-Rückruf mit notifyListeners() in lib/data/matrix/gateway/live_baseline.dart Z. 48-53, bisher nur Generations-Sperre",
+    "Performancekritischer Pfad: _refresh() ist der zentrale Zustandsabgleich nach jedem Sync; Sperren in catch und Schleifenbedingung berühren Completer-Abschluss und _refreshRun-Freigabe",
+    "Umfang allein medium: 4 Dateien, neue Testdatei mit 5 Tests inkl. Mock-Server und Zonen-Timer-Zählung voraussichtlich 150-300 Zeilen; keine Schnittstellen-, Datenmodell- oder Sicherheitswirkung"
+  ],
+  "invalidReason": null
+}

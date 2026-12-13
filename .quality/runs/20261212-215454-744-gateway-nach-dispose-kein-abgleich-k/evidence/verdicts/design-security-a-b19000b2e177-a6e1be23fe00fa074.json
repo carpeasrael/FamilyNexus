@@ -1,0 +1,61 @@
+{
+  "agentId": "a6e1be23fe00fa074",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-12T23:03:39.859Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "startStand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A06 Unsicheres Design / Ressourcen)",
+      "file": "design.md",
+      "line": 197,
+      "title": "Nachlauf eines beim dispose laufenden Durchlaufs kann noch Ablehnungs-Abfrage-Timer anlegen",
+      "detail": "Wie im Entwurf selbst belegt (sdk_matrix_gateway.dart:1824-1826, invitations.dart:101/132): Ein laufender _refreshOnce kann nach dispose einen Timer.periodic für _pollRejection anlegen, der Anfragen über den bereits geschlossenen HTTP-Client versucht. Laut Anforderungen Out of Scope und als Folge-Issue vorgeschlagen; kein Sicherheitsrisiko im engeren Sinn (geschlossener Client, keine Daten nach außen).",
+      "fix": "Folge-Issue wie im Entwurf vorgeschlagen anlegen (Sperre in _watchJoinRequest/_pollRejection)."
+    }
+  ],
+  "summary": "Security-Sicht DESIGN: Keine neue Vertrauensgrenze, keine neuen Eingaben, keine Abhängigkeiten oder Kryptografie; die sechs Sperren sind fail-closed (nach dispose keine Meldung, kein Protokoll, keine Interna). STRIDE für die einzige Grenze ist dokumentiert; Testgeheimnisse sind reine Mock-Werte wie im bestehenden Vorbild.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Security-Sicht DESIGN: Keine neue Vertrauensgrenze, keine neuen Eingaben, keine Abhängigkeiten oder Kryptografie; die sechs Sperren sind fail-closed (nach dispose keine Meldung, kein Protokoll, keine Interna). STRIDE für die einzige Grenze ist dokumentiert; Testgeheimnisse sind reine Mock-Werte wie im bestehenden Vorbild.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A06 Unsicheres Design / Ressourcen)",
+        "file": "design.md",
+        "line": 197,
+        "title": "Nachlauf eines beim dispose laufenden Durchlaufs kann noch Ablehnungs-Abfrage-Timer anlegen",
+        "detail": "Wie im Entwurf selbst belegt (sdk_matrix_gateway.dart:1824-1826, invitations.dart:101/132): Ein laufender _refreshOnce kann nach dispose einen Timer.periodic für _pollRejection anlegen, der Anfragen über den bereits geschlossenen HTTP-Client versucht. Laut Anforderungen Out of Scope und als Folge-Issue vorgeschlagen; kein Sicherheitsrisiko im engeren Sinn (geschlossener Client, keine Daten nach außen).",
+        "fix": "Folge-Issue wie im Entwurf vorgeschlagen anlegen (Sperre in _watchJoinRequest/_pollRejection)."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md und design.md vollständig",
+      "git diff --cached: nur neue Datei test/data/gateway_dispose_refresh_test.dart (256 Zeilen)",
+      "gitleaks protect --staged --redact --no-banner: no leaks found",
+      "semgrep: nicht installiert (command not found); Dart wird von p/owasp-top-ten/p/typescript ohnehin nicht abgedeckt",
+      "npm audit: nicht anwendbar (keine Abhängigkeitsänderung, Flutter-Projekt, pubspec.yaml unverändert)",
+      "Ist-Code geprüft: sdk_matrix_gateway.dart:1746-1778 (_refresh), :2011-2039 (dispose, _disposed als erste Anweisung), live_baseline.dart:6-54 (_trackLive) – Entwurf deckt sich mit Stand",
+      "Mock-Credentials geheim123/tok identisch mit Vorbild test/data/local_display_name_test.dart:78,109"
+    ],
+    "ac_results": []
+  }
+}

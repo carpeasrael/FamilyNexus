@@ -16,6 +16,7 @@ mixin _LiveBaselineModule on ChangeNotifier implements MatrixGateway {
   set _maxServerTs(DateTime? value);
   Future<DateTime?>? get _pendingSeed;
   set _pendingSeed(Future<DateTime?>? value);
+  bool get _disposed;
 
   void _resetLive() {
     _liveGeneration++;
@@ -46,7 +47,8 @@ mixin _LiveBaselineModule on ChangeNotifier implements MatrixGateway {
     final seed = _pendingSeed ?? Future<DateTime?>.value();
     _pendingSeed = null;
     seed.catchError((Object _) => null).then((value) {
-      if (generation != _liveGeneration) return;
+      // #744: Ein abgebautes Gateway übernimmt keinen Startwert mehr und meldet nicht (`notifyListeners()` nach dispose).
+      if (_disposed || generation != _liveGeneration) return;
       _liveFirstPending = false;
       _liveSince = SdkMatrixGateway._capLive(SdkMatrixGateway._later(value, _maxServerTs) ?? DateTime.now().toUtc());
       notifyListeners();

@@ -1,0 +1,126 @@
+{
+  "id": "20261212-215454-744-gateway-nach-dispose-kein-abgleich-k",
+  "title": "#744 Gateway nach dispose: kein Abgleich, keine Meldung mehr",
+  "createdAt": "2026-12-12T21:54:54.283Z",
+  "kitVersion": "2.0.0",
+  "phase": "code",
+  "tier": "high",
+  "level": "high",
+  "tierHistory": [
+    {
+      "at": "2026-12-12T21:55:35.873Z",
+      "from": null,
+      "to": "high",
+      "reason": "Nebenlaeufigkeit: Wettlauf zwischen dispose() und asynchronem Abgleich (Entprell-Timer, _refresh-Schleife, _firstRefresh-Future-Kette, live_baseline seed.then); eigene Bewertung und qg-tiercheck uebereinstimmend high",
+      "floor": "low",
+      "tierCheck": "high"
+    }
+  ],
+  "levelHistory": [
+    {
+      "at": "2026-12-12T21:55:35.874Z",
+      "from": null,
+      "to": "high",
+      "cause": "Komplexität"
+    }
+  ],
+  "tierCheck": {
+    "tier": "high",
+    "reasons": [
+      "Nebenläufigkeit: Wettlauf zwischen dispose() und asynchronem Abgleich (Debounce-Timer in _scheduleRefresh, serialisierte do-while-Schleife mit _refreshRun/_refreshAgain in _refresh(), Future-Kette timeout/catchError/whenComplete in _firstRefresh) in lib/data/matrix/sdk_matrix_gateway.dart Z. 1144-1155, 1689-1694, 1749-1778",
+      "Nebenläufigkeit: asynchroner seed.then-Rückruf mit notifyListeners() in lib/data/matrix/gateway/live_baseline.dart Z. 48-53, bisher nur Generations-Sperre",
+      "Performancekritischer Pfad: _refresh() ist der zentrale Zustandsabgleich nach jedem Sync; Sperren in catch und Schleifenbedingung berühren Completer-Abschluss und _refreshRun-Freigabe",
+      "Umfang allein medium: 4 Dateien, neue Testdatei mit 5 Tests inkl. Mock-Server und Zonen-Timer-Zählung voraussichtlich 150-300 Zeilen; keine Schnittstellen-, Datenmodell- oder Sicherheitswirkung"
+    ],
+    "at": "2026-12-12T21:55:33.238Z",
+    "agentId": "aa3cf0c915c4e7271"
+  },
+  "reqLock": {
+    "hash": "047080c33c61e1b83862b7c69db6a83d443139cd66b85b4cfb66a98b163c9c84",
+    "acs": [
+      "AC-001",
+      "AC-002",
+      "AC-003",
+      "AC-004",
+      "AC-005",
+      "AC-007",
+      "AC-008"
+    ],
+    "approvedBy": "Carpe Asrael",
+    "at": "2026-12-12T22:19:18.716Z",
+    "version": 1,
+    "level": "high"
+  },
+  "designGate": {
+    "stand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+    "stagedHash": "f29406a4faa9d69480ac5254819f43172ef3dabdbd2d406b204bb54ff6f39492",
+    "testsHash": "9227692f29bcc580a57a37ea74ff9ff543fdd2d5d0eb05edf9eeb2830376e3a2",
+    "designHash": "74729e5f466feb03f1279af7cb0bed8b6974134973558724ceb3fba66d048805",
+    "level": "high",
+    "at": "2026-12-12T23:25:45.049Z"
+  },
+  "codeGate": {
+    "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+    "level": "high",
+    "at": "2026-12-13T01:21:15.602Z"
+  },
+  "iterations": {
+    "req": [
+      {
+        "n": 1,
+        "stand": "05d9366cdd85a66e4c3f7d9249b6cd0231dcdd29e7af720e571d9af0d9fb5508",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-12T22:02:22.021Z"
+      },
+      {
+        "n": 2,
+        "stand": "ba593580e107bbe904badf6c423a607be14d9f60ca8f6d62adf29afb81efb53f",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-12T22:06:41.318Z"
+      },
+      {
+        "n": 3,
+        "stand": "047080c33c61e1b83862b7c69db6a83d443139cd66b85b4cfb66a98b163c9c84",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-12T22:12:16.410Z"
+      }
+    ],
+    "design": [
+      {
+        "n": 1,
+        "stand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-12T22:45:50.220Z"
+      },
+      {
+        "n": 2,
+        "stand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-12T23:05:42.065Z"
+      },
+      {
+        "n": 3,
+        "stand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-12T23:25:45.014Z"
+      }
+    ],
+    "code": [
+      {
+        "n": 1,
+        "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-13T01:21:15.601Z"
+      }
+    ]
+  },
+  "escalations": [],
+  "closedAt": null
+}

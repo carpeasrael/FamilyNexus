@@ -1,0 +1,133 @@
+{
+  "agentId": "a4e4bd9952bd93bbf",
+  "agentType": "qg-reqcheck-high",
+  "recordedAt": "2026-12-12T22:12:14.279Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "high",
+  "stand": "047080c33c61e1b83862b7c69db6a83d443139cd66b85b4cfb66a98b163c9c84",
+  "startStand": "047080c33c61e1b83862b7c69db6a83d443139cd66b85b4cfb66a98b163c9c84",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "DoD-02: Testzahl gegen d5e48435 widerspricht möglichem Rebase (A-05)",
+      "detail": "DoD-02 verlangt 'um fünf höher als auf main d5e48435', A-05 sieht einen Rebase vor, falls #710 vorher gemergt wird. Dann stimmt der Vergleich nicht mehr.",
+      "fix": "Vergleich gegen die Basis des Branches formulieren ('+5 gegenüber merge-base')."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-COMPLETE",
+      "file": "requirements.md",
+      "title": "Rückgabe von _refresh() nach dispose nur unter Risiken festgehalten",
+      "detail": "Dass _refresh() nach dispose ein erfülltes Future liefert (wichtig für login() connection.dart:75 und restore() :1211), steht nur unter Dokumentation/Risiken, nicht in einem AC.",
+      "fix": "Im Entwurf festlegen: Eingangssperre liefert Future<void>.value()."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "T4-Gegenprobe zur Eingangssperre hängt von der Reihenfolge ab",
+      "detail": "Erreicht login() :75 await _refresh(), solange Lauf 1 in debugBeforeRefresh hängt, setzt er nur _refreshAgain, und die Schleifenbedingung verhindert Lauf 2. T4 bliebe dann ohne Eingangssperre bei 1. Die Anforderung verlangt dafür bereits eine Begründung (AC-005, DoD-01).",
+      "fix": "Der Entwurf belegt den Ablauf im SDK-Code (wann client.login zurückkehrt im Verhältnis zu onSync/_firstRefresh), nicht nur mit der Häufigkeit aus P3."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "Begründung 'der 45-s-Timer bleibt offen' präzisieren",
+      "detail": "Future.timeout bricht seinen Timer ab, wenn _refresh() endet, und das tut es in T4 mit dem Fix. Offen bliebe er nur in testWidgets (FakeAsync, echte I/O schreitet nicht voran).",
+      "fix": "Kommentar in T4: testWidgets/FakeAsync hält echte I/O an, der Abgleich endet nicht, der Timeout-Timer bliebe offen."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "REQ-NFR",
+      "file": "requirements.md",
+      "title": "Weg 2 stützt sich im Debug-Modus auf eine geschluckte Assertion",
+      "detail": "notifyListeners() bei :1785/:1828/:1896 wird nach dispose nicht einzeln gesperrt. Im Debug-Modus wirft die Assertion, und die Sperre im catch schluckt sie still. Das entspricht der geprüften Lösung.",
+      "fix": "Im PR unter Risiken nennen (ist mit 'stiller catch verschluckt echte Fehler' bereits teilweise abgedeckt)."
+    }
+  ],
+  "summary": "Anforderung #744 deckt die Auftragsliste (Zeile 72) und Q-04 vollständig ab: sechs Sperren (Zählung geklärt), T1/T1a/T2/T3/T4 ohne Docker, kein fake_async, T4 als test(), Gegenproben, 'ohne Test'-Punkte per Entscheidung Q-01, Codetestplan-Zeile, e2e-Pflicht und Lauf unter Last beim Herausgeber. Ursache am Code belegt, alle Zeilenangaben stimmen. AC-001 bis AC-005 sind konkret messbar; Rot ohne Fix ist für T1, T1a, T2, T4 aus dem Code herleitbar. Keine blockierenden Befunde. Issue #744 selbst war nicht lesbar (gh für Prüfer gesperrt).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Anforderung #744 deckt die Auftragsliste (Zeile 72) und Q-04 vollständig ab: sechs Sperren (Zählung geklärt), T1/T1a/T2/T3/T4 ohne Docker, kein fake_async, T4 als test(), Gegenproben, 'ohne Test'-Punkte per Entscheidung Q-01, Codetestplan-Zeile, e2e-Pflicht und Lauf unter Last beim Herausgeber. Ursache am Code belegt, alle Zeilenangaben stimmen. AC-001 bis AC-005 sind konkret messbar; Rot ohne Fix ist für T1, T1a, T2, T4 aus dem Code herleitbar. Keine blockierenden Befunde. Issue #744 selbst war nicht lesbar (gh für Prüfer gesperrt).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "DoD-02: Testzahl gegen d5e48435 widerspricht möglichem Rebase (A-05)",
+        "detail": "DoD-02 verlangt 'um fünf höher als auf main d5e48435', A-05 sieht einen Rebase vor, falls #710 vorher gemergt wird. Dann stimmt der Vergleich nicht mehr.",
+        "fix": "Vergleich gegen die Basis des Branches formulieren ('+5 gegenüber merge-base')."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-COMPLETE",
+        "file": "requirements.md",
+        "title": "Rückgabe von _refresh() nach dispose nur unter Risiken festgehalten",
+        "detail": "Dass _refresh() nach dispose ein erfülltes Future liefert (wichtig für login() connection.dart:75 und restore() :1211), steht nur unter Dokumentation/Risiken, nicht in einem AC.",
+        "fix": "Im Entwurf festlegen: Eingangssperre liefert Future<void>.value()."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "T4-Gegenprobe zur Eingangssperre hängt von der Reihenfolge ab",
+        "detail": "Erreicht login() :75 await _refresh(), solange Lauf 1 in debugBeforeRefresh hängt, setzt er nur _refreshAgain, und die Schleifenbedingung verhindert Lauf 2. T4 bliebe dann ohne Eingangssperre bei 1. Die Anforderung verlangt dafür bereits eine Begründung (AC-005, DoD-01).",
+        "fix": "Der Entwurf belegt den Ablauf im SDK-Code (wann client.login zurückkehrt im Verhältnis zu onSync/_firstRefresh), nicht nur mit der Häufigkeit aus P3."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "Begründung 'der 45-s-Timer bleibt offen' präzisieren",
+        "detail": "Future.timeout bricht seinen Timer ab, wenn _refresh() endet, und das tut es in T4 mit dem Fix. Offen bliebe er nur in testWidgets (FakeAsync, echte I/O schreitet nicht voran).",
+        "fix": "Kommentar in T4: testWidgets/FakeAsync hält echte I/O an, der Abgleich endet nicht, der Timeout-Timer bliebe offen."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "REQ-NFR",
+        "file": "requirements.md",
+        "title": "Weg 2 stützt sich im Debug-Modus auf eine geschluckte Assertion",
+        "detail": "notifyListeners() bei :1785/:1828/:1896 wird nach dispose nicht einzeln gesperrt. Im Debug-Modus wirft die Assertion, und die Sperre im catch schluckt sie still. Das entspricht der geprüften Lösung.",
+        "fix": "Im PR unter Risiken nennen (ist mit 'stiller catch verschluckt echte Fehler' bereits teilweise abgedeckt)."
+      }
+    ],
+    "evidence": [
+      "requirements.md (Run 20261212-215454-744-…)",
+      "docs/qg-auftraege-release-1.3.md:66,72",
+      "lib/data/matrix/sdk_matrix_gateway.dart:304,630,1028,1102-1160,1174-1220,1255-1285,1395-1444,1689-1694,1743-1897,2011-2039",
+      "lib/data/matrix/gateway/live_baseline.dart:1-55",
+      "lib/data/matrix/gateway/connection.dart:51-89",
+      "lib/data/matrix/gateway/calendar_data.dart:70-93",
+      "Mixin-Deklarationen bool get _disposed (avatars.dart:11, contact_group_admin.dart:11, direct_chats.dart:20)",
+      "test/data/local_display_name_test.dart:1-130",
+      "User E2E Test/Codetestplan_Offene_Issues.md:1-80",
+      "Issue #744: nicht lesbar (gh view durch QG-Guard gesperrt)"
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "phase": "code",
+  "pass": true,
+  "complete": true,
+  "reasons": [],
+  "domains": {
+    "standards": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "security": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "performance": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "docs": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "acceptance": {
+      "a": "PASS",
+      "b": "PASS"
+    }
+  },
+  "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "level": "high",
+  "evaluatedAt": "2026-12-13T01:21:17.512Z",
+  "runId": "20261212-215454-744-gateway-nach-dispose-kein-abgleich-k",
+  "designGate": {
+    "stand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+    "stagedHash": "f29406a4faa9d69480ac5254819f43172ef3dabdbd2d406b204bb54ff6f39492",
+    "testsHash": "9227692f29bcc580a57a37ea74ff9ff543fdd2d5d0eb05edf9eeb2830376e3a2",
+    "designHash": "74729e5f466feb03f1279af7cb0bed8b6974134973558724ceb3fba66d048805",
+    "level": "high",
+    "at": "2026-12-12T23:25:45.049Z"
+  }
+}

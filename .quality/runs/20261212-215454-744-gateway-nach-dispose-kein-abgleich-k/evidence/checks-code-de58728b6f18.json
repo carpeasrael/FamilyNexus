@@ -1,0 +1,95 @@
+{
+  "phase": "code",
+  "key": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "at": "2026-12-13T00:07:58.241Z",
+  "pass": true,
+  "results": [
+    {
+      "id": "analyze",
+      "cmd": "flutter analyze",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 5155,
+      "output": "Analyzing FamilyNexus2...                                       \nNo issues found! (ran in 3.8s)\n"
+    },
+    {
+      "id": "test",
+      "cmd": "flutter test",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 900113,
+      "output": "ten Gruppe erscheinen (Absender und Kennung, aus der Zeitleiste der Gruppe) und neue Nachrichten folgen dem Sync\n14:38 +4988 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Gruppen (#119, K4-2a) Testlücken aus dem Testbericht (K4-2a) L-G / N27: Fehler nach dem Beitritt (Abgleich scheitert) ⇒ der Raum wird verlassen, kein Zustand bleibt\n14:40 +4989 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Gruppen (#119, K4-2a) Testlücken aus dem Testbericht (K4-2a) L-B / N6 (Ist-Verhalten): eine Gruppe fehlt vorübergehend im Sync und kehrt zurück ⇒ sie ist wieder sichtbar und nicht mehr in leftGroupRooms\n14:42 +4990 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Gruppen (#119, K4-2a) Testlücken aus dem Testbericht (K4-2a) N34: der Familienwechsel behält „verlassen“ (left überlebt clearRooms)\n14:43 +4991 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Gruppen (#119, K4-2a) Testlücken aus dem Testbericht (K4-2a) L-F / N44: in Gruppen nie eine öffentliche Lesebestätigung (nur privat und fully_read), auch bei eingeschalteter Einstellung\n14:45 +4992 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed nach 5000 und mehr anderen Signalen erhält ein neuer Zuhörer die Sperre noch (kein fail-open durch Verdrängung)\n14:46 +4993 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed je (Raum, Absender, Ziel) nur die neueste Fassung; eine ältere ersetzt nichts\n14:46 +4994 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed ein älteres Signal desselben (Absender, Ziel) überschreibt das neuere nie, weder nach ver noch nach Zeit\n14:48 +4995 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy prüft canSet im Gateway: Ziel Moderator und Ziel ich ⇒ notAllowed, nichts gesendet; ein Mitglied als Ziel wird nicht abgewiesen\n14:49 +4996 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed R1: ein Moderator mit 30 gesperrten Mitgliedern verliert keine Sperre; die Absender-Grenze lässt fremde Einträge unberührt\n14:50 +4997 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Raumgrenze: es fällt nur beim Absender mit den meisten Einträgen, nie bei einem mit wenigen\n14:50 +4998 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Leerung beim Familienwechsel und beim Abmelden\n14:51 +4999 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed noFamilyConfirmed = keine Familie gebaut und „keine Familie“ gesichert\n14:53 +5000 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy: ohne Verschlüsselung nie senden\n14:53 +5001 ~130: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: (tearDownAll)\n14:53 +5001 ~130: All tests passed!\n"
+    },
+    {
+      "id": "lib-size",
+      "cmd": "dart tool/check_lib_size.dart",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 289,
+      "output": "lib/: Dateigröße und build-Länge innerhalb der Grenzen (Dateien 1000, build 150 Zeilen).\n"
+    },
+    {
+      "id": "secrets",
+      "cmd": "gitleaks protect --staged --redact --no-banner",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 79,
+      "output": "\u001b[90m1:07AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m0 commits scanned.\u001b[0m\n\u001b[90m1:07AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~16934 bytes (16.93 KB) in 37ms\u001b[0m\n\u001b[90m1:07AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m\n"
+    },
+    {
+      "id": "sast",
+      "cmd": "semgrep scan --config p/owasp-top-ten --config p/secrets --error --metrics=off --quiet",
+      "required": false,
+      "expect": "pass",
+      "pass": false,
+      "exit": 127,
+      "ms": 3,
+      "output": "/bin/sh: semgrep: command not found\n"
+    },
+    {
+      "id": "traceability",
+      "required": true,
+      "pass": true,
+      "ms": 31,
+      "output": "Alle 7 AC mit Tests verknüpft",
+      "map": {
+        "AC-001": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-002": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-003": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-004": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-005": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-007": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/l10n/wording_test.dart"
+        ],
+        "AC-008": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/l10n/privacy_summary_claims_test.dart"
+        ]
+      }
+    }
+  ]
+}

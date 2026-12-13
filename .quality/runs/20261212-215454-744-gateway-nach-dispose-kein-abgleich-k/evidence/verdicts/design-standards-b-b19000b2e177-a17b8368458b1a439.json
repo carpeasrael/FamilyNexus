@@ -1,0 +1,80 @@
+{
+  "agentId": "a17b8368458b1a439",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-12T23:05:25.137Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "startStand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 176,
+      "title": "Zeilenangaben im eingefrorenen Testkommentar veralten mit der geplanten Implementierung",
+      "detail": "Die T4-Kommentare nennen sdk_matrix_gateway.dart:2036, :2037, :1277–1284 und :1211. S5 (ab etwa :1149) sowie S1 bis S4 (:1689–1778) fügen davor Zeilen ein, die Angaben stimmen nach dem Fix nicht mehr. Das Zitat `_client?.dispose().ignore()` verankert die Stelle zwar inhaltlich, die Nummern sind aber falsch.",
+      "fix": "Nur nach Inhalt verankern (z. B. \"in `dispose()`\" bzw. \"in `close()`\") oder die Angaben als Stand d5e48435 kennzeichnen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-09",
+      "file": "design.md",
+      "line": 102,
+      "title": "S3 einzeilig, abweichend vom mehrzeiligen Stil der Datei",
+      "detail": "`if (_disposed) { done.complete(); return; }` steht auf einer Zeile, weil AC-004 den Wortlaut so verlangt. Das Projekt hat keine Formatprüfung (dart.yml: nur analyze, check_lib_size, test), und `flutter analyze` meldet die Form nicht. Die Wahl ist begründet und für den PR-Text vorgesehen.",
+      "fix": "Keine Änderung nötig; den Hinweis im PR-Text wie geplant beibehalten."
+    }
+  ],
+  "summary": "Der Entwurf setzt sechs Sperren auf das vorhandene Feld `_disposed` nach bestehendem Projektmuster, ohne Änderung der öffentlichen Schnittstelle und mit beschriebenem Konzept für die Fehlerbehandlung. Die gestagten Tests folgen den Projektkonventionen, `flutter analyze` meldet nichts, und ohne Fix sind T1, T1a, T2 und T4 aus den vorhergesagten Gründen rot, T3 ist grün. Nur Hinweise (INFO).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf setzt sechs Sperren auf das vorhandene Feld `_disposed` nach bestehendem Projektmuster, ohne Änderung der öffentlichen Schnittstelle und mit beschriebenem Konzept für die Fehlerbehandlung. Die gestagten Tests folgen den Projektkonventionen, `flutter analyze` meldet nichts, und ohne Fix sind T1, T1a, T2 und T4 aus den vorhergesagten Gründen rot, T3 ist grün. Nur Hinweise (INFO).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 176,
+        "title": "Zeilenangaben im eingefrorenen Testkommentar veralten mit der geplanten Implementierung",
+        "detail": "Die T4-Kommentare nennen sdk_matrix_gateway.dart:2036, :2037, :1277–1284 und :1211. S5 (ab etwa :1149) sowie S1 bis S4 (:1689–1778) fügen davor Zeilen ein, die Angaben stimmen nach dem Fix nicht mehr. Das Zitat `_client?.dispose().ignore()` verankert die Stelle zwar inhaltlich, die Nummern sind aber falsch.",
+        "fix": "Nur nach Inhalt verankern (z. B. \"in `dispose()`\" bzw. \"in `close()`\") oder die Angaben als Stand d5e48435 kennzeichnen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-09",
+        "file": "design.md",
+        "line": 102,
+        "title": "S3 einzeilig, abweichend vom mehrzeiligen Stil der Datei",
+        "detail": "`if (_disposed) { done.complete(); return; }` steht auf einer Zeile, weil AC-004 den Wortlaut so verlangt. Das Projekt hat keine Formatprüfung (dart.yml: nur analyze, check_lib_size, test), und `flutter analyze` meldet die Form nicht. Die Wahl ist begründet und für den PR-Text vorgesehen.",
+        "fix": "Keine Änderung nötig; den Hinweis im PR-Text wie geplant beibehalten."
+      }
+    ],
+    "evidence": [
+      "flutter analyze test/data/gateway_dispose_refresh_test.dart -> No issues found!",
+      "flutter test test/data/gateway_dispose_refresh_test.dart (ohne Fix) -> +1 -4: T1a rot (timers Expected 0 Actual 1, Assertion bei sdk_matrix_gateway.dart 1769), T1 rot, T2 rot (Assertion), T3 grün, T4 rot (Expected <1> Actual <2>, zweiter Durchlauf über connection.dart 75:13 _ConnectionModule.login)",
+      "Gelesen: requirements.md, design.md, git diff --cached (nur test/data/gateway_dispose_refresh_test.dart gestaged)",
+      "Gelesen: sdk_matrix_gateway.dart :296-307, :660-689, :1015-1034, :1090-1219, :1680-1909, :2005-2044; live_baseline.dart; connection.dart :40-91",
+      "Gelesen: analysis_options.yaml (flutter_lints + unawaited_futures, prefer_final_locals u. a.), .github/workflows/dart.yml (keine dart-format-Prüfung), tool/check_lib_size.dart + tool/lib_size_exceptions.txt (Ausnahme 'datei' ohne Zeilenobergrenze)",
+      "Gelesen: test/data/local_display_name_test.dart (Vorbild Mock _Hs/_json), test/tool/removed_paths_test.dart (keine der Muster in der neuen Datei)"
+    ],
+    "ac_results": []
+  }
+}

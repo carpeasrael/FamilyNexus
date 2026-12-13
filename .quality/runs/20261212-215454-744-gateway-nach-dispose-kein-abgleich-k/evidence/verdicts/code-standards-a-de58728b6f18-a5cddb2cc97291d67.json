@@ -1,0 +1,62 @@
+{
+  "agentId": "a5cddb2cc97291d67",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-13T00:09:30.162Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "startStand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+      "line": 1779,
+      "title": "Einzeilige Sperre im catch weicht von der sonst mehrzeiligen Blockform ab",
+      "detail": "`if (_disposed) { done.complete(); return; }` ist einzeilig. Die Anforderung AC-004 verlangt diesen Wortlaut, der Entwurf begründet ihn. analysis_options.yaml hat keine Formatter-Regel, flutter analyze meldet nichts.",
+      "fix": "Keine Änderung nötig. Ein späteres projektweites `dart format` würde die Zeile umbrechen; das gehört dann in den PR-Text, wie im Entwurf vorgesehen."
+    }
+  ],
+  "summary": "Der gestagte Code setzt die sechs Sperren wörtlich nach dem freigegebenen Entwurf um, folgt dem bestehenden Mixin-Muster (`bool get _disposed;`) und ändert keine öffentliche Schnittstelle. flutter analyze ohne Befunde, die neue Testdatei ist grün (5/5), Diff auf die vier vorgesehenen Dateien begrenzt.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Code setzt die sechs Sperren wörtlich nach dem freigegebenen Entwurf um, folgt dem bestehenden Mixin-Muster (`bool get _disposed;`) und ändert keine öffentliche Schnittstelle. flutter analyze ohne Befunde, die neue Testdatei ist grün (5/5), Diff auf die vier vorgesehenen Dateien begrenzt.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+        "line": 1779,
+        "title": "Einzeilige Sperre im catch weicht von der sonst mehrzeiligen Blockform ab",
+        "detail": "`if (_disposed) { done.complete(); return; }` ist einzeilig. Die Anforderung AC-004 verlangt diesen Wortlaut, der Entwurf begründet ihn. analysis_options.yaml hat keine Formatter-Regel, flutter analyze meldet nichts.",
+        "fix": "Keine Änderung nötig. Ein späteres projektweites `dart format` würde die Zeile umbrechen; das gehört dann in den PR-Text, wie im Entwurf vorgesehen."
+      }
+    ],
+    "evidence": [
+      "flutter analyze lib/data/matrix/sdk_matrix_gateway.dart lib/data/matrix/gateway/live_baseline.dart test/data/gateway_dispose_refresh_test.dart -> No issues found!",
+      "flutter test test/data/gateway_dispose_refresh_test.dart -> +5, All tests passed!",
+      "git diff --cached: genau 4 Dateien (sdk_matrix_gateway.dart, live_baseline.dart, gateway_dispose_refresh_test.dart neu, Codetestplan_Offene_Issues.md)",
+      "Code gelesen: sdk_matrix_gateway.dart:1142-1159 (S5), :1692-1701 (S1), :1753-1793 (S2/S3/S4), :303-304 (@override bool _disposed); live_baseline.dart:19, :49-55 (S6); avatars.dart:11 (gleiches Mixin-Muster)",
+      "Zeilenangaben in den Testkommentaren am Stand mit Fix nachgeprüft: sdk_matrix_gateway.dart:1102, :1111, :1125-1126 und connection.dart:65, :75 stimmen",
+      "analysis_options.yaml: strict-casts/inference/raw-types, unawaited_futures, keine Formatter-Regel",
+      "Keine eslint-/ignore-Kommentare, kein .skip/.only, kein print/debugger im Diff",
+      "dart format und mcp__ide__getDiagnostics nicht ausgeführt (Prüfer-Guard bzw. Werkzeug nicht verfügbar)"
+    ],
+    "ac_results": []
+  }
+}

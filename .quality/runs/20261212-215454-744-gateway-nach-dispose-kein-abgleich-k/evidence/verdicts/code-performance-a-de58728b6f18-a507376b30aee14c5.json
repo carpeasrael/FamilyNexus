@@ -1,0 +1,36 @@
+{
+  "agentId": "a507376b30aee14c5",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-13T00:09:01.482Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "startStand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Die sechs Sperren auf _disposed sind je O(1) und allokieren nur auf einem abgebauten Gateway. Nach dispose entstehen keine neuen Abgleichs-Timer und keine neuen Durchläufe mehr, der 45-s-Timer aus .timeout endet über das erfüllte done (STD-PERF-07). Die Testdatei läuft in etwa 2 s, unter dem Budget von 10 s.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die sechs Sperren auf _disposed sind je O(1) und allokieren nur auf einem abgebauten Gateway. Nach dispose entstehen keine neuen Abgleichs-Timer und keine neuen Durchläufe mehr, der 45-s-Timer aus .timeout endet über das erfüllte done (STD-PERF-07). Die Testdatei läuft in etwa 2 s, unter dem Budget von 10 s.",
+    "findings": [],
+    "evidence": [
+      "git diff --cached: Code entspricht dem Soll-Code des Entwurfs (S1 bis S6) ohne unbegründete Abweichung",
+      "flutter test test/data/gateway_dispose_refresh_test.dart: +5, All tests passed!, Laufzeit etwa 00:02 (Budget unter 10 s)",
+      "flutter analyze lib/data/matrix test/data/gateway_dispose_refresh_test.dart: No issues found!",
+      "Kein Benchmark-Skript vorhanden (Flutter-Projekt, kein npm run bench); laut Anforderungen nicht datenintensiv, kein Budget nötig"
+    ],
+    "ac_results": []
+  }
+}

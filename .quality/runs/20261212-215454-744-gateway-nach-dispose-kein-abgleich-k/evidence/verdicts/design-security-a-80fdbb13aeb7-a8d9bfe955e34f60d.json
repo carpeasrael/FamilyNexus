@@ -1,0 +1,81 @@
+{
+  "agentId": "a8d9bfe955e34f60d",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-12T23:23:28.089Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "startStand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 59,
+      "title": "Mock-Zugangsdaten im Test",
+      "detail": "Der Mock-Server liefert access_token 'tok', und T4 meldet sich mit password 'geheim123' an (Zeile 209). Das sind erkennbar Platzhalter nach dem Vorbild local_display_name_test.dart und keine echten Geheimnisse; gitleaks meldet nichts.",
+      "fix": "Keine Änderung nötig."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-11",
+      "file": "design.md",
+      "line": 105,
+      "title": "Stiller catch nach dispose verschluckt Fehler des letzten Durchlaufs",
+      "detail": "S3 (`if (_disposed) { done.complete(); return; }`) unterdrückt nach dispose jedes Protokoll. Betroffen ist nur ein abgebautes Gateway, sicherheitsrelevante Ereignisse sind nicht dabei. Unter Risiken (F-5) ist das dokumentiert und für den PR-Text vorgesehen.",
+      "fix": "Keine Änderung nötig; im PR wie geplant nennen."
+    }
+  ],
+  "summary": "Der Entwurf zu #744 setzt sechs Sperren auf das vorhandene Feld `_disposed`. Er bringt keine neue Vertrauensgrenze, keine neue Eingabe und keine neue Abhängigkeit. Er ist fail-closed (nach dispose keine Meldung, kein Timer, kein neuer Durchlauf, kein Protokoll mit Interna), und die vorab geschriebenen Tests decken die Missbrauchs- und Grenzfälle der Domäne ab.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf zu #744 setzt sechs Sperren auf das vorhandene Feld `_disposed`. Er bringt keine neue Vertrauensgrenze, keine neue Eingabe und keine neue Abhängigkeit. Er ist fail-closed (nach dispose keine Meldung, kein Timer, kein neuer Durchlauf, kein Protokoll mit Interna), und die vorab geschriebenen Tests decken die Missbrauchs- und Grenzfälle der Domäne ab.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 59,
+        "title": "Mock-Zugangsdaten im Test",
+        "detail": "Der Mock-Server liefert access_token 'tok', und T4 meldet sich mit password 'geheim123' an (Zeile 209). Das sind erkennbar Platzhalter nach dem Vorbild local_display_name_test.dart und keine echten Geheimnisse; gitleaks meldet nichts.",
+        "fix": "Keine Änderung nötig."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-11",
+        "file": "design.md",
+        "line": 105,
+        "title": "Stiller catch nach dispose verschluckt Fehler des letzten Durchlaufs",
+        "detail": "S3 (`if (_disposed) { done.complete(); return; }`) unterdrückt nach dispose jedes Protokoll. Betroffen ist nur ein abgebautes Gateway, sicherheitsrelevante Ereignisse sind nicht dabei. Unter Risiken (F-5) ist das dokumentiert und für den PR-Text vorgesehen.",
+        "fix": "Keine Änderung nötig; im PR wie geplant nennen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md und design.md (vollständig, 627 Zeilen)",
+      "git diff --cached: nur die neue Datei test/data/gateway_dispose_refresh_test.dart (260 Zeilen), die Tests T1a, T1, T3, T2, T4 und den Abschlusskommentar zu AC-007/AC-008 geprüft",
+      "gitleaks protect --staged --redact --no-banner: no leaks found",
+      "semgrep scan --config p/owasp-top-ten ...: nicht ausführbar (command not found: semgrep), daher kein Beleg aus semgrep",
+      "npm audit: nicht anwendbar (Dart-Projekt, keine Abhängigkeit geändert, pubspec.yaml unverändert laut Entwurf)",
+      "Code-Abgleich am Stand: sdk_matrix_gateway.dart _firstRefresh (:1144-1155), _scheduleRefresh (:1688-1694), _refresh (:1746-1778), _refreshOnce-Eingang (:1780-1786), dispose (:2010-2039); live_baseline.dart _trackLive (:30-54); connection.dart login (:50-90). Die Belegstellen des Entwurfs stimmen.",
+      "Ergebnis: keine neue Vertrauensgrenze oder Eingabe; Autorisierung, Injection, Krypto und Deserialisierung nicht berührt; fail-closed nach dispose (STD-SEC-10) erfüllt; DoS-Aspekt (STD-SEC-06/PERF-07) verbessert und Restfenster dokumentiert"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "agentId": "a053c7eee5ea92612",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-12T23:23:41.407Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "startStand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-07",
+      "file": "design.md",
+      "line": 200,
+      "title": "Nachlauf eines laufenden Durchlaufs kann nach dispose noch einen Timer.periodic anlegen",
+      "detail": "Der Zweig room == null in _refreshOnce (sdk_matrix_gateway.dart:1824-1826) ruft _watchJoinRequest(). Weil dispose() _rejectionTimer bereits über _stopWatchingJoinRequest() (:2017) auf null gesetzt hat, kann ein neuer periodischer Timer entstehen, den niemand mehr abbricht. Der Fall besteht schon heute, wird durch den Fix nicht schlimmer, ist im Entwurf belegt und laut gesperrter Anforderung Out of Scope.",
+      "fix": "Das vorgeschlagene Folge-Issue anlegen (Sperre `if (_disposed) return;` in _watchJoinRequest() und am Eingang von _pollRejection; cancelSubscriptions() nach getTimeline bei _disposed)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-07",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 88,
+      "title": "T1a zählt nur Timer aus dem synchronen Aufruf von refreshReadStates()",
+      "detail": "runZoned umschließt nur den synchronen Aufruf. Das genügt, weil refreshReadStates() direkt _scheduleRefresh() ruft (:1028) und der Debounce-Timer synchron entsteht. Belegt: ohne Fix ist timers 1.",
+      "fix": "Keine Änderung nötig."
+    }
+  ],
+  "summary": "Keine datenintensive Änderung, ein fehlendes Budget ist zulässig (STD-PERF-01 nicht anwendbar). Die sechs Sperren kosten je einen O(1)-bool-Lesezugriff im Hot Path. Nach dispose entstehen 0 neue Abgleichs-Timer und 0 neue Durchläufe (STD-PERF-07), der 45-s-Timer aus .timeout endet. Die Tests sind ohne Fix wie geplant rot bzw. grün und laufen in etwa 2 s.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Keine datenintensive Änderung, ein fehlendes Budget ist zulässig (STD-PERF-01 nicht anwendbar). Die sechs Sperren kosten je einen O(1)-bool-Lesezugriff im Hot Path. Nach dispose entstehen 0 neue Abgleichs-Timer und 0 neue Durchläufe (STD-PERF-07), der 45-s-Timer aus .timeout endet. Die Tests sind ohne Fix wie geplant rot bzw. grün und laufen in etwa 2 s.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-07",
+        "file": "design.md",
+        "line": 200,
+        "title": "Nachlauf eines laufenden Durchlaufs kann nach dispose noch einen Timer.periodic anlegen",
+        "detail": "Der Zweig room == null in _refreshOnce (sdk_matrix_gateway.dart:1824-1826) ruft _watchJoinRequest(). Weil dispose() _rejectionTimer bereits über _stopWatchingJoinRequest() (:2017) auf null gesetzt hat, kann ein neuer periodischer Timer entstehen, den niemand mehr abbricht. Der Fall besteht schon heute, wird durch den Fix nicht schlimmer, ist im Entwurf belegt und laut gesperrter Anforderung Out of Scope.",
+        "fix": "Das vorgeschlagene Folge-Issue anlegen (Sperre `if (_disposed) return;` in _watchJoinRequest() und am Eingang von _pollRejection; cancelSubscriptions() nach getTimeline bei _disposed)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-07",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 88,
+        "title": "T1a zählt nur Timer aus dem synchronen Aufruf von refreshReadStates()",
+        "detail": "runZoned umschließt nur den synchronen Aufruf. Das genügt, weil refreshReadStates() direkt _scheduleRefresh() ruft (:1028) und der Debounce-Timer synchron entsteht. Belegt: ohne Fix ist timers 1.",
+        "fix": "Keine Änderung nötig."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md, design.md (vollständig), STANDARDS.md (STD-PERF-01..08)",
+      "git diff --cached: nur test/data/gateway_dispose_refresh_test.dart neu (260 Zeilen)",
+      "Code gelesen: sdk_matrix_gateway.dart :1020-1031, :1095-1220, :1680-1910, :2000-2044; live_baseline.dart vollständig. Die Belegstellen des Entwurfs stimmen.",
+      "flutter test test/data/gateway_dispose_refresh_test.dart (ohne Fix): T1a rot (timers Expected 0 Actual 1), T1 rot (calls 0 vs 1 und Assertion), T3 grün, T2 rot (unbehandelter Fehler aus _refresh-catch :1769), T4 rot (Expected <1> Actual <2>, zweiter Aufruf über connection.dart 75:13). Laufzeit der Datei etwa 2 s (Grenze 10 s).",
+      "Kein Benchmark-Skript nötig oder vorhanden (Flutter-Projekt, kein Budget)"
+    ],
+    "ac_results": []
+  }
+}
