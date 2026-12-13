@@ -1,6 +1,6 @@
 # Sprintplan Release 1.3
 
-Stand: **12.12.2026**, `main` @ `bedc3825` (Version `1.3.0+34`). Milestone „Release v1.3“, fällig am 31.12.2026. Vorige Fassung: 10.12.2026 @ `650d7aa8`. Dieser Plan ist ein **Vorschlag**: Umfang und Entscheidungen liegen beim Eigentümer.
+Stand: **13.12.2026**, `main` @ `821ccdc7` (Version `1.3.0+34`). Milestone „Release v1.3“, fällig am 31.12.2026. Vorige Fassung: 12.12.2026 @ `bedc3825`. Dieser Plan ist ein **Vorschlag**: Umfang und Entscheidungen liegen beim Eigentümer.
 
 ## Ziel
 
@@ -8,19 +8,19 @@ Release 1.3 schließt die offenen Punkte aus 1.2.2 und 1.2.3 ab und liefert Term
 
 ## Stand
 
-- Milestone „Release v1.3“: **54 geschlossen, 29 offen** (seit 12.12. mit #744, ohne #730). Milestone „Release v1.3.1“: #704, #705, #716 offen. Milestone „Release v1.4“: 17 offen.
-- **`main` ist rot:** CI `build` mit 70 roten Tests, weil `store/` und `docs/export-compliance/` gelöscht sind (gewollt, Entscheidungen vom 09.12. und R2; Behebung #709).
+- Milestone „Release v1.3“: **56 geschlossen, 27 offen** (seit 12.12.: #709 und #744 geschlossen, #730 steht in v1.4). Milestone „Release v1.3.1“: #704, #705, #716 offen. Milestone „Release v1.4“: 17 offen.
+- **`main` ist grün seit #709** (PR #747, gemergt am 12.12. um 22:52; CI auf `d5e48435` mit allen fünf Jobs grün). Vorher waren 70 Tests rot, weil `store/` und `docs/export-compliance/` gelöscht sind (gewollt, Entscheidungen vom 09.12. und R2). #744 ist seit 13.12. um 07:10 gemergt (PR #748, `821ccdc7`). Auf diesem Stand sind `build` (Analyze und Tests), `linux` und `windows` grün; `android` ist rot, weil Maven Central beim Gradle-Download HTTP 429 meldet (laut Log ein Netzfehler, keine Codeänderung betroffen; Wiederholung offen); `apple` lief beim Schreiben dieses Plans noch.
 - **Release-Stand ist gemischt:** Tag `v1.3.0` → `b9a33aa6` (`1.3.0+33`), Pre-Release vom 07.12. nur mit Android; APK/AAB am Release seit 08.12. aus `b6e1d1ba` (`1.3.0+34`); iOS und macOS `1.3.0 (34)` am 10.12. an Transporter übergeben (TestFlight-Testbuild, ohne E2E-Beleg). Nach R1 werden Tag und Pre-Release beim endgültigen Release neu gesetzt (#636).
 - **Release-Review** `1.3.0+34`: 0 Observations, Bericht auf `main` (PR #712 gemergt). Für den Endstand nach dem Freeze erneut nötig.
 - **E2E-Belege:** für 1.3.x keine (`docs/release-e2e/` enthält nur 1.2.3).
-- **Offene PRs:** keine. Fast alle offenen Issues haben eine geprüfte Lösung im Issue, umgesetzt ist davon seit dem 10.12. noch keine.
+- **Offene PRs:** keine (vor diesem Plan-PR). Fast alle offenen Issues haben eine geprüfte Lösung im Issue. Umgesetzt und gemergt sind seit dem 10.12. nur #709 und #744; für die übrigen 24 Umsetzungen (Block A, D2 bis D8) gibt es weder Commit noch PR. **Begonnen:** #701 Stufe 1 über den Orchestrator (Run angelegt, noch kein Commit; Branch `fix/701-e2e-wartebedingungen`, Stufe medium; aktueller Stand des Runs: `node .quality/bin/qg.mjs status`).
 - Die Umsetzung läuft über `claude --agent qg-orchestrator`; normale Sitzungen dürfen keinen Code committen (Quality-Gate-Hook). Reihenfolge und Aufträge: Kommentare in den Issues, Auftragstexte in `docs/qg-auftraege-block-a.md` und `docs/qg-auftraege-release-1.3.md` (PR #741).
 
 ## Umfang
 
 ### Block A: Reste aus 1.2.2 und 1.2.3
 
-| Issue | Thema | Stand 12.12. | Was fehlt |
+| Issue | Thema | Stand 13.12. | Was fehlt |
 |---|---|---|---|
 | #576 | App-Sperre unter Windows (Review-Fund) | Lösung geprüft (04.12.) | Umsetzung; Windows-Gerätebeleg im Release-Test |
 | #563 | Backups und Exporte verschlüsseln | Lösung geprüft (05.12.), Neubewertung 11.12., drei gestapelte PRs | Umsetzung |
@@ -28,14 +28,14 @@ Release 1.3 schließt die offenen Punkte aus 1.2.2 und 1.2.3 ab und liefert Term
 
 ### Block B: Entwicklung in 1.3
 
-| Issue | Thema | Stand 12.12. |
+| Issue | Thema | Stand 13.12. |
 |---|---|---|
 | #431, #434, #568, #569 | Moderatoren, Avatar-Foto, CI, Hilfsskripte | geschlossen |
 | #273 | Android: Meldungen im Hintergrund | Variante (a) auf `main`; (b)/(c) in **Release v1.4** |
 
 ### Block C: große Funktionen
 
-| Issue | Thema | Stand 12.12. | Umfang in 1.3.0 |
+| Issue | Thema | Stand 13.12. | Umfang in 1.3.0 |
 |---|---|---|---|
 | #119 | Kontakte und Gruppen | umgesetzt, eingeschaltet; Folge-Issues #675, #703, #711, #727, #728, #729 | ausliefern (E1) |
 | #311 | Kassenbuch | umgesetzt, eingeschaltet; #681 (Summen in SQL, Migration v11) ausdrücklich für 1.3.0 | ausliefern (E1) |
@@ -50,9 +50,9 @@ Alle mit geprüfter Lösung im Issue (zwei unabhängige Prüfer, `OK`), Umsetzun
 
 | Nr. | Issues | Thema | Hinweis |
 |---|---|---|---|
-| D1 | #709 | 70 rote Tests nach dem Löschen von `store/` | **zuerst**, macht `main` grün; `/store/` kommt zusätzlich in `.gitignore` (R2) |
-| D1a | #744 | Gateway nach `dispose` benutzt (Fehler unter Last im E2E-Lauf vom 12.12.) | direkt nach #709, vor D2: nimmt der Abnahme von #701 einen Fehler ab; Lösung geprüft (3 Iterationen) |
-| D2 | #701 (Stufe 1, `Refs`), #710 | E2E-Zeitüberschreitungen, Hängen beim Raumbeitritt | danach `tool/e2e.sh` um `test/data/room_ready_test.dart` ergänzen (nur Herausgeber) |
+| D1 | #709 | 70 rote Tests nach dem Löschen von `store/` | **erledigt:** gemergt am 12.12. (PR #747), `main` grün; `/store/` steht zusätzlich in `.gitignore` (R2) |
+| D1a | #744 | Gateway nach `dispose` benutzt (Fehler unter Last im E2E-Lauf vom 12.12.) | **erledigt:** gemergt am 13.12. (PR #748); nimmt der Abnahme von #701 einen Fehler ab; Lösung geprüft (3 Iterationen) |
+| D2 | #701 (Stufe 1, `Refs`), #710 | E2E-Zeitüberschreitungen, Hängen beim Raumbeitritt | **begonnen (13.12.):** #701 Stufe 1 (Run angelegt, noch kein Commit), #710 ist nicht begonnen, Stufe 2 von #701 folgt erst nach dem Merge von #710. Danach `tool/e2e.sh` um `test/data/room_ready_test.dart` ergänzen (nur Herausgeber) |
 | D3 | #675 → #703 → #711 | Kontakte: Kennungen im Familienraum, Identitäts-Pins | gestapelt, genau in dieser Reihenfolge |
 | D3a | #686 → #685 → #727 → #728 → #729 | Beschriftung der Benutzer-ID, Datenschutz- und Hinweistexte zu Kontakten und Gruppen | **l10n-Kette**, genau in dieser Reihenfolge (gleiche ARB-Dateien und Testdateien), gemergt oder gestapelt; nach jedem Stapeln `flutter gen-l10n`, Planversion und P-Nummer zuletzt vergeben. Den Satz `f4account` nachziehen, falls #703 vor #728 gemergt wird |
 | D4 | #694, #688, #700, #682 | Tests, die unter Last scheitern | bei Zeitnot nach 1.3.1 |
@@ -63,6 +63,8 @@ Alle mit geprüfter Lösung im Issue (zwei unabhängige Prüfer, `OK`), Umsetzun
 | D9 | ~~#730~~ | Verschlüsselung: Inventar, Entscheidung, Wächtertest | **seit 12.12. in v1.4** (Herausgeber), nicht Teil von 1.3.0. Lösung (Option A) bleibt gültig; Folge-Issues #731 bis #733 in v1.4, #734 bis #738 ohne Milestone |
 | – | #704, #705, #716 | Pixelgrenze/HEIC, EXIF im Vorschaubild, Familienspeicher S2 | Milestone v1.3.1 |
 
+**Stand 13.12.:** D1 und D1a sind gemergt, D2 ist begonnen, alle übrigen Zeilen sind offen (weder Commit noch PR).
+
 Nicht umsetzbar ohne weiteren Schritt: **#670** (Fehlerseite in der Einrichtung, Ursache nicht belegt; Beleg von Hand am iPhone-Simulator), **#507** (Gerätebeleg), **#636** (Auslieferung durch den Herausgeber).
 
 ## Voraussetzungen
@@ -70,7 +72,7 @@ Nicht umsetzbar ohne weiteren Schritt: **#670** (Fehlerseite in der Einrichtung,
 | Nr. | Voraussetzung | Stand |
 |---|---|---|
 | V1 | Entscheidungen bis zum Freeze | entschieden bis auf Einzelpunkte in den Issues (siehe unten) |
-| V2 | `main` als Basis aller Branches, CI grün | rot bis #709 |
+| V2 | `main` als Basis aller Branches, CI grün | **erfüllt 12.12.:** CI auf `d5e48435` (nach #709) grün |
 | V3 | Android-Werkzeuge auf dem Mac (JDK 17, Android SDK, Emulator, Rust) | nicht geprüft |
 | V4 | Docker Desktop läuft (`tool/e2e.sh`) | **erfüllt 12.12.:** `tool/e2e.sh` auf `4c9678b6` grün (`+126`), vermerkt in #701 |
 | V5 | Testpersonen und Geräte für iPhone, Mac, Windows, Linux | nicht geprüft |
@@ -97,8 +99,8 @@ Nicht umsetzbar ohne weiteren Schritt: **#670** (Fehlerseite in der Einrichtung,
 
 | Nr. | Bis | Aufgabe | Abhängig von |
 |---|---|---|---|
-| 1 | sofort | D1 (#709), damit `main` grün ist (Termin 11.12. verpasst) | – |
-| 2 | 13.12. | D2 (#701, #710), `tool/e2e.sh` ergänzen | 1 |
+| 1 | sofort | D1 (#709), damit `main` grün ist (Termin 11.12. um einen Tag verpasst). **Erledigt am 12.12.**, dazu D1a (#744) am 13.12. | – |
+| 2 | 13.12. | D2 (#701, #710), `tool/e2e.sh` ergänzen. **Stand 13.12.:** #701 Stufe 1 begonnen, #710 offen; der Termin ist voraussichtlich nicht zu halten, ein neuer Termin liegt beim Eigentümer | 1 |
 | 3 | 16.12. | D3 und D3a, D5 (#626), D7 (#702), D8 (#715, #721), Block A (#576, #563) | 1 |
 | 4 | 18.12. | D6 und D4, soweit bis zum Freeze machbar; Rest nach 1.3.1 (außer #681) | 1 |
 | 5 | 18.12. | **Code-Freeze**, alle PRs gemergt, `main` grün | 1 bis 4 |
@@ -112,7 +114,7 @@ Nicht umsetzbar ohne weiteren Schritt: **#670** (Fehlerseite in der Einrichtung,
 
 | Spätestens | Meilenstein |
 |---|---|
-| sofort | `main` grün (#709) |
+| sofort | `main` grün (#709), **erreicht am 12.12.** |
 | 18.12.2026 | **Code-Freeze**, alle PRs gemergt |
 | 21.12.2026 | Release-Review für den Endstand, Release-Test 1.3 |
 | 23.12.2026 | E2E Android, Web, Linux |
@@ -130,7 +132,7 @@ Ohne passenden Release-Review und bestandenen E2E-Beleg je gebauter Plattform au
 
 | Risiko | Folge | Gegenmaßnahme |
 |---|---|---|
-| Über 25 Umsetzungen in 6 Tagen bis zum Freeze, dazu #715 und #721 | Freeze nicht haltbar | Reihenfolge D1 bis D8; D4 und #604 nach 1.3.1 |
+| 24 offene Umsetzungen in 5 Tagen bis zum Freeze (Stand 13.12.), darunter #715 und #721. Gemessen seit dem 12.12.: #709 und #744 brauchten je rund 9 bis 12 Stunden vom Start des Runs bis zum Merge | Freeze nicht haltbar | Reihenfolge D1 bis D8; D4 und #604 nach 1.3.1 |
 | `main` bleibt rot | Kein PR lässt sich sauber prüfen | #709 zuerst |
 | Gestapelte und überlappende PRs (#675/#703/#711, #727/#728, #681/#604 mit Migration v11/v12, #715/#563; #730 in v1.4 nimmt den Stand auf) | Merge-Konflikte, Texte und Tests passen nicht zusammen | Reihenfolge laut Issues einhalten; wer zuletzt merged, zieht nach |
 | Neues Tag `v1.3.0` auf anderem Stand als die ausgegebenen Builds 33 und 34 | Stores verlangen für dieselbe Version eine höhere Build-Nummer | Build-Nummer beim Endstand erhöhen (Herausgeber) |
