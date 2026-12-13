@@ -1,3 +1,0 @@
-nach Rueckstellung: altes Passwort:
-200
-logout 200

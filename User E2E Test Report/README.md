@@ -1,5 +1,7 @@
 # Testreports FamilyNexus
 
+> **Stand 13.12.2026 (E-117):** Im Repository liegen nur noch die Läufe, die ein Beleg unter `docs/release-e2e/` als Testlauf nennt (`2026-11-16_33_Release-1.2.3_Android_Build30_main-40e2bc3`, `2026-11-21_38_Release-1.2.3_Android_Build31_main-cae4a55`), die Hilfsskripte `logs/helfer/` von Lauf 36 (`test/tool/web_smoke_lang_test.dart` liest dort `ui.py`) und diese Datei. Alle übrigen Läufe, auch die in der Tabelle unten, liegen nur lokal beim Herausgeber, im Backup-Ordner neben dem Repository (`FamilyNexus2-backup/`, gleiche Pfade). Von einem neuen Beleg-Lauf gehören `Testreport.md` und die im Beleg genannten Screenshots ins Repository, nicht der ganze Lauf (`docs/release-e2e/README.md`).
+
 Ein Ordner je Testlauf, chronologisch nach Beginn des Laufs benannt:
 
 `<JJJJ-MM-TT>_<NN>_<G1>-<G2>_Build<NN>`
