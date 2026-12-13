@@ -1,0 +1,63 @@
+{
+  "agentId": "aefc58baa8e645c51",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-12T22:44:06.037Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "startStand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-07",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 165,
+      "title": "Gestagte Testfassung weicht noch vom Entwurf ab (Teardown/Wartebedingung in T4)",
+      "detail": "Die gestagte Datei nutzt drei getrennte `addTearDown` ohne Rückfall-`g.dispose()`, falls der Test vor dem Abbau abbricht. Nach `hs.release()` liefe der Sync-Loop dann bis zum Ende des Isolates ohne Bremse weiter. Außerdem fehlt das Warten auf `debugQuiet` nach `restore()`, und `isRejectionPoll` ist noch enthalten. Der Entwurf (Testentwurf T4, Schritte 2 und 4; Hinweis zur vorhandenen Fassung) schreibt genau das vor und sieht vor, dass die Datei ersetzt wird.",
+      "fix": "Bei der Umsetzung T4 nach dem Entwurf bauen: ein einziges `addTearDown` mit fester Reihenfolge (gate erfüllen, falls noch nicht abgebaut `g.dispose()`, `hs.release()`, `dir.delete`), Warten auf `debugQuiet` nach `restore()` mit 10-ms-Abfrage und höchstens 5 s. Wird im Code-Gate geprüft."
+    }
+  ],
+  "summary": "Der Entwurf setzt sechs O(1)-Sperren auf `_disposed`. Sie verhindern nach dispose neue Timer und neue Durchläufe, und der 45-s-Timer von `.timeout` endet, weil `done` stets erfüllt wird (STD-PERF-07). Die Änderung ist nicht datenintensiv; ein Budget ist begründet nicht nötig, T1a prüft die Timer-Freigabe direkt.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf setzt sechs O(1)-Sperren auf `_disposed`. Sie verhindern nach dispose neue Timer und neue Durchläufe, und der 45-s-Timer von `.timeout` endet, weil `done` stets erfüllt wird (STD-PERF-07). Die Änderung ist nicht datenintensiv; ein Budget ist begründet nicht nötig, T1a prüft die Timer-Freigabe direkt.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-07",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 165,
+        "title": "Gestagte Testfassung weicht noch vom Entwurf ab (Teardown/Wartebedingung in T4)",
+        "detail": "Die gestagte Datei nutzt drei getrennte `addTearDown` ohne Rückfall-`g.dispose()`, falls der Test vor dem Abbau abbricht. Nach `hs.release()` liefe der Sync-Loop dann bis zum Ende des Isolates ohne Bremse weiter. Außerdem fehlt das Warten auf `debugQuiet` nach `restore()`, und `isRejectionPoll` ist noch enthalten. Der Entwurf (Testentwurf T4, Schritte 2 und 4; Hinweis zur vorhandenen Fassung) schreibt genau das vor und sieht vor, dass die Datei ersetzt wird.",
+        "fix": "Bei der Umsetzung T4 nach dem Entwurf bauen: ein einziges `addTearDown` mit fester Reihenfolge (gate erfüllen, falls noch nicht abgebaut `g.dispose()`, `hs.release()`, `dir.delete`), Warten auf `debugQuiet` nach `restore()` mit 10-ms-Abfrage und höchstens 5 s. Wird im Code-Gate geprüft."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md: NFR Performance – keine datenintensive Änderung, O(1)-Lesezugriffe, kein Budget; Testlaufzeit < 10 s",
+      "Read design.md: Sperren S1–S6, Abschnitt 'Algorithmen, Datenmengen und Ressourcen', Testentwurf T1a/T4",
+      "git diff --cached: nur test/data/gateway_dispose_refresh_test.dart (neu, 226 Zeilen), 5 Tests, je 400 ms echte Wartezeit",
+      "sdk_matrix_gateway.dart:1689-1694 `_scheduleRefresh` legt ohne Prüfung immer `Timer(150 ms)` an – S1 setzt die Sperre vor die Allokation",
+      "sdk_matrix_gateway.dart:1144-1155 `_firstRefresh` `.timeout(45 s)`: mit S3 (`done.complete()`) endet die Quelle, und `Future.timeout` bricht seinen Timer ab",
+      "sdk_matrix_gateway.dart:1028 `refreshReadStates() => _scheduleRefresh()`: T1a zählt den Timer in der Zone und ist ohne S1 rot",
+      "sdk_matrix_gateway.dart:672-680 `debugQuiet` ist eine bestehende Test-Naht; das Abfragen ist auf 5 s begrenzt",
+      "sdk_matrix_gateway.dart:2011-2039 `dispose()` bricht `_debounce` ab und beendet `_syncSub`/`_loginSub`; damit trägt das Argument, dass `_firstRefreshRunning` nach dispose `true` bleiben darf",
+      "live_baseline.dart:48-53 Rückruf ohne `_disposed`-Prüfung; S6 fügt nur einen Lesezugriff je erstem Sync hinzu"
+    ],
+    "ac_results": []
+  }
+}

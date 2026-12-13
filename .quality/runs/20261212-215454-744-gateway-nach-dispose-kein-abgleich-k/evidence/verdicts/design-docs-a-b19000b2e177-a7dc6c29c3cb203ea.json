@@ -1,0 +1,96 @@
+{
+  "agentId": "a7dc6c29c3cb203ea",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-12T23:04:40.384Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "startStand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 176,
+      "title": "Line references in test comments are stale after the implementation",
+      "detail": "The T4 teardown comment cites sdk_matrix_gateway.dart:2036 (`_client?.dispose().ignore()`), :2037 (`_http.close()`) and :1277–1284 (`close()`). The comment before `await g.restore()` cites :1211. Per the design's target code, S5 adds 3 lines in `_firstRefresh()` (around 1149), and S1 to S4 add about 11 more before `dispose()`. After the implementation :1211 becomes about :1214, :1277–1284 about :1280–1287, and :2036/:2037 about :2050/:2051. The test file is frozen after the design gate (design.md, 'Testentwurf'), so the implementer cannot correct these comments, and they would be stale at commit. design.md, 'Bezug', itself says to anchor by content, not by line number.",
+      "fix": "In the test file, replace the line numbers into sdk_matrix_gateway.dart from line 1144 onward with content anchors, e.g. 'in `dispose()`: `_client?.dispose().ignore()` and `_http.close()`', '`close()` sets `_client = null` and calls `c?.dispose()`', '`restore()` ends with `await _refresh()`'. Alternatively, mark the references once as 'Zeilen am Stand d5e48435'. References before line 1144 (:1102, :1111, :1125–1126) and those into connection.dart and direct_chats.dart do not move and can stay."
+    }
+  ],
+  "summary": "Design and tests trace all ACs; the tests are red as specified without the fix (T1a, T1, T2, T4 red, T3 green), and the required comments and documentation plan are complete. One MINOR finding: the frozen test file cites line numbers in sdk_matrix_gateway.dart that are stale after the planned blocks are inserted, which contradicts the design's own rule to anchor by content.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Design and tests trace all ACs; the tests are red as specified without the fix (T1a, T1, T2, T4 red, T3 green), and the required comments and documentation plan are complete. One MINOR finding: the frozen test file cites line numbers in sdk_matrix_gateway.dart that are stale after the planned blocks are inserted, which contradicts the design's own rule to anchor by content.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 176,
+        "title": "Line references in test comments are stale after the implementation",
+        "detail": "The T4 teardown comment cites sdk_matrix_gateway.dart:2036 (`_client?.dispose().ignore()`), :2037 (`_http.close()`) and :1277–1284 (`close()`). The comment before `await g.restore()` cites :1211. Per the design's target code, S5 adds 3 lines in `_firstRefresh()` (around 1149), and S1 to S4 add about 11 more before `dispose()`. After the implementation :1211 becomes about :1214, :1277–1284 about :1280–1287, and :2036/:2037 about :2050/:2051. The test file is frozen after the design gate (design.md, 'Testentwurf'), so the implementer cannot correct these comments, and they would be stale at commit. design.md, 'Bezug', itself says to anchor by content, not by line number.",
+        "fix": "In the test file, replace the line numbers into sdk_matrix_gateway.dart from line 1144 onward with content anchors, e.g. 'in `dispose()`: `_client?.dispose().ignore()` and `_http.close()`', '`close()` sets `_client = null` and calls `c?.dispose()`', '`restore()` ends with `await _refresh()`'. Alternatively, mark the references once as 'Zeilen am Stand d5e48435'. References before line 1144 (:1102, :1111, :1125–1126) and those into connection.dart and direct_chats.dart do not move and can stay."
+      }
+    ],
+    "evidence": [
+      "git diff --cached: only the new file test/data/gateway_dispose_refresh_test.dart (256 lines), 5 tests, names with '#744 AC-00x', no .only/.skip",
+      "flutter test test/data/gateway_dispose_refresh_test.dart (without fix): +1 -4; T1a Expected <0> Actual <1> (timers); T1 Expected <0> Actual <1>; T2 unhandled 'A SdkMatrixGateway was used after being disposed' from _refresh catch :1769; T4 Expected <1> Actual <2>, second call via connection.dart 75:13 _ConnectionModule.login; T3 green",
+      "Read sdk_matrix_gateway.dart :1098-1129, :1140-1164, :1680-1695, :1740-1784, :1205-1214, :1274-1286, :2005-2044: the line references in requirements/design match main d5e48435",
+      "Read live_baseline.dart: mixin without `bool get _disposed;`, callback :48-53 checks only the generation, as described in the design",
+      "Read User E2E Test/Codetestplan_Offene_Issues.md :3 and :70-79: 'Stand' line and the #709 row at :75 match the documentation plan",
+      "Read .quality/standards/STANDARDS.md: STD-DOC-01..05, STD-TEST-01..07 checked; exported symbols unchanged (STD-DOC-01 not applicable), no README/CHANGELOG/ADR needed (justified in the design)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Design S1 + T1a '#744 AC-001 (T1a) …', red without fix (timers 1)"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Design S1/S2 + T1 '#744 AC-002 (T1) …', red without fix (calls 1 + unhandled error)"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "T3 '#744 AC-003 (T3) …' green without fix, characterization comment present"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Design S3 verbatim `if (_disposed) { done.complete(); return; }` + T2, red without fix (unhandled error)"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Design S2/S3/S5 + T4 as test(), teardown order and justification comments present, red without fix (Expected <1> Actual <2>)"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Design S4 `while (_refreshAgain && !_disposed)`; no test per Q-01, closing comment of the test file names the exception"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Design S6 incl. `bool get _disposed;`; no test per Q-01, closing comment of the test file names the exception"
+      }
+    ]
+  }
+}

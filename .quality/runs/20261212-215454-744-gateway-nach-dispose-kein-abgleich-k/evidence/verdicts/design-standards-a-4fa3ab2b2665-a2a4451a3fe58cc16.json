@@ -1,0 +1,102 @@
+{
+  "agentId": "a2a4451a3fe58cc16",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-12T22:44:39.584Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "startStand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-02",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 161,
+      "title": "Staged tests do not match the design's test plan; the design says they will be replaced after the gate",
+      "detail": "design.md, section 'Testentwurf' (lines 229-231): \"Im Arbeitsbaum liegt bereits eine nicht eingecheckte Fassung dieser Datei ... nicht Grundlage dieses Entwurfs. Der Implementierer gleicht sie ... ab und ersetzt sie.\" That is exactly the file under review in `git diff --cached`. Concrete gaps in T4 compared with the design: (a) Step 4: after `await g.restore()` (line 181) the test does not wait for `g.debugQuiet`. The design explains that a debounced refresh from `_loginSub` (sdk_matrix_gateway.dart:1125-1126) could hit the hook instead of the first refresh, which would make the test nondeterministic (STD-TEST-04). (b) Step 2: the design wants one `addTearDown` with a fixed order, including `g.dispose()` if the test aborted before `dispose()`. The staged file has three separate teardowns (lines 165, 167, 169) and no dispose on abort, so if `reached.future.timeout` fails, the sync loop runs on unchecked after `hs.release()` (STD-PERF-07 in the test). (c) Test names lack the T labels from the design ('(T1a)', '(T2)', ...). (d) The mock server keeps `isRejectionPoll` (line 65), which the design explicitly leaves out. Test-first means the tests released at this gate are the final ones, not a draft that gets swapped during implementation.",
+      "fix": "Before this gate, bring test/data/gateway_dispose_refresh_test.dart in line with design.md, section 'Testentwurf': wait for `debugQuiet` after `restore()` (poll every 10 ms, fail after `_reachTimeout`), use a single ordered teardown (gate -> dispose if `!disposed` -> `hs.release()` -> `dir.delete`), and use the test names from the design. Then stage it again and delete the paragraph 'Hinweis: Im Arbeitsbaum liegt bereits ...' from design.md. Alternatively, adjust the design to the staged state, giving reasons, and drop the debugQuiet risk."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 159,
+      "title": "The T4 comment on the 45 s timer is wrong once the fix is in",
+      "detail": "The comment says: \"dieser 45-s-Timer bleibt nach dem Test offen ... ohne Widget-Binding stört er nicht\". Under the design (F-4, design.md:286-289 and table 'Weg 3'), S3 completes `done`, `.timeout` finishes immediately and cancels its timer itself. With the fix, the timer is therefore not left open. The design's more precise wording (fake time in `testWidgets` stalls real I/O, so the refresh would never finish and the timer would stay open) was not carried over. The comment would be outdated as soon as the code lands.",
+      "fix": "Change the comment to the wording from design.md:286-289: `testWidgets`/FakeAsync stalls real I/O (SQLite over FFI, mock HTTP), so the first refresh would not finish and the 45 s timer would be reported as open; in `test()` the refresh finishes with the fix and `.timeout` cancels its timer."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-09",
+      "file": "design.md",
+      "line": 99,
+      "title": "S3 on one line differs from dart format",
+      "detail": "`if (_disposed) { done.complete(); return; }` on one line is required word for word by the requirements (AC-004). I found no format check in CI or analysis_options (`git grep` for 'dart format', 'page_width' and 'formatter' in .github, analysis_options.yaml and tool returned nothing), so this is acceptable. A later `dart format` run would split the line.",
+      "fix": "None needed. If formatting is enforced later, check for the words with a multiline search instead."
+    }
+  ],
+  "summary": "The design matches the code, the architecture and the existing pattern (`bool get _disposed;` in mixins, `_disposed` checks after `await`) and is technically sound. The staged test file is not the test file the design specifies, though: the design itself calls it a draft that is \"not the basis\" and that the implementer \"replaces\" later. So the design gate would approve tests that change after approval, and the T4 safeguards the design requires are missing from them.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "The design matches the code, the architecture and the existing pattern (`bool get _disposed;` in mixins, `_disposed` checks after `await`) and is technically sound. The staged test file is not the test file the design specifies, though: the design itself calls it a draft that is \"not the basis\" and that the implementer \"replaces\" later. So the design gate would approve tests that change after approval, and the T4 safeguards the design requires are missing from them.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-02",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 161,
+        "title": "Staged tests do not match the design's test plan; the design says they will be replaced after the gate",
+        "detail": "design.md, section 'Testentwurf' (lines 229-231): \"Im Arbeitsbaum liegt bereits eine nicht eingecheckte Fassung dieser Datei ... nicht Grundlage dieses Entwurfs. Der Implementierer gleicht sie ... ab und ersetzt sie.\" That is exactly the file under review in `git diff --cached`. Concrete gaps in T4 compared with the design: (a) Step 4: after `await g.restore()` (line 181) the test does not wait for `g.debugQuiet`. The design explains that a debounced refresh from `_loginSub` (sdk_matrix_gateway.dart:1125-1126) could hit the hook instead of the first refresh, which would make the test nondeterministic (STD-TEST-04). (b) Step 2: the design wants one `addTearDown` with a fixed order, including `g.dispose()` if the test aborted before `dispose()`. The staged file has three separate teardowns (lines 165, 167, 169) and no dispose on abort, so if `reached.future.timeout` fails, the sync loop runs on unchecked after `hs.release()` (STD-PERF-07 in the test). (c) Test names lack the T labels from the design ('(T1a)', '(T2)', ...). (d) The mock server keeps `isRejectionPoll` (line 65), which the design explicitly leaves out. Test-first means the tests released at this gate are the final ones, not a draft that gets swapped during implementation.",
+        "fix": "Before this gate, bring test/data/gateway_dispose_refresh_test.dart in line with design.md, section 'Testentwurf': wait for `debugQuiet` after `restore()` (poll every 10 ms, fail after `_reachTimeout`), use a single ordered teardown (gate -> dispose if `!disposed` -> `hs.release()` -> `dir.delete`), and use the test names from the design. Then stage it again and delete the paragraph 'Hinweis: Im Arbeitsbaum liegt bereits ...' from design.md. Alternatively, adjust the design to the staged state, giving reasons, and drop the debugQuiet risk."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 159,
+        "title": "The T4 comment on the 45 s timer is wrong once the fix is in",
+        "detail": "The comment says: \"dieser 45-s-Timer bleibt nach dem Test offen ... ohne Widget-Binding stört er nicht\". Under the design (F-4, design.md:286-289 and table 'Weg 3'), S3 completes `done`, `.timeout` finishes immediately and cancels its timer itself. With the fix, the timer is therefore not left open. The design's more precise wording (fake time in `testWidgets` stalls real I/O, so the refresh would never finish and the timer would stay open) was not carried over. The comment would be outdated as soon as the code lands.",
+        "fix": "Change the comment to the wording from design.md:286-289: `testWidgets`/FakeAsync stalls real I/O (SQLite over FFI, mock HTTP), so the first refresh would not finish and the 45 s timer would be reported as open; in `test()` the refresh finishes with the fix and `.timeout` cancels its timer."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-09",
+        "file": "design.md",
+        "line": 99,
+        "title": "S3 on one line differs from dart format",
+        "detail": "`if (_disposed) { done.complete(); return; }` on one line is required word for word by the requirements (AC-004). I found no format check in CI or analysis_options (`git grep` for 'dart format', 'page_width' and 'formatter' in .github, analysis_options.yaml and tool returned nothing), so this is acceptable. A later `dart format` run would split the line.",
+        "fix": "None needed. If formatting is enforced later, check for the words with a multiline search instead."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md, design.md and STANDARDS.md completely",
+      "git diff --cached --stat: only test/data/gateway_dispose_refresh_test.dart (+226)",
+      "Checked the code: sdk_matrix_gateway.dart :303-304 (`@override bool _disposed`), :1102-1155 (_syncSub, _firstRefresh, the only caller is :1111), :1174-1219 (restore, _refresh at :1211), :1688-1694 (_scheduleRefresh without a `_disposed` check), :1743-1786 (_refresh/_refreshOnce), :672-680 (debugQuiet exists), :2011-2039 (dispose); live_baseline.dart :6-54; connection.dart :55-89 (`await _refresh()` at :75). The design's line references are correct",
+      "git grep 'bool get _disposed' -- lib: 7 mixins already declare it (avatars, book_sync, contact_add, contact_chats, contact_group_admin, contact_groups, direct_chats). S6 follows the existing pattern",
+      "flutter analyze test/data/gateway_dispose_refresh_test.dart: No issues found",
+      "flutter test test/data/gateway_dispose_refresh_test.dart (unfixed code): AC-001, AC-002, AC-004, AC-005 red ('used after being disposed'; AC-005 Expected <1> Actual <2>, second call with stack connection.dart 75:13), AC-003 green, as the requirements expect",
+      "git grep for format enforcement (dart format, page_width, formatter) in .github, analysis_options.yaml and tool: nothing found",
+      "ESLint/Prettier/tsc do not apply (Dart/Flutter project); used flutter analyze instead; `dart format --set-exit-if-changed` is blocked by the reviewer allowlist and was not run"
+    ],
+    "ac_results": []
+  }
+}

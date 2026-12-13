@@ -1,0 +1,136 @@
+{
+  "agentId": "ae6e0defeabc9f2d4",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-12T23:25:42.619Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "startStand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 252,
+      "title": "The universal claim about S4 (\"not observable under flutter test\") is stated too broadly",
+      "detail": "The closing comment (AC-007) and design.md (Weg-2 table, risk 'Reihenfolge in T4', after the counter-probe plan) claim that under flutter test a run after dispose always throws at the first notifyListeners(), so the loop condition is never evaluated. But _refreshOnce has early returns without notifyListeners: sdk_matrix_gateway.dart:1812 `if (!await _syncContactsOnly(client)) return;`, :1870, :1885, :1892. If such a path is taken after dispose, the loop condition is evaluated in debug too. It holds for this test file's setups (_bare(), T4 without a family, ContactPolicy.off). Whether a disposed SDK client actually takes these paths is not proven, hence only INFO.",
+      "fix": "Optional: limit the sentence to 'in the branches these tests use (no client, no family) ...' or mention the early returns as a possible way to test it in the follow-up note."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-06",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 133,
+      "title": "complete() vs. completeError() in S3 is not distinguishable by any test",
+      "detail": "AC-004 requires the literal wording `done.complete()`. In T2 the run is started via `_refresh().ignore()`, and in T4 `.catchError` in _firstRefresh and the ignored login future catch an error. An implementation using `done.completeError(e)` in the dispose branch would leave T2 and T4 green. The requirement marks the literal wording as a review item, and Q-03 explicitly leaves out a log check.",
+      "fix": "No action needed in this run. In the code gate, check the wording of S3 explicitly in the diff."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 199,
+      "title": "Polling with DateTime.now() on debugQuiet is real time outside the documented 400 ms exception",
+      "detail": "The comment on Q-02 covers the 400 ms _settle wait. The bounded loop with `DateTime.now()` and 10 ms steps up to `_reachTimeout` is also real time. It only acts as an upper bound with a clear fail(), not as the basis of an assertion, so the risk is small.",
+      "fix": "Optional: also mention the polling in the _reachTimeout comment as part of the Q-02 exception."
+    }
+  ],
+  "summary": "The design maps every AC to an implementation and a test, and the documentation plan is complete and consistent with the repo (Codetestplan, no CHANGELOG/ADR in the project, line numbers in frozen comments avoided). The staged tests are red without the fix exactly as planned (T1, T1a, T2, T4 red, T3 green). Only INFO remarks.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The design maps every AC to an implementation and a test, and the documentation plan is complete and consistent with the repo (Codetestplan, no CHANGELOG/ADR in the project, line numbers in frozen comments avoided). The staged tests are red without the fix exactly as planned (T1, T1a, T2, T4 red, T3 green). Only INFO remarks.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 252,
+        "title": "The universal claim about S4 (\"not observable under flutter test\") is stated too broadly",
+        "detail": "The closing comment (AC-007) and design.md (Weg-2 table, risk 'Reihenfolge in T4', after the counter-probe plan) claim that under flutter test a run after dispose always throws at the first notifyListeners(), so the loop condition is never evaluated. But _refreshOnce has early returns without notifyListeners: sdk_matrix_gateway.dart:1812 `if (!await _syncContactsOnly(client)) return;`, :1870, :1885, :1892. If such a path is taken after dispose, the loop condition is evaluated in debug too. It holds for this test file's setups (_bare(), T4 without a family, ContactPolicy.off). Whether a disposed SDK client actually takes these paths is not proven, hence only INFO.",
+        "fix": "Optional: limit the sentence to 'in the branches these tests use (no client, no family) ...' or mention the early returns as a possible way to test it in the follow-up note."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-06",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 133,
+        "title": "complete() vs. completeError() in S3 is not distinguishable by any test",
+        "detail": "AC-004 requires the literal wording `done.complete()`. In T2 the run is started via `_refresh().ignore()`, and in T4 `.catchError` in _firstRefresh and the ignored login future catch an error. An implementation using `done.completeError(e)` in the dispose branch would leave T2 and T4 green. The requirement marks the literal wording as a review item, and Q-03 explicitly leaves out a log check.",
+        "fix": "No action needed in this run. In the code gate, check the wording of S3 explicitly in the diff."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 199,
+        "title": "Polling with DateTime.now() on debugQuiet is real time outside the documented 400 ms exception",
+        "detail": "The comment on Q-02 covers the 400 ms _settle wait. The bounded loop with `DateTime.now()` and 10 ms steps up to `_reachTimeout` is also real time. It only acts as an upper bound with a clear fail(), not as the basis of an assertion, so the risk is small.",
+        "fix": "Optional: also mention the polling in the _reachTimeout comment as part of the Q-02 exception."
+      }
+    ],
+    "evidence": [
+      "git diff --cached: one new file test/data/gateway_dispose_refresh_test.dart (260 lines), 5 tests named '#744 AC-00X (Tn)', no .only/.skip",
+      "flutter test test/data/gateway_dispose_refresh_test.dart (unfixed state): +1 -4; T1a Expected <0> Actual <1> timers; T1 Expected <0> Actual <1>; T2 unhandled 'A SdkMatrixGateway was used after being disposed' (sdk_matrix_gateway.dart 1769); T4 Expected <1> Actual <2> with stack connection.dart 75:13; T3 green; runtime about 2 s",
+      "Read sdk_matrix_gateway.dart :1028, :1102-1160, :1174-1219, :1254-1285, :1688-1778, :1780-1897, :2010-2039 and live_baseline.dart: the design's causes and snippets match the code",
+      "Read connection.dart :50-90: await _refresh() at :75, catch path with notifyListeners at :84 lands in the ignored login future",
+      "Read User E2E Test/Codetestplan_Offene_Issues.md lines 3 and 75: the planned changes fit the file",
+      "ls repo root: no CHANGELOG, no docs/adr; 'release notes/' holds only release-level notes"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-001 (T1a)' present and red without the fix (timers 1 instead of 0); design S1"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-002 (T1)' present and red without the fix (calls 1 instead of 0, unhandled error); design S1/S2"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-003 (T3)' present, green without the fix as a characterization test, marked as such in its comment"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-004 (T2)' present and red without the fix (unhandled assertion error from catch :1769); design S3 with literal wording"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-005 (T4)' present as test(), red without the fix (Expected <1> Actual <2>, stack connection.dart 75:13); comments on test(), teardown without close() and the ordering are present"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "No test, per Q-01; S4 is in the design and the exception is recorded in the closing comment of the test file (see F-1 on the wording)"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "No test, per Q-01; S6 and `bool get _disposed;` are in the design and the exception is recorded in the closing comment"
+      }
+    ]
+  }
+}

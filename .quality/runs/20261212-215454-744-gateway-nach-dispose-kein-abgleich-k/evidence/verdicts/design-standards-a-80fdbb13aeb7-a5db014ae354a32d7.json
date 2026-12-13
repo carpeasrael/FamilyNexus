@@ -1,0 +1,60 @@
+{
+  "agentId": "a5db014ae354a32d7",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-12T23:23:41.345Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "startStand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "design.md",
+      "line": 105,
+      "title": "One-line catch guard S3 is not formatter-stable",
+      "detail": "The design keeps `if (_disposed) { done.complete(); return; }` on one line to match the AC-004 wording. A formatter run (IDE or dart format) would split it and break a text search. The project has no format check, so no rule is violated.",
+      "fix": "In the PR, describe the wording as matched by content; optionally search with a regex that allows line breaks instead of the exact text."
+    }
+  ],
+  "summary": "Design fits the existing architecture: six guards on the existing _disposed field, same mixin pattern as avatars.dart, no public interface change, error handling and risks described. The staged test file follows project conventions, flutter analyze is clean, and on the unfixed code T1, T1a, T2 and T4 fail while T3 passes, as designed.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Design fits the existing architecture: six guards on the existing _disposed field, same mixin pattern as avatars.dart, no public interface change, error handling and risks described. The staged test file follows project conventions, flutter analyze is clean, and on the unfixed code T1, T1a, T2 and T4 fail while T3 passes, as designed.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "design.md",
+        "line": 105,
+        "title": "One-line catch guard S3 is not formatter-stable",
+        "detail": "The design keeps `if (_disposed) { done.complete(); return; }` on one line to match the AC-004 wording. A formatter run (IDE or dart format) would split it and break a text search. The project has no format check, so no rule is violated.",
+        "fix": "In the PR, describe the wording as matched by content; optionally search with a regex that allows line breaks instead of the exact text."
+      }
+    ],
+    "evidence": [
+      "flutter analyze test/data/gateway_dispose_refresh_test.dart -> No issues found!",
+      "flutter test test/data/gateway_dispose_refresh_test.dart (unfixed main d5e48435) -> +1 -4: T1a (Expected <0> Actual <1> timers), T1, T2 (Bad state: used after being disposed), T4 (Expected <1> Actual <2>, second call via connection.dart 75:13) fail; T3 passes",
+      "Read lib/data/matrix/sdk_matrix_gateway.dart :1144-1155, :1688-1778, :303-304: current code matches the design's description",
+      "Read lib/data/matrix/gateway/live_baseline.dart and avatars.dart:11: mixin pattern `bool get _disposed;` confirmed",
+      "Read analysis_options.yaml: flutter_lints plus strict-casts, strict-inference, unawaited_futures, require_trailing_commas; no format check",
+      "Not run (blocked by QG-GUARD hook): git diff --cached, grep, dart format --set-exit-if-changed; staged test file read directly instead"
+    ],
+    "ac_results": []
+  }
+}

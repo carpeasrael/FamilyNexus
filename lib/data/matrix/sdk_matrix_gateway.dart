@@ -1140,13 +1140,17 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   }
 
   /// Erster Abgleich nach dem ersten Sync. Bleibt er hängen (z. B. ein nie antwortender Request),
-  /// begrenzt die Zeitschranke das „Synchronisiere …“ (#24); der laufende Abgleich meldet sich später.
+  /// begrenzt die Zeitschranke das „Synchronisiere …“ (#24); der laufende Abgleich meldet sich später (nicht nach
+  /// dispose, #744).
   void _firstRefresh() {
     if (_firstRefreshRunning) return;
     _firstRefreshRunning = true;
     _refresh().timeout(firstRefreshTimeout).catchError((Object e) {
       AppLog.e('gateway', 'Erster Abgleich fehlgeschlagen', e);
     }).whenComplete(() {
+      // #744: Nach dispose weder melden noch neu planen. `_firstRefreshRunning` bleibt dann `true`; harmlos, denn dispose
+      // beendet das Sync-Abo (`_syncSub`), über das allein `_firstRefresh()` aufgerufen wird.
+      if (_disposed) return;
       _firstRefreshRunning = false;
       _syncedOnce = true;
       notifyListeners();
@@ -1687,6 +1691,9 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
 
   @override
   void _scheduleRefresh() {
+    // #744: Ein abgebautes Gateway plant keinen Abgleich mehr. Das SDK ruft `onUpdate` einer Zeitleiste direkt aus
+    // `Timeline._requestEvents` auf, auch aus `_backfill` nach dispose; `cancelSubscriptions()` hält diesen Aufruf nicht auf.
+    if (_disposed) return;
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 150), () {
       _refresh().ignore();
@@ -1744,9 +1751,12 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   bool _refreshAgain = false;
 
   /// Zustandsabgleich, nie parallel: Ein Aufruf während eines laufenden Abgleichs löst genau
-  /// einen weiteren Durchlauf aus und wartet auf dessen Ende.
+  /// einen weiteren Durchlauf aus und wartet auf dessen Ende. Nach [dispose] beginnt kein Durchlauf mehr (#744).
   @override
   Future<void> _refresh() {
+    // #744: Nach dispose beginnt kein Durchlauf mehr, auch nicht für direkte Aufrufer wie `login()` und `restore()`, die
+    // erst nach einem `await` hier ankommen. Sie erhalten ein erfülltes Future und enden ohne Fehler.
+    if (_disposed) return Future<void>.value();
     final running = _refreshRun;
     if (running != null) {
       _refreshAgain = true;
@@ -1759,9 +1769,14 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
         do {
           _refreshAgain = false;
           await _refreshOnce();
-        } while (_refreshAgain);
+          // #744: Ein während des Durchlaufs angemeldeter weiterer Durchlauf entfällt, wenn das Gateway inzwischen
+          // abgebaut ist (in Release wirft `notifyListeners()` nach dispose nicht, die Schleife liefe sonst weiter).
+        } while (_refreshAgain && !_disposed);
         done.complete();
       } catch (e) {
+        // #744: Nach dispose still enden. Der Fehler (auch die Assertion von `notifyListeners()` nach dispose) betrifft ein
+        // Gateway, das niemand mehr nutzt: keine Meldung, kein Protokoll, `done` erfüllt statt mit Fehler.
+        if (_disposed) { done.complete(); return; }
         // Der Abgleich hat Zeitleisten und Nachrichtenlisten womöglich schon aktualisiert, bevor ein
         // späterer Schritt scheiterte. Ohne Meldung blieben neue Nachrichten unsichtbar, bis ein
         // anderer Anlass die Oberfläche neu aufbaut (#77).

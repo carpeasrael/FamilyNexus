@@ -1,0 +1,104 @@
+{
+  "agentId": "ab7e938a3b8c30788",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-12T23:05:25.272Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "startStand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 174,
+      "title": "Line numbers in the T4 comments go stale as soon as the fix lands (docs domain)",
+      "detail": "The comments cite sdk_matrix_gateway.dart:2036, :2037, :1277–1284 (line 174ff.) and :1211 (line 193). S1–S5 add lines above all four, so the numbers are wrong immediately after implementation, and the tests are frozen after this gate. Precedent for the same rot: test/app/session_end_queue_wipe_test.dart:195 cites :963-975, which no longer points at the right code. The design itself says anchors should name code, not line numbers.",
+      "fix": "Replace the line numbers with code anchors (e.g. '`_client?.dispose().ignore()` in `dispose()`', '`await _refresh()` in `restore()`', '`close()` disposes `c`') or add '(Stand d5e48435)'. Lines :1102, :1111, :1125–1126 stay valid."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-09",
+      "file": "design.md",
+      "line": 102,
+      "title": "S3 on one line is the only such block in lib/",
+      "detail": "git grep -F \"; }\" -- lib finds no single-line block in lib/. No formatter is enforced in CI (dart.yml only runs analyze, check_lib_size and test) and the locked requirement AC-004 asks for this exact wording, so this is INFO only.",
+      "fix": "Optional: write it over three lines (if (_disposed) {\\n done.complete();\\n return;\\n}). The statement is token-for-token the same."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 210,
+      "title": "Repeated debugBeforeRefresh hook in T2 and T4",
+      "detail": "The reached/gate hook (calls++, complete reached on the first call, await gate) appears twice.",
+      "fix": "Optional: a small helper such as _holdFirst(g, reached, gate, onCall)."
+    }
+  ],
+  "summary": "The design fits the architecture and existing patterns: guards on the existing _disposed field, the mixin getter declared like the other modules, no public interface change, error handling clearly described. The pre-written tests pass flutter analyze, follow project conventions, and behave as planned on the unfixed code (T1, T1a, T2, T4 fail; T3 passes). Only INFO notes.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The design fits the architecture and existing patterns: guards on the existing _disposed field, the mixin getter declared like the other modules, no public interface change, error handling clearly described. The pre-written tests pass flutter analyze, follow project conventions, and behave as planned on the unfixed code (T1, T1a, T2, T4 fail; T3 passes). Only INFO notes.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 174,
+        "title": "Line numbers in the T4 comments go stale as soon as the fix lands (docs domain)",
+        "detail": "The comments cite sdk_matrix_gateway.dart:2036, :2037, :1277–1284 (line 174ff.) and :1211 (line 193). S1–S5 add lines above all four, so the numbers are wrong immediately after implementation, and the tests are frozen after this gate. Precedent for the same rot: test/app/session_end_queue_wipe_test.dart:195 cites :963-975, which no longer points at the right code. The design itself says anchors should name code, not line numbers.",
+        "fix": "Replace the line numbers with code anchors (e.g. '`_client?.dispose().ignore()` in `dispose()`', '`await _refresh()` in `restore()`', '`close()` disposes `c`') or add '(Stand d5e48435)'. Lines :1102, :1111, :1125–1126 stay valid."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-09",
+        "file": "design.md",
+        "line": 102,
+        "title": "S3 on one line is the only such block in lib/",
+        "detail": "git grep -F \"; }\" -- lib finds no single-line block in lib/. No formatter is enforced in CI (dart.yml only runs analyze, check_lib_size and test) and the locked requirement AC-004 asks for this exact wording, so this is INFO only.",
+        "fix": "Optional: write it over three lines (if (_disposed) {\\n done.complete();\\n return;\\n}). The statement is token-for-token the same."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 210,
+        "title": "Repeated debugBeforeRefresh hook in T2 and T4",
+        "detail": "The reached/gate hook (calls++, complete reached on the first call, await gate) appears twice.",
+        "fix": "Optional: a small helper such as _holdFirst(g, reached, gate, onCall)."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md, design.md, STANDARDS.md; git diff --cached (only test/data/gateway_dispose_refresh_test.dart added, 256 lines)",
+      "flutter analyze test/data/gateway_dispose_refresh_test.dart -> No issues found!",
+      "flutter test test/data/gateway_dispose_refresh_test.dart (code without fix) -> T1a, T1, T2, T4 fail (Bad state: A SdkMatrixGateway was used after being disposed; T1a timers 1 instead of 0; T4 Expected <1> Actual <2> with stack via connection.dart 75:13), T3 passes, as planned",
+      "flutter test test/tool/removed_paths_test.dart -> All tests passed (4)",
+      "Read: sdk_matrix_gateway.dart :295-309, :1020-1031, :1140-1164, :1200-1289, :1684-1783, :2008-2040; live_baseline.dart full file; avatars.dart :1-15 -> design anchors confirmed",
+      "git grep -F \"_firstRefresh()\" -- lib -> only caller :1111 (sync listener), so _firstRefreshRunning=true after dispose is harmless",
+      "git grep -F \"; }\" -- lib -> no single-line blocks in lib/",
+      "git grep -F \".dart:\" -- test lib -> line references in comments exist, one of them already stale (session_end_queue_wipe_test.dart:195)",
+      "Read .github/workflows/dart.yml, quality-gate.yml, analysis_options.yaml -> no dart format check; tool/lib_size_exceptions.txt contains sdk_matrix_gateway.dart (datei)",
+      "Not available: dart format (blocked by the reviewer allowlist), mcp__ide__getDiagnostics (tool not provided)"
+    ],
+    "ac_results": []
+  }
+}

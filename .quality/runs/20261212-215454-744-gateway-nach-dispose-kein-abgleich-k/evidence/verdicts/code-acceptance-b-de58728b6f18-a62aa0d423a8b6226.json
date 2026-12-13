@@ -1,0 +1,118 @@
+{
+  "agentId": "a62aa0d423a8b6226",
+  "agentType": "qg-rev-acceptance-b-high",
+  "recordedAt": "2026-12-13T01:21:12.977Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "acceptance",
+  "slot": "b",
+  "level": "high",
+  "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "startStand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 1,
+      "title": "Rot-Beleg ohne Fix nur am Code nachvollzogen, nicht vom Prüfer ausgeführt",
+      "detail": "Die Prüferrolle darf keine Mutationsproben ausführen (mktemp und Eingriffe in den Arbeitsbaum sind gesperrt). Am Code nachvollzogen: Ohne S1 legt refreshReadStates() -> _scheduleRefresh() einen Timer(150 ms) in der Zählzone an (T1a: timers=1). Ohne S3 wirft notifyListeners() im client==null-Zweig von _refreshOnce nach dispose, der catch ruft erneut notifyListeners() und es entsteht ein unbehandelter Fehler (T2). Ohne S5 meldet whenComplete nach dispose (T4).",
+      "fix": "Im PR die Gegenproben G0 bis G5 aus dem Entwurf mit Befehl und Ausgabe belegen (DoD-01)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": ".quality/runs/20261212-215454-744-gateway-nach-dispose-kein-abgleich-k/checks-code-de58728b6f18.json",
+      "line": 1,
+      "title": "Ergebnis der ganzen Suite für den Prüfer nicht lesbar",
+      "detail": "Laut Betriebsvorgabe stehen die deterministischen Checks (ganze Suite) in checks-code-de58728b6f18.json. Der QG-Guard sperrt das Lesen für Prüfer. DoD-02 und die Regressionsfreiheit der ganzen Suite habe ich daher nicht selbst gesehen. Gezielt ausgeführt: removed_paths_test, local_display_name_test und book_gateway_sync_test, ohne Fehler bis Test 312. Der Lauf ging danach über die 10-Minuten-Grenze im Hintergrund weiter, sein Endergebnis ist nicht abgewartet.",
+      "fix": "Der Orchestrator gleicht beim Code-Gate ab, dass checks-code-de58728b6f18.json 0 fehlgeschlagene Tests und Basis + 5 meldet."
+    }
+  ],
+  "summary": "Alle fünf neuen Tests (AC-001 bis AC-005) laufen grün, T4 auch in Wiederholungen stabil. Die Sperren für AC-007 und AC-008 stehen im Wortlaut der Anforderung im Diff. Diff-Grenze, Kommentare und Codetestplan entsprechen Entwurf und DoD. In den gezielt ausgeführten Nachbartests gab es bis Test 312 keinen Fehler.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle fünf neuen Tests (AC-001 bis AC-005) laufen grün, T4 auch in Wiederholungen stabil. Die Sperren für AC-007 und AC-008 stehen im Wortlaut der Anforderung im Diff. Diff-Grenze, Kommentare und Codetestplan entsprechen Entwurf und DoD. In den gezielt ausgeführten Nachbartests gab es bis Test 312 keinen Fehler.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 1,
+        "title": "Rot-Beleg ohne Fix nur am Code nachvollzogen, nicht vom Prüfer ausgeführt",
+        "detail": "Die Prüferrolle darf keine Mutationsproben ausführen (mktemp und Eingriffe in den Arbeitsbaum sind gesperrt). Am Code nachvollzogen: Ohne S1 legt refreshReadStates() -> _scheduleRefresh() einen Timer(150 ms) in der Zählzone an (T1a: timers=1). Ohne S3 wirft notifyListeners() im client==null-Zweig von _refreshOnce nach dispose, der catch ruft erneut notifyListeners() und es entsteht ein unbehandelter Fehler (T2). Ohne S5 meldet whenComplete nach dispose (T4).",
+        "fix": "Im PR die Gegenproben G0 bis G5 aus dem Entwurf mit Befehl und Ausgabe belegen (DoD-01)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": ".quality/runs/20261212-215454-744-gateway-nach-dispose-kein-abgleich-k/checks-code-de58728b6f18.json",
+        "line": 1,
+        "title": "Ergebnis der ganzen Suite für den Prüfer nicht lesbar",
+        "detail": "Laut Betriebsvorgabe stehen die deterministischen Checks (ganze Suite) in checks-code-de58728b6f18.json. Der QG-Guard sperrt das Lesen für Prüfer. DoD-02 und die Regressionsfreiheit der ganzen Suite habe ich daher nicht selbst gesehen. Gezielt ausgeführt: removed_paths_test, local_display_name_test und book_gateway_sync_test, ohne Fehler bis Test 312. Der Lauf ging danach über die 10-Minuten-Grenze im Hintergrund weiter, sein Endergebnis ist nicht abgewartet.",
+        "fix": "Der Orchestrator gleicht beim Code-Gate ab, dass checks-code-de58728b6f18.json 0 fehlgeschlagene Tests und Basis + 5 meldet."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/gateway_dispose_refresh_test.dart -> 00:02 +5: All tests passed!",
+      "flutter test test/data/gateway_dispose_refresh_test.dart --plain-name AC-005 (2x) -> +1 All tests passed! (beide Läufe)",
+      "flutter analyze lib/data/matrix/sdk_matrix_gateway.dart lib/data/matrix/gateway/live_baseline.dart test/data/gateway_dispose_refresh_test.dart -> No issues found!",
+      "flutter test test/tool/removed_paths_test.dart test/data/local_display_name_test.dart test/data/book_gateway_sync_test.dart -> bis +312 kein Fehlschlag; der Lauf ging danach über die 10-Minuten-Grenze im Hintergrund weiter, sein Endergebnis ist nicht abgewartet",
+      "git diff --cached --stat -> genau 4 Dateien: Codetestplan, live_baseline.dart, sdk_matrix_gateway.dart, gateway_dispose_refresh_test.dart (neu) (DoD-06)",
+      "git diff --cached -- lib -> S1 `if (_disposed) return;` in _scheduleRefresh, S2 `if (_disposed) return Future<void>.value();`, S3 wörtlich `if (_disposed) { done.complete(); return; }` als erste Anweisung im catch, S4 `while (_refreshAgain && !_disposed)`, S5 `if (_disposed) return;` am Eingang von whenComplete, S6 `if (_disposed || generation != _liveGeneration) return;` plus `bool get _disposed;`; jede Sperre mit Kommentar zu #744",
+      "git diff --cached -- 'User E2E Test/Codetestplan_Offene_Issues.md' -> Zeile Stand '(Einträge #709, #744)', neue Zeile #744 nach #709 in Gruppe A, Plattform-Pflichtschritt 'keiner' (DoD-05)",
+      "Read sdk_matrix_gateway.dart:1028 (refreshReadStates => _scheduleRefresh), :1795-1801 (Hook, dann client==null-Zweig mit notifyListeners), :2026-2054 (dispose setzt _disposed zuerst und bricht _debounce ab) -> Rot- und Grün-Wege der Tests am Code bestätigt"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "'#744 AC-001 (T1a): nach dispose legt refreshReadStates() keinen Abgleichs-Timer an' grün. Zählzone über ZoneSpecification(createTimer/createPeriodicTimer), nur dart:async; prüft timers==0 und calls==0 nach 400 ms. Die S1-Sperre ist im Diff vorhanden."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "'#744 AC-002 (T1): nach dispose stößt refreshReadStates() keinen Abgleich an' grün; calls==0 nach 400 ms, kein Zonenfehler."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "'#744 AC-003 (T3): ein unmittelbar vor dispose geplanter Abgleich läuft nicht' grün; der Kommentar nennt den Test eine Charakterisierung, die schon ohne Fix grün ist. Die Ursache _debounce?.cancel() in dispose() ist an sdk_matrix_gateway.dart:2031 bestätigt."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "'#744 AC-004 (T2): ein beim dispose laufender Abgleich endet ohne Meldung und ohne unbehandelten Fehler' grün; calls==1. Die S3-Sperre steht wörtlich `if (_disposed) { done.complete(); return; }` als erste Anweisung im catch (sdk_matrix_gateway.dart:1779)."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "'#744 AC-005 (T4): dispose während des ersten Abgleichs nach der Anmeldung: keine Meldung, kein weiterer Durchlauf' grün im Dateilauf und in 2 Einzelläufen; als test(), mit Kommentar zum Grund. Teardown: gate, dispose nur falls nötig, release, delete, ohne close(), mit Begründung. Die Begründung zur Reihenfolge in login() steht im Testkommentar (Stack connection.dart 75:13, P3)."
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Code-Review des Diffs: `} while (_refreshAgain && !_disposed);` (sdk_matrix_gateway.dart:1774) mit Kommentar zu #744. Die Ausnahme von STD-TEST-01 steht im Abschlusskommentar der Testdatei (Q-01). Kein Test, wie gefordert."
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Code-Review des Diffs live_baseline.dart: `bool get _disposed;` im Mixin; erste Anweisung im Rückruf `if (_disposed || generation != _liveGeneration) return;` mit Kommentar zu #744. Die Ausnahme steht im Abschlusskommentar der Testdatei. Kein Test, wie gefordert."
+      }
+    ]
+  }
+}

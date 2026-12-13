@@ -1,0 +1,60 @@
+{
+  "agentId": "ab20333d82e2d9786",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-12T23:03:57.918Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "startStand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-11",
+      "file": "design.md",
+      "line": 102,
+      "title": "Stiller catch nach dispose unterdrückt auch das Protokoll echter Fehler des letzten Durchlaufs",
+      "detail": "S3 (`if (_disposed) { done.complete(); return; }`) übergeht AppLog.e für jeden Fehler nach dispose, nicht nur für die Assertion von ChangeNotifier. Das ist sicherheitlich hinnehmbar, weil die Instanz abgebaut und der HTTP-Client geschlossen ist (sdk_matrix_gateway.dart:2036-2037). Der Entwurf nennt es selbst als Risiko (F-5).",
+      "fix": "Keine Pflicht. Im vorgeschlagenen Folge-Issue zum Nachlauf (_watchJoinRequest/_pollRejection) mitprüfen, ob ein Hinweis auf Debug-Stufe gewünscht ist."
+    }
+  ],
+  "summary": "Der Entwurf setzt sechs Sperren auf das vorhandene Feld _disposed und verkleinert damit nur die Arbeit eines abgebauten Gateways. Er bringt keine neue Vertrauensgrenze, keine Eingaben und keine Abhängigkeit. Das Fehlerverhalten nach dispose ist fail-closed, ohne Meldung und ohne Protokoll. Die Tests enthalten nur die Mock-Platzhalter des Vorbilds, gitleaks findet nichts.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf setzt sechs Sperren auf das vorhandene Feld _disposed und verkleinert damit nur die Arbeit eines abgebauten Gateways. Er bringt keine neue Vertrauensgrenze, keine Eingaben und keine Abhängigkeit. Das Fehlerverhalten nach dispose ist fail-closed, ohne Meldung und ohne Protokoll. Die Tests enthalten nur die Mock-Platzhalter des Vorbilds, gitleaks findet nichts.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-11",
+        "file": "design.md",
+        "line": 102,
+        "title": "Stiller catch nach dispose unterdrückt auch das Protokoll echter Fehler des letzten Durchlaufs",
+        "detail": "S3 (`if (_disposed) { done.complete(); return; }`) übergeht AppLog.e für jeden Fehler nach dispose, nicht nur für die Assertion von ChangeNotifier. Das ist sicherheitlich hinnehmbar, weil die Instanz abgebaut und der HTTP-Client geschlossen ist (sdk_matrix_gateway.dart:2036-2037). Der Entwurf nennt es selbst als Risiko (F-5).",
+        "fix": "Keine Pflicht. Im vorgeschlagenen Folge-Issue zum Nachlauf (_watchJoinRequest/_pollRejection) mitprüfen, ob ein Hinweis auf Debug-Stufe gewünscht ist."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md und design.md (Run 20261212-215454-744-gateway-nach-dispose-kein-abgleich-k)",
+      "git diff --cached: nur neue Datei test/data/gateway_dispose_refresh_test.dart (256 Zeilen)",
+      "gitleaks protect --staged --redact --no-banner: no leaks found",
+      "Code geprüft: sdk_matrix_gateway.dart:1102-1160 (_syncSub, _firstRefresh), :1174-1211 (restore), :1689-1694 (_scheduleRefresh), :1749-1778 (_refresh), :2011-2039 (dispose); live_baseline.dart:6-54; connection.dart:51-90 (login, Eingabevalidierung bleibt unberührt)",
+      "Vorbild test/data/local_display_name_test.dart:70-109: gleiche Mock-Zugangsdaten (geheim123, tok), gleiches Muster für databaseOpener",
+      "semgrep p/typescript und p/owasp-top-ten nicht ausgeführt: Dart-Code, die Regelsätze sind dafür nicht anwendbar"
+    ],
+    "ac_results": []
+  }
+}

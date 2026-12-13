@@ -1,0 +1,65 @@
+{
+  "phase": "design",
+  "key": "c8a9d17b5bc7da48cfbc94b158e99cdea5a8d756a5a08b4fec3e8afd5cf78079",
+  "at": "2026-12-12T23:02:45.307Z",
+  "pass": true,
+  "results": [
+    {
+      "id": "secrets",
+      "cmd": "gitleaks protect --staged --redact --no-banner",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 33,
+      "output": "\u001b[90m11:49PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m0 commits scanned.\u001b[0m\n\u001b[90m11:49PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~13423 bytes (13.42 KB) in 26.2ms\u001b[0m\n\u001b[90m11:49PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m\n"
+    },
+    {
+      "id": "tests-red",
+      "cmd": "flutter test",
+      "required": true,
+      "expect": "fail",
+      "pass": true,
+      "exit": 1,
+      "ms": 765919,
+      "output": "4-2a) Testlücken aus dem Testbericht (K4-2a) N34: der Familienwechsel behält „verlassen“ (left überlebt clearRooms)\n12:32 +4987 ~130 -4: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Gruppen (#119, K4-2a) Testlücken aus dem Testbericht (K4-2a) L-F / N44: in Gruppen nie eine öffentliche Lesebestätigung (nur privat und fully_read), auch bei eingeschalteter Einstellung\n12:34 +4988 ~130 -4: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed nach 5000 und mehr anderen Signalen erhält ein neuer Zuhörer die Sperre noch (kein fail-open durch Verdrängung)\n12:35 +4989 ~130 -4: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed je (Raum, Absender, Ziel) nur die neueste Fassung; eine ältere ersetzt nichts\n12:35 +4990 ~130 -4: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed ein älteres Signal desselben (Absender, Ziel) überschreibt das neuere nie, weder nach ver noch nach Zeit\n12:37 +4991 ~130 -4: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy prüft canSet im Gateway: Ziel Moderator und Ziel ich ⇒ notAllowed, nichts gesendet; ein Mitglied als Ziel wird nicht abgewiesen\n12:38 +4992 ~130 -4: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed R1: ein Moderator mit 30 gesperrten Mitgliedern verliert keine Sperre; die Absender-Grenze lässt fremde Einträge unberührt\n12:39 +4993 ~130 -4: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Raumgrenze: es fällt nur beim Absender mit den meisten Einträgen, nie bei einem mit wenigen\n12:39 +4994 ~130 -4: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Leerung beim Familienwechsel und beim Abmelden\n12:40 +4995 ~130 -4: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed noFamilyConfirmed = keine Familie gebaut und „keine Familie“ gesichert\n12:42 +4996 ~130 -4: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy: ohne Verschlüsselung nie senden\n12:42 +4997 ~130 -4: /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/book_gateway_sync_test.dart: (tearDownAll)\n12:42 +4997 ~130 -4: Some tests failed.\n\nFailing tests:\n  /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/gateway_dispose_refresh_test.dart: #744 AC-001 (T1a): nach dispose legt refreshReadStates() keinen Abgleichs-Timer an\n  /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/gateway_dispose_refresh_test.dart: #744 AC-002 (T1): nach dispose stößt refreshReadStates() keinen Abgleich an\n  /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/gateway_dispose_refresh_test.dart: #744 AC-004 (T2): ein beim dispose laufender Abgleich endet ohne Meldung und ohne unbehandelten Fehler\n  /Users/carpeasrael/Documents/projects/FamilyNexus2/test/data/gateway_dispose_refresh_test.dart: #744 AC-005 (T4): dispose während des ersten Abgleichs nach der Anmeldung: keine Meldung, kein weiterer Durchlauf\n"
+    },
+    {
+      "id": "traceability",
+      "required": true,
+      "pass": true,
+      "ms": 35,
+      "output": "Alle 7 AC mit Tests verknüpft",
+      "map": {
+        "AC-001": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-002": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-003": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-004": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-005": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-007": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/l10n/wording_test.dart"
+        ],
+        "AC-008": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/l10n/privacy_summary_claims_test.dart"
+        ]
+      }
+    }
+  ]
+}

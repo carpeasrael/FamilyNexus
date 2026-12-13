@@ -1,0 +1,79 @@
+{
+  "agentId": "a7551f5fc91a7ce4c",
+  "agentType": "qg-rev-acceptance-a-high",
+  "recordedAt": "2026-12-13T01:21:07.636Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "acceptance",
+  "slot": "a",
+  "level": "high",
+  "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "startStand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Alle sechs Sperren sind wie im freigegebenen Entwurf umgesetzt. Die fünf neuen Tests sind grün, auch in zufälliger Reihenfolge und bei wiederholtem T4. Die betroffenen Gateway- und Wächtertests (316) sind grün, `flutter analyze` meldet nichts. AC-007 und AC-008 sind per Code-Review belegt (Ausnahme Q-01).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle sechs Sperren sind wie im freigegebenen Entwurf umgesetzt. Die fünf neuen Tests sind grün, auch in zufälliger Reihenfolge und bei wiederholtem T4. Die betroffenen Gateway- und Wächtertests (316) sind grün, `flutter analyze` meldet nichts. AC-007 und AC-008 sind per Code-Review belegt (Ausnahme Q-01).",
+    "findings": [],
+    "evidence": [
+      "flutter test test/data/gateway_dispose_refresh_test.dart --reporter expanded -> +5 All tests passed! (T1a, T1, T3, T2, T4)",
+      "flutter test test/data/gateway_dispose_refresh_test.dart --test-randomize-ordering-seed random (Seed 4221541072) -> +5 All tests passed!",
+      "flutter test test/data/gateway_dispose_refresh_test.dart --plain-name AC-005 -> +1 All tests passed! (T4 erneut stabil)",
+      "flutter test test/data/local_display_name_test.dart test/tool/removed_paths_test.dart test/data/book_gateway_sync_test.dart -> +316 All tests passed!, exit 0 (keine Regression im Verhalten eines nicht abgebauten Gateways, Wächter #709 grün)",
+      "flutter analyze lib/data/matrix/sdk_matrix_gateway.dart lib/data/matrix/gateway/live_baseline.dart test/data/gateway_dispose_refresh_test.dart -> No issues found!",
+      "git diff --cached --stat -> genau 4 Dateien (Codetestplan, live_baseline.dart, sdk_matrix_gateway.dart, neue Testdatei), HEAD = main d5e48435 (DoD-06)",
+      "Code-Review sdk_matrix_gateway.dart: S1 :1696 `if (_disposed) return;`, S2 :1759 `if (_disposed) return Future<void>.value();`, S4 :1774 `while (_refreshAgain && !_disposed)`, S3 :1779 wörtlich `if (_disposed) { done.complete(); return; }` als erste Anweisung im catch, S5 :1153 im whenComplete; jede mit Kommentar #744 und Grund",
+      "Code-Review live_baseline.dart: `bool get _disposed;` im Mixin, Rückruf `if (_disposed || generation != _liveGeneration) return;` mit Kommentar #744",
+      "Codepfad ohne Fix: refreshReadStates (:1028) -> _scheduleRefresh legt Timer(150 ms) in der Zone an (T1a timers=1); Timer -> _refreshOnce (:1796 Haken, calls=1; :1800 notifyListeners nach dispose -> Assertion) -> catch notifyListeners wirft erneut -> unbehandelter Fehler (T1, T2 rot)",
+      "Ganze Suite: Ergebnis laut Betriebsvorgabe in checks-code-de58728b6f18.json; die Datei war für mich gesperrt (QG-GUARD), kein eigener Lauf der ganzen Suite",
+      "Gegenproben je Sperre (DoD-01) konnte ich nicht selbst ausführen: Arbeitskopie oder Codeänderung vom Wächter gesperrt; Rot-Belege am Codepfad nachvollzogen, für T4 Probe P3 der geprüften Lösung"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-001 (T1a): nach dispose legt refreshReadStates() keinen Abgleichs-Timer an' grün. Er zählt über eine ZoneSpecification die Rückrufe createTimer und createPeriodicTimer, nur dart:async, wartet 400 ms und erwartet timers==0 und calls==0. Ohne S1 legt _scheduleRefresh in der Zone den Timer(150 ms) an (rot, Codepfad :1696-1699)."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-002 (T1): nach dispose stößt refreshReadStates() keinen Abgleich an' grün, calls==0 nach 400 ms. Ohne Fix feuert der Timer, _refreshOnce ruft den Haken (:1796) und dann notifyListeners() (:1800); die Assertion macht den Test rot."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-003 (T3): ein unmittelbar vor dispose geplanter Abgleich läuft nicht' grün, calls==0. Der Kommentar nennt die Charakterisierung (schon ohne Fix grün, _debounce?.cancel() in dispose :2031)."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-004 (T2): ein beim dispose laufender Abgleich endet ohne Meldung …' grün: calls==1, keine Fehlermeldung der Testzone. Sperre S3 steht wörtlich als erste Anweisung im catch (:1779), done.complete() statt completeError, kein AppLog.e und kein notifyListeners()."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-005 (T4): dispose während des ersten Abgleichs nach der Anmeldung …' grün, in drei Läufen (davon einer in zufälliger Reihenfolge): calls==1, kein unbehandelter Fehler. Er ist als test() geschrieben, mit Kommentar zum Grund. Ein einziger Teardown gibt in fester Reihenfolge erst den Haken frei, baut nur bei Abbruch ab, gibt den wartenden Sync frei und löscht dann das Verzeichnis; kein close() nach dispose, mit Begründung. Der Kommentar zur Reihenfolge von login() (connection.dart:75) stützt sich auf P3. Gewirkt haben S2 (:1759), S3 (:1779) und S5 (:1153)."
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Code-Review: sdk_matrix_gateway.dart:1774 `} while (_refreshAgain && !_disposed);` mit Kommentar #744. Ohne Test nach Q-01; die Ausnahme steht im Abschlusskommentar der Testdatei (Zeilen 252-260)."
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Code-Review: live_baseline.dart deklariert `bool get _disposed;` im Mixin, die erste Anweisung im Rückruf lautet `if (_disposed || generation != _liveGeneration) return;` mit Kommentar #744. Die Klasse erfüllt den Getter über das bestehende Feld (flutter analyze ohne Befund). Ohne Test nach Q-01, Ausnahme im Abschlusskommentar der Testdatei."
+      }
+    ]
+  }
+}

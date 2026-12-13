@@ -1,0 +1,98 @@
+{
+  "agentId": "a32f468c442153ea8",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-13T00:11:09.900Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "startStand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-05",
+      "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+      "line": 1774,
+      "title": "The 'disposed' side of the loop condition (S4) and of the live_baseline guard (S6) is not covered by any test",
+      "detail": "Every changed line runs in the new test file (S1 in T1a/T1/T3, S2 and S3 in T2/T4, S5 in T4, S6 on the false side in T4's first sync). Only the true side of `!_disposed` in the loop condition and of `_disposed ||` in live_baseline.dart:51 is untested. This is the documented exception Q-01 (AC-007, AC-008). Exact lcov line values could not be read because the guard blocks grep on lcov.info.",
+      "fix": "None needed for this run. As in the design, suggest a follow-up issue with a hook-based test for AC-008."
+    }
+  ],
+  "summary": "Docs and tests for #744 match the requirements and the approved design: each of the six changes has a comment with #744 and the reason, all five ACs that have tests carry the AC ID in the test name and test the actual behavior, AC-007/AC-008 are documented as exceptions per Q-01, and the test plan row matches DoD-05. Measured: all five tests and the #709 guard pass, analysis of the changed files is clean.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Docs and tests for #744 match the requirements and the approved design: each of the six changes has a comment with #744 and the reason, all five ACs that have tests carry the AC ID in the test name and test the actual behavior, AC-007/AC-008 are documented as exceptions per Q-01, and the test plan row matches DoD-05. Measured: all five tests and the #709 guard pass, analysis of the changed files is clean.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-05",
+        "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+        "line": 1774,
+        "title": "The 'disposed' side of the loop condition (S4) and of the live_baseline guard (S6) is not covered by any test",
+        "detail": "Every changed line runs in the new test file (S1 in T1a/T1/T3, S2 and S3 in T2/T4, S5 in T4, S6 on the false side in T4's first sync). Only the true side of `!_disposed` in the loop condition and of `_disposed ||` in live_baseline.dart:51 is untested. This is the documented exception Q-01 (AC-007, AC-008). Exact lcov line values could not be read because the guard blocks grep on lcov.info.",
+        "fix": "None needed for this run. As in the design, suggest a follow-up issue with a hook-based test for AC-008."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/gateway_dispose_refresh_test.dart --coverage -> +5 All tests passed (about 5 s)",
+      "flutter test ... --plain-name AC-005 -> +1 passed (rerun for stability)",
+      "flutter analyze on the three changed files -> No issues found",
+      "flutter test test/tool/removed_paths_test.dart -> +4 All tests passed (DoD-04)",
+      "git diff --cached --stat -> exactly 4 files (DoD-06)",
+      "git diff --cached for lib and the test plan: S1-S6 match the target code in design.md word for word, each with a #744 comment and no line numbers",
+      "Comments checked against the code: close() in sdk_matrix_gateway.dart:1259-1289, dispose() at :2026-2054, onSync at :1102/:1111, _loginSub at :1125-1126, connection.dart:65/:75, direct_chats.dart:102, docs/qg-auftraege-release-1.3.md:72",
+      "git ls-files CHANGELOG.md docs/adr -> neither exists (no CHANGELOG or ADR needed)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "'#744 AC-001 (T1a) ...' green; counts timers through ZoneSpecification, timers==0, calls==0"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "'#744 AC-002 (T1) ...' green; calls==0"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "'#744 AC-003 (T3) ...' green; comment says it is a characterization test"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "'#744 AC-004 (T2) ...' green; calls==1; S3 matches the required wording at :1779"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "'#744 AC-005 (T4) ...' green twice; written as test(), with comments on the ordering and on why there is no close()"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Code review: `while (_refreshAgain && !_disposed)` at :1774; exception noted at the end of the test file"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Code review: `if (_disposed || generation != _liveGeneration) return;` at live_baseline.dart:51, `bool get _disposed;` at :19; exception noted"
+      }
+    ]
+  }
+}

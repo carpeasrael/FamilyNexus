@@ -1,0 +1,58 @@
+{
+  "agentId": "a150102bd6d97d8ef",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-13T00:09:17.838Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "startStand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-07",
+      "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+      "line": 1839,
+      "title": "Nachlauf eines beim dispose laufenden Durchlaufs kann weiter Timer.periodic (_watchJoinRequest) bzw. Zeitleisten-Abos anlegen",
+      "detail": "Szenario: offene Beitrittsanfrage ohne Familie, der Durchlauf steht beim dispose in debugBeforeRefresh oder _syncContactsOnly. Nach der Fortsetzung ist _rejectionTimer == null (dispose ruft _stopWatchingJoinRequest), deshalb legt _watchJoinRequest() einen neuen periodischen Timer an, den nichts mehr abbricht. Das gab es schon vor dem Fix, der Fix macht es nicht schlimmer; Entwurf ('Risiken') und Anforderungen (Out of Scope) nennen es ausdrücklich.",
+      "fix": "Folge-Issue wie im Entwurf vorgeschlagen: if (_disposed) return; in _watchJoinRequest() und am Eingang von _pollRejection()."
+    }
+  ],
+  "summary": "Die sechs Sperren entsprechen dem freigegebenen Entwurf; sie kosten je eine Bool-Prüfung (O(1)) im Hot Path _scheduleRefresh. Nach dispose entstehen keine neuen Abgleichs-Timer und keine neuen Durchläufe, und der 45-s-Timer von .timeout endet durch das erfüllte done. Kein Performance-Budget nötig, Testlaufzeit rund 2 s.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die sechs Sperren entsprechen dem freigegebenen Entwurf; sie kosten je eine Bool-Prüfung (O(1)) im Hot Path _scheduleRefresh. Nach dispose entstehen keine neuen Abgleichs-Timer und keine neuen Durchläufe, und der 45-s-Timer von .timeout endet durch das erfüllte done. Kein Performance-Budget nötig, Testlaufzeit rund 2 s.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-07",
+        "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+        "line": 1839,
+        "title": "Nachlauf eines beim dispose laufenden Durchlaufs kann weiter Timer.periodic (_watchJoinRequest) bzw. Zeitleisten-Abos anlegen",
+        "detail": "Szenario: offene Beitrittsanfrage ohne Familie, der Durchlauf steht beim dispose in debugBeforeRefresh oder _syncContactsOnly. Nach der Fortsetzung ist _rejectionTimer == null (dispose ruft _stopWatchingJoinRequest), deshalb legt _watchJoinRequest() einen neuen periodischen Timer an, den nichts mehr abbricht. Das gab es schon vor dem Fix, der Fix macht es nicht schlimmer; Entwurf ('Risiken') und Anforderungen (Out of Scope) nennen es ausdrücklich.",
+        "fix": "Folge-Issue wie im Entwurf vorgeschlagen: if (_disposed) return; in _watchJoinRequest() und am Eingang von _pollRejection()."
+      }
+    ],
+    "evidence": [
+      "git diff --cached -- lib test: Sperren S1 bis S6 wörtlich wie im Soll-Code des Entwurfs, Kommentare mit #744",
+      "Read sdk_matrix_gateway.dart:1692-1912 und :2025-2054: dispose setzt _disposed als erste Anweisung; bestehende Sperren :1852, :1859, :1865 unverändert",
+      "Read live_baseline.dart: bool get _disposed; deklariert, Sperre als erste Anweisung im then-Rückruf",
+      "flutter test test/data/gateway_dispose_refresh_test.dart: +5 All tests passed! in 00:02 (Vorgabe: unter 10 s)"
+    ],
+    "ac_results": []
+  }
+}

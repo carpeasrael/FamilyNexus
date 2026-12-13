@@ -1,0 +1,80 @@
+{
+  "agentId": "a5a741922fff0bba4",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-12T23:03:54.839Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "startStand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-07",
+      "file": "design.md",
+      "line": 197,
+      "title": "Periodischer Ablehnungs-Timer kann nach dispose weiterlaufen (besteht schon heute, Out of Scope)",
+      "detail": "Belegt: dispose() ruft _stopWatchingJoinRequest() (sdk_matrix_gateway.dart:2017) und setzt _rejectionTimer auf null (invitations.dart:104-107). Ein Durchlauf, der beim dispose schon läuft, erfüllt danach die Bedingung :1824 und ruft _watchJoinRequest(), das einen neuen Timer.periodic anlegt (invitations.dart:101). Der Fix verschlechtert das nicht. Der Entwurf beschreibt es korrekt und schlägt ein Folge-Issue vor.",
+      "fix": "Das Folge-Issue wie im Entwurf beschrieben beim Herausgeber anlegen: Sperre `if (_disposed) return;` in `_watchJoinRequest()` und am Eingang von `_pollRejection`; Test mit `rejectionTimerActive == false`."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-07",
+      "file": "design.md",
+      "line": 210,
+      "title": "Zeitleisten-Abos und _backfill aus einem laufenden Durchlauf nach dispose",
+      "detail": "Ein Durchlauf, der beim dispose vor `room.getTimeline` (:1857) steht, legt danach noch Abos an und startet `_backfill` (:1865). S1 verhindert nur, dass deren Rückrufe einen neuen Abgleich planen. Das ist im Entwurf dokumentiert und fällt unter Out of Scope.",
+      "fix": "Im selben Folge-Issue aufnehmen: nach `await room.getTimeline(…)` bei `_disposed` sofort `cancelSubscriptions()`."
+    }
+  ],
+  "summary": "Die Änderung ist nicht datenintensiv, die Sperren kosten O(1) pro Aufruf. Der Entwurf verhindert nach dispose neue Abgleichs-Timer und neue Durchläufe; der Timer aus .timeout endet mit dem erfüllten done. Die Tests T1a, T1, T2 und T4 sind geeignet, das zu belegen. Ein Timer-Leck, das es schon heute gibt, ist sauber abgegrenzt und als Folge-Issue vorgeschlagen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Änderung ist nicht datenintensiv, die Sperren kosten O(1) pro Aufruf. Der Entwurf verhindert nach dispose neue Abgleichs-Timer und neue Durchläufe; der Timer aus .timeout endet mit dem erfüllten done. Die Tests T1a, T1, T2 und T4 sind geeignet, das zu belegen. Ein Timer-Leck, das es schon heute gibt, ist sauber abgegrenzt und als Folge-Issue vorgeschlagen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-07",
+        "file": "design.md",
+        "line": 197,
+        "title": "Periodischer Ablehnungs-Timer kann nach dispose weiterlaufen (besteht schon heute, Out of Scope)",
+        "detail": "Belegt: dispose() ruft _stopWatchingJoinRequest() (sdk_matrix_gateway.dart:2017) und setzt _rejectionTimer auf null (invitations.dart:104-107). Ein Durchlauf, der beim dispose schon läuft, erfüllt danach die Bedingung :1824 und ruft _watchJoinRequest(), das einen neuen Timer.periodic anlegt (invitations.dart:101). Der Fix verschlechtert das nicht. Der Entwurf beschreibt es korrekt und schlägt ein Folge-Issue vor.",
+        "fix": "Das Folge-Issue wie im Entwurf beschrieben beim Herausgeber anlegen: Sperre `if (_disposed) return;` in `_watchJoinRequest()` und am Eingang von `_pollRejection`; Test mit `rejectionTimerActive == false`."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-07",
+        "file": "design.md",
+        "line": 210,
+        "title": "Zeitleisten-Abos und _backfill aus einem laufenden Durchlauf nach dispose",
+        "detail": "Ein Durchlauf, der beim dispose vor `room.getTimeline` (:1857) steht, legt danach noch Abos an und startet `_backfill` (:1865). S1 verhindert nur, dass deren Rückrufe einen neuen Abgleich planen. Das ist im Entwurf dokumentiert und fällt unter Out of Scope.",
+        "fix": "Im selben Folge-Issue aufnehmen: nach `await room.getTimeline(…)` bei `_disposed` sofort `cancelSubscriptions()`."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md und design.md des Runs: kein Budget nötig (nicht datenintensiv, begründet), Komplexität O(1) angegeben, Ressourcenwirkung genau abgegrenzt",
+      "git diff --cached: nur test/data/gateway_dispose_refresh_test.dart (neu, 256 Zeilen), Wartezeiten begrenzt (_settle 400 ms, _reachTimeout 5 s, Polling 10 ms)",
+      "Read sdk_matrix_gateway.dart: _scheduleRefresh :1689-1694 ohne _disposed-Prüfung, _refresh :1749-1778, _firstRefresh :1144-1155, dispose :2011-2039, refreshReadStates :1028 ruft direkt _scheduleRefresh, `@override bool _disposed` :303-304; alles wie im Entwurf beschrieben",
+      "Read live_baseline.dart :30-54: Rückruf prüft nur die Generation, entspricht Weg 4",
+      "Read invitations.dart :100-164: Timer.periodic in _watchJoinRequest und fehlende _disposed-Prüfung in _pollRejection bestätigt (F-1)",
+      "Read STANDARDS.md STD-PERF-01..08: geprüft; 01, 02, 03, 04 und 08 nicht anwendbar; 05 und 06 nicht berührt; 07 durch den Entwurf erfüllt, verbleibende Lücke außerhalb des Umfangs (INFO)"
+    ],
+    "ac_results": []
+  }
+}

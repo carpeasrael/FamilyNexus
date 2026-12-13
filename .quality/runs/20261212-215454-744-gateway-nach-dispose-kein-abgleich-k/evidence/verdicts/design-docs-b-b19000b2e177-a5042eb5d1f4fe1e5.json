@@ -1,0 +1,117 @@
+{
+  "agentId": "a5042eb5d1f4fe1e5",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-12T23:05:39.799Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "startStand": "b19000b2e177b3b8456aa2eaa236dbac831ead09d334cc9645ac2ac2f71d8b6a",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 174,
+      "title": "Zeilenangaben im Testkommentar sind nach dem Fix sofort veraltet",
+      "detail": "Die Kommentare in :174-176 und :193 verweisen auf sdk_matrix_gateway.dart:2036, :2037, :1277-1284 und :1211. Die geplanten Sperren fügen Zeilen davor ein: im whenComplete von _firstRefresh (heute :1149, etwa 3 Zeilen) sowie S1 bis S4 in _scheduleRefresh und _refresh (:1689-1778, etwa 10 bis 15 Zeilen). Damit zeigen :1211, :1277-1284, :2036 und :2037 beim Commit auf falsche Zeilen. Der Entwurf selbst sagt 'verankert wird nach Inhalt, nicht nach Zeilennummer', und die Testdatei ist nach dem Design-Gate eingefroren, eine Korrektur ginge dann nur über ein TEST-ISSUE. Dazu kommt in :232 die Wendung 'in dieser Sitzung nicht nachgelesen', die im Repo keinen Bezug hat.",
+      "fix": "Vor der Freigabe auf Inhaltsanker umstellen, z. B. '`dispose()` ruft `_client?.dispose().ignore()` und `_http.close()`, setzt `_client` aber nicht auf null; `close()` baute denselben Client erneut ab', '`restore()` endet mit `await _refresh()`'. ':232' umformulieren zu 'ist nicht am SDK-Quelltext belegt'. Die Angaben :1102, :1111, :1125-1126 und die zu connection.dart und direct_chats.dart bleiben stabil und können stehen bleiben."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 236,
+      "title": "T4-Kommentar schreibt der Schleifenbedingung eine Wirkung zu, die unter flutter test nicht eintritt (Widerspruch zum Abschlusskommentar)",
+      "detail": "In :236-237 heißt es: 'Hängt sich `login()` doch an den laufenden Durchlauf an, verhindert die Schleifenbedingung den zweiten Durchlauf.' Szenario: login() erreicht _refresh(), während _refreshRun != null ist, setzt also _refreshAgain = true und wartet auf running. Nach gate.complete() wirft der erste Durchlauf am ersten notifyListeners() (:1785 bzw. :1828, Assertions an). Der catch beendet ihn mit der Sperre `done.complete()`, und `while (_refreshAgain && !_disposed)` wird nie ausgewertet. Der Abschlusskommentar derselben Datei (AC-007) sagt ausdrücklich, die Bedingung sei unter flutter test nicht beobachtbar. Die Datei widerspricht sich also und legt nahe, T4 decke AC-007 ab. Der gleiche Fehler steht in design.md: Testentwurf T4 'verhindert S4 den zweiten Durchlauf' und Risiko 'Reihenfolge in T4' 'bleibt T4 mit Fix grün (S4)'.",
+      "fix": "Test (:236-237) und design.md (T4 und Risiko 'Reihenfolge in T4') ändern zu sinngemäß: 'Hängt sich login() an den laufenden Durchlauf an, wirft dieser unter Assertions am ersten notifyListeners(); die Sperre im catch beendet ihn, ohne die Schleifenbedingung auszuwerten (in Release verhinderte die Schleifenbedingung den zweiten Durchlauf).'"
+    }
+  ],
+  "summary": "Rückverfolgbarkeit, Testnamen mit AC-IDs, Rot-Nachweis (T1a, T1, T2, T4 rot, T3 grün ohne Fix) und Dokumentationsplan sind vollständig. Zwei Kommentarmängel in der Testdatei, die nach der Freigabe eingefroren ist: veraltende Zeilenangaben und eine der Datei selbst widersprechende Begründung, warum T4 grün bleibt (gleicher Fehler im Entwurf).",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Rückverfolgbarkeit, Testnamen mit AC-IDs, Rot-Nachweis (T1a, T1, T2, T4 rot, T3 grün ohne Fix) und Dokumentationsplan sind vollständig. Zwei Kommentarmängel in der Testdatei, die nach der Freigabe eingefroren ist: veraltende Zeilenangaben und eine der Datei selbst widersprechende Begründung, warum T4 grün bleibt (gleicher Fehler im Entwurf).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 174,
+        "title": "Zeilenangaben im Testkommentar sind nach dem Fix sofort veraltet",
+        "detail": "Die Kommentare in :174-176 und :193 verweisen auf sdk_matrix_gateway.dart:2036, :2037, :1277-1284 und :1211. Die geplanten Sperren fügen Zeilen davor ein: im whenComplete von _firstRefresh (heute :1149, etwa 3 Zeilen) sowie S1 bis S4 in _scheduleRefresh und _refresh (:1689-1778, etwa 10 bis 15 Zeilen). Damit zeigen :1211, :1277-1284, :2036 und :2037 beim Commit auf falsche Zeilen. Der Entwurf selbst sagt 'verankert wird nach Inhalt, nicht nach Zeilennummer', und die Testdatei ist nach dem Design-Gate eingefroren, eine Korrektur ginge dann nur über ein TEST-ISSUE. Dazu kommt in :232 die Wendung 'in dieser Sitzung nicht nachgelesen', die im Repo keinen Bezug hat.",
+        "fix": "Vor der Freigabe auf Inhaltsanker umstellen, z. B. '`dispose()` ruft `_client?.dispose().ignore()` und `_http.close()`, setzt `_client` aber nicht auf null; `close()` baute denselben Client erneut ab', '`restore()` endet mit `await _refresh()`'. ':232' umformulieren zu 'ist nicht am SDK-Quelltext belegt'. Die Angaben :1102, :1111, :1125-1126 und die zu connection.dart und direct_chats.dart bleiben stabil und können stehen bleiben."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 236,
+        "title": "T4-Kommentar schreibt der Schleifenbedingung eine Wirkung zu, die unter flutter test nicht eintritt (Widerspruch zum Abschlusskommentar)",
+        "detail": "In :236-237 heißt es: 'Hängt sich `login()` doch an den laufenden Durchlauf an, verhindert die Schleifenbedingung den zweiten Durchlauf.' Szenario: login() erreicht _refresh(), während _refreshRun != null ist, setzt also _refreshAgain = true und wartet auf running. Nach gate.complete() wirft der erste Durchlauf am ersten notifyListeners() (:1785 bzw. :1828, Assertions an). Der catch beendet ihn mit der Sperre `done.complete()`, und `while (_refreshAgain && !_disposed)` wird nie ausgewertet. Der Abschlusskommentar derselben Datei (AC-007) sagt ausdrücklich, die Bedingung sei unter flutter test nicht beobachtbar. Die Datei widerspricht sich also und legt nahe, T4 decke AC-007 ab. Der gleiche Fehler steht in design.md: Testentwurf T4 'verhindert S4 den zweiten Durchlauf' und Risiko 'Reihenfolge in T4' 'bleibt T4 mit Fix grün (S4)'.",
+        "fix": "Test (:236-237) und design.md (T4 und Risiko 'Reihenfolge in T4') ändern zu sinngemäß: 'Hängt sich login() an den laufenden Durchlauf an, wirft dieser unter Assertions am ersten notifyListeners(); die Sperre im catch beendet ihn, ohne die Schleifenbedingung auszuwerten (in Release verhinderte die Schleifenbedingung den zweiten Durchlauf).'"
+      }
+    ],
+    "evidence": [
+      "git diff --cached: nur test/data/gateway_dispose_refresh_test.dart (neu, 256 Zeilen), fünf Tests mit '#744 AC-00x' im Namen, kein .only/.skip",
+      "flutter test test/data/gateway_dispose_refresh_test.dart --reporter expanded (Stand ohne Fix): T1a rot (Expected 0, Actual 1 Timer, Assertion aus :1769), T1 rot, T2 rot (Assertion 'used after being disposed' aus :1769), T4 rot (Expected 1, Actual 2, zweiter Durchlauf über connection.dart 75:13), T3 grün",
+      "Read sdk_matrix_gateway.dart :1102-1160, :1173-1219, :1688-1786, :2010-2039; live_baseline.dart; connection.dart :55-89: Aussagen von Entwurf und Anforderungen zu den vier Wegen bestätigt",
+      "git grep '_firstRefresh()|_refreshAgain' -- lib: _firstRefresh nur aus dem Sync-Listener :1111 aufgerufen (Begründung zu S5 trägt)",
+      "git ls-files CHANGELOG.md docs/adr: kein CHANGELOG, kein ADR-Ordner, Dokumentationsplan stimmt damit überein",
+      "Read 'User E2E Test/Codetestplan_Offene_Issues.md' Zeile 3 und 75: Stand-Zeile und Zeile #709 wie im Entwurf beschrieben",
+      "Lese- und Suchbefehle auf .quality/ lehnte der QG-Guard ab; die Dateien wurden mit dem Read-Werkzeug gelesen"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "'#744 AC-001 (T1a)': ohne Fix rot (timers Expected 0, Actual 1), prüft Timer-Zählung und calls"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "'#744 AC-002 (T1)': ohne Fix rot (calls 1 statt 0, unbehandelte Assertion)"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "'#744 AC-003 (T3)': ohne Fix grün, Kommentar nennt Charakterisierung wie gefordert"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "'#744 AC-004 (T2)': ohne Fix rot (unbehandelter Fehler aus dem catch :1769)"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "'#744 AC-005 (T4)': ohne Fix rot (Expected 1, Actual 2 über connection.dart 75:13); test() mit Begründung; Teardown ohne close(); Kommentar zur Reihenfolge vorhanden (Mängel F-1, F-2 betreffen nur den Kommentartext)"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Ohne Test nach Q-01, im Abschlusskommentar der Testdatei festgehalten; Nachweis per Code-Review im Code-Gate"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Ohne Test nach Q-01, im Abschlusskommentar der Testdatei festgehalten; Soll-Code S6 im Entwurf wörtlich wie gefordert"
+      }
+    ]
+  }
+}

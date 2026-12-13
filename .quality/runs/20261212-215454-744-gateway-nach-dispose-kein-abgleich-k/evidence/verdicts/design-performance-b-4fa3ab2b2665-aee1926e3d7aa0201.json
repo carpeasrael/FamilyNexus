@@ -1,0 +1,101 @@
+{
+  "agentId": "aee1926e3d7aa0201",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-12T22:45:25.902Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "startStand": "4fa3ab2b26655ad153520958a70772233434597f58009d362f6e01544365d03f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-PERF-07",
+      "file": "design.md",
+      "line": 189,
+      "title": "Laufender Durchlauf legt nach dispose einen nie abgebrochenen Timer.periodic an; Entwurf behauptet '0 neue Timer'",
+      "detail": "Szenario: keine Familie, offene Beitrittsanfrage, Kontaktbereich an, Durchlauf wartet in `await _syncContactsOnly(client)` (sdk_matrix_gateway.dart:1812), dann dispose(). dispose hat _rejectionTimer per _stopWatchingJoinRequest() auf null gesetzt. Der fortgesetzte Durchlauf erfüllt bei :1824 `_joinRequest() != null && !_joinRejected && _rejectionTimer == null` und ruft _watchJoinRequest() (invitations.dart:101: Timer.periodic). Das gilt auch in Debug, weil das vor notifyListeners() :1828 liegt. Niemand bricht den Timer ab; _pollRejection (invitations.dart:132-138) prüft _disposed nicht und stoppt bei abgebautem, noch angemeldetem Client nicht. Ergebnis: dauerhafte Abfragen über den geschlossenen _http. In Release legt ein laufender Durchlauf mit Familie zudem per getTimeline (:1857, calendar_data.dart:72, Einzelchats, Bücher) Abos an, die nie beendet werden. Der Entwurf ('Ressourcen: nach dispose 0 neue Timer') und die Risiken nennen das nicht.",
+      "fix": "Entweder in sdk_matrix_gateway.dart :1824 `!_disposed &&` in die Bedingung aufnehmen (siebte Sperre mit #744-Kommentar, Anforderung anpassen); oder die Aussage in design.md 'Algorithmen, Datenmengen und Ressourcen' berichtigen, beide Folgen (Timer.periodic der Ablehnungsabfrage, Zeitleisten-Abos in Release) unter 'Risiken' und im PR-Text nennen und ein Folge-Issue anlegen."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-PERF-07",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 162,
+      "title": "Gestagter T4-Teardown gibt das Gateway bei Abbruch nicht frei (weicht vom Entwurf ab)",
+      "detail": "Die gestagte Fassung nutzt drei getrennte addTearDown-Aufrufe ohne g.dispose() für den Abbruch vor dispose (Entwurf, Testentwurf T4, Schritt 2b). Szenario: reached.future.timeout(_reachTimeout) läuft ab; der Teardown ruft hs.release(); _Hs beantwortet danach jeden Sync sofort (`s${n+1}`), und die SDK-Sync-Schleife eines lebenden Gateways läuft ungebremst bis zum Prozessende (CPU, DB-Zugriffe auf das gelöschte Verzeichnis, Folgefehler). Das Warten auf debugQuiet nach restore() fehlt ebenfalls; damit liegt nicht der entworfene Test-first-Stand zur Prüfung vor.",
+      "fix": "Die gestagte Datei vor der Freigabe an den Entwurf angleichen: ein einziges addTearDown mit fester Reihenfolge (gate erfüllen; `if (!disposed) g.dispose()`; hs.release(); await dir.delete(recursive: true)), Flag `disposed` nach g.dispose() setzen, nach restore() auf g.debugQuiet warten (Abfrage alle 10 ms, höchstens _reachTimeout, sonst fail)."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-PERF-07",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 159,
+      "title": "Kommentar behauptet, der 45-s-Timer bleibe offen",
+      "detail": "Mit S3 wird done erfüllt; Future.timeout bricht seinen Timer bei Erfüllung der Quelle ab (so auch design.md F-4). Der Kommentar (und der Wortlaut in AC-005) beschreibt einen Timer-Leak, den es mit dem Fix nicht gibt.",
+      "fix": "Kommentar nach design.md F-4 fassen: testWidgets/FakeAsync hält echte Ein-/Ausgabe an, der Abgleich endete nicht und der Timer bliebe offen; in test() endet der Abgleich mit dem Fix und .timeout bricht seinen Timer ab."
+    }
+  ],
+  "summary": "Hot-Path-Kosten der sechs Sperren sind O(1) und unkritisch, ein Budget ist nicht nötig. Die Ressourcenaussage des Entwurfs ('nach dispose 0 neue Timer') ist widerlegbar: Ein beim dispose laufender Durchlauf startet über _watchJoinRequest einen nie abgebrochenen Timer.periodic (in Release auch neue Zeitleisten-Abos). Der gestagte T4 weicht vom Entwurf ab und lässt bei Abbruch eine ungebremste Sync-Schleife zurück.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Hot-Path-Kosten der sechs Sperren sind O(1) und unkritisch, ein Budget ist nicht nötig. Die Ressourcenaussage des Entwurfs ('nach dispose 0 neue Timer') ist widerlegbar: Ein beim dispose laufender Durchlauf startet über _watchJoinRequest einen nie abgebrochenen Timer.periodic (in Release auch neue Zeitleisten-Abos). Der gestagte T4 weicht vom Entwurf ab und lässt bei Abbruch eine ungebremste Sync-Schleife zurück.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-PERF-07",
+        "file": "design.md",
+        "line": 189,
+        "title": "Laufender Durchlauf legt nach dispose einen nie abgebrochenen Timer.periodic an; Entwurf behauptet '0 neue Timer'",
+        "detail": "Szenario: keine Familie, offene Beitrittsanfrage, Kontaktbereich an, Durchlauf wartet in `await _syncContactsOnly(client)` (sdk_matrix_gateway.dart:1812), dann dispose(). dispose hat _rejectionTimer per _stopWatchingJoinRequest() auf null gesetzt. Der fortgesetzte Durchlauf erfüllt bei :1824 `_joinRequest() != null && !_joinRejected && _rejectionTimer == null` und ruft _watchJoinRequest() (invitations.dart:101: Timer.periodic). Das gilt auch in Debug, weil das vor notifyListeners() :1828 liegt. Niemand bricht den Timer ab; _pollRejection (invitations.dart:132-138) prüft _disposed nicht und stoppt bei abgebautem, noch angemeldetem Client nicht. Ergebnis: dauerhafte Abfragen über den geschlossenen _http. In Release legt ein laufender Durchlauf mit Familie zudem per getTimeline (:1857, calendar_data.dart:72, Einzelchats, Bücher) Abos an, die nie beendet werden. Der Entwurf ('Ressourcen: nach dispose 0 neue Timer') und die Risiken nennen das nicht.",
+        "fix": "Entweder in sdk_matrix_gateway.dart :1824 `!_disposed &&` in die Bedingung aufnehmen (siebte Sperre mit #744-Kommentar, Anforderung anpassen); oder die Aussage in design.md 'Algorithmen, Datenmengen und Ressourcen' berichtigen, beide Folgen (Timer.periodic der Ablehnungsabfrage, Zeitleisten-Abos in Release) unter 'Risiken' und im PR-Text nennen und ein Folge-Issue anlegen."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-PERF-07",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 162,
+        "title": "Gestagter T4-Teardown gibt das Gateway bei Abbruch nicht frei (weicht vom Entwurf ab)",
+        "detail": "Die gestagte Fassung nutzt drei getrennte addTearDown-Aufrufe ohne g.dispose() für den Abbruch vor dispose (Entwurf, Testentwurf T4, Schritt 2b). Szenario: reached.future.timeout(_reachTimeout) läuft ab; der Teardown ruft hs.release(); _Hs beantwortet danach jeden Sync sofort (`s${n+1}`), und die SDK-Sync-Schleife eines lebenden Gateways läuft ungebremst bis zum Prozessende (CPU, DB-Zugriffe auf das gelöschte Verzeichnis, Folgefehler). Das Warten auf debugQuiet nach restore() fehlt ebenfalls; damit liegt nicht der entworfene Test-first-Stand zur Prüfung vor.",
+        "fix": "Die gestagte Datei vor der Freigabe an den Entwurf angleichen: ein einziges addTearDown mit fester Reihenfolge (gate erfüllen; `if (!disposed) g.dispose()`; hs.release(); await dir.delete(recursive: true)), Flag `disposed` nach g.dispose() setzen, nach restore() auf g.debugQuiet warten (Abfrage alle 10 ms, höchstens _reachTimeout, sonst fail)."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-PERF-07",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 159,
+        "title": "Kommentar behauptet, der 45-s-Timer bleibe offen",
+        "detail": "Mit S3 wird done erfüllt; Future.timeout bricht seinen Timer bei Erfüllung der Quelle ab (so auch design.md F-4). Der Kommentar (und der Wortlaut in AC-005) beschreibt einen Timer-Leak, den es mit dem Fix nicht gibt.",
+        "fix": "Kommentar nach design.md F-4 fassen: testWidgets/FakeAsync hält echte Ein-/Ausgabe an, der Abgleich endete nicht und der Timer bliebe offen; in test() endet der Abgleich mit dem Fix und .timeout bricht seinen Timer ab."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md und design.md des Runs: Budget fehlt zu Recht (nicht datenintensiv), Sperren O(1)",
+      "Read lib/data/matrix/sdk_matrix_gateway.dart :1090-1219, :1680-1909, :2005-2040, :495-536: _scheduleRefresh ohne Sperre, _refresh/catch, _firstRefresh.whenComplete, dispose ruft _stopWatchingJoinRequest vor dem Ende des laufenden Durchlaufs; :1824-1826 startet _watchJoinRequest ohne _disposed-Prüfung",
+      "git grep -n '_rejectionTimer = |void _watchJoinRequest|void _trackContactRow2|Timer.periodic(' -- lib/data/matrix: Timer.periodic nur in invitations.dart:101",
+      "Read lib/data/matrix/gateway/invitations.dart :90-259: _pollRejection prüft _disposed nicht; nur der Ergebnisvergleich über _joinRequestGeneration",
+      "Read lib/data/matrix/gateway/calendar_data.dart :60-93: _backfill auf backfillPages begrenzt",
+      "Read test/data/gateway_dispose_refresh_test.dart (gestagt, Status A): T4-Teardown ohne dispose-bei-Abbruch, kein Warten auf debugQuiet",
+      "Bash-Befehle git diff --cached, grep, rg vom QG-Guard abgelehnt; keine Testausführung"
+    ],
+    "ac_results": []
+  }
+}

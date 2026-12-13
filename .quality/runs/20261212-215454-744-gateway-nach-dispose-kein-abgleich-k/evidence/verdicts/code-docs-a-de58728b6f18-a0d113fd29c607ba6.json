@@ -1,0 +1,119 @@
+{
+  "agentId": "a0d113fd29c607ba6",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-13T00:10:27.037Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "startStand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+      "line": 1143,
+      "title": "Zusätzlicher Halbsatz in der Doku von _firstRefresh() (nicht im Soll-Code des Entwurfs)",
+      "detail": "Der Doc-Kommentar wurde um „(nicht nach dispose, #744)“ ergänzt. Der Soll-Code des Entwurfs sieht nur bei _refresh() einen Doku-Satz vor. Die Ergänzung hält den Kommentar aktuell, denn „der laufende Abgleich meldet sich später“ wäre nach dem Fix sonst unvollständig. Damit dient sie STD-DOC-05 und ist keine schädliche Abweichung.",
+      "fix": "Keine Korrektur nötig. Optional im PR-Text als bewusste Doku-Nachführung nennen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 1,
+      "title": "Coverage-Bericht erzeugt, aber für den Prüfer nicht lesbar",
+      "detail": "`flutter test --coverage --coverage-path=/tmp/qg744-docs-a/lcov.info` lief grün durch. Das Lesen der lcov-Datei hat die Rechteverwaltung des Prüfers gesperrt (Read verweigert, grep nicht freigegeben). Ersatzweise nach dem Code bewertet: Jede geänderte Zeile wird ausgeführt. Der wahre Zweig von S1 läuft in T1a und T1, der falsche in T3. Der wahre Zweig von S2 läuft in T4 (login nach dispose), der von S3 in T2 und T4, der von S5 in T4. Nicht abgedeckt sind nur `!_disposed` in der Schleifenbedingung (S4) und der Zweig `_disposed` in S6. Beides ist nach Q-01 ausdrücklich ohne Test.",
+      "fix": "Keine Korrektur. Der Orchestrator kann den lcov-Auszug für die geänderten Zeilen als Beleg in den PR aufnehmen."
+    }
+  ],
+  "summary": "Der gestagte Diff setzt alle sechs Sperren wortgetreu nach dem freigegebenen Entwurf um. Jede Sperre hat einen Kommentar mit #744 und dem Grund, ohne Zeilennummern. Die Testdatei deckt AC-001 bis AC-005 mit der AC-ID im Testnamen ab, begründet die Wartezeit von 400 ms (Q-02) und hält die Ausnahme für AC-007 und AC-008 am Dateiende fest (Q-01). Die Codetestplan-Zeile entspricht DoD-05. Es gibt keine Widersprüche zwischen Doku, Anforderungen und Code.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Diff setzt alle sechs Sperren wortgetreu nach dem freigegebenen Entwurf um. Jede Sperre hat einen Kommentar mit #744 und dem Grund, ohne Zeilennummern. Die Testdatei deckt AC-001 bis AC-005 mit der AC-ID im Testnamen ab, begründet die Wartezeit von 400 ms (Q-02) und hält die Ausnahme für AC-007 und AC-008 am Dateiende fest (Q-01). Die Codetestplan-Zeile entspricht DoD-05. Es gibt keine Widersprüche zwischen Doku, Anforderungen und Code.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+        "line": 1143,
+        "title": "Zusätzlicher Halbsatz in der Doku von _firstRefresh() (nicht im Soll-Code des Entwurfs)",
+        "detail": "Der Doc-Kommentar wurde um „(nicht nach dispose, #744)“ ergänzt. Der Soll-Code des Entwurfs sieht nur bei _refresh() einen Doku-Satz vor. Die Ergänzung hält den Kommentar aktuell, denn „der laufende Abgleich meldet sich später“ wäre nach dem Fix sonst unvollständig. Damit dient sie STD-DOC-05 und ist keine schädliche Abweichung.",
+        "fix": "Keine Korrektur nötig. Optional im PR-Text als bewusste Doku-Nachführung nennen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 1,
+        "title": "Coverage-Bericht erzeugt, aber für den Prüfer nicht lesbar",
+        "detail": "`flutter test --coverage --coverage-path=/tmp/qg744-docs-a/lcov.info` lief grün durch. Das Lesen der lcov-Datei hat die Rechteverwaltung des Prüfers gesperrt (Read verweigert, grep nicht freigegeben). Ersatzweise nach dem Code bewertet: Jede geänderte Zeile wird ausgeführt. Der wahre Zweig von S1 läuft in T1a und T1, der falsche in T3. Der wahre Zweig von S2 läuft in T4 (login nach dispose), der von S3 in T2 und T4, der von S5 in T4. Nicht abgedeckt sind nur `!_disposed` in der Schleifenbedingung (S4) und der Zweig `_disposed` in S6. Beides ist nach Q-01 ausdrücklich ohne Test.",
+        "fix": "Keine Korrektur. Der Orchestrator kann den lcov-Auszug für die geänderten Zeilen als Beleg in den PR aufnehmen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 4 Dateien (Codetestplan, live_baseline.dart, sdk_matrix_gateway.dart, neue Testdatei). Entspricht der Diff-Grenze DoD-06.",
+      "git diff --cached -- lib/: S1 bis S6 wortgleich mit dem Soll-Code. S3 lautet wörtlich `if (_disposed) { done.complete(); return; }` als erste Anweisung im catch. `bool get _disposed;` steht im Mixin. Jede Sperre hat einen #744-Kommentar mit Grund.",
+      "git diff --cached -- 'User E2E Test/Codetestplan_Offene_Issues.md': Stand-Zeile lautet jetzt „2026-12-12 (Einträge #709, #744)“. Neue Zeile #744 nach #709 mit vier Spalten wie im Dokumentationsplan, Plattform-Pflichtschritt „keiner“. Keine andere Zeile ist geändert.",
+      "Testdatei gelesen: 5 Tests, alle Namen beginnen mit „#744 AC-00x“. Kein .only oder .skip. Die Konstante _settle ist mit Q-02 begründet. T3 trägt einen Charakterisierungskommentar. T4 hat Kommentare zu test() statt testWidgets(), zu kein close() nach dispose() und zur Reihenfolge in login() mit dem Hinweis, dass der SDK-Quelltext nicht nachgelesen ist. Der Abschlusskommentar nennt nur AC-007 und AC-008.",
+      "Zeilenverweise in den Testkommentaren am Stand mit Fix nachgeprüft: sdk_matrix_gateway.dart:1102 (_syncSub listen), :1111 (_firstRefresh()), :1125–1126 (_loginSub), connection.dart:65 und :75 sowie direct_chats.dart:102 (ContactPolicy.off) stimmen. Die Angaben zu dispose() (_client?.dispose().ignore(), _http.close()) und close() (setzt _client auf null, await c?.dispose()) stimmen mit dem Code überein.",
+      "flutter test test/data/gateway_dispose_refresh_test.dart: +5, All tests passed!",
+      "flutter analyze: No issues found!",
+      "flutter test --coverage (Ausgabe nach /tmp): +5, All tests passed! lcov-Datei für den Prüfer nicht lesbar (Rechte), siehe F-2.",
+      "ls im Repo-Wurzelverzeichnis: kein CHANGELOG vorhanden. Die Anforderung legt fest, dass kein CHANGELOG-Eintrag nötig ist und kein ADR anfällt (keine Architekturentscheidung). Es gibt keine neuen exportierten Symbole, daher keine Dartdoc-Pflicht."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "'#744 AC-001 (T1a): nach dispose legt refreshReadStates() keinen Abgleichs-Timer an': grün, prüft timers == 0 und calls == 0"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "'#744 AC-002 (T1): nach dispose stößt refreshReadStates() keinen Abgleich an': grün, calls == 0"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "'#744 AC-003 (T3): ein unmittelbar vor dispose geplanter Abgleich läuft nicht': grün, Charakterisierung kommentiert"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "'#744 AC-004 (T2): ein beim dispose laufender Abgleich endet ohne Meldung und ohne unbehandelten Fehler': grün, calls == 1. S3 im Diff wörtlich"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "'#744 AC-005 (T4): dispose während des ersten Abgleichs nach der Anmeldung: keine Meldung, kein weiterer Durchlauf': grün, calls == 1. Als test() mit Teardown ohne close() und Reihenfolge-Kommentar"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Code-Review: `} while (_refreshAgain && !_disposed);` in _refresh(). Ohne Test nach Q-01, im Abschlusskommentar der Testdatei und im Codetestplan genannt"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Code-Review: live_baseline.dart deklariert `bool get _disposed;`. Erste Anweisung im Rückruf ist `if (_disposed || generation != _liveGeneration) return;`. Ohne Test nach Q-01, dokumentiert"
+      }
+    ]
+  }
+}

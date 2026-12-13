@@ -1,0 +1,62 @@
+{
+  "agentId": "adf273f89b0b8ecec",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-13T00:09:29.956Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "startStand": "de58728b6f186afe90adce23e013876c117b33c7de72cbba531e42f9f6084b49",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+      "line": 1759,
+      "title": "semgrep auf dem Prüfrechner nicht installiert",
+      "detail": "Der Aufruf `semgrep scan --config p/owasp-top-ten ...` endet mit `command not found: semgrep` (Exit 127). Die Prüfung nach OWASP Top 10 wurde deshalb per Review gemacht: kein eval, kein Prozessaufruf, keine Abfragen, kein HTML, keine Deserialisierung im Diff.",
+      "fix": "semgrep in der Prüfumgebung bereitstellen bzw. den Lauf in der CI ausführen. Am Diff ist nichts zu ändern."
+    }
+  ],
+  "summary": "Die sechs Sperren auf `_disposed` entsprechen dem Entwurf und sind fail-closed: Nach dispose wird nichts mehr gemeldet, geplant oder übernommen. Es gibt keine neue Vertrauensgrenze, keine neue Eingabe, keine neue Abhängigkeit und keine Geheimnisse im Diff. Einziger Hinweis: semgrep fehlt auf dem Prüfrechner.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die sechs Sperren auf `_disposed` entsprechen dem Entwurf und sind fail-closed: Nach dispose wird nichts mehr gemeldet, geplant oder übernommen. Es gibt keine neue Vertrauensgrenze, keine neue Eingabe, keine neue Abhängigkeit und keine Geheimnisse im Diff. Einziger Hinweis: semgrep fehlt auf dem Prüfrechner.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+        "line": 1759,
+        "title": "semgrep auf dem Prüfrechner nicht installiert",
+        "detail": "Der Aufruf `semgrep scan --config p/owasp-top-ten ...` endet mit `command not found: semgrep` (Exit 127). Die Prüfung nach OWASP Top 10 wurde deshalb per Review gemacht: kein eval, kein Prozessaufruf, keine Abfragen, kein HTML, keine Deserialisierung im Diff.",
+        "fix": "semgrep in der Prüfumgebung bereitstellen bzw. den Lauf in der CI ausführen. Am Diff ist nichts zu ändern."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~16.9 KB gescannt)",
+      "semgrep scan --config p/owasp-top-ten ...: command not found (nicht ausführbar, siehe F-1)",
+      "npm audit: entfällt, keine Abhängigkeit geändert (pubspec.yaml nicht im Diff)",
+      "flutter test test/data/gateway_dispose_refresh_test.dart: +5 All tests passed",
+      "flutter analyze lib/data/matrix test/data/gateway_dispose_refresh_test.dart: No issues found",
+      "Review: login() in connection.dart:51-90 erreicht nach dispose `await _refresh()` und endet normal; die Sitzung entsteht davor unverändert, in Release (ohne Assertions) war das Verhalten schon vorher so; kein fail-open",
+      "Review: dispose() sdk_matrix_gateway.dart:2026-2054 setzt `_disposed = true` als erste Anweisung; `_disposed` ist ein Feld der Klasse (:303-304), ein Zurücksetzen ist nicht belegt",
+      "Review: Test nutzt nur das Mock-Passwort `geheim123` und das Token `tok` gegen den MockClient wie im Vorbild, keine echten Zugangsdaten"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "agentId": "aba381721d8023ae4",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-12T23:24:00.726Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "startStand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-07",
+      "file": "design.md",
+      "line": 200,
+      "title": "Bestehender Leck-Pfad über _watchJoinRequest nach dispose bleibt offen",
+      "detail": "dispose() setzt _rejectionTimer über _stopWatchingJoinRequest() auf null (sdk_matrix_gateway.dart:2017). Ein beim dispose angehaltener Durchlauf ohne Familie mit offener Beitrittsanfrage erfüllt danach die Bedingung in :1824 und legt über _watchJoinRequest() einen neuen Timer.periodic an, den nichts mehr abbricht. Das gibt es schon ohne den Fix, der Fix macht es nicht schlimmer. Der Entwurf benennt es korrekt als Out of Scope.",
+      "fix": "Folge-Issue wie unter 'Risiken' vorgeschlagen anlegen: if (_disposed) return; in _watchJoinRequest() und am Eingang von _pollRejection, dazu ein Test mit rejectionTimerActive == false nach dispose."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-07",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 186,
+      "title": "Teardown von T4: nach release() antwortet der Mock-Sync sofort",
+      "detail": "Nach hs.release() beantwortet der MockClient jeden weiteren /sync ohne Verzögerung. Liefe der SDK-Sync-Loop nach dispose() weiter (der SDK-Quelltext war nicht lesbar), entstünde bis zum Ende des Isolats eine enge Schleife. Im Lauf am Stand d5e48435 endete die Datei nach etwa 2 s ohne Hänger; einen belegten Fehler gibt es also nicht. T4 ist der letzte Test der Datei.",
+      "fix": "Nichts verpflichtend. Wird T4 später nicht mehr der letzte Test der Datei, im Mock nach release() verzögert antworten, z. B. mit Future.delayed von 50 ms."
+    }
+  ],
+  "summary": "Die Änderung ist nicht datenintensiv; die sechs Sperren kosten je einen O(1)-Lesezugriff auf ein bool, auch im Hot Path _scheduleRefresh, und verbessern STD-PERF-07: nach dispose keine neuen Abgleichs-Timer und Durchläufe, der 45-s-Timer endet über S3. Die vorab geschriebenen Tests sind ohne Fix wie angekündigt rot (T1a, T1, T2, T4) bzw. grün (T3) und laufen in etwa 2 s. Der bestehende Nachlauf eines laufenden Durchlaufs (Ablehnungs-Timer) ist sauber als Out of Scope mit Vorschlag für ein Folge-Issue abgegrenzt.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Änderung ist nicht datenintensiv; die sechs Sperren kosten je einen O(1)-Lesezugriff auf ein bool, auch im Hot Path _scheduleRefresh, und verbessern STD-PERF-07: nach dispose keine neuen Abgleichs-Timer und Durchläufe, der 45-s-Timer endet über S3. Die vorab geschriebenen Tests sind ohne Fix wie angekündigt rot (T1a, T1, T2, T4) bzw. grün (T3) und laufen in etwa 2 s. Der bestehende Nachlauf eines laufenden Durchlaufs (Ablehnungs-Timer) ist sauber als Out of Scope mit Vorschlag für ein Folge-Issue abgegrenzt.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-07",
+        "file": "design.md",
+        "line": 200,
+        "title": "Bestehender Leck-Pfad über _watchJoinRequest nach dispose bleibt offen",
+        "detail": "dispose() setzt _rejectionTimer über _stopWatchingJoinRequest() auf null (sdk_matrix_gateway.dart:2017). Ein beim dispose angehaltener Durchlauf ohne Familie mit offener Beitrittsanfrage erfüllt danach die Bedingung in :1824 und legt über _watchJoinRequest() einen neuen Timer.periodic an, den nichts mehr abbricht. Das gibt es schon ohne den Fix, der Fix macht es nicht schlimmer. Der Entwurf benennt es korrekt als Out of Scope.",
+        "fix": "Folge-Issue wie unter 'Risiken' vorgeschlagen anlegen: if (_disposed) return; in _watchJoinRequest() und am Eingang von _pollRejection, dazu ein Test mit rejectionTimerActive == false nach dispose."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-07",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 186,
+        "title": "Teardown von T4: nach release() antwortet der Mock-Sync sofort",
+        "detail": "Nach hs.release() beantwortet der MockClient jeden weiteren /sync ohne Verzögerung. Liefe der SDK-Sync-Loop nach dispose() weiter (der SDK-Quelltext war nicht lesbar), entstünde bis zum Ende des Isolats eine enge Schleife. Im Lauf am Stand d5e48435 endete die Datei nach etwa 2 s ohne Hänger; einen belegten Fehler gibt es also nicht. T4 ist der letzte Test der Datei.",
+        "fix": "Nichts verpflichtend. Wird T4 später nicht mehr der letzte Test der Datei, im Mock nach release() verzögert antworten, z. B. mit Future.delayed von 50 ms."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md und design.md (vollständig, 627 Zeilen); git diff --cached: nur test/data/gateway_dispose_refresh_test.dart (neu, 260 Zeilen)",
+      "Read sdk_matrix_gateway.dart:1018-1031 (refreshReadStates -> _scheduleRefresh), :1090-1219 (_ensureClient-Listener, _firstRefresh, restore), :1680-1897 (_scheduleRefresh, _refresh, _refreshOnce), :2005-2039 (dispose)",
+      "Read calendar_data.dart:60-93 (_backfill begrenzt durch backfillPages), live_baseline.dart:1-55 (_trackLive)",
+      "flutter test test/data/gateway_dispose_refresh_test.dart am Stand ohne Fix: T1a rot (timers Expected 0 Actual 1), T1 rot, T2 rot (unbehandelter Fehler über :1769), T4 rot (Expected 1 Actual 2, zweiter Aufruf über connection.dart 75:13), T3 grün; Laufzeit der Datei etwa 2 s",
+      "SDK-Quelltext matrix 14.2.0 im Pub-Cache: Zugriff verweigert, nicht geprüft"
+    ],
+    "ac_results": []
+  }
+}

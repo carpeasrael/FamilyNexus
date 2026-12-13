@@ -1,0 +1,117 @@
+{
+  "agentId": "a4cba9461a3e43924",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-12T23:24:12.663Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "startStand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 252,
+      "title": "AC-007 und AC-008 ohne eigenen Test (Ausnahme laut Entscheidung Q-01)",
+      "detail": "Die Ausnahme ist in den gesperrten Anforderungen festgelegt (Q-01), am Ende der Testdatei kommentiert und im Entwurf als Code-Review-Nachweis und PR-Pflichtpunkt vorgesehen. Für ein mögliches Folge-Issue nennt der Entwurf schon eine Testidee.",
+      "fix": "Keine Änderung in diesem Run; das Folge-Issue wie im Entwurf vorgeschlagen anlegen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+      "line": 1142,
+      "title": "Dartdoc von _firstRefresh(): „der laufende Abgleich meldet sich später“",
+      "detail": "Nach dem Fix meldet sich ein laufender Abgleich nach dispose nicht mehr. Die Aussage betrifft das lebende Gateway bei Zeitüberschreitung und ist daher nicht falsch. Der Entwurf ergänzt nur den Doc-Satz von _refresh().",
+      "fix": "Optional einen Halbsatz ergänzen: „(nicht nach dispose, #744)“."
+    }
+  ],
+  "summary": "Der Entwurf bildet jedes AC ab (AC-001 bis AC-005 mit Test samt AC-ID im Namen; AC-007/AC-008 als festgelegte Ausnahme Q-01 aus den gesperrten Anforderungen). Die eingefrorenen Tests prüfen das Verhalten inhaltlich und sind ohne Fix nachweislich rot (T1a, T1, T2, T4; T3 als Charakterisierung grün). Der Dokumentationsplan (Kommentare mit Warum und #744, Verankerung nach Inhalt statt Zeilennummer, Codetestplan, kein CHANGELOG/ADR/README nötig) ist vollständig und passt zum Code.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf bildet jedes AC ab (AC-001 bis AC-005 mit Test samt AC-ID im Namen; AC-007/AC-008 als festgelegte Ausnahme Q-01 aus den gesperrten Anforderungen). Die eingefrorenen Tests prüfen das Verhalten inhaltlich und sind ohne Fix nachweislich rot (T1a, T1, T2, T4; T3 als Charakterisierung grün). Der Dokumentationsplan (Kommentare mit Warum und #744, Verankerung nach Inhalt statt Zeilennummer, Codetestplan, kein CHANGELOG/ADR/README nötig) ist vollständig und passt zum Code.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 252,
+        "title": "AC-007 und AC-008 ohne eigenen Test (Ausnahme laut Entscheidung Q-01)",
+        "detail": "Die Ausnahme ist in den gesperrten Anforderungen festgelegt (Q-01), am Ende der Testdatei kommentiert und im Entwurf als Code-Review-Nachweis und PR-Pflichtpunkt vorgesehen. Für ein mögliches Folge-Issue nennt der Entwurf schon eine Testidee.",
+        "fix": "Keine Änderung in diesem Run; das Folge-Issue wie im Entwurf vorgeschlagen anlegen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "lib/data/matrix/sdk_matrix_gateway.dart",
+        "line": 1142,
+        "title": "Dartdoc von _firstRefresh(): „der laufende Abgleich meldet sich später“",
+        "detail": "Nach dem Fix meldet sich ein laufender Abgleich nach dispose nicht mehr. Die Aussage betrifft das lebende Gateway bei Zeitüberschreitung und ist daher nicht falsch. Der Entwurf ergänzt nur den Doc-Satz von _refresh().",
+        "fix": "Optional einen Halbsatz ergänzen: „(nicht nach dispose, #744)“."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md, design.md (vollständig, 627 Zeilen), test/data/gateway_dispose_refresh_test.dart (gestagt, neu), STANDARDS.md",
+      "Read sdk_matrix_gateway.dart :1015-1294, :1680-1839, :2005-2044 sowie live_baseline.dart: Belegstellen und Testkommentare (z. B. close() setzt _client auf null und ruft await c?.dispose(); dispose() ruft _client?.dispose().ignore() und _http.close(); _loginSub :1125-1126; Sync-Listener :1102/:1111) stimmen mit dem Code überein",
+      "flutter test test/data/gateway_dispose_refresh_test.dart (Stand ohne Fix): +1 -4; rot sind AC-001 (Expected 0, Actual 1, Timer), AC-002 (Expected 0, Actual 1 plus 'used after being disposed'), AC-004 (unbehandelter Fehler aus dem catch :1769) und AC-005 (Expected 1, Actual 2, zweiter Aufruf über connection.dart 75:13, plus unbehandelte Fehler); grün ist AC-003",
+      "flutter analyze test/data/gateway_dispose_refresh_test.dart: No issues found",
+      "Testdatei: kein .only/.skip; Testnamen beginnen mit '#744' und enthalten die AC-ID; echte Wartezeit 400 ms mit Begründung (Q-02); Kopfkommentar, Kommentare in T3/T4 und Abschlusskommentar zu AC-007/AC-008 vorhanden; keine Zeilennummern ab :1144 im Testkommentar",
+      "ls Repo-Root/docs: kein CHANGELOG, kein docs/adr vorhanden (Aussage im Dokumentationsplan zutreffend)",
+      "Codetestplan_Offene_Issues.md: Zeile 3 'Stand: 2026-12-12 (Eintrag #709)' und Zeile 75 #709 vor '## Gruppe B' wie im Entwurf angenommen"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Entwurf S1; Test '#744 AC-001 (T1a)' ohne Fix rot (timers Expected 0, Actual 1)"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Entwurf S1/S2; Test '#744 AC-002 (T1)' ohne Fix rot (calls 1 und unbehandelter Fehler)"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#744 AC-003 (T3)' ohne Fix grün wie gefordert (Charakterisierung, Kommentar vorhanden)"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Entwurf S3 im Wortlaut 'if (_disposed) { done.complete(); return; }'; Test '#744 AC-004 (T2)' ohne Fix rot (unbehandelter Fehler aus dem catch :1769)"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Entwurf S2/S3/S5; Test '#744 AC-005 (T4)' als test() ohne Fix rot (Expected 1, Actual 2 über connection.dart 75:13); Teardown ohne close(), Begründung zur Reihenfolge im Kommentar"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Entwurf S4 'while (_refreshAgain && !_disposed)'; ohne Test nach Q-01, Nachweis per Code-Review; Ausnahme am Dateiende kommentiert"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Entwurf S6 mit 'bool get _disposed;' und 'if (_disposed || generation != _liveGeneration) return;'; ohne Test nach Q-01, Nachweis per Code-Review"
+      }
+    ]
+  }
+}

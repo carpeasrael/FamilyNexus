@@ -1,0 +1,102 @@
+{
+  "agentId": "a4b01ebc7cab7fd5c",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-12T23:25:03.610Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "startStand": "80fdbb13aeb772983975195d5af99f3097c27fa01785116898c8b80e15cf131e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/data/gateway_dispose_refresh_test.dart",
+      "line": 194,
+      "title": "Zeilennummern zu sdk_matrix_gateway.dart in eingefrorenen Testkommentaren",
+      "detail": "Die Testkommentare nennen `sdk_matrix_gateway.dart:1125–1126`, `:1102` und `:1111`. Der Entwurf erlaubt das vor Zeile 1144, empfiehlt aber Anker nach Inhalt. Im Risiko „Konflikt mit #710“ heißt es ausdrücklich „Anker nach Inhalt, nicht nach Zeile“. Ändert #710 die Datei oberhalb dieser Stellen, veralten die Angaben. Einen #710-Branch, der das heute tut, gibt es lokal nicht, deshalb nur INFO.",
+      "fix": "Wenn die Tests noch angepasst werden: die Zeilennummern weglassen und nur `_loginSub`, den Sync-Listener in `_ensureClient` und `_firstRefresh()` nennen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "design.md",
+      "line": 105,
+      "title": "S3 einzeilig ohne Vorbild im Code",
+      "detail": "`if (_disposed) { done.complete(); return; }` als Einzeiler kommt in lib/ sonst nicht vor (git grep ohne Treffer). `dart format` würde ihn umbrechen. Es gibt aber keine Formatprüfung (weder in analysis_options.yaml noch in .github). AC-004 verlangt den Wortlaut, und der Entwurf begründet die Form und nennt sie im PR-Text.",
+      "fix": "Keine Pflicht. Optional im PR auf die bewusste Ausnahme hinweisen, wie im Entwurf vorgesehen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-06",
+      "file": "design.md",
+      "line": 103,
+      "title": "Stiller catch nach dispose verschluckt Fehler ohne Protokoll",
+      "detail": "Nach dispose endet jeder Fehler des letzten Durchlaufs ohne AppLog. Das verlangen die gesperrten Anforderungen (AC-004: weder AppLog.e noch notifyListeners()). Der catch ist nicht leer und hat einen Kommentar, der Entwurf führt es als Risiko F-5. Kein Verstoß, nur ein Hinweis für das Code-Gate.",
+      "fix": "Keine Änderung. Im PR wie geplant als Risiko nennen."
+    }
+  ],
+  "summary": "Der Entwurf setzt sechs Sperren auf das vorhandene Feld `_disposed` nach dem bestehenden Projektmuster, ändert keine öffentliche Schnittstelle und beschreibt die Fehlerbehandlung vollständig. Die vorab geschriebenen Tests sind analyze-sauber, folgen den Projektkonventionen und schlagen am unveränderten Stand genau wie geplant fehl (T1, T1a, T2, T4 rot, T3 grün).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf setzt sechs Sperren auf das vorhandene Feld `_disposed` nach dem bestehenden Projektmuster, ändert keine öffentliche Schnittstelle und beschreibt die Fehlerbehandlung vollständig. Die vorab geschriebenen Tests sind analyze-sauber, folgen den Projektkonventionen und schlagen am unveränderten Stand genau wie geplant fehl (T1, T1a, T2, T4 rot, T3 grün).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/data/gateway_dispose_refresh_test.dart",
+        "line": 194,
+        "title": "Zeilennummern zu sdk_matrix_gateway.dart in eingefrorenen Testkommentaren",
+        "detail": "Die Testkommentare nennen `sdk_matrix_gateway.dart:1125–1126`, `:1102` und `:1111`. Der Entwurf erlaubt das vor Zeile 1144, empfiehlt aber Anker nach Inhalt. Im Risiko „Konflikt mit #710“ heißt es ausdrücklich „Anker nach Inhalt, nicht nach Zeile“. Ändert #710 die Datei oberhalb dieser Stellen, veralten die Angaben. Einen #710-Branch, der das heute tut, gibt es lokal nicht, deshalb nur INFO.",
+        "fix": "Wenn die Tests noch angepasst werden: die Zeilennummern weglassen und nur `_loginSub`, den Sync-Listener in `_ensureClient` und `_firstRefresh()` nennen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "design.md",
+        "line": 105,
+        "title": "S3 einzeilig ohne Vorbild im Code",
+        "detail": "`if (_disposed) { done.complete(); return; }` als Einzeiler kommt in lib/ sonst nicht vor (git grep ohne Treffer). `dart format` würde ihn umbrechen. Es gibt aber keine Formatprüfung (weder in analysis_options.yaml noch in .github). AC-004 verlangt den Wortlaut, und der Entwurf begründet die Form und nennt sie im PR-Text.",
+        "fix": "Keine Pflicht. Optional im PR auf die bewusste Ausnahme hinweisen, wie im Entwurf vorgesehen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-06",
+        "file": "design.md",
+        "line": 103,
+        "title": "Stiller catch nach dispose verschluckt Fehler ohne Protokoll",
+        "detail": "Nach dispose endet jeder Fehler des letzten Durchlaufs ohne AppLog. Das verlangen die gesperrten Anforderungen (AC-004: weder AppLog.e noch notifyListeners()). Der catch ist nicht leer und hat einen Kommentar, der Entwurf führt es als Risiko F-5. Kein Verstoß, nur ein Hinweis für das Code-Gate.",
+        "fix": "Keine Änderung. Im PR wie geplant als Risiko nennen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md, design.md (vollständig), STANDARDS.md",
+      "git diff --cached: nur neue Datei test/data/gateway_dispose_refresh_test.dart (260 Zeilen)",
+      "flutter analyze test/data/gateway_dispose_refresh_test.dart -> No issues found!",
+      "flutter test test/data/gateway_dispose_refresh_test.dart (Stand ohne Fix) -> +1 -4: T1a Expected <0> Actual <1> + Assertion; T1 Assertion + Expected <0> Actual <1>; T3 grün; T2 Assertion 'used after being disposed' (sdk_matrix_gateway.dart 1769:9); T4 zwei Assertions + Expected <1> Actual <2>, zweiter Durchlauf über connection.dart 75:13 _ConnectionModule.login",
+      "Code gelesen: sdk_matrix_gateway.dart :296-307 (_disposed-Feld mit @override), :660-680 (debugQuiet), :815-840 (_adoptProvider), :1090-1219 (Sync-Listener, _firstRefresh, restore), :1252-1285 (close), :1686-1897 (_scheduleRefresh, _refresh, _refreshOnce), :2008-2039 (dispose); live_baseline.dart vollständig; connection.dart :50-90; local_display_name_test.dart :1-120",
+      "analysis_options.yaml: kein Formatter, keine Zeilenlänge; git grep 'dart format|format --' .github -> keine Treffer",
+      "git grep einzeiliger Block-if in lib -> keine Treffer (F-2)",
+      "docs/qg-auftraege-release-1.3.md:72 bestätigt Vorgabe (T1a ohne fake_async, T4 als test(), Schleifenbedingung und live_baseline ohne Test)"
+    ],
+    "ac_results": []
+  }
+}
