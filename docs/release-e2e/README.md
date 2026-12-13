@@ -37,6 +37,18 @@ Regeln, die das Skript prüft:
 
 Ausgenommen sind nur Neubauten alter Stände: `skip_e2e` bei `workflow_dispatch` (wie `skip_review`). Lokale Builds mit `tool/build_*.sh` prüft das Gate nicht.
 
+## Ablage des Beleg-Laufs (E-117)
+
+Der Checkout der CI enthält nur eingecheckte Dateien. Vom Beleg-Lauf muss deshalb im Repository liegen, was das Skript liest: `Testreport.md` und die im Beleg genannten Screenshots, bei drei Screenshots je Plattform also wenige Dateien. Weitere Bilder, PDF- und HTML-Berichte und Logs des Laufs bleiben lokal beim Herausgeber (Backup-Ordner `FamilyNexus2-backup/` neben dem Repository, gleiche Pfade wie unter `User E2E Test Report/`).
+
+Die Dateien einzeln aufnehmen, nicht den Lauf als Ganzes und nicht mit `git add -A`:
+
+```sh
+git add "User E2E Test Report/<Testlauf>/Testreport.md" "User E2E Test Report/<Testlauf>/screenshots/<Bild>.png"
+```
+
+Eine Ignore-Regel für `User E2E Test Report/` gibt es bewusst nicht: `test/tool/removed_paths_state_test.dart` verlangt, dass keine eingecheckte Datei von `.gitignore` erfasst wird; eine Regel für den Ordner bräuchte je Beleg-Lauf eine Freigabezeile für jede aufgenommene Datei.
+
 ## Abgrenzung
 
 Der Code-Test eines Issues (`flutter analyze`, `flutter test`, Regressionstest) schließt das Issue, siehe `CLAUDE.md`. Was nur auf dem Gerät belegbar ist (Swift, C++, Systemdialoge), steht in der Plattform-Pflichtliste des Release-Tests und wird hier belegt, nicht mehr am Issue.

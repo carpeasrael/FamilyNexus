@@ -78,6 +78,9 @@ Test-Apple/
 # Quality-Gate: lokale Arbeitsstände (nicht versionieren)
 .quality/state/
 
+# Ordner "release notes/": nur lokal beim Herausgeber, wie die übrigen Release Notes (E-116, E-117)
+/release notes/
+
 # Store-Texte, Release Notes, Datenschutzerklärung, Store-Grafiken und Exportunterlagen:
 # nur lokal beim Herausgeber, seit #709 nicht im Repository (Entscheidungen vom 10. und 11.12.2026)
 /store/
