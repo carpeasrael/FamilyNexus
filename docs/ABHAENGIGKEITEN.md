@@ -1,6 +1,6 @@
 # Abhängigkeiten (SBOM)
 
-Stand: 2026-11-24 · erzeugt mit `tool/sbom.py` aus `pubspec.lock` und pub.dev.
+Stand: 2026-11-24 · erzeugt mit `tool/sbom.py` aus `pubspec.lock` und pub.dev. Zeilen zu #715 (`webcrypto`, `boring`, `native_toolchain_cmake`, `change_case`, `code_assets`, `native_toolchain_c`, `objective_c`) am 2026-12-13 von Hand nach `pubspec.lock` nachgezogen.
 
 Alle direkten Abhängigkeiten sind in `pubspec.yaml` exakt gepinnt; transitive Versionen fixiert `pubspec.lock`. Spalte „Pub-Punkte“ = pub.dev-Bewertung (max. 160).
 
@@ -32,6 +32,7 @@ Alle direkten Abhängigkeiten sind in `pubspec.yaml` exakt gepinnt; transitive V
 | `url_launcher` | direct main | 6.3.3 | 2026-10-02 | bsd-3-clause | 160 | ok |
 | `uuid` | direct main | 4.6.0 | 2026-07-15 | mit | 160 | ok |
 | `web` | direct main | 1.1.1 | — | bsd-3-clause | — | Browser: WebCrypto, Web Locks (E-53), vorher nur transitiv |
+| `webcrypto` | direct main | 0.6.4 | 2026-12-10 | apache-2.0 | — | AES-256-GCM des Familienspeichers (#715, E-74); nativ BoringSSL, im Browser WebCrypto; Nachweis STD-SEC-09 in E-74; Pub-Punkte nicht geprüft |
 | `webview_flutter` | direct main | 4.14.1 | 2026-07-07 | bsd-3-clause | 160 | Eingebettete Anmeldeseite auf iOS, macOS und Android (#441, E-102); nicht per Skript erzeugt |
 | `flutter_lints` | direct dev | 6.0.0 | 2025-05-27 | bsd-3-clause | 160 | ok |
 | `flutter_test` | direct dev | 0.0.0 | — | — | — | SDK/lokal |
@@ -46,11 +47,13 @@ Alle direkten Abhängigkeiten sind in `pubspec.yaml` exakt gepinnt; transitive V
 | `base58check` | transitive | 2.0.0 | 2021-03-06 | mit | 120 | ok |
 | `blurhash_dart` | transitive | 1.2.1 | 2023-02-04 | mit | 160 | ok |
 | `boolean_selector` | transitive | 2.1.2 | 2024-10-22 | bsd-3-clause | 160 | ok |
+| `boring` | transitive | 0.6.0 | 2026-12-08 | bsd-3-clause | — | BoringSSL als Native Asset für `webcrypto` (#715; Build-Hook, Modus fetch, F16; Prüfsumme fest im Paket); Nachweis STD-SEC-09 in E-74; Pub-Punkte nicht geprüft |
 | `build_cli_annotations` | transitive | 2.1.1 | 2025-09-08 | mit | 150 | ok |
 | `canonical_json` | transitive | 1.1.3 | 2026-02-24 | apache-2.0 | 160 | ok |
+| `change_case` | transitive | 2.2.0 | 2025-01-08 | mit | — | nicht aktiv gepflegt, nur Build-Hook über `native_toolchain_cmake`, im Modus fetch nicht ausgeführt (#715, F17, E-74); Pub-Punkte nicht geprüft |
 | `characters` | transitive | 1.4.1 | 2025-06-25 | bsd-3-clause | 160 | ok |
 | `clock` | transitive | 1.1.3 | 2026-08-28 | apache-2.0 | 140 | ok |
-| `code_assets` | transitive | 1.2.1 | 2026-06-01 | bsd-3-clause | 160 | neuer: 2.1.0 |
+| `code_assets` | transitive | 2.2.0 | 2026-11-06 | bsd-3-clause | — | angehoben mit #715 (F5-3), nur Build-Hooks; Pub-Punkte nicht geprüft |
 | `collection` | transitive | 1.19.1 | 2024-10-21 | bsd-3-clause | 140 | ok |
 | `cross_file` | transitive | 0.3.5+5 | 2026-08-25 | bsd-3-clause | 160 | neuer: 0.4.0 |
 | `csslib` | transitive | 1.0.2 | 2024-10-29 | bsd-3-clause | 160 | ok |
@@ -102,8 +105,9 @@ Alle direkten Abhängigkeiten sind in `pubspec.yaml` exakt gepinnt; transitive V
 | `material_color_utilities` | transitive | 0.13.0 | 2025-06-04 | apache-2.0 | 150 | neuer: 0.13.1 |
 | `meta` | transitive | 1.19.0 | 2026-07-09 | bsd-3-clause | 150 | ok (mit `sqlite3` 3.8.0, #266) |
 | `mime` | transitive | 2.1.0 | 2026-08-28 | bsd-3-clause | 160 | ok |
-| `native_toolchain_c` | transitive | 0.19.2 | 2026-06-29 | bsd-3-clause | 150 | neuer: 0.19.5 |
-| `objective_c` | transitive | 9.5.0 | 2026-07-27 | bsd-3-clause | 150 | neuer: 9.6.2 |
+| `native_toolchain_c` | transitive | 0.19.6 | 2026-11-06 | bsd-3-clause | — | angehoben mit #715 (F5-3), nur Build-Hooks; Pub-Punkte nicht geprüft |
+| `native_toolchain_cmake` | transitive | 0.3.4 | 2026-12-08 | apache-2.0 | — | nur beim Bau aus Quellen (buildMode: checkout) für `boring` (#715, E-74); Pub-Punkte nicht geprüft |
+| `objective_c` | transitive | 9.6.4 | 2026-11-11 | bsd-3-clause | — | angehoben mit #715 (F5-3); Pub-Punkte nicht geprüft |
 | `package_config` | transitive | 3.0.0 | 2026-06-08 | bsd-3-clause | 150 | ok |
 | `path_provider_android` | transitive | 2.3.1 | 2026-04-08 | bsd-3-clause | 160 | ok |
 | `path_provider_foundation` | transitive | 2.6.0 | 2026-01-15 | bsd-3-clause | 160 | ok |

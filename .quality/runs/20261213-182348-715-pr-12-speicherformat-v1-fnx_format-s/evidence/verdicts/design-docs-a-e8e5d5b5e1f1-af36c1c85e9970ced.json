@@ -1,0 +1,143 @@
+{
+  "agentId": "af36c1c85e9970ced",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-13T22:21:25.444Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "startStand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-01",
+      "file": "test/docs/storage_format_docs_test.dart",
+      "line": 21,
+      "title": "AC-025: Länge 65 601 des Zwei-Block-Vektors in FS 5.6 nicht geprüft",
+      "detail": "AC-025 verlangt in FS 5.6 alle Erwartungswerte aus AC-006, laut Nachweis jeden wörtlich. AC-006 nennt für den Zwei-Block-Inhalt zwei Werte: 65 601 Byte und die SHA-256. _expectedValues (Zeilen 21-28) enthält nur die SHA-256 (c9fc3f19…). Ein FS-Abschnitt ohne 65 601 oder mit falscher Länge bliebe grün. Dieselbe Lücke steht in design.md, Dokumentationsplan Punkt 4 (Zeile 621): Dort fehlt die Länge in der Liste der Erwartungswerte.",
+      "fix": "'65601' in die geprüften Werte aufnehmen (der Vergleich läuft über _flat, also passt auch die Schreibweise '65 601'). In design.md Punkt 4 die Liste um „Länge des Zwei-Block-Inhalts 65 601 Byte“ ergänzen."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "test/docs/storage_format_docs_test.dart",
+      "line": 65,
+      "title": "Entwurf: „Der Test vereinheitlicht Leerraum“; _flat gleicht aber keine Zeilenumbrüche an",
+      "detail": "design.md Zeile 622 sagt, der Test vereinheitliche Leerraum und Tausendertrenner. _flat ersetzt nur U+00A0, U+2009 und U+202F durch ein Leerzeichen und entfernt Leerzeichen zwischen Zifferngruppen. Zeilenumbrüche und mehrfacher Leerraum bleiben. Die FS ist hart auf etwa 120 Zeichen umbrochen (FS:109-116). Bricht eine plangemäße Prosa in 5.6 innerhalb von '2 147 483 647', '16 777 216', '`00` bis `1f`' oder 'i mod 251' um, wird der Test fälschlich rot, und es folgt Nacharbeit. Für §5.1 (Zeile 251) und README (Zeile 307) gleicht der Test Leerraum dagegen mit \\s+ an.",
+      "fix": "In _flat zuerst replaceAll(RegExp(r'\\s+'), ' ') ausführen, danach die Tausendertrenner entfernen. Alternativ in design.md Punkt 4 ausdrücklich festlegen, dass diese Werte nicht umbrochen werden dürfen, und den Satz „vereinheitlicht Leerraum“ berichtigen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 550,
+      "title": "Entwurf nennt für Regel (e) das Muster \\bRandom\\(, der Test nutzt \\bRandom\\s*(\\(|\\.\\s*new\\b)",
+      "detail": "architecture_storage_test.dart:191 prüft strenger als der Entwurf beschreibt (zusätzlich `Random ()` und `Random.new`). Die Abweichung ist unschädlich. Entwurf (Zeilen 493, 499, 550) und Test sollten aber gleich lauten.",
+      "fix": "Den Entwurfstext an das Muster im Test angleichen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-06",
+      "file": "test/docs/storage_format_docs_test.dart",
+      "line": 20,
+      "title": "Erwartungswerte doppelt als Literale statt Import aus storage_vectors.dart",
+      "detail": "Der Kommentar sagt „zeichengleich mit test/fixtures/storage/storage_vectors.dart“, der Test erzwingt das aber nicht. Die Werte sind heute gleich (geprüft), könnten später aber auseinanderlaufen. Die Fixture enthält kein dart:io und ließe sich importieren.",
+      "fix": "Die Konstanten aus storage_vectors.dart importieren oder einen Gleichheitstest ergänzen."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/docs/storage_format_docs_test.dart",
+      "line": 167,
+      "title": "Hinweis zu native_toolchain_cmake und Pub-Punkte der neuen Zeilen nicht geprüft",
+      "detail": "AC-002 nennt für native_toolchain_cmake den Hinweis „nur beim Bau aus Quellen“, die Begriffsliste im Test ist leer. A-06 verlangt Pub-Punkte „—“ auch für die vier neuen Zeilen. Beides steht nicht im Nachweis von AC-002, darum nur ein Hinweis.",
+      "fix": "Optional 'Quellen' bzw. 'checkout' im cmake-Hinweis und r[5] == '—' für webcrypto, boring, native_toolchain_cmake und change_case prüfen."
+    }
+  ],
+  "summary": "Rückverfolgbarkeit, Rot-Nachweis, Determinismus und Dokumentationsplan sind vollständig. Zwei kleine Lücken im Doku-Test zu AC-025: Die Länge 65 601 des Zwei-Block-Vektors wird in FS 5.6 nicht geprüft. Der Entwurf sagt, der Test vereinheitliche Leerraum, er gleicht aber Zeilenumbrüche nicht an.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Rückverfolgbarkeit, Rot-Nachweis, Determinismus und Dokumentationsplan sind vollständig. Zwei kleine Lücken im Doku-Test zu AC-025: Die Länge 65 601 des Zwei-Block-Vektors wird in FS 5.6 nicht geprüft. Der Entwurf sagt, der Test vereinheitliche Leerraum, er gleicht aber Zeilenumbrüche nicht an.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-01",
+        "file": "test/docs/storage_format_docs_test.dart",
+        "line": 21,
+        "title": "AC-025: Länge 65 601 des Zwei-Block-Vektors in FS 5.6 nicht geprüft",
+        "detail": "AC-025 verlangt in FS 5.6 alle Erwartungswerte aus AC-006, laut Nachweis jeden wörtlich. AC-006 nennt für den Zwei-Block-Inhalt zwei Werte: 65 601 Byte und die SHA-256. _expectedValues (Zeilen 21-28) enthält nur die SHA-256 (c9fc3f19…). Ein FS-Abschnitt ohne 65 601 oder mit falscher Länge bliebe grün. Dieselbe Lücke steht in design.md, Dokumentationsplan Punkt 4 (Zeile 621): Dort fehlt die Länge in der Liste der Erwartungswerte.",
+        "fix": "'65601' in die geprüften Werte aufnehmen (der Vergleich läuft über _flat, also passt auch die Schreibweise '65 601'). In design.md Punkt 4 die Liste um „Länge des Zwei-Block-Inhalts 65 601 Byte“ ergänzen."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "test/docs/storage_format_docs_test.dart",
+        "line": 65,
+        "title": "Entwurf: „Der Test vereinheitlicht Leerraum“; _flat gleicht aber keine Zeilenumbrüche an",
+        "detail": "design.md Zeile 622 sagt, der Test vereinheitliche Leerraum und Tausendertrenner. _flat ersetzt nur U+00A0, U+2009 und U+202F durch ein Leerzeichen und entfernt Leerzeichen zwischen Zifferngruppen. Zeilenumbrüche und mehrfacher Leerraum bleiben. Die FS ist hart auf etwa 120 Zeichen umbrochen (FS:109-116). Bricht eine plangemäße Prosa in 5.6 innerhalb von '2 147 483 647', '16 777 216', '`00` bis `1f`' oder 'i mod 251' um, wird der Test fälschlich rot, und es folgt Nacharbeit. Für §5.1 (Zeile 251) und README (Zeile 307) gleicht der Test Leerraum dagegen mit \\s+ an.",
+        "fix": "In _flat zuerst replaceAll(RegExp(r'\\s+'), ' ') ausführen, danach die Tausendertrenner entfernen. Alternativ in design.md Punkt 4 ausdrücklich festlegen, dass diese Werte nicht umbrochen werden dürfen, und den Satz „vereinheitlicht Leerraum“ berichtigen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 550,
+        "title": "Entwurf nennt für Regel (e) das Muster \\bRandom\\(, der Test nutzt \\bRandom\\s*(\\(|\\.\\s*new\\b)",
+        "detail": "architecture_storage_test.dart:191 prüft strenger als der Entwurf beschreibt (zusätzlich `Random ()` und `Random.new`). Die Abweichung ist unschädlich. Entwurf (Zeilen 493, 499, 550) und Test sollten aber gleich lauten.",
+        "fix": "Den Entwurfstext an das Muster im Test angleichen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-06",
+        "file": "test/docs/storage_format_docs_test.dart",
+        "line": 20,
+        "title": "Erwartungswerte doppelt als Literale statt Import aus storage_vectors.dart",
+        "detail": "Der Kommentar sagt „zeichengleich mit test/fixtures/storage/storage_vectors.dart“, der Test erzwingt das aber nicht. Die Werte sind heute gleich (geprüft), könnten später aber auseinanderlaufen. Die Fixture enthält kein dart:io und ließe sich importieren.",
+        "fix": "Die Konstanten aus storage_vectors.dart importieren oder einen Gleichheitstest ergänzen."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/docs/storage_format_docs_test.dart",
+        "line": 167,
+        "title": "Hinweis zu native_toolchain_cmake und Pub-Punkte der neuen Zeilen nicht geprüft",
+        "detail": "AC-002 nennt für native_toolchain_cmake den Hinweis „nur beim Bau aus Quellen“, die Begriffsliste im Test ist leer. A-06 verlangt Pub-Punkte „—“ auch für die vier neuen Zeilen. Beides steht nicht im Nachweis von AC-002, darum nur ein Hinweis.",
+        "fix": "Optional 'Quellen' bzw. 'checkout' im cmake-Hinweis und r[5] == '—' für webcrypto, boring, native_toolchain_cmake und change_case prüfen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 14 neue Dateien unter test/ (3067 Zeilen), keine Änderung an Bestand",
+      "git grep der Testnamen: AC-001 bis AC-023, AC-025 bis AC-030, AC-032, AC-033 und AC-034 haben Tests mit AC-ID; AC-024 und AC-031 fallen unter Q-05",
+      "flutter test test/docs/storage_format_docs_test.dart: rot (u. a. AC-001 Pin fehlt, AC-002 webcrypto-Zeile fehlt, code_assets 1.2.1, Stand 2026-11-24, AC-025 Überschrift 5.6 fehlt, AC-027 domain/storage/ fehlt, AC-028 webcrypto fehlt)",
+      "flutter test test/domain/storage/storage_area_test.dart: rot, Kompilierfehler (lib/domain/storage/storage_area.dart fehlt)",
+      "git grep auf solo:, skip:, .only, DateTime.now, Random(: kein .only, kein skip; Random(715) mit Saat; Stopwatch nur zur Messung in AC-032",
+      "git grep auf die Zeichenfolgen des Wächters von #709 in den neuen Tests: keine Treffer",
+      "git ls-files CHANGELOG.md docs/adr: nicht vorhanden, Begründung im Entwurf stimmt",
+      "docs/ENTSCHEIDUNGEN.md:472 zeichengleich mit _e74Heading; ABHAENGIGKEITEN.md:7 Spaltenreihenfolge passt zu _depRows; pubspec.lock:1148-1150 passt zu endsWith",
+      "FS:111-114: Punkt Algorithmen mit Folgezeilen eingerückt (2 Leerzeichen), passt zum Regex im AC-025-Test; FS hart umbrochen (Beleg für F-2)"
+    ],
+    "ac_results": []
+  }
+}

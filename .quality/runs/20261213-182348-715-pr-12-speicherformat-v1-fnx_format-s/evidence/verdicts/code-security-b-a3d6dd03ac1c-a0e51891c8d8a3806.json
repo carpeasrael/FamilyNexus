@@ -1,0 +1,82 @@
+{
+  "agentId": "a0e51891c8d8a3806",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-14T03:04:26.936Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "startStand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A09 Logging)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 10,
+      "title": "Sicherheitsereignisse (authFailed, hashMismatch) werden in PR 1 nicht protokolliert",
+      "detail": "StorageCrypto protokolliert bewusst nichts. FS 5.6.4 legt fest: protokolliert wird nur die Fehlerart. In PR 1 gibt es keinen Aufrufer, die Protokollierung liegt also beim Aufrufer in PR 2 (Writer, Codec).",
+      "fix": "In PR 2 an der Aufrufstelle FnxException.failure als Sicherheitsereignis protokollieren, ohne Bytes oder IDs."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A04/A08)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "Hashbindung (SA-9) setzt einen unveränderten Puffer bis zum Ende des Futures voraus",
+      "detail": "Szenario: Ein Aufrufer verändert `file` zwischen sha256.convert und decryptBytes. Dann hängt der Hash an anderen Bytes als den entschlüsselten. Das ist im Dart-Doc von openContent und in FS 5.6.8 benannt; eine Kopie würde den Speicher um L erhöhen. Aufrufer in PR 2 dürfen den Download-Puffer nicht teilen.",
+      "fix": "In PR 2 (StorageRemote/Leser) den Download-Puffer exklusiv an openContent übergeben; keine Änderung in PR 1 nötig."
+    }
+  ],
+  "summary": "StorageCrypto und FnxFormat prüfen Dateibytes fail-closed in der Reihenfolge von 4.4. Die AAD bindet Familie, Bereich, Objekt, Kopf, Blockindex und letzten Block, und der Hash bindet Inhalte vor dem Entschlüsseln. Ausnahmen tragen keine Werte. Lieferkette exakt gepinnt und belegt. Gegenproben zu Vertauschen, Abschneiden, Längenangriff, Fälschung mit bekanntem DEK und AES-128-Herabstufung greifen nicht.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto und FnxFormat prüfen Dateibytes fail-closed in der Reihenfolge von 4.4. Die AAD bindet Familie, Bereich, Objekt, Kopf, Blockindex und letzten Block, und der Hash bindet Inhalte vor dem Entschlüsseln. Ausnahmen tragen keine Werte. Lieferkette exakt gepinnt und belegt. Gegenproben zu Vertauschen, Abschneiden, Längenangriff, Fälschung mit bekanntem DEK und AES-128-Herabstufung greifen nicht.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A09 Logging)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 10,
+        "title": "Sicherheitsereignisse (authFailed, hashMismatch) werden in PR 1 nicht protokolliert",
+        "detail": "StorageCrypto protokolliert bewusst nichts. FS 5.6.4 legt fest: protokolliert wird nur die Fehlerart. In PR 1 gibt es keinen Aufrufer, die Protokollierung liegt also beim Aufrufer in PR 2 (Writer, Codec).",
+        "fix": "In PR 2 an der Aufrufstelle FnxException.failure als Sicherheitsereignis protokollieren, ohne Bytes oder IDs."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A04/A08)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "Hashbindung (SA-9) setzt einen unveränderten Puffer bis zum Ende des Futures voraus",
+        "detail": "Szenario: Ein Aufrufer verändert `file` zwischen sha256.convert und decryptBytes. Dann hängt der Hash an anderen Bytes als den entschlüsselten. Das ist im Dart-Doc von openContent und in FS 5.6.8 benannt; eine Kopie würde den Speicher um L erhöhen. Aufrufer in PR 2 dürfen den Download-Puffer nicht teilen.",
+        "fix": "In PR 2 (StorageRemote/Leser) den Download-Puffer exklusiv an openContent übergeben; keine Änderung in PR 1 nötig."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~238 KB)",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto 0.6.4 exakt gepinnt; Lock ändert genau boring 0.6.0, change_case 2.2.0, code_assets 2.2.0, native_toolchain_c 0.19.6, native_toolchain_cmake 0.3.4, objective_c 9.6.4, webcrypto 0.6.4; sdks-Block unverändert",
+      "flutter test storage_crypto_tamper_test, storage_crypto_preconditions_test, storage_crypto_vectors_test, fnx_format_test (VM): +199 All tests passed!",
+      "flutter test architecture_storage_test, storage_area_test, storage_names_test, storage_format_v1_test (VM): +66 All tests passed!",
+      "Code-Review storage_crypto.dart: catch nur `on OperationError`/`on FormatException` um decryptBytes; _checkKey vor jedem importRawKey; Klartextpuffer erst nach checkHeader und Hash; _sameHex mit Akkumulator ohne vorzeitigen Abbruch; Zufall nur Random.secure über StorageRandom, Ziehungen kopiert",
+      "Code-Review fnx_format.dart: Längenprüfungen vor jedem Indexzugriff; ByteData-Sicht erst ab 28 Byte; hoher Teil > 256 ergibt tooLarge; exakte Gesamtlänge vor jeder Reservierung; Vorbedingung ManifestArea vor jedem Lesezugriff",
+      "Code-Review storage_area.dart/storage_format_v1.dart: personId/familyId/blobId/expectedSha256 Code-Unit-genau gegen [0-9a-f] geprüft (kein \\d, kein $); ArgumentError-Meldungen ohne Wert",
+      "semgrep nicht installiert (laut Rahmendaten), nicht ausgeführt; npm audit nicht anwendbar (keine npm-Abhängigkeiten geändert)"
+    ],
+    "ac_results": []
+  }
+}

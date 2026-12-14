@@ -1,0 +1,148 @@
+{
+  "agentId": "a18e16ce434a5d95f",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-14T01:34:27.376Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "startStand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "Hashbindung (SA-9) hängt davon ab, dass der Aufrufer den Puffer nicht verändert",
+      "detail": "openContent berechnet SHA-256 synchron über file und liest die Blöcke und den Kopf (AAD) erst nach weiteren awaits erneut aus derselben Sicht. Ändert der Aufrufer file zwischen Hashprüfung und Entschlüsselung, gilt die Bindung an expectedSha256 nicht mehr. Das Dart-Doc nennt das als Vorbedingung, und eine Kopie würde das Speicherbudget der NFR verletzen. In PR 1 ist das kein Befund.",
+      "fix": "In PR 2 (StorageRemote, Codec) dafür sorgen, dass der heruntergeladene Puffer exklusiv bleibt und nicht geteilt oder weiterbeschrieben wird; ggf. im Writer- und Uploader-Entwurf als Regel festhalten."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 76,
+      "title": "Testnaht random ist öffentlich",
+      "detail": "StorageCrypto({StorageRandom? random}) erlaubt jedem Aufrufer eine eigene Zufallsquelle. In PR 1 dürfen nach AC-022 (f) weder lib/app, lib/features noch lib/ui data/storage importieren, und der Architekturtest meldet Random() bzw. Random.new unter lib/data/storage. Ein künftiger Aufrufer in lib/data könnte aber eine schwache Quelle übergeben.",
+      "fix": "In PR 2 prüfen, dass Produktivcode unter lib/ StorageCrypto nie mit random: aufruft (z. B. Erweiterung von test/architecture_storage_test.dart)."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-07",
+      "file": "lib/domain/storage/storage_names.dart",
+      "line": 36,
+      "title": "normalizeV1 ist keine Regel für lokale Dateinamen",
+      "detail": "Die Regel entfernt Pfadtrenner, '..' und führende Punkte (z. B. '..' ergibt '' und 'dir/sub\\\\file.txt' ergibt 'file.txt'). Reservierte Windows-Namen (CON, NUL) und Punkte am Ende ('a.') bleiben aber erhalten. Das entspricht der eingefrorenen Regel 5.6, und Blobs liegen unter Blob-IDs, ein Risiko besteht in PR 1 also nicht.",
+      "fix": "Wenn ab S2 gespeicherte Namen als lokaler Pfad dienen (Export, Öffnen), dort eine eigene Prüfung für lokale Pfade mit Basisverzeichnis-Prüfung vorsehen, ohne die eingefrorene Regel v1 zu ändern."
+    }
+  ],
+  "summary": "StorageCrypto, FnxFormat, StorageArea, StorageFormatV1 und StorageNames setzen die Vertrauensgrenze TB1 fail-closed um: Eingaben werden vor jedem Kryptoaufruf geprüft, Größen vor jeder Reservierung, der Hash vor AES-GCM. Kontext C bildet immer der Leser, Fehler werden nur in _decrypt auf Fehlerarten abgebildet, Ausnahmen enthalten keine Werte, und es gibt nur 32-Byte-Schlüssel und sicheren Zufall. Lieferkette exakt gepinnt und belegt; keine Befunde über INFO.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto, FnxFormat, StorageArea, StorageFormatV1 und StorageNames setzen die Vertrauensgrenze TB1 fail-closed um: Eingaben werden vor jedem Kryptoaufruf geprüft, Größen vor jeder Reservierung, der Hash vor AES-GCM. Kontext C bildet immer der Leser, Fehler werden nur in _decrypt auf Fehlerarten abgebildet, Ausnahmen enthalten keine Werte, und es gibt nur 32-Byte-Schlüssel und sicheren Zufall. Lieferkette exakt gepinnt und belegt; keine Befunde über INFO.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "Hashbindung (SA-9) hängt davon ab, dass der Aufrufer den Puffer nicht verändert",
+        "detail": "openContent berechnet SHA-256 synchron über file und liest die Blöcke und den Kopf (AAD) erst nach weiteren awaits erneut aus derselben Sicht. Ändert der Aufrufer file zwischen Hashprüfung und Entschlüsselung, gilt die Bindung an expectedSha256 nicht mehr. Das Dart-Doc nennt das als Vorbedingung, und eine Kopie würde das Speicherbudget der NFR verletzen. In PR 1 ist das kein Befund.",
+        "fix": "In PR 2 (StorageRemote, Codec) dafür sorgen, dass der heruntergeladene Puffer exklusiv bleibt und nicht geteilt oder weiterbeschrieben wird; ggf. im Writer- und Uploader-Entwurf als Regel festhalten."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 76,
+        "title": "Testnaht random ist öffentlich",
+        "detail": "StorageCrypto({StorageRandom? random}) erlaubt jedem Aufrufer eine eigene Zufallsquelle. In PR 1 dürfen nach AC-022 (f) weder lib/app, lib/features noch lib/ui data/storage importieren, und der Architekturtest meldet Random() bzw. Random.new unter lib/data/storage. Ein künftiger Aufrufer in lib/data könnte aber eine schwache Quelle übergeben.",
+        "fix": "In PR 2 prüfen, dass Produktivcode unter lib/ StorageCrypto nie mit random: aufruft (z. B. Erweiterung von test/architecture_storage_test.dart)."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-07",
+        "file": "lib/domain/storage/storage_names.dart",
+        "line": 36,
+        "title": "normalizeV1 ist keine Regel für lokale Dateinamen",
+        "detail": "Die Regel entfernt Pfadtrenner, '..' und führende Punkte (z. B. '..' ergibt '' und 'dir/sub\\\\file.txt' ergibt 'file.txt'). Reservierte Windows-Namen (CON, NUL) und Punkte am Ende ('a.') bleiben aber erhalten. Das entspricht der eingefrorenen Regel 5.6, und Blobs liegen unter Blob-IDs, ein Risiko besteht in PR 1 also nicht.",
+        "fix": "Wenn ab S2 gespeicherte Namen als lokaler Pfad dienen (Export, Öffnen), dort eine eigene Prüfung für lokale Pfade mit Basisverzeichnis-Prüfung vorsehen, ohne die eingefrorene Regel v1 zu ändern."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~237 KB gescannt)",
+      "semgrep: in dieser Sitzung nicht installiert (laut Auftrag), dafür manuelle Prüfung auf eval, child_process, innerHTML und Regex: keine Fundstellen; die einzige Regex (StorageNames._frozen) ist eine Zeichenklasse ohne Quantor, also ohne ReDoS-Risiko",
+      "npm audit: entfällt (Dart-Projekt; gen_vectors.mjs nutzt nur node:crypto, ohne Netz und ohne Shell)",
+      "git diff --cached -- pubspec.yaml pubspec.lock: genau 'webcrypto: 0.6.4' (exakt, mit Kommentar zu Zweck und Lizenz); Lock mit genau 7 Änderungen (webcrypto 0.6.4, boring 0.6.0, native_toolchain_cmake 0.3.4, change_case 2.2.0, code_assets 2.2.0, native_toolchain_c 0.19.6, objective_c 9.6.4), je mit sha256",
+      "git diff --cached -- docs/ENTSCHEIDUNGEN.md docs/ABHAENGIGKEITEN.md README.md: STD-SEC-09-Nachweis (Pflege, Lizenz, GHSA 0, fixierte Prüfsumme der BoringSSL, F17 change_case) vorhanden",
+      "flutter test test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart test/domain/storage/fnx_format_test.dart test/architecture_storage_test.dart: +190, All tests passed!",
+      "Code-Review storage_crypto.dart: Prüfreihenfolge Vorbedingungen, checkHeader, Hash, Import, Blöcke; Abbildung OperationError -> authFailed und FormatException -> damaged nur um decryptBytes; kein catch ohne Typ; ArgumentError ohne Wert; FnxException.toString nur mit der Fehlerart; Klartextpuffer erst nach der Längenprüfung; AAD mit Kontext C, vollem Kopf, Blockindex und Kennzeichen für den letzten Block; Umhüllung mit AAD aus C und Kopf[0..40); ein Schlüsselimport je Datei; Zufall nur über StorageRandom.secure (Random.secure), alle Ziehungen vor dem ersten await; Eingabepuffer werden nie beschrieben",
+      "Code-Review fnx_format.dart: Länge als zwei uint32, hoher Teil > 256 ergibt null bzw. tooLarge (unter 2^53), Gesamtlänge exakt gegen sealedLength, Epoche beim Versiegeln 1 bis 2147483647"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart AC-009-Fälle grün (Lauf +190)"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart AC-010 hashMismatch/authFailed je Fall, falscher Kontext authFailed"
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "AC-011 Fälschung mit bekanntem DEK: hashMismatch mit Original-Hash"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "AC-012 Manifest-Fälle einschließlich 28 bis 87 Byte damaged, Tausch und Kürzung authFailed"
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "expectFailure/expectArgumentError prüfen die Textdarstellung auf Hex- und Dezimallisten; Review _decrypt"
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test.dart (a) (b2) (b3) (b4) grün"
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "AC-016 zwei Versiegelungen verschieden; Architekturtest (e) ohne fillRandomBytes und ohne Random()"
+      },
+      {
+        "ac": "AC-022",
+        "status": "PASS",
+        "evidence": "architecture_storage_test.dart AC-022 (a) bis (g) grün"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "preconditions_test AC-033: Epochen 2147483648, 0, -1 und 2^32 ergeben ArgumentError; 16 MiB Rundlauf; 16 MiB + 1 ergibt ArgumentError"
+      }
+    ]
+  }
+}

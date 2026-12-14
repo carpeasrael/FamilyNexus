@@ -1,0 +1,92 @@
+{
+  "agentId": "aa397f968e2cad9ea",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-14T01:33:29.686Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "startStand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "SHA-256 über die ganze Datei läuft synchron auf dem aufrufenden Isolat",
+      "detail": "hash.sha256.convert(file) (package:crypto, reines Dart) und die nativen BoringSSL-Aufrufe blockieren das aufrufende Isolat (gemessen rund 100 bis 140 ms für 8 MiB auf der VM). Nach NFR Event-Loop ist das in PR 1 hinnehmbar, weil nichts verdrahtet ist. AC-034 belegt die Isolat-Fähigkeit.",
+      "fix": "Keine Änderung in PR 1. In S2 große Inhalte verbindlich über Isolate.run/compute öffnen und versiegeln (Vormerkung besteht bereits in Entwurf und Anforderung). Im Browser die Dauer von SHA-256 bei 25 MB unter dart2js messen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 381,
+      "title": "AAD und Nonce werden je Block neu angelegt",
+      "detail": "_BlockFrame.aad kopiert je Block Kontext C und Kopf (unter 200 Byte), nonce legt je Block 12 Byte an. Bei 8 MiB sind das 128 kleine Allokationen. Das ist vernachlässigbar und vom Entwurf so gewollt (keine Wiederverwendung von Puffern, solange ein Future läuft, webcrypto.dart:17-28).",
+      "fix": "Keine Änderung nötig. Die Vorgabe zur Lebensdauer der Puffer hat Vorrang."
+    }
+  ],
+  "summary": "Die Hot Paths (sealContent/openContent/sealManifest/openManifest, checkHeader, normalizeV1) sind linear bzw. O(1). Sie halten den Speicherrahmen „Datei plus Klartext plus ein Block“ ein und reservieren nie nach der behaupteten Länge. Das Budget aus AC-032 wird deutlich unterschritten (Versiegeln max. 18 ms / 500 ms, Öffnen mit SHA-256 max. 140 ms / 1000 ms).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Hot Paths (sealContent/openContent/sealManifest/openManifest, checkHeader, normalizeV1) sind linear bzw. O(1). Sie halten den Speicherrahmen „Datei plus Klartext plus ein Block“ ein und reservieren nie nach der behaupteten Länge. Das Budget aus AC-032 wird deutlich unterschritten (Versiegeln max. 18 ms / 500 ms, Öffnen mit SHA-256 max. 140 ms / 1000 ms).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "SHA-256 über die ganze Datei läuft synchron auf dem aufrufenden Isolat",
+        "detail": "hash.sha256.convert(file) (package:crypto, reines Dart) und die nativen BoringSSL-Aufrufe blockieren das aufrufende Isolat (gemessen rund 100 bis 140 ms für 8 MiB auf der VM). Nach NFR Event-Loop ist das in PR 1 hinnehmbar, weil nichts verdrahtet ist. AC-034 belegt die Isolat-Fähigkeit.",
+        "fix": "Keine Änderung in PR 1. In S2 große Inhalte verbindlich über Isolate.run/compute öffnen und versiegeln (Vormerkung besteht bereits in Entwurf und Anforderung). Im Browser die Dauer von SHA-256 bei 25 MB unter dart2js messen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 381,
+        "title": "AAD und Nonce werden je Block neu angelegt",
+        "detail": "_BlockFrame.aad kopiert je Block Kontext C und Kopf (unter 200 Byte), nonce legt je Block 12 Byte an. Bei 8 MiB sind das 128 kleine Allokationen. Das ist vernachlässigbar und vom Entwurf so gewollt (keine Wiederverwendung von Puffern, solange ein Future läuft, webcrypto.dart:17-28).",
+        "fix": "Keine Änderung nötig. Die Vorgabe zur Lebensdauer der Puffer hat Vorrang."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart → 'AC-032 #715 8 MiB: versiegeln [13, 18, 14, 9, 14] ms (Median 14, Maximum 18, Budget 500); öffnen mit SHA-256 [134, 136, 140, 121, 97] ms (Median 134, Maximum 140, Budget 1000)'; AC-034 grün; +2 All tests passed",
+      "flutter test test/domain/storage/storage_names_test.dart test/data/storage/storage_crypto_preconditions_test.dart test/domain/storage/fnx_format_test.dart → +100 All tests passed in rund 1 s (darin die Linearitätsfälle mit 10^6 Einheiten für normalizeV1, 10 000 Zufallsfälle und der 16-MiB-Manifestfall aus AC-033)",
+      "Review storage_crypto.dart: ein importRawKey je Datei (DEK bzw. Bereichsschlüssel und MDEK), Blöcke als Uint8List.sublistView ohne Kopie, Ausgabepuffer einmal in der tatsächlichen Länge, Klartextpuffer in _openBlocks erst nach checkHeader (file.length == sealedLength) und Hash, kein Teilergebnis",
+      "Review fnx_format.dart: checkHeader liest höchstens 28 Byte, O(1); readPlainLength begrenzt den hohen Teil auf 256 vor der Multiplikation; 2^40 bzw. 16 MiB in einer 28- bzw. 88-Byte-Datei enden ohne Allokation",
+      "Review storage_names.dart: normalizeV1 mit lastIndexOf, einem replaceAll ohne Quantoren, StringBuffer nur bei einzelnen Surrogaten, Trimmen über Indizes mit einem substring; O(m)",
+      "Keine Listener, Intervalle, Streams, Caches, Queues oder Netzzugriffe in den neuen lib-Dateien; Nebenläufigkeit ohne geteilten veränderlichen Zustand (Ziehungen von StorageRandom vor dem ersten await)",
+      "Die Datei mit dem Ergebnis von qg checks war für Prüfer gesperrt (QG-GUARD Unabhängigkeit); stattdessen nur gezielte Einzelläufe, keine ganze Suite"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB …' grün, Rundlauf byte-gleich, Max. Versiegeln 18 ms ≤ 500, Max. Öffnen 140 ms ≤ 1000"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run …' grün, 1 048 860 Byte, byte-gleich"
+      }
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "agentId": "a1fb3e55570e92c7d",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-13T22:18:05.495Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "startStand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "test/domain/storage/storage_names_test.dart",
+      "line": 102,
+      "title": "Kein Regressionsschutz für die lineare Laufzeit von normalizeV1 bei großer Eingabe",
+      "detail": "design.md (Algorithmen) nennt normalizeV1 O(m) für unbegrenzte Eingabe vom Dateiwähler und schreibt StringBuffer und den Index-Durchlauf statt der trim-Schleife vor. AC-018/AC-019 prüfen nur Eingaben bis 130 Einheiten; ein versehentlich quadratischer Aufbau (+= je Zeichen, wiederholte trim-Schleife) bliebe unbemerkt.",
+      "fix": "Einen Fall mit etwa 10^5 Einheiten ergänzen (z. B. '. ' * 50000 + 'x' → 'x' und 'a' * 100000 → 'a' * 100), ohne Zeitschranke; ein quadratischer Aufbau würde am Standard-Timeout von 30 s scheitern."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "test/architecture_storage_test.dart",
+      "line": 160,
+      "title": "RegExp in der Scanner-Schleife je '<' neu erzeugt",
+      "detail": "shiftFindings erzeugt RegExp(r'[A-Za-z_$(]') bei jedem '<'-Zeichen neu. Das bleibt linear, verursacht aber unnötige Allokationen; betrifft nur die Testlaufzeit.",
+      "fix": "Als Top-Level-final hochziehen, analog zu _identChar (Zeile 50)."
+    }
+  ],
+  "summary": "Performance-Budget (8 MiB seal ≤ 500 ms, open inkl. SHA-256 ≤ 1 000 ms, Speichergrenzen), Komplexität je Hot Path (O(1)-Kopfprüfung, O(L) Blöcke sequenziell mit einem Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge, normalizeV1 O(m)) und der Benchmark-Test mit Aufwärmlauf und 5 Messläufen sind vorhanden und tragfähig. Event-Loop-Blockade ist begründet ausgegrenzt (nicht verdrahtet, Isolate.run ab S2, AC-034). Nur INFO-Anregungen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Budget (8 MiB seal ≤ 500 ms, open inkl. SHA-256 ≤ 1 000 ms, Speichergrenzen), Komplexität je Hot Path (O(1)-Kopfprüfung, O(L) Blöcke sequenziell mit einem Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge, normalizeV1 O(m)) und der Benchmark-Test mit Aufwärmlauf und 5 Messläufen sind vorhanden und tragfähig. Event-Loop-Blockade ist begründet ausgegrenzt (nicht verdrahtet, Isolate.run ab S2, AC-034). Nur INFO-Anregungen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "test/domain/storage/storage_names_test.dart",
+        "line": 102,
+        "title": "Kein Regressionsschutz für die lineare Laufzeit von normalizeV1 bei großer Eingabe",
+        "detail": "design.md (Algorithmen) nennt normalizeV1 O(m) für unbegrenzte Eingabe vom Dateiwähler und schreibt StringBuffer und den Index-Durchlauf statt der trim-Schleife vor. AC-018/AC-019 prüfen nur Eingaben bis 130 Einheiten; ein versehentlich quadratischer Aufbau (+= je Zeichen, wiederholte trim-Schleife) bliebe unbemerkt.",
+        "fix": "Einen Fall mit etwa 10^5 Einheiten ergänzen (z. B. '. ' * 50000 + 'x' → 'x' und 'a' * 100000 → 'a' * 100), ohne Zeitschranke; ein quadratischer Aufbau würde am Standard-Timeout von 30 s scheitern."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "test/architecture_storage_test.dart",
+        "line": 160,
+        "title": "RegExp in der Scanner-Schleife je '<' neu erzeugt",
+        "detail": "shiftFindings erzeugt RegExp(r'[A-Za-z_$(]') bei jedem '<'-Zeichen neu. Das bleibt linear, verursacht aber unnötige Allokationen; betrifft nur die Testlaufzeit.",
+        "fix": "Als Top-Level-final hochziehen, analog zu _identChar (Zeile 50)."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md vollständig (NFR Performance: Budget 8 MiB ≤ 500/1 000 ms, Speicher Datei + Klartext + ein Block, keine Reservierung nach Angabe, Event-Loop ab S2)",
+      "Read design.md vollständig (Tabelle 'Algorithmen, Datenmengen und Ressourcen', Datenfluss Schritte 9/10 vor Puffer-Reservierung, Leitentscheidungen 6/7/8, normalizeV1 O(m), AC-032-Details F-1)",
+      "Read test/data/storage/storage_crypto_benchmark_test.dart: @TestOn('vm'), Aufwärmlauf + 5 Läufe, Stopwatch nur um sealContent/openContent, sameBytes und sha256Hex außerhalb, Ausgabe mit stdout.writeln, Timeout 3 min; AC-034 mit Isolate.run 1 MiB",
+      "Read test/fixtures/storage/storage_test_helpers.dart, storage_vectors.dart, storage_randoms.dart: sameBytes enge Schleife, leaksIn nur Präfixe (billig bei 16 MiB), mod251 linear",
+      "Read test/data/storage/storage_crypto_preconditions_test.dart (16-MiB-Rundlauf mit sameBytes, Timeout 3 min) und storage_crypto_tamper_test.dart (Deep-Matcher nur bis 131 072 Byte; AC-013 belegt keyFor-Aufrufe 0 vor der Längenprüfung)",
+      "Read test/domain/storage/storage_names_test.dart Zeilen 60 bis 183 (10 000-Fall-Generator linear, terminiert); die Tabellenzeilen davor nicht gelesen",
+      "Read test/architecture_storage_test.dart Zeilen 1 bis 260 (stripComments O(n) mit StringBuffer; shiftFindings linear, RegExp je '<' neu); Rest der Datei nicht gelesen",
+      "Keine Testläufe: Implementierung fehlt (Design-Phase), webcrypto nicht im gestagten pubspec; git diff --cached, grep und Shell-Zugriff auf .quality vom Gate-Guard gesperrt, Dateien direkt gelesen"
+    ],
+    "ac_results": []
+  }
+}

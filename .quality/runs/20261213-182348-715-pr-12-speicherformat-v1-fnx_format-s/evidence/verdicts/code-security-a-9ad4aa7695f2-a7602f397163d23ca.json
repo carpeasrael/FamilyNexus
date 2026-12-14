@@ -1,0 +1,148 @@
+{
+  "agentId": "a7602f397163d23ca",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-14T02:20:25.508Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "startStand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A04/A06)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 76,
+      "title": "Testnaht StorageRandom ist öffentlich",
+      "detail": "StorageCrypto({StorageRandom? random}) erlaubt Produktivcode, eine schwache Quelle zu übergeben. Laut Dart-Doc übergeben das nur Tests; in lib/ gibt es heute keinen Aufruf mit random:. Die Regel wird aber nicht automatisch durchgesetzt.",
+      "fix": "In PR 2 im Architekturtest prüfen, dass unter lib/ kein Aufruf StorageCrypto(random: …) vorkommt."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A08)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "Hash-Bindung nur bei unverändertem Puffer (dokumentiert)",
+      "detail": "SHA-256 wird über file gebildet, die Blöcke und die AAD werden nach weiteren await aus Sichten auf denselben Puffer gelesen. Die Grenze steht im Dart-Doc und im Entwurf; das ist kein Fehler, aber eine Pflicht für die Aufrufer in PR 2.",
+      "fix": "In PR 2 (BlobUploader/Leser) file als nicht geteilten, unveränderlichen Puffer übergeben; das im Review von PR 2 prüfen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC (Werkzeuge)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 1,
+      "title": "semgrep nicht ausgeführt",
+      "detail": "semgrep ist in dieser Sitzung nicht installiert. Ersatz: manuelle Prüfung aller Hunks der fünf neuen lib-Dateien, dart analyze ohne Befunde, gitleaks ohne Funde. npm audit ist nicht anwendbar (keine npm-Abhängigkeiten geändert).",
+      "fix": "semgrep in der CI bzw. beim nächsten Lauf mit installiertem Werkzeug nachholen."
+    }
+  ],
+  "summary": "StorageCrypto und die Domäne in lib/domain/storage setzen die Vertrauensgrenze für Dateibytes fail-closed um: Allowlist-Kopfprüfung vor Hash und Entschlüsselung, keine Reservierung nach behaupteter Länge, AAD-Bindung an Kontext, Kopf, Blockzähler und Last-Flag, nur AES-256-GCM mit 32-Byte-Schlüsseln, Random.secure(), keine Interna in Ausnahmen. Lieferkette gepinnt und begründet; gitleaks sauber, gezielte Sicherheitstests grün.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto und die Domäne in lib/domain/storage setzen die Vertrauensgrenze für Dateibytes fail-closed um: Allowlist-Kopfprüfung vor Hash und Entschlüsselung, keine Reservierung nach behaupteter Länge, AAD-Bindung an Kontext, Kopf, Blockzähler und Last-Flag, nur AES-256-GCM mit 32-Byte-Schlüsseln, Random.secure(), keine Interna in Ausnahmen. Lieferkette gepinnt und begründet; gitleaks sauber, gezielte Sicherheitstests grün.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A04/A06)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 76,
+        "title": "Testnaht StorageRandom ist öffentlich",
+        "detail": "StorageCrypto({StorageRandom? random}) erlaubt Produktivcode, eine schwache Quelle zu übergeben. Laut Dart-Doc übergeben das nur Tests; in lib/ gibt es heute keinen Aufruf mit random:. Die Regel wird aber nicht automatisch durchgesetzt.",
+        "fix": "In PR 2 im Architekturtest prüfen, dass unter lib/ kein Aufruf StorageCrypto(random: …) vorkommt."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A08)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "Hash-Bindung nur bei unverändertem Puffer (dokumentiert)",
+        "detail": "SHA-256 wird über file gebildet, die Blöcke und die AAD werden nach weiteren await aus Sichten auf denselben Puffer gelesen. Die Grenze steht im Dart-Doc und im Entwurf; das ist kein Fehler, aber eine Pflicht für die Aufrufer in PR 2.",
+        "fix": "In PR 2 (BlobUploader/Leser) file als nicht geteilten, unveränderlichen Puffer übergeben; das im Review von PR 2 prüfen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC (Werkzeuge)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 1,
+        "title": "semgrep nicht ausgeführt",
+        "detail": "semgrep ist in dieser Sitzung nicht installiert. Ersatz: manuelle Prüfung aller Hunks der fünf neuen lib-Dateien, dart analyze ohne Befunde, gitleaks ohne Funde. npm audit ist nicht anwendbar (keine npm-Abhängigkeiten geändert).",
+        "fix": "semgrep in der CI bzw. beim nächsten Lauf mit installiertem Werkzeug nachholen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner --source <worktree>: scanned ~237.59 KB, no leaks found",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto 0.6.4 exakt gepinnt (mit Zweck/Lizenz-Kommentar); Lock: genau boring 0.6.0, change_case 2.2.0, native_toolchain_cmake 0.3.4, webcrypto 0.6.4 neu, code_assets 2.2.0, native_toolchain_c 0.19.6, objective_c 9.6.4 angehoben, alle mit sha256",
+      "git grep crypto/webcrypto pubspec.yaml: crypto 3.0.7 und webcrypto 0.6.4 direkt",
+      "dart analyze lib/data/storage lib/domain/storage test/data/storage test/domain/storage test/fixtures/storage: No issues found!",
+      "flutter test storage_crypto_tamper_test, storage_crypto_preconditions_test, storage_crypto_vectors_test, fnx_format_test, storage_area_test: +211 All tests passed!",
+      "git grep fillRandomBytes/webcrypto/Random( in lib/ und architecture_storage_test.dart: webcrypto nur in storage_crypto.dart, nur Random.secure(), Architekturtest setzt (a), (c), (e) durch",
+      "Manuelles Review: checkHeader-Reihenfolge, ByteData erst nach Länge >= 28, sealedLength-Abgleich vor Allokation, _sameHex ohne vorzeitigen Abbruch, _decrypt nur um decryptBytes (OperationError->authFailed, FormatException->damaged), ArgumentError ohne Werte, FnxException.toString nur Fehlerart, sealed StorageArea/ManifestArea, normalizeV1-Regex nur Zeichenklasse",
+      "semgrep: nicht installiert, nicht ausgeführt; npm audit: nicht anwendbar"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart AC-009-Gruppe grün (gezielter Lauf, +211)"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart AC-010 grün; Code: Hash vor Import/Entschlüsselung, Vergleich über 64 Zeichen"
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart AC-011 grün"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart AC-012 grün"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart AC-013 grün; Code: Allokation erst nach sealedLength-Abgleich"
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "tamper/preconditions grün (Textdarstellung ohne Schlüssel/Klartext); Code-Review: nur getypte catch-Klauseln um decryptBytes"
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test.dart und storage_area_test.dart grün"
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "tamper AC-016 grün; Code: _SecureStorageRandom über Random.secure(), kein fillRandomBytes"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test.dart grün; Grenzen in FnxFormat.contentHeader/manifestHeaderStart"
+      }
+    ]
+  }
+}

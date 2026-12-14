@@ -1,0 +1,91 @@
+{
+  "agentId": "aa9cf62f24415f360",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-14T02:41:03.191Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "startStand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "SHA-256 und BoringSSL laufen synchron auf dem aufrufenden Isolat",
+      "detail": "hash.sha256.convert(file) über die ganze Datei und die nativen AES-GCM-Aufrufe blockieren das aufrufende Isolat (gemessen etwa 56 ms bei 8 MiB, bei 25 MB entsprechend mehr). Für PR 1 hinnehmbar, weil nichts verdrahtet ist; NFR Event-Loop und Entwurf schieben Isolate.run/compute ausdrücklich nach S2, und AC-034 belegt die Isolat-Fähigkeit.",
+      "fix": "Keine Änderung in PR 1. In S2 große Inhalte (mindestens Dokumente und Fotos ab einigen MB) über Isolate.run/compute versiegeln und öffnen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 371,
+      "title": "AAD wird je Block neu aus Kontext und Kopf zusammengesetzt",
+      "detail": "_BlockFrame.aad kopiert je Block Kontext C und Kopf (unter 200 Byte). Bei n Blöcken ergibt das O(n) kleine Allokationen, verglichen mit 64 KiB Krypto je Block vernachlässigbar. So verlangt es der Entwurf (Puffer nicht wiederverwenden, solange ein Future läuft).",
+      "fix": "Keine Änderung nötig."
+    }
+  ],
+  "summary": "Performance-Budget aus AC-032 deutlich eingehalten (versiegeln max. 7 ms von 500 ms, öffnen mit SHA-256 max. 63 ms von 1000 ms bei 8 MiB). Hot Paths linear, Blöcke als Sicht und nacheinander, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge, normalizeV1 linear und frei von ReDoS; Umsetzung entspricht dem Entwurf.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Budget aus AC-032 deutlich eingehalten (versiegeln max. 7 ms von 500 ms, öffnen mit SHA-256 max. 63 ms von 1000 ms bei 8 MiB). Hot Paths linear, Blöcke als Sicht und nacheinander, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge, normalizeV1 linear und frei von ReDoS; Umsetzung entspricht dem Entwurf.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "SHA-256 und BoringSSL laufen synchron auf dem aufrufenden Isolat",
+        "detail": "hash.sha256.convert(file) über die ganze Datei und die nativen AES-GCM-Aufrufe blockieren das aufrufende Isolat (gemessen etwa 56 ms bei 8 MiB, bei 25 MB entsprechend mehr). Für PR 1 hinnehmbar, weil nichts verdrahtet ist; NFR Event-Loop und Entwurf schieben Isolate.run/compute ausdrücklich nach S2, und AC-034 belegt die Isolat-Fähigkeit.",
+        "fix": "Keine Änderung in PR 1. In S2 große Inhalte (mindestens Dokumente und Fotos ab einigen MB) über Isolate.run/compute versiegeln und öffnen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 371,
+        "title": "AAD wird je Block neu aus Kontext und Kopf zusammengesetzt",
+        "detail": "_BlockFrame.aad kopiert je Block Kontext C und Kopf (unter 200 Byte). Bei n Blöcken ergibt das O(n) kleine Allokationen, verglichen mit 64 KiB Krypto je Block vernachlässigbar. So verlangt es der Entwurf (Puffer nicht wiederverwenden, solange ein Future läuft).",
+        "fix": "Keine Änderung nötig."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart -> 'AC-032 #715 8 MiB: versiegeln [4, 7, 4, 4, 7] ms (Median 4, Maximum 7, Budget 500); öffnen mit SHA-256 [56, 54, 63, 57, 56] ms (Median 56, Maximum 63, Budget 1000)'; AC-034 grün; All tests passed (2)",
+      "flutter test test/data/storage/storage_crypto_preconditions_test.dart test/domain/storage/storage_names_test.dart test/data/storage/storage_crypto_tamper_test.dart -> +162 All tests passed (inkl. 16-MiB-Rundlauf AC-033 und Linearitätsfälle normalizeV1 mit mindestens 10^6 Einheiten)",
+      "Review lib/data/storage/storage_crypto.dart: _sealBlocks/_openBlocks sequentiell, sublistView je Block, ein importRawKey je Schlüssel, Ausgabepuffer einmal in tatsächlicher Länge, Klartextpuffer erst nach checkHeader und Hashvergleich",
+      "Review lib/domain/storage/fnx_format.dart: checkHeader O(1) (liest Bytes 0..27), Gesamtlängenprüfung vor jeder Allokation, readPlainLength begrenzt den hohen Teil vor der Multiplikation",
+      "Review lib/domain/storage/storage_names.dart: normalizeV1 O(m), StringBuffer statt String-Verkettung, Trim in einem Durchlauf, Regex nur eine Zeichenklasse ohne Quantoren",
+      "Prüfbericht unter .quality/state und git diff --cached waren durch die Hook-Sperre nicht lesbar; die gestagten Dateien direkt gelesen"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB …' grün; max. 7 ms versiegeln bzw. 63 ms öffnen, Budget 500 bzw. 1000 ms"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run …' grün, beide 1 048 860 Byte, byte-gleich"
+      }
+    ]
+  }
+}

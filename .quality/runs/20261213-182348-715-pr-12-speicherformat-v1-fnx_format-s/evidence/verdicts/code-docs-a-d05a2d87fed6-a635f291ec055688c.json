@@ -1,0 +1,122 @@
+{
+  "agentId": "a635f291ec055688c",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-14T01:08:44.120Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "startStand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/ENTSCHEIDUNGEN.md",
+      "line": 486,
+      "title": "AC-026 Punkt 2 als Fließtext statt als Tabelle",
+      "detail": "AC-026 Punkt 2 nennt 'die Tabelle der transitiven Pakete aus Festlegung 1'. Der Nachtrag führt boring, native_toolchain_cmake und change_case mit Lizenz, Pflege, GHSA und Rolle als Fließtext auf. Inhaltlich vollständig, der Test ist grün.",
+      "fix": "Optional: die drei Pakete als kleine Markdown-Tabelle (Paket, Version, Lizenz, Pflege, GHSA, Rolle) unter Punkt 2 setzen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "test/fixtures/storage/storage_vectors.dart",
+      "line": 14,
+      "title": "Fixture-Symbole teils ohne Dart-Doc",
+      "detail": "vFamily, vBlob, vPerson, vDek, vContentPrefix und weitere, expected*-Konstanten, hexOf und fromHex haben keinen ///-Kommentar. STD-DOC-01 betrifft exportierte Produktsymbole, nicht Testfixtures.",
+      "fix": "Optional: je eine Zeile /// mit dem Bezug auf V bzw. AC-006."
+    }
+  ],
+  "summary": "Die Dokumentation (FS 5.6 und §5.1, E-74-Nachtrag, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan, Checkliste) passt zu Anforderungen, Entwurf und Code, und alle öffentlichen Symbole haben Dart-Doc. Jedes AC außer den Q-05-Ausnahmen hat einen Test mit AC-ID im Namen; die Tests decken Negativ-, Grenz- und Fehlerpfade inhaltlich ab. Die Abdeckung ist nur von Hand bewertet, weil der Coverage-Bericht nicht lesbar war; ungetestet sind nur Schutzzweige.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Dokumentation (FS 5.6 und §5.1, E-74-Nachtrag, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan, Checkliste) passt zu Anforderungen, Entwurf und Code, und alle öffentlichen Symbole haben Dart-Doc. Jedes AC außer den Q-05-Ausnahmen hat einen Test mit AC-ID im Namen; die Tests decken Negativ-, Grenz- und Fehlerpfade inhaltlich ab. Die Abdeckung ist nur von Hand bewertet, weil der Coverage-Bericht nicht lesbar war; ungetestet sind nur Schutzzweige.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/ENTSCHEIDUNGEN.md",
+        "line": 486,
+        "title": "AC-026 Punkt 2 als Fließtext statt als Tabelle",
+        "detail": "AC-026 Punkt 2 nennt 'die Tabelle der transitiven Pakete aus Festlegung 1'. Der Nachtrag führt boring, native_toolchain_cmake und change_case mit Lizenz, Pflege, GHSA und Rolle als Fließtext auf. Inhaltlich vollständig, der Test ist grün.",
+        "fix": "Optional: die drei Pakete als kleine Markdown-Tabelle (Paket, Version, Lizenz, Pflege, GHSA, Rolle) unter Punkt 2 setzen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "test/fixtures/storage/storage_vectors.dart",
+        "line": 14,
+        "title": "Fixture-Symbole teils ohne Dart-Doc",
+        "detail": "vFamily, vBlob, vPerson, vDek, vContentPrefix und weitere, expected*-Konstanten, hexOf und fromHex haben keinen ///-Kommentar. STD-DOC-01 betrifft exportierte Produktsymbole, nicht Testfixtures.",
+        "fix": "Optional: je eine Zeile /// mit dem Bezug auf V bzw. AC-006."
+      }
+    ],
+    "evidence": [
+      "flutter test test/docs/storage_format_docs_test.dart test/store/docs_consistency_test.dart -> 27 bestanden, All tests passed (AC-001, AC-002, AC-025 bis AC-030 sowie die Bestandstests zu README, ARCHITEKTUR #657 und den direkten Abhängigkeiten)",
+      "flutter test --coverage --coverage-path=<scratchpad>/docs-a-cov/lcov.info test/domain/storage test/data/storage/storage_crypto_vectors_test.dart test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart -> 251 bestanden, All tests passed",
+      "Coverage-Bericht nicht lesbar (Read auf lcov.info verweigert, lcov nicht freigegeben, Checks-Datei vom Hook gesperrt). Zweige von Hand geprüft: ungetestet sind in storage_crypto.dart nur vier Schutzprüfungen der Länge (Umhüllung, MDEK, Block beim Versiegeln, Block beim Öffnen), on FormatException (laut Entwurf und AC-014 nicht getestet) und der Längenzweig von _sameHex. Schätzung über 90 % Lines und rund 85 % Branches, nicht gemessen.",
+      "git grep --cached AC-0 über die neuen Testdateien: Tests mit AC-ID für AC-003 bis AC-023, AC-032, AC-033, AC-034; AC-001, AC-002 und AC-025 bis AC-030 im Doku-Test; AC-024 und AC-031 nach Q-05 per Befehl",
+      "git grep --cached nach skip:/solo:/.only/.skip/ignore:/gitleaks/DateTime.now/Random( -> keine Unterdrückung, kein only/skip; Zufall im Test nur Random(715) mit Saat und StorageRandom.secure() (laut Entwurf begründet)",
+      "git ls-files CHANGELOG.md docs/adr -> nicht vorhanden; die Anforderung legt den E-74-Nachtrag statt CHANGELOG und ADR fest",
+      "Durchsicht von git diff --cached für README.md, Checkliste, Codetestplan, ABHAENGIGKEITEN.md, ARCHITEKTUR.md, ENTSCHEIDUNGEN.md (Punkte 1 bis 11, erster Satz, Überschrift unverändert), NEXTCLOUD_FAMILIENSPEICHER.md (5.6.1 bis 5.6.9, §5.1 Algorithmen) und Dart-Doc der fünf lib-Dateien gegen Dokumentationsplan 1 bis 11"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "AC-001: pubspec.yaml pinnt webcrypto 0.6.4 ... / pubspec.lock hat die 7 Pakete ... - grün; Diff-Teil nach Q-05 im Testbericht"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "4 Tests AC-002 in storage_format_docs_test.dart grün; docs_consistency_test grün"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "AC-025 FS 5.6 und §5.1 - grün; Durchsicht 5.6.1 bis 5.6.9"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "AC-026 E-74-Nachtrag - grün; Durchsicht Punkte 1 bis 11 (Punkt 2 als Fließtext, INFO F-1)"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "AC-027 ARCHITEKTUR.md - grün; Bestandstest #657 grün"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "AC-028 README Requirements - grün, englisch"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "AC-029 Codetestplan genau eine Zeile #715 - grün"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "AC-030 Checkliste Plattform-Pflichtschritt - grün; Durchsicht aller Bestandteile"
+      }
+    ]
+  }
+}

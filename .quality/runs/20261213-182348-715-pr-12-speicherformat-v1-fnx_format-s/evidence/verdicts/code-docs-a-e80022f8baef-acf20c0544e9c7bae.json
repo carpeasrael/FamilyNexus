@@ -1,0 +1,124 @@
+{
+  "agentId": "acf20c0544e9c7bae",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-14T07:35:24.503Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "startStand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 256,
+      "title": "Property tests on StorageRandom.secure() use real randomness",
+      "detail": "Two tests (secure().nextBytes(32) twice must differ; two sealManifest calls without random must differ) depend on unseeded random values. The false-red probability is at most about 2^-64 (8-byte prefix). The design explicitly asks for these tests (test details, 'Standardquelle').",
+      "fix": "None required; optionally name the false-red probability in the test comment."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 115,
+      "title": "§5.1 'Zusatzdaten' still names Datei-ID, Epoche and Formatversion",
+      "detail": "This contradicts 5.6.3 (Kontext C with blobId, epoch in the header). The 5.6 intro states that 5.6 takes precedence until PR 2 aligns §5.1/§5.2, and the requirements put the other FS sections out of scope.",
+      "fix": "Align §5.1 'Zusatzdaten' and §5.2 in PR 2, as planned."
+    }
+  ],
+  "summary": "Traceability complete: every AC except the Q-05 exceptions AC-001 (diff part), AC-024 and AC-031 has a test with its AC-ID in the name. TSDoc covers all exported symbols with purpose, parameters, return value and errors. FS 5.6, E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan and Checkliste agree with the code and the requirements; the doc tests are green.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Traceability complete: every AC except the Q-05 exceptions AC-001 (diff part), AC-024 and AC-031 has a test with its AC-ID in the name. TSDoc covers all exported symbols with purpose, parameters, return value and errors. FS 5.6, E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan and Checkliste agree with the code and the requirements; the doc tests are green.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 256,
+        "title": "Property tests on StorageRandom.secure() use real randomness",
+        "detail": "Two tests (secure().nextBytes(32) twice must differ; two sealManifest calls without random must differ) depend on unseeded random values. The false-red probability is at most about 2^-64 (8-byte prefix). The design explicitly asks for these tests (test details, 'Standardquelle').",
+        "fix": "None required; optionally name the false-red probability in the test comment."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 115,
+        "title": "§5.1 'Zusatzdaten' still names Datei-ID, Epoche and Formatversion",
+        "detail": "This contradicts 5.6.3 (Kontext C with blobId, epoch in the header). The 5.6 intro states that 5.6 takes precedence until PR 2 aligns §5.1/§5.2, and the requirements put the other FS sections out of scope.",
+        "fix": "Align §5.1 'Zusatzdaten' and §5.2 in PR 2, as planned."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 files, 5 new lib files, 14 new test/fixture files, 7 docs and pubspec.* changed",
+      "git diff --cached -- pubspec.lock: exactly webcrypto 0.6.4, boring 0.6.0, change_case 2.2.0, native_toolchain_cmake 0.3.4 new; code_assets 2.2.0, native_toolchain_c 0.19.6, objective_c 9.6.4 raised; sdks unchanged",
+      "git grep (test names): AC-001..AC-023, AC-025..AC-030, AC-032..AC-034 each present in a test name; AC-024/AC-031/AC-001 diff part are Q-05 exceptions",
+      "git grep skip:/.only/DateTime.now/Random(): no .only/skip; randomness only via Random(715), Counting/QueueStorageRandom or deliberately StorageRandom.secure()",
+      "coverage/lcov.info: fnx_format 86/86, storage_area 19/19, storage_format_v1 25/25, storage_names 46/46, storage_crypto 135/136 (uncovered only line 291, FormatException -> damaged, 'not tested' under AC-014)",
+      "flutter test test/docs/storage_format_docs_test.dart: +13 All tests passed",
+      "flutter test test/store/docs_consistency_test.dart: +14 All tests passed",
+      "Read through: TSDoc in all 5 lib files; FS 5.6.1-5.6.9 against the code (order of checks, error kinds, limits, section references), E-74 addendum points 1-11 plus named deviations, Codetestplan row/Stand line, Checkliste item, README row",
+      "node test/fixtures/storage/gen_vectors.mjs: not allowed for the reviewer (guard); AC-031 per design proven outside the session"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-001: pubspec.yaml pinnt…' and 'AC-001: pubspec.lock hat die 7 Pakete…' green; staged lock diff shows only the 7 packages"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "4 AC-002 tests in storage_format_docs_test green; docs_consistency_test green"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "AC-025 tests green; read through FS 5.6.1-5.6.9 and §5.1 'Algorithmen'"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "AC-026 test green (terms, heading as literal); read through points 1-11 and first sentence"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "AC-027 test green; existing test #657 green"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "AC-028 test green; README row in English with all four points"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "AC-029 test green; row lists all test files, Chrome runs, gap, platform step"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "AC-030 test green; read through due date, platforms, check point, consequence, limit, note"
+      }
+    ]
+  }
+}

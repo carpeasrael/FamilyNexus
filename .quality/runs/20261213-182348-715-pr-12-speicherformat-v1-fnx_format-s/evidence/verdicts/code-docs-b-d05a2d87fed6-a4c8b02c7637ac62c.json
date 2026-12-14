@@ -1,0 +1,124 @@
+{
+  "agentId": "a4c8b02c7637ac62c",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-14T01:11:03.281Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "startStand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-02",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 337,
+      "title": "FS 5.6.6 gibt 4.6 der Lösung unvollständig wieder (AC-025: Fassung 4, 4.1 bis 4.7)",
+      "detail": "Lösung 4.6 (issue715_loesung.md:280-337) und 0.2 Nr. 1 (:45) legen fest: (1) Typ WriteContext (area als ManifestArea, areaOwner Pflicht bei PrivateArea, actor, actorIsJoined, actorIsModerator, now, writeRules); (2) Writer Schritt 3: ring.current < Basis.epoch -> unknownEpoch, Epochenwechsel nach oben erlaubt; (3) Selbstprüfung verlangt neu.rev > Basis.rev; (4) Ersteinrichtung Basis.rev = 0, Basis.epoch = 0. Keiner der vier Punkte steht in 5.6.6, obwohl 5.6 sagt: 'bis dahin gilt 5.6'. Szenario: Wer in PR 2 ManifestWriter nach FS 5.6 baut, versiegelt bei einem Ring mit niedrigerer Epoche, als das Manifest hat. Er endet dann mit invalid:selfCheck statt mit dem festgelegten unknownEpoch; der Fehlervertrag weicht ab. Der Doku-Test prüft diese Punkte nicht und bleibt grün.",
+      "fix": "In 5.6.6 ergänzen: im Punkt 'Typen' WriteContext mit seinen Feldern (area: ManifestArea; areaOwner Pflicht bei PrivateArea; actor, actorIsJoined, actorIsModerator, now in ms UTC; writeRules, Standard normalizeV1 und StorageTypesV1). Im Punkt 'Writer': 'ring.current < Basis.epoch -> unknownEpoch; höhere Epoche erlaubt (S4)', 'Ersteinrichtung: Basis.rev = 0, Basis.epoch = 0' und 'Selbstprüfung: ManifestGuard.accept(seen, neu) und neu.rev > Basis.rev'."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 73,
+      "title": "Konstruktor StorageCrypto nennt UnsupportedError nicht",
+      "detail": "Ohne random ruft der Konstruktor StorageRandom.secure() und damit synchron Random.secure() auf. Das kann UnsupportedError werfen. Die Klassen-Doc sagt 'jede Ausnahme kommt über das Future'; das gilt für die Methoden, nicht für den Konstruktor. Nur bei StorageRandom.secure ist es dokumentiert.",
+      "fix": "Im Konstruktor-Doc ergänzen: 'Wirft [UnsupportedError] synchron, wenn ohne random kein sicherer Zufall verfügbar ist.'"
+    }
+  ],
+  "summary": "Tests, Rückverfolgbarkeit, TSDoc und die übrige Doku (E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan, Checkliste) sind vollständig und grün. FS 5.6.6 übernimmt aber normative Regeln aus Fassung 4, 4.6 (WriteContext, Epochenregel des Writers, Selbstprüfung rev > Basis.rev, Basis bei Ersteinrichtung) nicht, obwohl 5.6 sich als maßgeblich erklärt.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Tests, Rückverfolgbarkeit, TSDoc und die übrige Doku (E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan, Checkliste) sind vollständig und grün. FS 5.6.6 übernimmt aber normative Regeln aus Fassung 4, 4.6 (WriteContext, Epochenregel des Writers, Selbstprüfung rev > Basis.rev, Basis bei Ersteinrichtung) nicht, obwohl 5.6 sich als maßgeblich erklärt.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-02",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 337,
+        "title": "FS 5.6.6 gibt 4.6 der Lösung unvollständig wieder (AC-025: Fassung 4, 4.1 bis 4.7)",
+        "detail": "Lösung 4.6 (issue715_loesung.md:280-337) und 0.2 Nr. 1 (:45) legen fest: (1) Typ WriteContext (area als ManifestArea, areaOwner Pflicht bei PrivateArea, actor, actorIsJoined, actorIsModerator, now, writeRules); (2) Writer Schritt 3: ring.current < Basis.epoch -> unknownEpoch, Epochenwechsel nach oben erlaubt; (3) Selbstprüfung verlangt neu.rev > Basis.rev; (4) Ersteinrichtung Basis.rev = 0, Basis.epoch = 0. Keiner der vier Punkte steht in 5.6.6, obwohl 5.6 sagt: 'bis dahin gilt 5.6'. Szenario: Wer in PR 2 ManifestWriter nach FS 5.6 baut, versiegelt bei einem Ring mit niedrigerer Epoche, als das Manifest hat. Er endet dann mit invalid:selfCheck statt mit dem festgelegten unknownEpoch; der Fehlervertrag weicht ab. Der Doku-Test prüft diese Punkte nicht und bleibt grün.",
+        "fix": "In 5.6.6 ergänzen: im Punkt 'Typen' WriteContext mit seinen Feldern (area: ManifestArea; areaOwner Pflicht bei PrivateArea; actor, actorIsJoined, actorIsModerator, now in ms UTC; writeRules, Standard normalizeV1 und StorageTypesV1). Im Punkt 'Writer': 'ring.current < Basis.epoch -> unknownEpoch; höhere Epoche erlaubt (S4)', 'Ersteinrichtung: Basis.rev = 0, Basis.epoch = 0' und 'Selbstprüfung: ManifestGuard.accept(seen, neu) und neu.rev > Basis.rev'."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 73,
+        "title": "Konstruktor StorageCrypto nennt UnsupportedError nicht",
+        "detail": "Ohne random ruft der Konstruktor StorageRandom.secure() und damit synchron Random.secure() auf. Das kann UnsupportedError werfen. Die Klassen-Doc sagt 'jede Ausnahme kommt über das Future'; das gilt für die Methoden, nicht für den Konstruktor. Nur bei StorageRandom.secure ist es dokumentiert.",
+        "fix": "Im Konstruktor-Doc ergänzen: 'Wirft [UnsupportedError] synchron, wenn ohne random kein sicherer Zufall verfügbar ist.'"
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 Dateien; Tests nur neu (A), lib/domain/storage + lib/data/storage neu, Doku geändert",
+      "flutter test --coverage (Pfad im Scratchpad) test/domain/storage + crypto vectors/tamper/preconditions: 251 Tests, All tests passed; lcov-Auswertung durch QG-Guard gesperrt -> Coverage nur per Code-Review geschätzt (nicht getestet nur defensive StateError-Zweige und on FormatException)",
+      "flutter test --platform chrome fnx_format_test, storage_format_v1_test, storage_crypto_vectors_test: +77 All tests passed (DDC)",
+      "flutter test test/docs/storage_format_docs_test.dart test/store/docs_consistency_test.dart test/architecture_storage_test.dart test/tool/removed_paths_test.dart: +45 All tests passed",
+      "git diff --cached pubspec.lock: genau boring, change_case, code_assets, native_toolchain_c, native_toolchain_cmake, objective_c, webcrypto; sdks unverändert",
+      "git grep (test|group)('AC-0: AC-IDs in allen 10 Testdateien; AC-001-Diff, AC-024, AC-031 per Q-05 als Befehlsnachweis",
+      "git grep skip/only/ignore/gitleaks/DateTime.now: keine Treffer in neuen Tests/Code",
+      "git ls-files CHANGELOG.md docs/adr: keine (E-74-Nachtrag als Ersatz laut Anforderung)",
+      "Abgleich FS 5.6 gegen build/qg-input/issue715_loesung.md 4.1-4.7: 4.1-4.5 und 4.7 vollständig; 4.6 Lücken siehe F-1"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "AC-001-Tests in storage_format_docs_test grün; Lock-Diff zeigt genau 7 Pakete"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "4 AC-002-Tests grün; docs_consistency_test grün"
+      },
+      {
+        "ac": "AC-025",
+        "status": "FAIL",
+        "evidence": "Doku-Test grün, aber bei der Durchsicht fehlen normative Regeln aus 4.6 in 5.6.6 (F-1)"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "AC-026-Test grün; Durchsicht: Punkte 1 bis 11, erster Satz und Überschrift unverändert"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "AC-027-Test grün"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "AC-028-Test grün"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "AC-029-Test grün; Zeile nennt Dateien, Chrome-Läufe, Lücke, Pflichtschritt"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "AC-030-Test grün; Durchsicht: Fälligkeit, Plattformen, Prüfpunkt, Folge, Grenze, Vormerkung"
+      }
+    ]
+  }
+}

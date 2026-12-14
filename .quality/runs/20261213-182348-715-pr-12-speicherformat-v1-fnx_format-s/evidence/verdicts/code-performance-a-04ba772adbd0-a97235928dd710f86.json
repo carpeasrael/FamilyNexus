@@ -1,0 +1,93 @@
+{
+  "agentId": "a97235928dd710f86",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-14T01:59:23.980Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "startStand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "SHA-256 der ganzen Datei läuft synchron auf dem aufrufenden Isolat",
+      "detail": "hash.sha256.convert(file) über bis zu 25 MB (übliche Größe) bzw. 2^40 Byte läuft synchron in reinem Dart. Gemessen sind rund 90 ms für 8 MiB und damit der größte Teil der Öffnungszeit. In PR 1 ist das zulässig, weil nichts verdrahtet ist; die NFR verschiebt Isolate.run/compute nach S2, und AC-034 belegt die Isolat-Fähigkeit.",
+      "fix": "In S2 openContent bzw. sealContent für große Inhalte über Isolate.run/compute aufrufen, wie in der NFR Event-Loop vorgemerkt. In PR 1 keine Änderung."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-01",
+      "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+      "line": 48,
+      "title": "Keine Messung im Browser (ein SubtleCrypto-Aufruf je Block)",
+      "detail": "Im Browser ist jeder Block ein eigener SubtleCrypto-Aufruf (25 MB entsprechen 382 Aufrufen). Das Budget gilt laut Anforderung nur für die VM auf macOS arm64, eine Browsermessung ist nicht gefordert.",
+      "fix": "Optional mit der Freigabe des Schalters eine Messung im Chrome-Release-Build (dart2js -O4) vormerken, zusammen mit den Vektorläufen nach AC-030."
+    }
+  ],
+  "summary": "Das Performance-Budget ist mit mehr als dem Faktor 10 Abstand eingehalten (8 MiB versiegeln höchstens 10 ms von 500 ms, öffnen mit SHA-256 höchstens 98 ms von 1 000 ms). Alle Hot Paths sind linear bzw. O(1). Der Speicher entspricht der NFR ohne Reservierung nach der behaupteten Länge. Es gibt nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Das Performance-Budget ist mit mehr als dem Faktor 10 Abstand eingehalten (8 MiB versiegeln höchstens 10 ms von 500 ms, öffnen mit SHA-256 höchstens 98 ms von 1 000 ms). Alle Hot Paths sind linear bzw. O(1). Der Speicher entspricht der NFR ohne Reservierung nach der behaupteten Länge. Es gibt nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "SHA-256 der ganzen Datei läuft synchron auf dem aufrufenden Isolat",
+        "detail": "hash.sha256.convert(file) über bis zu 25 MB (übliche Größe) bzw. 2^40 Byte läuft synchron in reinem Dart. Gemessen sind rund 90 ms für 8 MiB und damit der größte Teil der Öffnungszeit. In PR 1 ist das zulässig, weil nichts verdrahtet ist; die NFR verschiebt Isolate.run/compute nach S2, und AC-034 belegt die Isolat-Fähigkeit.",
+        "fix": "In S2 openContent bzw. sealContent für große Inhalte über Isolate.run/compute aufrufen, wie in der NFR Event-Loop vorgemerkt. In PR 1 keine Änderung."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-01",
+        "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+        "line": 48,
+        "title": "Keine Messung im Browser (ein SubtleCrypto-Aufruf je Block)",
+        "detail": "Im Browser ist jeder Block ein eigener SubtleCrypto-Aufruf (25 MB entsprechen 382 Aufrufen). Das Budget gilt laut Anforderung nur für die VM auf macOS arm64, eine Browsermessung ist nicht gefordert.",
+        "fix": "Optional mit der Freigabe des Schalters eine Messung im Chrome-Release-Build (dart2js -O4) vormerken, zusammen mit den Vektorläufen nach AC-030."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart: 'AC-032 #715 8 MiB: versiegeln [9, 6, 7, 10, 6] ms (Median 7, Maximum 10, Budget 500); öffnen mit SHA-256 [87, 92, 97, 93, 98] ms (Median 93, Maximum 98, Budget 1000)'; AC-034 grün; All tests passed (+2)",
+      "flutter test test/domain/storage/storage_names_test.dart test/data/storage/storage_crypto_preconditions_test.dart test/data/storage/storage_crypto_tamper_test.dart: +162 All tests passed in rund 1 s (darunter Linearitätsfälle mit je mindestens 10^6 Einheiten und der 16-MiB-Manifest-Rundlauf)",
+      "Review lib/data/storage/storage_crypto.dart: ein importRawKey je Schlüssel und Datei; _sealBlocks/_openBlocks nacheinander über Uint8List.sublistView; Ausgabepuffer einmal nach tatsächlicher Länge; Klartextpuffer erst nach checkHeader und Hash; Nonce/AAD je Block unter 300 Byte",
+      "Review lib/domain/storage/fnx_format.dart: checkHeader O(1), liest nur Bytes 0..27, Längenprüfung vor jeder Reservierung (AC-013); blocksFor/sealedLength O(1)",
+      "Review lib/domain/storage/storage_names.dart: normalizeV1 O(m) (lastIndexOf, ein replaceAll ohne Quantoren, StringBuffer, Index-Trim, ein substring), kein += je Zeichen",
+      "Review lib/domain/storage/storage_format_v1.dart: Formprüfungen O(Länge ≤ 255) bzw. O(1)",
+      "Nicht anwendbar: Netz, Timeouts, Retries, DB/N+1, Paginierung, Caches, Frontend (reine Rechenoperation ohne Verdrahtung in PR 1)",
+      "Datei checks-code-04ba772adbd0.json: Lesezugriff für Prüfer gesperrt; Ergebnis der ganzen Suite laut Rahmendaten übernommen"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB …' grün; seal max 10 ms ≤ 500, open max 98 ms ≤ 1000"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run …' grün; beide Ergebnisse 1 048 860 Byte und byte-gleich"
+      }
+    ]
+  }
+}

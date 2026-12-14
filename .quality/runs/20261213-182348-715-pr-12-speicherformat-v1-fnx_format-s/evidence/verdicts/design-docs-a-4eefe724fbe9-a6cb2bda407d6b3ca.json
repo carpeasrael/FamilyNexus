@@ -1,0 +1,142 @@
+{
+  "agentId": "a6cb2bda407d6b3ca",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-13T21:52:00.844Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "startStand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 527,
+      "title": "Entwurf widerspricht dem gestagten Architekturtest (AC-023: Verbotsmuster, Grenze x>>(y), Interpolation, Direktiven)",
+      "detail": "Was der Entwurf sagt: Verbotsmuster als Regex (Z. 516-521). 'x>>(y) wird nicht gemeldet ... im Test kommentiert' (Z. 527). Anführungszeichen in ${…} werden nicht verfolgt, daraus folgt die Review-Regel 'keine Zeichenkettenliterale innerhalb von Interpolationen' für lib/ (Z. 515). Als Direktiven zählen nur import/export (Z. 503). Was der Test macht (test/architecture_storage_test.dart): Er nutzt einen Lexer, der offene Typargumente zählt, und meldet x>>(y) ausdrücklich (Z. 139, Selbsttest Z. 306). Er verfolgt ${…} über einen Rahmen-Stack (Z. 123-127) und wertet auch 'part ' aus (Z. 34). Die Grenze, die laut Entwurf im Test kommentiert ist, gibt es dort nicht; der Test sagt das Gegenteil.",
+      "fix": "In design.md die Abschnitte 'Architekturtest (AC-022, AC-023) im Einzelnen', Risiko R4 und Tabellenzeile AC-023 an den Test anpassen: Lexer mit Zählung der Typargumente; x>>(y) wird gemeldet; Interpolation wird verfolgt; Direktiven import/export/part. Die Review-Regel 'keine Zeichenkettenliterale in Interpolationen' streichen und die tatsächliche Grenze nennen (zur Laufzeit zusammengesetzte Bezeichner)."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 241,
+      "title": "Entwurf beschreibt Fixtures und Leck-Prüfung anders als gestagt (expectNoLeak und eine einzige Fixture-Datei)",
+      "detail": "Was der Entwurf sagt: Die Testdatei-Tabelle (Z. 241) und die Testdetails (Z. 489-495) legen QueueStorageRandom, CountingStorageRandom und expectNoLeak(text, value) in storage_vectors.dart. Die Prüfung soll den vollständigen Text vergleichen, mit Abkürzung über die Länge. Tabellenzeile AC-014 (Z. 465) und Fehlererwartung (Z. 495) nennen expectNoLeak bzw. expectLater(throwsA(...)). Was gestagt ist: Die Fixtures liegen in drei Dateien. storage_randoms.dart enthält QueueStorageRandom und CountingStorageRandom. storage_test_helpers.dart enthält expectFailure, expectArgumentError und die Byte-Hilfen. storage_vectors.dart enthält leaksIn; diese Funktion prüft nur den Anfang (Hex der ersten 8 Byte, Dezimalliste der ersten 4 Byte). Das ist logisch gleichwertig, weicht aber vom beschriebenen Verfahren ab. storage_randoms.dart und storage_test_helpers.dart fehlen in der Tabelle 'Testdateien (neu)'. Diese Tabelle ist auch Grundlage für die Zeile im Codetestplan (AC-029).",
+      "fix": "In design.md die Tabelle 'Testdateien (neu)' um storage_randoms.dart und storage_test_helpers.dart ergänzen. In den Testdetails und in Tabellenzeile AC-014 expectNoLeak durch leaksIn/expectFailure/expectArgumentError ersetzen und die Anfangs-Prüfung samt Begründung beschreiben (enthält ein Text die ganze Darstellung, dann auch ihren Anfang)."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/architecture_storage_test.dart",
+      "line": 157,
+      "title": "Heuristik für Typargumente: Fehlalarm bei Record-Typen in verschachtelten Generics möglich",
+      "detail": "open++ zählt nur bei '<' direkt vor einem Bezeichner. 'Map<String, List<(int, int)>>' ergibt open=1 vor '>>' (n=2), wird also als Verschiebung gemeldet. Das macht den Test fälschlich rot, fail-safe, aber für die Umsetzung nicht offensichtlich.",
+      "fix": "Optional '(' nach '<' ebenfalls als öffnendes Typargument zählen und einen Negativfall im Selbsttest ergänzen, oder die Grenze im Dateikommentar nennen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/data/storage/storage_crypto_tamper_test.dart",
+      "line": 465,
+      "title": "AC-014: Die Textdarstellung wird nur mit contains(name) geprüft",
+      "detail": "Laut Entwurf gibt toString() genau 'FnxException: <name>' aus. Der Test erlaubt beliebigen Zusatztext. Die Leck-Prüfung deckt Bytes zwar ab, nicht aber andere Interna.",
+      "fix": "Optional expect(e.toString(), 'FnxException: ${failure.name}')."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-DOC-03",
+      "file": "design.md",
+      "line": 547,
+      "title": "Kommentarzeile in pubspec.yaml: Zuständigkeit gegenüber 'unverändert wieder eingetragen' klären",
+      "detail": "Der AC-001-Test verlangt über '  webcrypto: 0.6.4' einen Kommentar mit 'Apache-2.0', '#715' und 'AES-256-GCM'. Der Orchestrator trägt pubspec.* nach der Freigabe 'unverändert' wieder ein. Fehlt die Zeile im vorbereiteten Stand, bleibt AC-001 rot, bis der Orchestrator sie wie im Entwurf beschrieben ergänzt (R7).",
+      "fix": "Im Abschlussbericht festhalten, dass der Orchestrator die Kommentarzeile vor P5 setzt."
+    }
+  ],
+  "summary": "Rückverfolgbarkeit, Testqualität, Rot-Nachweis und Dokumentationsplan sind in Ordnung. Aber der Entwurf beschreibt an zwei Stellen, die er selbst 'Testdetails, die die Umsetzung binden' nennt, etwas anderes als die gestagten Tests: beim Architekturtest (AC-023) und bei den Test-Fixtures bzw. der Leck-Prüfung (AC-014). Das würde im CODE-Gate als Abweichung vom Entwurf auffallen und müsste nachgearbeitet werden.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Rückverfolgbarkeit, Testqualität, Rot-Nachweis und Dokumentationsplan sind in Ordnung. Aber der Entwurf beschreibt an zwei Stellen, die er selbst 'Testdetails, die die Umsetzung binden' nennt, etwas anderes als die gestagten Tests: beim Architekturtest (AC-023) und bei den Test-Fixtures bzw. der Leck-Prüfung (AC-014). Das würde im CODE-Gate als Abweichung vom Entwurf auffallen und müsste nachgearbeitet werden.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 527,
+        "title": "Entwurf widerspricht dem gestagten Architekturtest (AC-023: Verbotsmuster, Grenze x>>(y), Interpolation, Direktiven)",
+        "detail": "Was der Entwurf sagt: Verbotsmuster als Regex (Z. 516-521). 'x>>(y) wird nicht gemeldet ... im Test kommentiert' (Z. 527). Anführungszeichen in ${…} werden nicht verfolgt, daraus folgt die Review-Regel 'keine Zeichenkettenliterale innerhalb von Interpolationen' für lib/ (Z. 515). Als Direktiven zählen nur import/export (Z. 503). Was der Test macht (test/architecture_storage_test.dart): Er nutzt einen Lexer, der offene Typargumente zählt, und meldet x>>(y) ausdrücklich (Z. 139, Selbsttest Z. 306). Er verfolgt ${…} über einen Rahmen-Stack (Z. 123-127) und wertet auch 'part ' aus (Z. 34). Die Grenze, die laut Entwurf im Test kommentiert ist, gibt es dort nicht; der Test sagt das Gegenteil.",
+        "fix": "In design.md die Abschnitte 'Architekturtest (AC-022, AC-023) im Einzelnen', Risiko R4 und Tabellenzeile AC-023 an den Test anpassen: Lexer mit Zählung der Typargumente; x>>(y) wird gemeldet; Interpolation wird verfolgt; Direktiven import/export/part. Die Review-Regel 'keine Zeichenkettenliterale in Interpolationen' streichen und die tatsächliche Grenze nennen (zur Laufzeit zusammengesetzte Bezeichner)."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 241,
+        "title": "Entwurf beschreibt Fixtures und Leck-Prüfung anders als gestagt (expectNoLeak und eine einzige Fixture-Datei)",
+        "detail": "Was der Entwurf sagt: Die Testdatei-Tabelle (Z. 241) und die Testdetails (Z. 489-495) legen QueueStorageRandom, CountingStorageRandom und expectNoLeak(text, value) in storage_vectors.dart. Die Prüfung soll den vollständigen Text vergleichen, mit Abkürzung über die Länge. Tabellenzeile AC-014 (Z. 465) und Fehlererwartung (Z. 495) nennen expectNoLeak bzw. expectLater(throwsA(...)). Was gestagt ist: Die Fixtures liegen in drei Dateien. storage_randoms.dart enthält QueueStorageRandom und CountingStorageRandom. storage_test_helpers.dart enthält expectFailure, expectArgumentError und die Byte-Hilfen. storage_vectors.dart enthält leaksIn; diese Funktion prüft nur den Anfang (Hex der ersten 8 Byte, Dezimalliste der ersten 4 Byte). Das ist logisch gleichwertig, weicht aber vom beschriebenen Verfahren ab. storage_randoms.dart und storage_test_helpers.dart fehlen in der Tabelle 'Testdateien (neu)'. Diese Tabelle ist auch Grundlage für die Zeile im Codetestplan (AC-029).",
+        "fix": "In design.md die Tabelle 'Testdateien (neu)' um storage_randoms.dart und storage_test_helpers.dart ergänzen. In den Testdetails und in Tabellenzeile AC-014 expectNoLeak durch leaksIn/expectFailure/expectArgumentError ersetzen und die Anfangs-Prüfung samt Begründung beschreiben (enthält ein Text die ganze Darstellung, dann auch ihren Anfang)."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/architecture_storage_test.dart",
+        "line": 157,
+        "title": "Heuristik für Typargumente: Fehlalarm bei Record-Typen in verschachtelten Generics möglich",
+        "detail": "open++ zählt nur bei '<' direkt vor einem Bezeichner. 'Map<String, List<(int, int)>>' ergibt open=1 vor '>>' (n=2), wird also als Verschiebung gemeldet. Das macht den Test fälschlich rot, fail-safe, aber für die Umsetzung nicht offensichtlich.",
+        "fix": "Optional '(' nach '<' ebenfalls als öffnendes Typargument zählen und einen Negativfall im Selbsttest ergänzen, oder die Grenze im Dateikommentar nennen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/data/storage/storage_crypto_tamper_test.dart",
+        "line": 465,
+        "title": "AC-014: Die Textdarstellung wird nur mit contains(name) geprüft",
+        "detail": "Laut Entwurf gibt toString() genau 'FnxException: <name>' aus. Der Test erlaubt beliebigen Zusatztext. Die Leck-Prüfung deckt Bytes zwar ab, nicht aber andere Interna.",
+        "fix": "Optional expect(e.toString(), 'FnxException: ${failure.name}')."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-DOC-03",
+        "file": "design.md",
+        "line": 547,
+        "title": "Kommentarzeile in pubspec.yaml: Zuständigkeit gegenüber 'unverändert wieder eingetragen' klären",
+        "detail": "Der AC-001-Test verlangt über '  webcrypto: 0.6.4' einen Kommentar mit 'Apache-2.0', '#715' und 'AES-256-GCM'. Der Orchestrator trägt pubspec.* nach der Freigabe 'unverändert' wieder ein. Fehlt die Zeile im vorbereiteten Stand, bleibt AC-001 rot, bis der Orchestrator sie wie im Entwurf beschrieben ergänzt (R7).",
+        "fix": "Im Abschlussbericht festhalten, dass der Orchestrator die Kommentarzeile vor P5 setzt."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 14 neue Dateien unter test/ (2859 Zeilen), nur Status A",
+      "Sichtprüfung aller 14 gestagten Dateien: kein .only und kein skip; Zufall nur über QueueStorageRandom/CountingStorageRandom bzw. Random(715); reale Zeit nur in der Messung AC-032 ohne Schranke",
+      "flutter test test/architecture_storage_test.dart test/domain/storage/storage_area_test.dart: storage_area_test scheitert beim Kompilieren (lib/domain/storage/storage_area.dart fehlt). Rot in architecture_storage_test sind AC-022 (a), (g) und AC-023; die übrigen AC-022-Regeln und die vier AC-023-Selbsttests sind grün (+9 -5)",
+      "flutter test test/docs/storage_format_docs_test.dart: AC-001, AC-002 und AC-025 bis AC-030 alle rot (fehlender Pin, Lock, ABHAENGIGKEITEN, FS 5.6, §5.1, E-74, ARCHITEKTUR, README, Codetestplan, Checkliste)",
+      "Formate der Dokumente gegen die Parser der Tests geprüft: ABHAENGIGKEITEN.md (7 Spalten, 'Stand:'), FS §5.1 Punkt 'Algorithmen' (FS:111-114, Folgezeilen mit 2 Leerzeichen eingerückt), E-74-Überschrift Z. 472 zeichengleich zum Literal, README '## Requirements', Codetestplan 'Stand:', Ende von pubspec.lock mit sdks-Block",
+      "lib/domain/attachment_policy.dart:26-42, 60-64: 15 Paare und mimeForName stimmen mit den AC-020-Erwartungen überein ('.pdf' ergibt application/pdf)",
+      "ls CHANGELOG.md docs/adr: beide nicht vorhanden; die Begründung im Entwurf (E-74-Nachtrag) trifft zu",
+      "Nicht ausgeführt (laut Rahmen nicht möglich): node gen_vectors.mjs, Chrome-Läufe, Coverage; im Modus DESIGN ohne Implementierung nicht anwendbar"
+    ],
+    "ac_results": []
+  }
+}

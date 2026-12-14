@@ -1,0 +1,22 @@
+{
+  "agentId": "ad660d1f284b79fed",
+  "agentType": "qg-tiercheck",
+  "recordedAt": "2026-12-13T18:24:11.214Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "valid": true,
+  "tier": "high",
+  "reasons": [
+    "Kryptografie: lib/data/storage/storage_crypto.dart verschlüsselt das Speicherformat mit package:webcrypto; die Lösung erwähnt AES, GCM, HKDF, PBKDF, Nonces und webcrypto 67-mal (build/qg-input/issue715_loesung.md)",
+    "Datenmodell: neues versioniertes Speicherformat v1 mit Kopf und Namen (lib/domain/storage/fnx_format.dart, storage_format_v1.dart, storage_names.dart), Grenzfälle ab 2^32",
+    "Neue Abhängigkeit webcrypto 0.6.4 (pubspec.yaml, pubspec.lock, docs/ABHAENGIGKEITEN.md)",
+    "Mehr als 15 Dateien: etwa 18 (3 Abhängigkeit, 4 neue Quelldateien, mehrere Tests, 6 Doku-Dateien)",
+    "Neue Module lib/domain/storage und lib/data/storage, die es noch nicht gibt (Glob ohne Treffer)"
+  ],
+  "invalidReason": null
+}

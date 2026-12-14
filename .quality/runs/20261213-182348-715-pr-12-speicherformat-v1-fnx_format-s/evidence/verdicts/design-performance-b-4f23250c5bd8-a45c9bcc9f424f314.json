@@ -1,0 +1,102 @@
+{
+  "agentId": "a45c9bcc9f424f314",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-13T22:58:59.234Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "startStand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-PERF-02",
+      "file": "test/domain/storage/storage_names_test.dart",
+      "line": 74,
+      "title": "Linearitätsfall normalizeV1 zu klein, um O(m²) über das Standard-Timeout zu erkennen",
+      "detail": "Entwurf (Testdetails 'Linearitätsfall normalizeV1', Z. 568; R11; Hot-Path-Tabelle) und Testkommentar (Z. 72-73) behaupten, eine quadratische Umsetzung falle durch das Standard-Timeout (30 s) auf. Gegenbeispiel: Die wörtliche 5.6-Schleife (trim, führende Punkte per substring entfernen, wiederholen, bis keine Änderung) auf '. ' * 50000 + 'x' braucht ~50 000 Durchläufe mit je einer Kopie des Rests, also ~100001²/2 ≈ 5·10^9 Code-Unit-Kopien. Auf der VM (OneByteString, memmove) ist das ein Lauf von wenigen Sekunden, weit unter 30 s. Gleiches gilt für '+=' je Zeichen beim Zusammenbau in Schritt 2 (≈5·10^9). In Chrome (V8, Substrings als Slices ohne Kopie) wäre die Schleife gar nicht zeitauffällig. Ein Rückfall auf O(m²) bliebe also grün; der behauptete Regressionsschutz besteht nicht, die Linearität hinge allein am Review.",
+      "fix": "Eingabe auf mindestens 10^6 UTF-16-Einheiten anheben, z. B. '. ' * 500000 + 'x' → 'x', 'a' * 1000000 → 'a' * 100 und zusätzlich ein Fall für Schritt 2 wie '<' * 1000000 → '_' * 100 (erfasst '+=' in der Surrogat-Schleife). Quadratisch sind das ~5·10^11 Kopien und damit ein sicherer Timeout, linear nur Millisekunden. Alternativ die Behauptung in design.md (Z. 448, 568, R11) und im Testkommentar streichen und die Linearität ausdrücklich als Review-Punkt führen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-01",
+      "file": "design.md",
+      "line": 577,
+      "title": "Budget nur für Inhalte auf der VM, nicht für Manifeste und Browser",
+      "detail": "Das Budget deckt 8 MiB Inhalt auf VM/JIT ab. Für Manifeste bis 16 MiB (13,57 MB bei 10 000 Einträgen) wird die Dauer aus AC-033 nur optional berichtet. Im Browser wird nichts gemessen, obwohl SHA-256 aus package:crypto unter dart2js deutlich langsamer ist als auf der VM. Für PR 1 genügt das, weil nichts verdrahtet ist.",
+      "fix": "Vor der Freigabe des Schalters (S2/Release) ein Budget für Manifest-Öffnen (16 MiB) und für Chrome-Release (dart2js -O4) nachtragen; die Dauer des 16-MiB-Falls im Testbericht mitführen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "design.md",
+      "line": 430,
+      "title": "Native Blockschleife blockiert das Isolat über die ganze Operation",
+      "detail": "Nativ ist webcrypto synchron per FFI. Wahrscheinlich gibt jedes 'await' auf encryptBytes/decryptBytes nur an andere Microtasks ab, nicht an die Event-Loop. Ein 25-MB-Inhalt (382 Blöcke) blockierte das aufrufende Isolat dann einschließlich des synchronen SHA-256 über die ganze Operation. Im Entwurf erkannt (R12), in PR 1 nicht verdrahtet; AC-034 belegt die Isolat-Fähigkeit.",
+      "fix": "Keine Änderung in PR 1. In S2 die Pflicht zu Isolate.run/compute für Inhalte und Manifeste über einer Schwelle (z. B. ≥ 1 MiB) als AC festhalten."
+    }
+  ],
+  "summary": "Entwurf und Tests tragen das Performance-Budget (8 MiB, AC-032), die Isolat-Fähigkeit (AC-034), O(1)-Kopfprüfung vor Hash und Krypto, keine Reservierung nach behaupteter Länge und lineare Blockverarbeitung mit einem Schlüsselimport je Datei. Offener Punkt: Der Linearitätsfall von normalizeV1 mit ~10^5 Einheiten erkennt eine quadratische Umsetzung entgegen der Behauptung in Entwurf und Testkommentar nicht.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf und Tests tragen das Performance-Budget (8 MiB, AC-032), die Isolat-Fähigkeit (AC-034), O(1)-Kopfprüfung vor Hash und Krypto, keine Reservierung nach behaupteter Länge und lineare Blockverarbeitung mit einem Schlüsselimport je Datei. Offener Punkt: Der Linearitätsfall von normalizeV1 mit ~10^5 Einheiten erkennt eine quadratische Umsetzung entgegen der Behauptung in Entwurf und Testkommentar nicht.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-PERF-02",
+        "file": "test/domain/storage/storage_names_test.dart",
+        "line": 74,
+        "title": "Linearitätsfall normalizeV1 zu klein, um O(m²) über das Standard-Timeout zu erkennen",
+        "detail": "Entwurf (Testdetails 'Linearitätsfall normalizeV1', Z. 568; R11; Hot-Path-Tabelle) und Testkommentar (Z. 72-73) behaupten, eine quadratische Umsetzung falle durch das Standard-Timeout (30 s) auf. Gegenbeispiel: Die wörtliche 5.6-Schleife (trim, führende Punkte per substring entfernen, wiederholen, bis keine Änderung) auf '. ' * 50000 + 'x' braucht ~50 000 Durchläufe mit je einer Kopie des Rests, also ~100001²/2 ≈ 5·10^9 Code-Unit-Kopien. Auf der VM (OneByteString, memmove) ist das ein Lauf von wenigen Sekunden, weit unter 30 s. Gleiches gilt für '+=' je Zeichen beim Zusammenbau in Schritt 2 (≈5·10^9). In Chrome (V8, Substrings als Slices ohne Kopie) wäre die Schleife gar nicht zeitauffällig. Ein Rückfall auf O(m²) bliebe also grün; der behauptete Regressionsschutz besteht nicht, die Linearität hinge allein am Review.",
+        "fix": "Eingabe auf mindestens 10^6 UTF-16-Einheiten anheben, z. B. '. ' * 500000 + 'x' → 'x', 'a' * 1000000 → 'a' * 100 und zusätzlich ein Fall für Schritt 2 wie '<' * 1000000 → '_' * 100 (erfasst '+=' in der Surrogat-Schleife). Quadratisch sind das ~5·10^11 Kopien und damit ein sicherer Timeout, linear nur Millisekunden. Alternativ die Behauptung in design.md (Z. 448, 568, R11) und im Testkommentar streichen und die Linearität ausdrücklich als Review-Punkt führen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-01",
+        "file": "design.md",
+        "line": 577,
+        "title": "Budget nur für Inhalte auf der VM, nicht für Manifeste und Browser",
+        "detail": "Das Budget deckt 8 MiB Inhalt auf VM/JIT ab. Für Manifeste bis 16 MiB (13,57 MB bei 10 000 Einträgen) wird die Dauer aus AC-033 nur optional berichtet. Im Browser wird nichts gemessen, obwohl SHA-256 aus package:crypto unter dart2js deutlich langsamer ist als auf der VM. Für PR 1 genügt das, weil nichts verdrahtet ist.",
+        "fix": "Vor der Freigabe des Schalters (S2/Release) ein Budget für Manifest-Öffnen (16 MiB) und für Chrome-Release (dart2js -O4) nachtragen; die Dauer des 16-MiB-Falls im Testbericht mitführen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "design.md",
+        "line": 430,
+        "title": "Native Blockschleife blockiert das Isolat über die ganze Operation",
+        "detail": "Nativ ist webcrypto synchron per FFI. Wahrscheinlich gibt jedes 'await' auf encryptBytes/decryptBytes nur an andere Microtasks ab, nicht an die Event-Loop. Ein 25-MB-Inhalt (382 Blöcke) blockierte das aufrufende Isolat dann einschließlich des synchronen SHA-256 über die ganze Operation. Im Entwurf erkannt (R12), in PR 1 nicht verdrahtet; AC-034 belegt die Isolat-Fähigkeit.",
+        "fix": "Keine Änderung in PR 1. In S2 die Pflicht zu Isolate.run/compute für Inhalte und Manifeste über einer Schwelle (z. B. ≥ 1 MiB) als AC festhalten."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (vollständig) und design.md (vollständig, in Teilen): Budget NFR Performance, Hot-Path-Tabelle, Datenfluss seal/open, Grenzen, Testdetails AC-032/AC-034, R8/R11/R12",
+      "git diff --cached --stat: 14 Testdateien/Fixtures, 3332 Zeilen, keine lib-Dateien (Design-Gate)",
+      "Read test/data/storage/storage_crypto_benchmark_test.dart: AC-032 mit Aufwärmlauf + 5 Läufen, Stopwatch nur um sealContent/openContent, sameBytes außerhalb, stdout.writeln, Timeout 3 min; AC-034 mit Isolate.run, je eigener QueueStorageRandom, 1 048 860 Byte",
+      "Read test/fixtures/storage/storage_test_helpers.dart und storage_vectors.dart: sameBytes als enge Schleife, leaksIn nur über Präfixe (O(1) je Wert, billig auch bei 16 MiB)",
+      "git grep 16777216|mod251(|Timeout|131072 in test/data/storage und test/domain/storage: Timeouts an allen großen Fällen; Fall mit 16 777 217 Byte endet laut Entwurf in manifestHeaderStart (O(1)) vor jeder Verschlüsselung",
+      "Read test/domain/storage/storage_names_test.dart Z. 72-79: Linearitätsfall '. ' * 50000 + 'x' und 'a' * 100000 → Abschätzung ~5·10^9 Kopien bei O(m²), unter 30 s (F-1)",
+      "Read test/data/storage/storage_crypto_preconditions_test.dart Z. 240-295: 16-MiB-Rundlauf mit sameBytes und Timeout 3 min",
+      "Nicht ausführbar: dart/flutter (Guard: Befehl nicht freigegeben); grep auf STANDARDS.md ebenfalls gesperrt, stattdessen mit dem Read-Werkzeug gelesen; keine Messung, Abschätzung analytisch"
+    ],
+    "ac_results": []
+  }
+}

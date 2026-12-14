@@ -1,0 +1,82 @@
+{
+  "agentId": "a080d287738f4a214",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-14T02:43:18.719Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "startStand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-06",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 289,
+      "title": "FnxException carries no cause; the deviation is named but not yet confirmed",
+      "detail": "`on OperationError { throw const FnxException(FnxFailure.authFailed); }` discards the original exception and stack trace. The design (Verworfen, cause) and the E-74 addendum name this as a deviation with the reason STD-SEC-10 and the note 'Bestätigung durch den Herausgeber erbeten'. The same applies to STD-CODE-04 (more than 4 named required parameters).",
+      "fix": "Keep the publisher's confirmation request in the PR text and record the confirmation before merge. No code change needed."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 227,
+      "title": "FnxFormat.wrappedKeyLength is unused in lib; the end of the wrapped key is written as manifestHeaderLength",
+      "detail": "Lines 190 and 227 use `StorageFormatV1.manifestHeaderLength` as the end of the wrapped MDEK. The public constant `FnxFormat.wrappedKeyLength` (fnx_format.dart:130) is referenced nowhere. Both are equivalent (40 + 48 = 88).",
+      "fix": "Optional: write `FnxFormat.wrappedKeyOffset + FnxFormat.wrappedKeyLength` as the end offset so the constant is used and the meaning is explicit."
+    }
+  ],
+  "summary": "The staged code follows STD-CODE and the approved design: analyzer clean, no suppressions or debug leftovers, typed catches only around the library call, layering respected, exhaustive switches. All 265 targeted VM tests pass. There are only two INFO notes; the named deviations STD-CODE-04/06 still await the publisher's confirmation.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The staged code follows STD-CODE and the approved design: analyzer clean, no suppressions or debug leftovers, typed catches only around the library call, layering respected, exhaustive switches. All 265 targeted VM tests pass. There are only two INFO notes; the named deviations STD-CODE-04/06 still await the publisher's confirmation.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-06",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 289,
+        "title": "FnxException carries no cause; the deviation is named but not yet confirmed",
+        "detail": "`on OperationError { throw const FnxException(FnxFailure.authFailed); }` discards the original exception and stack trace. The design (Verworfen, cause) and the E-74 addendum name this as a deviation with the reason STD-SEC-10 and the note 'Bestätigung durch den Herausgeber erbeten'. The same applies to STD-CODE-04 (more than 4 named required parameters).",
+        "fix": "Keep the publisher's confirmation request in the PR text and record the confirmation before merge. No code change needed."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 227,
+        "title": "FnxFormat.wrappedKeyLength is unused in lib; the end of the wrapped key is written as manifestHeaderLength",
+        "detail": "Lines 190 and 227 use `StorageFormatV1.manifestHeaderLength` as the end of the wrapped MDEK. The public constant `FnxFormat.wrappedKeyLength` (fnx_format.dart:130) is referenced nowhere. Both are equivalent (40 + 48 = 88).",
+        "fix": "Optional: write `FnxFormat.wrappedKeyOffset + FnxFormat.wrappedKeyLength` as the end offset so the constant is used and the meaning is explicit."
+      }
+    ],
+    "evidence": [
+      "dart analyze --fatal-infos lib/domain/storage lib/data/storage test/domain/storage test/data/storage test/fixtures/storage test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart -> No issues found!",
+      "flutter test test/domain/storage test/architecture_storage_test.dart test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_vectors_test.dart test/data/storage/storage_crypto_preconditions_test.dart -> +265: All tests passed!",
+      "git grep for ignore:/ignore_for_file/skip:/.only/solo:/print(/debugger/TODO/FIXME/dynamic in the new lib and test files -> no hits",
+      "git grep for ' as ', catch and stdout -> only the import prefix `as hash`, typed `on FnxException/ArgumentError catch` in test helpers, stdout in the @TestOn('vm') benchmark",
+      "git diff --cached -- pubspec.lock -> only webcrypto, boring, change_case, code_assets, native_toolchain_c, native_toolchain_cmake, objective_c",
+      "git diff --cached -- pubspec.yaml docs/ENTSCHEIDUNGEN.md docs/ARCHITEKTUR.md README.md -> pin `webcrypto: 0.6.4` with comment; named deviations STD-CODE-04/06 recorded in the E-74 addendum",
+      "Code review lib/domain/storage/*.dart and lib/data/storage/storage_crypto.dart against design.md (API, check order 4.4, async, draws before await, one key import per file, full hash comparison): consistent",
+      "Not runnable: dart format / npx eslint / prettier (blocked by QG guard), mcp__ide__getDiagnostics (tool not available), checks JSON (access denied)"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "agentId": "aac02cb3dd215a626",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-14T01:59:58.212Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "startStand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 161,
+      "title": "blocksFor repeats the bounds check from _checkPlainLength(FnxKind.content, …)",
+      "detail": "blocksFor checks `plainLength < 0 || plainLength > StorageFormatV1.maxContentLength` with the message '0 bis 1099511627776 erwartet'. That condition and that message also exist in _checkPlainLength, branch FnxFormat.content (line 310-317). Both are correct and agree with each other, but the same check now lives in two places.",
+      "fix": "Optional: call `_checkPlainLength(FnxKind.content, plainLength);` in blocksFor instead of the inline check."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 1,
+      "title": "Formatter check could not be run in this session",
+      "detail": "The guard blocked `dart format --set-exit-if-changed`. The project has no formatter gate: analysis_options.yaml sets no page width, and .github/workflows and tool/ contain no format check. Existing files such as attachment_policy.dart:48 are not formatted with dart format either. So this is not a finding, only a note on the evidence.",
+      "fix": "None needed. Optionally include the formatter output in the test report if the format becomes binding."
+    }
+  ],
+  "summary": "I went through the standards checklist for CODE mode against every changed hunk in lib/ and the new tests. The code matches the approved design: same signatures, check order, error mapping, one key import per file, and no shift operators. The analyzer reports no issues and there are no suppressions or debug leftovers. I found only two INFO items and nothing that requires rework.",
+  "raw": {
+    "result": "PASS",
+    "summary": "I went through the standards checklist for CODE mode against every changed hunk in lib/ and the new tests. The code matches the approved design: same signatures, check order, error mapping, one key import per file, and no shift operators. The analyzer reports no issues and there are no suppressions or debug leftovers. I found only two INFO items and nothing that requires rework.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 161,
+        "title": "blocksFor repeats the bounds check from _checkPlainLength(FnxKind.content, …)",
+        "detail": "blocksFor checks `plainLength < 0 || plainLength > StorageFormatV1.maxContentLength` with the message '0 bis 1099511627776 erwartet'. That condition and that message also exist in _checkPlainLength, branch FnxFormat.content (line 310-317). Both are correct and agree with each other, but the same check now lives in two places.",
+        "fix": "Optional: call `_checkPlainLength(FnxKind.content, plainLength);` in blocksFor instead of the inline check."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 1,
+        "title": "Formatter check could not be run in this session",
+        "detail": "The guard blocked `dart format --set-exit-if-changed`. The project has no formatter gate: analysis_options.yaml sets no page width, and .github/workflows and tool/ contain no format check. Existing files such as attachment_policy.dart:48 are not formatted with dart format either. So this is not a finding, only a note on the evidence.",
+        "fix": "None needed. Optionally include the formatter output in the test report if the format becomes binding."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 files, 5 new files in lib (storage_crypto.dart 380 lines, fnx_format.dart 320, storage_names.dart 149, storage_format_v1.dart 135, storage_area.dart 83), well under the 1000-line limit",
+      "dart analyze --fatal-infos lib/domain/storage lib/data/storage test/domain/storage test/data/storage test/fixtures/storage test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart -> No issues found! (strict-casts/raw-types/inference, unawaited_futures, avoid_dynamic_calls, require_trailing_commas, directives_ordering)",
+      "flutter test test/architecture_storage_test.dart test/domain/storage/fnx_format_test.dart test/domain/storage/storage_area_test.dart -> All tests passed (+57), including AC-022 (a)-(g) and AC-023 against the real lib/ files",
+      "git grep for ignore:/ignore_for_file/.skip/skip:/solo:/print(/debugger/console.log/TODO/dynamic/catch(/on Object/gitleaks in all changed Dart files -> no suppressions and no untyped catch. console.log appears only as the deliberate output of the generator gen_vectors.mjs. @TestOn('vm') appears only in the benchmark test, as designed",
+      "Review of error handling: _decrypt catches only OperationError->authFailed and FormatException->damaged, and only around decryptBytes. ArgumentError/StateError/UnsupportedError pass through unchanged. ArgumentError(message, name) carries no value. The missing cause in FnxException is a named deviation in E-74 (STD-CODE-06/STD-SEC-10), as is the >4 named required parameters (STD-CODE-04)",
+      "Review of type safety: no casts, exhaustive switch expressions over FnxKind, sealed StorageArea/ManifestArea, checkHeader precondition `area is! ManifestArea` before any read access (design decision 11)",
+      "Review of layering: domain/storage imports only dart:typed_data and its own files, and webcrypto appears only in data/storage/storage_crypto.dart. package:crypto 3.0.7 is already a direct dependency in pubspec.yaml:33",
+      "Review against the design: check order A1-A3, then steps 1-12 / manifest A2, then 1-11 as specified; one key import per file; nonce/AAD created fresh for each block; _sameHex with accumulator and no early exit; all draws before the first await; plaintext buffer only after the header/length/hash checks",
+      "git diff --cached -- pubspec.yaml pubspec.lock: exactly `webcrypto: 0.6.4` with a comment; the lock changes only the 7 packages from F5-3, sdks block unchanged",
+      "Not available: the checks JSON of the suite run (guard: independence), dart format (not allowed), mcp__ide__getDiagnostics (tool not available in this session)"
+    ],
+    "ac_results": []
+  }
+}

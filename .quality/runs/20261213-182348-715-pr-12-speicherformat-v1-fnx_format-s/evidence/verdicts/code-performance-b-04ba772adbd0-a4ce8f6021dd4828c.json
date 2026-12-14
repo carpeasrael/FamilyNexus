@@ -1,0 +1,91 @@
+{
+  "agentId": "a4ce8f6021dd4828c",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-14T01:59:36.283Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "startStand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "Synchronous SHA-256 over the whole file on the calling isolate",
+      "detail": "openContent hashes the whole file synchronously with pure-Dart package:crypto. At the measured ~115 MB/s, 25 MB blocks the calling isolate for about 220 ms. This is accepted for PR 1 because nothing calls it in production (NFR Event-Loop, Isolate.run from S2 is out of scope), and AC-034 shows the code can run in an isolate.",
+      "fix": "No change in PR 1. In S2, call openContent/sealContent for large content through Isolate.run/compute, as already planned."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-01",
+      "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+      "line": 48,
+      "title": "Budget only measured on VM/JIT",
+      "detail": "The budget and the measurement apply to macOS arm64 VM/JIT. In the browser each block is its own SubtleCrypto call (382 calls for 25 MB) and SHA-256 runs in JS, which is not measured. The requirements do not ask for a browser measurement.",
+      "fix": "Optional: measure in the Chrome release build (dart2js -O4) when the flag is released (already noted in the checklist, AC-030)."
+    }
+  ],
+  "summary": "The performance budget is met by a wide margin (8 MiB seal max 11 ms of 500 ms, open with SHA-256 max 79 ms of 1000 ms). All hot paths are linear, blocks are sequential views, there is one key import per file, and nothing is allocated from a claimed length. Code and design match.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The performance budget is met by a wide margin (8 MiB seal max 11 ms of 500 ms, open with SHA-256 max 79 ms of 1000 ms). All hot paths are linear, blocks are sequential views, there is one key import per file, and nothing is allocated from a claimed length. Code and design match.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "Synchronous SHA-256 over the whole file on the calling isolate",
+        "detail": "openContent hashes the whole file synchronously with pure-Dart package:crypto. At the measured ~115 MB/s, 25 MB blocks the calling isolate for about 220 ms. This is accepted for PR 1 because nothing calls it in production (NFR Event-Loop, Isolate.run from S2 is out of scope), and AC-034 shows the code can run in an isolate.",
+        "fix": "No change in PR 1. In S2, call openContent/sealContent for large content through Isolate.run/compute, as already planned."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-01",
+        "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+        "line": 48,
+        "title": "Budget only measured on VM/JIT",
+        "detail": "The budget and the measurement apply to macOS arm64 VM/JIT. In the browser each block is its own SubtleCrypto call (382 calls for 25 MB) and SHA-256 runs in JS, which is not measured. The requirements do not ask for a browser measurement.",
+        "fix": "Optional: measure in the Chrome release build (dart2js -O4) when the flag is released (already noted in the checklist, AC-030)."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart -r expanded: 'AC-032 #715 8 MiB: versiegeln [6, 11, 6, 5, 8] ms (Median 6, Maximum 11, Budget 500); öffnen mit SHA-256 [77, 73, 79, 72, 72] ms (Median 73, Maximum 79, Budget 1000)'; AC-034 green; All tests passed (+2)",
+      "flutter test test/domain/storage/storage_names_test.dart test/data/storage/storage_crypto_preconditions_test.dart: All tests passed (+69), including the linearity cases >= 10^6 code units; only names-test lines appeared in the output, so the separate run of the preconditions file is not shown",
+      "Code review of storage_crypto.dart: _sealBlocks/_openBlocks sequential, Uint8List.sublistView per block, one importRawKey per key per file, output buffer allocated once; plain buffer only after checkHeader (file.length == sealedLength)",
+      "Code review of fnx_format.dart: checkHeader O(1), reads only bytes 0..27; _readLength caps the high part at <= 256 before multiplying",
+      "Code review of storage_names.dart: normalizeV1 linear (replaceAll with a single character class, StringBuffer only when needed, single index pass for trimming)",
+      "git grep pubspec.lock: crypto 3.0.7 (direct main), webcrypto entry present"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB …' green; seal max 11 ms <= 500, open max 79 ms <= 1000"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run …' green; 1048860 bytes, byte-identical"
+      }
+    ]
+  }
+}

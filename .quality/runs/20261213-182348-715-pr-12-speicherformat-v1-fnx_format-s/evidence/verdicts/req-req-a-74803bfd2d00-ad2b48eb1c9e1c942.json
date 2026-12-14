@@ -1,0 +1,175 @@
+{
+  "agentId": "ad2b48eb1c9e1c942",
+  "agentType": "qg-reqcheck-high",
+  "recordedAt": "2026-12-13T19:03:35.027Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "high",
+  "stand": "74803bfd2d0048b6f1c8e66583698495ede95838f489d594e5679607127da6e4",
+  "startStand": "74803bfd2d0048b6f1c8e66583698495ede95838f489d594e5679607127da6e4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "Q-07: falsche Zeilenangabe für die FS-Statuszeile",
+      "detail": "Q-07 nennt die Statuszeile von FS als ':158, „abgestimmt, nicht umgesetzt“'. Die Statuszeile steht in docs/NEXTCLOUD_FAMILIENSPEICHER.md:3. Zeile 158 ist die Doku-Folge SharedStorageItem/PrivateStorageItem aus dem Prüferhinweis (Iteration 4). Im Out of Scope ist ':158' als eigener Punkt richtig.",
+      "fix": "In Q-07 'FS:3' statt ':158' schreiben."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-001: bleibender Test auf feste Versionen von transitiven Paketen und auf sdks: ist fragil",
+      "detail": "Der Nachweis von AC-001 schreibt die 7 Lock-Versionen und den Block sdks: dauerhaft in test/docs/storage_format_docs_test.dart fest. Jedes spätere pub upgrade (etwa objective_c) bricht dann einen #715-Test, obwohl #715 korrekt bleibt (vgl. STD-TEST-06). Die Prüfung, dass sich genau 7 Pakete ändern, ist ohnehin ein einmaliger Diff-Nachweis (Q-05).",
+      "fix": "Im bleibenden Test nur den exakten Pin von webcrypto und die Gleichheit ABHAENGIGKEITEN.md = pubspec.lock (AC-002) prüfen. Die 7 Versionen und sdks: nur über den Befehl git diff im Testbericht belegen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-022 (e): Suche nach dem Bezeichner fillRandomBytes trifft auch Kommentare",
+      "detail": "Für AC-023 legt der Entwurf fest, ob Kommentare geprüft werden. Für AC-022 (e) fehlt diese Festlegung. Ein erklärender Doc-Kommentar 'fillRandomBytes wird nicht verwendet' macht den Test rot.",
+      "fix": "Den Satz zu Kommentaren aus AC-023 auch für AC-022 (e) übernehmen, oder ausdrücklich verlangen, dass Kommentare unter lib/data/storage den Bezeichner nicht nennen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "REQ-NFR",
+      "file": "requirements.md",
+      "title": "Performance-Budget ohne p95; Budget der Operationen nicht zugeordnet",
+      "detail": "STD-PERF-01 nennt Latenz als p95. AC-032 misst einen einzelnen Lauf. Bei 11/63 ms gemessen gegen 500/1000 ms Budget ist das unkritisch. Das Budget aus dem Prüferhinweis (Iteration 5): bis 1 000 Einträge unter 100 ms je Anwendung der Operationen. Es gehört zu ManifestOps (PR 2) und steht nicht im Out of Scope.",
+      "fix": "Optional: Zahl der Wiederholungen und die Kennzahl (z. B. Maximum von 5 Läufen) nennen. Das Budget der Operationen ausdrücklich PR 2 zuordnen."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-006/AC-016: Reihenfolge der Zufallsbezüge aus StorageRandom nicht festgelegt",
+      "detail": "Die Vektoren hängen davon ab, in welcher Reihenfolge StorageCrypto Präfix, Umhüllungs-Nonce und MDEK aus StorageRandom zieht. Die Anforderung lässt das offen. Umsetzbar ist es, aber der Test muss die Reihenfolge der Umsetzung kennen.",
+      "fix": "Im Entwurf festlegen und im Dart-Doc von StorageRandom bzw. sealManifest nennen (z. B. Präfix, dann Nonce, dann MDEK)."
+    },
+    {
+      "id": "F-6",
+      "severity": "INFO",
+      "rule": "REQ-ASSUMPTION",
+      "file": "requirements.md",
+      "title": "A-05 legt Verhalten fest, ohne dass ein AC es prüft",
+      "detail": "Ein falsch geformter expectedSha256 ergibt laut A-05 ArgumentError statt hashMismatch. Das ist eine technische Vertragsentscheidung ohne Test. AC-013 setzt sie stillschweigend voraus ('wohlgeformter' Hash).",
+      "fix": "Optional einen Fall in AC-015 aufnehmen (z. B. 31 Byte expectedSha256 → ArgumentError)."
+    },
+    {
+      "id": "F-7",
+      "severity": "INFO",
+      "rule": "REQ-COMPLETE",
+      "file": "requirements.md",
+      "title": "Keine unabhängigen Vektoren für Inhalte in den Bereichen private und attachments",
+      "detail": "Die Bereichskennungen private:<p> und attachments:<p> für Inhalte prüft nur der Rundlauf gegen die eigene Umsetzung (AC-008). Gegen Node/OpenSSL belegt ist nur private:<p> über den Manifest-Vektor. F5-6 verlangt nicht mehr, deshalb kein Mangel.",
+      "fix": "Optional: einen Inhaltsvektor mit Bereich attachments im Generator und im Vektortest ergänzen."
+    }
+  ],
+  "summary": "Anforderung vollständig, widerspruchsfrei und testbar gegenüber Fassung 4/5 und Festlegungen 1–7. Werte (Vektoren, Längen, Testfall 16) nachgerechnet bzw. zeichengleich verglichen. Offene Punkte korrekt als Q-01 bis Q-07 geführt. Nur INFO-Anmerkungen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Anforderung vollständig, widerspruchsfrei und testbar gegenüber Fassung 4/5 und Festlegungen 1–7. Werte (Vektoren, Längen, Testfall 16) nachgerechnet bzw. zeichengleich verglichen. Offene Punkte korrekt als Q-01 bis Q-07 geführt. Nur INFO-Anmerkungen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "Q-07: falsche Zeilenangabe für die FS-Statuszeile",
+        "detail": "Q-07 nennt die Statuszeile von FS als ':158, „abgestimmt, nicht umgesetzt“'. Die Statuszeile steht in docs/NEXTCLOUD_FAMILIENSPEICHER.md:3. Zeile 158 ist die Doku-Folge SharedStorageItem/PrivateStorageItem aus dem Prüferhinweis (Iteration 4). Im Out of Scope ist ':158' als eigener Punkt richtig.",
+        "fix": "In Q-07 'FS:3' statt ':158' schreiben."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-001: bleibender Test auf feste Versionen von transitiven Paketen und auf sdks: ist fragil",
+        "detail": "Der Nachweis von AC-001 schreibt die 7 Lock-Versionen und den Block sdks: dauerhaft in test/docs/storage_format_docs_test.dart fest. Jedes spätere pub upgrade (etwa objective_c) bricht dann einen #715-Test, obwohl #715 korrekt bleibt (vgl. STD-TEST-06). Die Prüfung, dass sich genau 7 Pakete ändern, ist ohnehin ein einmaliger Diff-Nachweis (Q-05).",
+        "fix": "Im bleibenden Test nur den exakten Pin von webcrypto und die Gleichheit ABHAENGIGKEITEN.md = pubspec.lock (AC-002) prüfen. Die 7 Versionen und sdks: nur über den Befehl git diff im Testbericht belegen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-022 (e): Suche nach dem Bezeichner fillRandomBytes trifft auch Kommentare",
+        "detail": "Für AC-023 legt der Entwurf fest, ob Kommentare geprüft werden. Für AC-022 (e) fehlt diese Festlegung. Ein erklärender Doc-Kommentar 'fillRandomBytes wird nicht verwendet' macht den Test rot.",
+        "fix": "Den Satz zu Kommentaren aus AC-023 auch für AC-022 (e) übernehmen, oder ausdrücklich verlangen, dass Kommentare unter lib/data/storage den Bezeichner nicht nennen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "REQ-NFR",
+        "file": "requirements.md",
+        "title": "Performance-Budget ohne p95; Budget der Operationen nicht zugeordnet",
+        "detail": "STD-PERF-01 nennt Latenz als p95. AC-032 misst einen einzelnen Lauf. Bei 11/63 ms gemessen gegen 500/1000 ms Budget ist das unkritisch. Das Budget aus dem Prüferhinweis (Iteration 5): bis 1 000 Einträge unter 100 ms je Anwendung der Operationen. Es gehört zu ManifestOps (PR 2) und steht nicht im Out of Scope.",
+        "fix": "Optional: Zahl der Wiederholungen und die Kennzahl (z. B. Maximum von 5 Läufen) nennen. Das Budget der Operationen ausdrücklich PR 2 zuordnen."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-006/AC-016: Reihenfolge der Zufallsbezüge aus StorageRandom nicht festgelegt",
+        "detail": "Die Vektoren hängen davon ab, in welcher Reihenfolge StorageCrypto Präfix, Umhüllungs-Nonce und MDEK aus StorageRandom zieht. Die Anforderung lässt das offen. Umsetzbar ist es, aber der Test muss die Reihenfolge der Umsetzung kennen.",
+        "fix": "Im Entwurf festlegen und im Dart-Doc von StorageRandom bzw. sealManifest nennen (z. B. Präfix, dann Nonce, dann MDEK)."
+      },
+      {
+        "id": "F-6",
+        "severity": "INFO",
+        "rule": "REQ-ASSUMPTION",
+        "file": "requirements.md",
+        "title": "A-05 legt Verhalten fest, ohne dass ein AC es prüft",
+        "detail": "Ein falsch geformter expectedSha256 ergibt laut A-05 ArgumentError statt hashMismatch. Das ist eine technische Vertragsentscheidung ohne Test. AC-013 setzt sie stillschweigend voraus ('wohlgeformter' Hash).",
+        "fix": "Optional einen Fall in AC-015 aufnehmen (z. B. 31 Byte expectedSha256 → ArgumentError)."
+      },
+      {
+        "id": "F-7",
+        "severity": "INFO",
+        "rule": "REQ-COMPLETE",
+        "file": "requirements.md",
+        "title": "Keine unabhängigen Vektoren für Inhalte in den Bereichen private und attachments",
+        "detail": "Die Bereichskennungen private:<p> und attachments:<p> für Inhalte prüft nur der Rundlauf gegen die eigene Umsetzung (AC-008). Gegen Node/OpenSSL belegt ist nur private:<p> über den Manifest-Vektor. F5-6 verlangt nicht mehr, deshalb kein Mangel.",
+        "fix": "Optional: einen Inhaltsvektor mit Bereich attachments im Generator und im Vektortest ergänzen."
+      }
+    ],
+    "evidence": [
+      ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/requirements.md",
+      "build/qg-input/issue715_loesung.md (Fassung 4 Teile 1–4, Nachtrag 11.12., Fassung 5, Hinweise Iteration 4 und 5)",
+      "docs/ABHAENGIGKEITEN.md",
+      "docs/NEXTCLOUD_FAMILIENSPEICHER.md:1-165",
+      "docs/ENTSCHEIDUNGEN.md:470-485",
+      "docs/ARCHITEKTUR.md (Überschriften)",
+      "README.md:81-92",
+      "pubspec.yaml",
+      "pubspec.lock:1144-1150",
+      "lib/domain/attachment_policy.dart",
+      "test/store/docs_consistency_test.dart",
+      "test/architecture_test.dart",
+      "test/tool/removed_paths_test.dart",
+      "User E2E Test/Codetestplan_Offene_Issues.md:1-12",
+      ".quality/standards/STANDARDS.md (STD-SEC-09, STD-PERF, STD-TEST, STD-DOC)",
+      "git grep package:crypto in lib (nur lib/domain/cash_receipt_check.dart)"
+    ]
+  }
+}

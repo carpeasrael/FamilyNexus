@@ -1,0 +1,142 @@
+{
+  "agentId": "a748314af95bff162",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-13T22:21:19.924Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "startStand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-CODE-03",
+      "file": "test/fixtures/storage/storage_vectors.dart",
+      "line": 59,
+      "title": "Neue Inline-Unterdrückung `// gitleaks:allow` für das Pflicht-Gate secrets",
+      "detail": "Zeile 59: `const String tc16Key = '…'; // gitleaks:allow öffentlicher Testvektor (STD-SEC-04)`. Im Repository gibt es sonst kein `gitleaks:allow` (git grep), keine .gitleaks.toml/.gitleaksignore (Governance-Globs); Entwurf und E-74 nennen diese Ausnahme nicht. Damit wird ein Pflichtwerkzeug ohne genehmigte Ausnahme unterdrückt.",
+      "fix": "Unterdrückung entfernen, z. B. `const String _tc16Half = 'feffe9928665731c6d6a8f9467308308'; const String tc16Key = '$_tc16Half$_tc16Half';` (Testfall-16-Schlüssel ist die doppelte Hälfte) und gitleaks erneut laufen lassen; alternativ die Ausnahme als benannte Abweichung in design.md und im E-74-Nachtrag aufnehmen und genehmigen lassen."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-CODE-04",
+      "file": "test/architecture_storage_test.dart",
+      "line": 56,
+      "title": "stripComments (Z. 56-135) und shiftFindings (Z. 142-181) weit über kognitiver Komplexität 15",
+      "detail": "stripComments: while → if(code) → if/do-while → if/else-if/else → if (Verschachtelung bis 4) plus mehrere &&/||-Ketten und Ternäre, geschätzt ~60. shiftFindings: while mit if/else-if-Kette, verschachteltem while, mehreren Ternären und Bedingungsketten, geschätzt ~40. Beides ist geänderter Code und würde im Code-Gate nachgearbeitet.",
+      "fix": "In einen privaten `_Lexer` mit Methoden oder Hilfsfunktionen zerlegen (`_skipLineComment`, `_skipBlockComment`, `_tryOpenString`, `_scanStringChar`; für Verschiebungen `_scanLess`, `_scanGreater`), Verhalten unverändert; die vorhandenen Selbsttests (alle grün) sichern die Zerlegung ab."
+    },
+    {
+      "id": "F-3",
+      "severity": "MINOR",
+      "rule": "STD-CODE-08",
+      "file": "test/docs/storage_format_docs_test.dart",
+      "line": 21,
+      "title": "Erwartungswerte und IDs der Vektoren als zweite Literalkopie statt Import aus storage_vectors.dart",
+      "detail": "Z. 21-34 wiederholen die sechs AC-006-Werte und die drei IDs, die schon in test/fixtures/storage/storage_vectors.dart stehen. Die Doku kann dadurch mit der Kopie übereinstimmen, während die Vektordatei abweicht; AC-025 verlangt aber Zeichengleichheit mit dem Vektortest. Der Import ist möglich (ohne dart:io, ohne lib/).",
+      "fix": "`import '../fixtures/storage/storage_vectors.dart';` und `_expectedValues = [expectedEmptyHex, expectedFamilyNexusHex, expectedTwoBlockSha256, expectedManifestHex, expectedManifestSha256, tc16Expected]` sowie die IDs aus `vFamily`, `vBlob`, `vPerson`; nur die Schreibweisen der Tabelle (`00` bis `1f` …) bleiben Literale."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 16,
+      "title": "_throwsFailure doppelt (auch fnx_format_test.dart:17)",
+      "detail": "Gleiche zweizeilige Matcher-Hilfe in zwei Dateien; storage_test_helpers.dart importiert nur die Domäne und wäre der passende Ort.",
+      "fix": "`throwsFailure(FnxFailure)` nach test/fixtures/storage/storage_test_helpers.dart verschieben."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-CODE-06",
+      "file": ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/design.md",
+      "line": 37,
+      "title": "Benannte Abweichungen (kein cause in FnxException; >4 Parameter als benannte Pflichtparameter)",
+      "detail": "Beide Abweichungen sind begründet (STD-SEC-10 bzw. Dart-Gegenstück zum Objektparameter) und für E-74 und den PR-Text eingeplant.",
+      "fix": "Bestätigung durch den Herausgeber im E-74-Nachtrag ausdrücklich vermerken."
+    }
+  ],
+  "summary": "Entwurf passt zu Schichtgrenzen (domain ← data), typsicheren minimalen Schnittstellen (sealed StorageArea/ManifestArea, FnxFailure/FnxException, async-Fehlerweg) und beschreibt die Fehlerbehandlung vollständig; die Tests decken die AC systematisch ab und sind test-first rot. FAIL wegen einer neuen, nicht genehmigten gitleaks-Unterdrückung in den Fixtures sowie zweier eindeutiger Standardverstöße im Teststand (Komplexität des Lexers, duplizierte Vektorliterale im Doku-Test).",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf passt zu Schichtgrenzen (domain ← data), typsicheren minimalen Schnittstellen (sealed StorageArea/ManifestArea, FnxFailure/FnxException, async-Fehlerweg) und beschreibt die Fehlerbehandlung vollständig; die Tests decken die AC systematisch ab und sind test-first rot. FAIL wegen einer neuen, nicht genehmigten gitleaks-Unterdrückung in den Fixtures sowie zweier eindeutiger Standardverstöße im Teststand (Komplexität des Lexers, duplizierte Vektorliterale im Doku-Test).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-CODE-03",
+        "file": "test/fixtures/storage/storage_vectors.dart",
+        "line": 59,
+        "title": "Neue Inline-Unterdrückung `// gitleaks:allow` für das Pflicht-Gate secrets",
+        "detail": "Zeile 59: `const String tc16Key = '…'; // gitleaks:allow öffentlicher Testvektor (STD-SEC-04)`. Im Repository gibt es sonst kein `gitleaks:allow` (git grep), keine .gitleaks.toml/.gitleaksignore (Governance-Globs); Entwurf und E-74 nennen diese Ausnahme nicht. Damit wird ein Pflichtwerkzeug ohne genehmigte Ausnahme unterdrückt.",
+        "fix": "Unterdrückung entfernen, z. B. `const String _tc16Half = 'feffe9928665731c6d6a8f9467308308'; const String tc16Key = '$_tc16Half$_tc16Half';` (Testfall-16-Schlüssel ist die doppelte Hälfte) und gitleaks erneut laufen lassen; alternativ die Ausnahme als benannte Abweichung in design.md und im E-74-Nachtrag aufnehmen und genehmigen lassen."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-CODE-04",
+        "file": "test/architecture_storage_test.dart",
+        "line": 56,
+        "title": "stripComments (Z. 56-135) und shiftFindings (Z. 142-181) weit über kognitiver Komplexität 15",
+        "detail": "stripComments: while → if(code) → if/do-while → if/else-if/else → if (Verschachtelung bis 4) plus mehrere &&/||-Ketten und Ternäre, geschätzt ~60. shiftFindings: while mit if/else-if-Kette, verschachteltem while, mehreren Ternären und Bedingungsketten, geschätzt ~40. Beides ist geänderter Code und würde im Code-Gate nachgearbeitet.",
+        "fix": "In einen privaten `_Lexer` mit Methoden oder Hilfsfunktionen zerlegen (`_skipLineComment`, `_skipBlockComment`, `_tryOpenString`, `_scanStringChar`; für Verschiebungen `_scanLess`, `_scanGreater`), Verhalten unverändert; die vorhandenen Selbsttests (alle grün) sichern die Zerlegung ab."
+      },
+      {
+        "id": "F-3",
+        "severity": "MINOR",
+        "rule": "STD-CODE-08",
+        "file": "test/docs/storage_format_docs_test.dart",
+        "line": 21,
+        "title": "Erwartungswerte und IDs der Vektoren als zweite Literalkopie statt Import aus storage_vectors.dart",
+        "detail": "Z. 21-34 wiederholen die sechs AC-006-Werte und die drei IDs, die schon in test/fixtures/storage/storage_vectors.dart stehen. Die Doku kann dadurch mit der Kopie übereinstimmen, während die Vektordatei abweicht; AC-025 verlangt aber Zeichengleichheit mit dem Vektortest. Der Import ist möglich (ohne dart:io, ohne lib/).",
+        "fix": "`import '../fixtures/storage/storage_vectors.dart';` und `_expectedValues = [expectedEmptyHex, expectedFamilyNexusHex, expectedTwoBlockSha256, expectedManifestHex, expectedManifestSha256, tc16Expected]` sowie die IDs aus `vFamily`, `vBlob`, `vPerson`; nur die Schreibweisen der Tabelle (`00` bis `1f` …) bleiben Literale."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 16,
+        "title": "_throwsFailure doppelt (auch fnx_format_test.dart:17)",
+        "detail": "Gleiche zweizeilige Matcher-Hilfe in zwei Dateien; storage_test_helpers.dart importiert nur die Domäne und wäre der passende Ort.",
+        "fix": "`throwsFailure(FnxFailure)` nach test/fixtures/storage/storage_test_helpers.dart verschieben."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-CODE-06",
+        "file": ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/design.md",
+        "line": 37,
+        "title": "Benannte Abweichungen (kein cause in FnxException; >4 Parameter als benannte Pflichtparameter)",
+        "detail": "Beide Abweichungen sind begründet (STD-SEC-10 bzw. Dart-Gegenstück zum Objektparameter) und für E-74 und den PR-Text eingeplant.",
+        "fix": "Bestätigung durch den Herausgeber im E-74-Nachtrag ausdrücklich vermerken."
+      }
+    ],
+    "evidence": [
+      "flutter analyze --no-pub <14 gestagte Dateien>: 416 Meldungen, fast alle Folgen der fehlenden lib/-Dateien (uri_does_not_exist, undefined_*, daraus folgend avoid_dynamic_calls/dead_code/override_on_non_overriding_member); depend_on_referenced_packages webcrypto wegen noch nicht gestagtem pubspec; keine eigenständigen Lint-Befunde",
+      "flutter test --no-pub test/architecture_storage_test.dart: +11 -3; alle Selbsttests (AC-022 (a)/(e), AC-023 positiv/weitere/negativ/Kommentarfilter) grün; rot nur (a), (g) und der Ordnerlauf AC-023, wie test-first erwartet",
+      "gitleaks protect --staged --redact --no-banner: no leaks found (mit Inline-Unterdrückung in storage_vectors.dart:59)",
+      "git grep gitleaks:allow außerhalb test/fixtures/storage: keine Treffer; .gitleaks.toml/.gitleaksignore nicht vorhanden",
+      "git diff --cached -G '(skip:|solo:|\\.only|print\\(|debugPrint|// ignore|ignore_for_file|TODO|FIXME)': keine Treffer",
+      "ls package.json/.prettierrc/eslint.config.*: nicht vorhanden, ESLint/Prettier nicht anwendbar (Dart-Projekt)",
+      "git grep Zeilenlängen: lange Zeilen entsprechen dem Bestand (kein dart-format-Zwang)",
+      "Entwurf (design.md vollständig gelesen) gegen requirements.md AC-001..AC-034 und STANDARDS.md STD-CODE geprüft"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "agentId": "a88e07d670717affd",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-14T03:05:41.555Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "startStand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 135,
+      "title": "Code comments cite run-internal IDs (Q-06, D-4, Q-01, Festlegung 2)",
+      "detail": "fnx_format.dart:135 'Q-06', storage_area.dart:1 'D-4, Q-01', storage_crypto.dart:8 'Festlegung 2': the sources (build/qg-input, .quality/runs) are not in the repository. The repo already uses such IDs (K4-x, D4), so no rule violation.",
+      "fix": "Optional: cite the issue #715 solution text or rely on the section numbers (5.6.x)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 291,
+      "title": "Branch coverage not measurable; one line uncovered",
+      "detail": "Dart lcov records lines only. Lines: fnx_format 86/86, storage_area 19/19, storage_format_v1 25/25, storage_names 46/46, storage_crypto 135/136 (missed: 'on FormatException' at line 291, listed as not tested in requirements and design).",
+      "fix": "None needed."
+    }
+  ],
+  "summary": "Traceability, test quality, Dart-Doc and docs (FS 5.6 and §5.1, E-74 addendum, ABHAENGIGKEITEN, ARCHITEKTUR, README, code test plan, checklist) match the requirements and the design; doc, area, format, crypto, architecture and existing doc tests are green. Line coverage of the changed lib files is 311/312 (only the untestable FormatException branch is missed); only INFO notes.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Traceability, test quality, Dart-Doc and docs (FS 5.6 and §5.1, E-74 addendum, ABHAENGIGKEITEN, ARCHITEKTUR, README, code test plan, checklist) match the requirements and the design; doc, area, format, crypto, architecture and existing doc tests are green. Line coverage of the changed lib files is 311/312 (only the untestable FormatException branch is missed); only INFO notes.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 135,
+        "title": "Code comments cite run-internal IDs (Q-06, D-4, Q-01, Festlegung 2)",
+        "detail": "fnx_format.dart:135 'Q-06', storage_area.dart:1 'D-4, Q-01', storage_crypto.dart:8 'Festlegung 2': the sources (build/qg-input, .quality/runs) are not in the repository. The repo already uses such IDs (K4-x, D4), so no rule violation.",
+        "fix": "Optional: cite the issue #715 solution text or rely on the section numbers (5.6.x)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 291,
+        "title": "Branch coverage not measurable; one line uncovered",
+        "detail": "Dart lcov records lines only. Lines: fnx_format 86/86, storage_area 19/19, storage_format_v1 25/25, storage_names 46/46, storage_crypto 135/136 (missed: 'on FormatException' at line 291, listed as not tested in requirements and design).",
+        "fix": "None needed."
+      }
+    ],
+    "evidence": [
+      "flutter test test/docs/storage_format_docs_test.dart test/domain/storage/storage_area_test.dart test/domain/storage/fnx_format_test.dart -> All tests passed (56)",
+      "flutter test --coverage test/domain/storage test/data/storage/storage_crypto_vectors_test.dart storage_crypto_tamper_test.dart storage_crypto_preconditions_test.dart -> All tests passed (251); lcov: 311/312 lines in the five lib files, only storage_crypto.dart:291 missed",
+      "flutter test test/store/docs_consistency_test.dart test/tool/removed_paths_test.dart test/architecture_storage_test.dart -> All tests passed (32)",
+      "git grep --cached for skip:/solo:/.only/ignore:/ignore_for_file/gitleaks in new tests, fixtures and lib -> no hits",
+      "git grep --cached test(/group( -> every AC except AC-024/AC-031 (Q-05) has tests with its AC-ID in the name",
+      "git diff --cached of docs/*.md, README.md, User E2E Test/*.md, pubspec.yaml reviewed against AC-001, AC-002, AC-025 to AC-030 and doc plan points 1 to 9"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-001: pubspec.yaml pinnt …' and 'AC-001: pubspec.lock hat die 7 Pakete …' green; diff part per Q-05 via command"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "four AC-002 tests in storage_format_docs_test green; docs_consistency_test green"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "both AC-025 tests green; manual check of 5.6.1 to 5.6.9 against Fassung 4 4.1 to 4.7, Festlegungen 2/3/5, iteration 4 points 1 to 3, point-9 note"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "AC-026 test green; manual check of points 1 to 11, first sentence, unchanged heading"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "AC-027 test green; existing doc test green"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "AC-028 test green"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "AC-029 test green; row has test files, Chrome runs, gap, not-runnable list, platform step"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "AC-030 test green; manual check of due date, per-platform build, check point, consequence for #684, limit, note for enabling the flag"
+      }
+    ]
+  }
+}

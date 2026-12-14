@@ -1,0 +1,273 @@
+{
+  "agentId": "a773135dde5f3d678",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-14T02:24:34.159Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "startStand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 223,
+      "title": "FS 5.6.4: keyFor-Schlüssel angeblich vor jeder Dateiprüfung geprüft, Implementierung prüft ihn nach der Kopfprüfung",
+      "detail": "5.6.4 'Vorbedingungen beim Öffnen' nennt ausdrücklich 'der Schlüssel hat 32 Byte (bei openManifest der Schlüssel aus keyFor) ... Sonst folgt ArgumentError vor jeder Datei-, Hash- und Kryptoprüfung'. storage_crypto.dart:217-220 ruft keyFor erst nach FnxFormat.checkHeader auf und prüft die Länge danach (so auch das Dart-Doc von openManifest, die Schrittliste der FS mit Schritt 8, und der Test 'AC-013 ... ohne Aufruf von keyFor' mit 0 Aufrufen). Szenario: openManifest(keyFor: (_) => Uint8List(16), file: Manifest-Vektor mit Epoche 0) endet mit FnxException: damaged, nicht mit ArgumentError wie in der FS behauptet. 5.6 ist die eingefrorene Formatbeschreibung, auf die PR 2 (Codec, Writer) die Fehlerabbildung stützt.",
+      "fix": "In 5.6.4 den Klammerzusatz '(bei openManifest der Schlüssel aus keyFor)' aus dem Satz 'vor jeder Datei-, Hash- und Kryptoprüfung' herausnehmen und ergänzen: 'Bei openManifest wird der Schlüssel aus keyFor erst in Schritt 8 nach der Kopf- und Längenprüfung geholt; hat er nicht 32 Byte, folgt dort ArgumentError (nicht unknownEpoch), vor jeder Kryptoprüfung.' Schritt 8 der Liste entsprechend um die Längenprüfung ergänzen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 423,
+      "title": "5.6.6 Schlusssatz ordnet StorageNames/StorageTypesV1/WriteRules implizit PR 2 zu",
+      "detail": "'Die Typen und Abläufe außer StorageArea und StorageCrypto kommen mit dem zweiten Teil von S1.' Im Abschnitt werden auch writeRules mit Standard StorageNames.normalizeV1 und StorageTypesV1 genannt; diese sowie WriteRules sind bereits in PR 1 (lib/domain/storage/storage_names.dart).",
+      "fix": "Formulieren als 'außer StorageArea, StorageNames, StorageTypesV1, WriteRules und StorageCrypto'."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/fixtures/storage/storage_test_helpers.dart",
+      "line": 96,
+      "title": "expectArgumentError akzeptiert auch RangeError",
+      "detail": "on ArgumentError fängt auch RangeError (Unterklasse), etwa aus ByteData oder der Bibliothek. Die Suite erkennt fehlende eigene Prüfungen trotzdem (16-Byte-Fälle, Fälle mit leerer Datei vor der Kopfprüfung), die Hilfe allein ist aber schwächer als ihr Name.",
+      "fix": "Optional in expectArgumentError zusätzlich expect(e, isNot(isA<RangeError>())) prüfen."
+    }
+  ],
+  "summary": "Tests sind vollständig rückverfolgbar und inhaltlich scharf, Abdeckung der geänderten Zeilen 311/312 (nur der dokumentiert ungetestete FormatException-Zweig fehlt), TSDoc und Doku decken AC-002 und AC-025 bis AC-030 ab. Ein eindeutiger Widerspruch zwischen FS 5.6.4 und der Implementierung zur Reihenfolge der Schlüsselprüfung bei openManifest führt zu FAIL.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Tests sind vollständig rückverfolgbar und inhaltlich scharf, Abdeckung der geänderten Zeilen 311/312 (nur der dokumentiert ungetestete FormatException-Zweig fehlt), TSDoc und Doku decken AC-002 und AC-025 bis AC-030 ab. Ein eindeutiger Widerspruch zwischen FS 5.6.4 und der Implementierung zur Reihenfolge der Schlüsselprüfung bei openManifest führt zu FAIL.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 223,
+        "title": "FS 5.6.4: keyFor-Schlüssel angeblich vor jeder Dateiprüfung geprüft, Implementierung prüft ihn nach der Kopfprüfung",
+        "detail": "5.6.4 'Vorbedingungen beim Öffnen' nennt ausdrücklich 'der Schlüssel hat 32 Byte (bei openManifest der Schlüssel aus keyFor) ... Sonst folgt ArgumentError vor jeder Datei-, Hash- und Kryptoprüfung'. storage_crypto.dart:217-220 ruft keyFor erst nach FnxFormat.checkHeader auf und prüft die Länge danach (so auch das Dart-Doc von openManifest, die Schrittliste der FS mit Schritt 8, und der Test 'AC-013 ... ohne Aufruf von keyFor' mit 0 Aufrufen). Szenario: openManifest(keyFor: (_) => Uint8List(16), file: Manifest-Vektor mit Epoche 0) endet mit FnxException: damaged, nicht mit ArgumentError wie in der FS behauptet. 5.6 ist die eingefrorene Formatbeschreibung, auf die PR 2 (Codec, Writer) die Fehlerabbildung stützt.",
+        "fix": "In 5.6.4 den Klammerzusatz '(bei openManifest der Schlüssel aus keyFor)' aus dem Satz 'vor jeder Datei-, Hash- und Kryptoprüfung' herausnehmen und ergänzen: 'Bei openManifest wird der Schlüssel aus keyFor erst in Schritt 8 nach der Kopf- und Längenprüfung geholt; hat er nicht 32 Byte, folgt dort ArgumentError (nicht unknownEpoch), vor jeder Kryptoprüfung.' Schritt 8 der Liste entsprechend um die Längenprüfung ergänzen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 423,
+        "title": "5.6.6 Schlusssatz ordnet StorageNames/StorageTypesV1/WriteRules implizit PR 2 zu",
+        "detail": "'Die Typen und Abläufe außer StorageArea und StorageCrypto kommen mit dem zweiten Teil von S1.' Im Abschnitt werden auch writeRules mit Standard StorageNames.normalizeV1 und StorageTypesV1 genannt; diese sowie WriteRules sind bereits in PR 1 (lib/domain/storage/storage_names.dart).",
+        "fix": "Formulieren als 'außer StorageArea, StorageNames, StorageTypesV1, WriteRules und StorageCrypto'."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/fixtures/storage/storage_test_helpers.dart",
+        "line": 96,
+        "title": "expectArgumentError akzeptiert auch RangeError",
+        "detail": "on ArgumentError fängt auch RangeError (Unterklasse), etwa aus ByteData oder der Bibliothek. Die Suite erkennt fehlende eigene Prüfungen trotzdem (16-Byte-Fälle, Fälle mit leerer Datei vor der Kopfprüfung), die Hilfe allein ist aber schwächer als ihr Name.",
+        "fix": "Optional in expectArgumentError zusätzlich expect(e, isNot(isA<RangeError>())) prüfen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 Dateien (5 lib, 13 Test/Fixture, 8 Doku, pubspec.*)",
+      "flutter test --coverage auf fnx_format, storage_area, storage_format_v1, storage_names, storage_crypto_vectors, storage_crypto_tamper, storage_crypto_preconditions und storage_format_docs: 264 Tests, All tests passed",
+      "coverage/lcov.info: storage_crypto.dart 135/136 (ungetestet nur Zeile 291, on FormatException, laut AC-014 nicht getestet), fnx_format.dart 86/86, storage_area.dart 19/19, storage_format_v1.dart 25/25, storage_names.dart 46/46",
+      "flutter test test/store/docs_consistency_test.dart test/tool/removed_paths_test.dart: All tests passed (18)",
+      "git diff --cached -- pubspec.lock: genau 7 Pakete (webcrypto, boring, change_case, native_toolchain_cmake neu; code_assets, native_toolchain_c, objective_c angehoben), sdks unverändert",
+      "Durchsicht der Doku-Diffs (FS 5.1/5.6, E-74-Nachtrag, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan, Checkliste) gegen AC-002 und AC-025 bis AC-030 sowie Dokumentationsplan 1 bis 11",
+      "Durchsicht des TSDoc aller exportierten Symbole in lib/domain/storage/*.dart und lib/data/storage/storage_crypto.dart",
+      "storage_crypto.dart:217-220 gegen FS 5.6.4 (Vorbedingungen): Widerspruch F-1"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-001: pubspec.yaml …' und 'AC-001: pubspec.lock …' grün; Lock-Diff zeigt genau 7 Pakete"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-002 (4 Tests) grün; docs_consistency_test grün"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-003 grün"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-004 grün"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-005 auf der VM grün (Chrome-Läufe liegen beim Tester)"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test AC-006 auf der VM grün"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Fälle in storage_crypto_vectors_test auf der VM grün; Chrome-Ausgabe beim Tester"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test und storage_area_test AC-008 grün"
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-009 grün"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-010 grün"
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-011 grün"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-012 grün"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-013 grün"
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-014 grün; FormatException laut Anforderung nicht getestet"
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test und storage_area_test AC-015 grün"
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test und storage_crypto_vectors_test AC-016 grün"
+      },
+      {
+        "ac": "AC-017",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test AC-017 grün"
+      },
+      {
+        "ac": "AC-018",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-018 grün"
+      },
+      {
+        "ac": "AC-019",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-019 grün"
+      },
+      {
+        "ac": "AC-020",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-020 grün"
+      },
+      {
+        "ac": "AC-021",
+        "status": "PASS",
+        "evidence": "storage_format_v1_test AC-021 grün"
+      },
+      {
+        "ac": "AC-022",
+        "status": "PASS",
+        "evidence": "architecture_storage_test AC-022 vorhanden (Lauf durch die Suite belegt)"
+      },
+      {
+        "ac": "AC-023",
+        "status": "PASS",
+        "evidence": "architecture_storage_test AC-023 mit Selbsttest vorhanden (Lauf durch die Suite belegt)"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "Q-05-Befehl beim Tester; removed_paths_test grün"
+      },
+      {
+        "ac": "AC-025",
+        "status": "FAIL",
+        "evidence": "Doku-Test grün, aber FS 5.6.4 widerspricht bei der Reihenfolge der keyFor-Schlüsselprüfung der Implementierung (F-1)"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-026 grün; Punkte 1 bis 11 durchgesehen"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-027 grün"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-028 grün; docs_consistency_test grün"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-029 grün"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-030 grün; Punkt durchgesehen"
+      },
+      {
+        "ac": "AC-031",
+        "status": "PASS",
+        "evidence": "Generator durchgesehen (nur node:crypto, Eingaben V); Lauf außerhalb der Sitzung, nicht getestet"
+      },
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test AC-032 vorhanden, ohne Schranke; Werte beim Tester"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test und fnx_format_test AC-033 grün"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test AC-034 vorhanden (VM)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "agentId": "a24a292bb9cd43c23",
+  "agentType": "qg-reqcheck-high",
+  "recordedAt": "2026-12-13T20:08:01.752Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "high",
+  "stand": "2a8e09fe2118078ebb8b3d112fa7ba4fa7cbf57d97b0e093e25b883083620c8d",
+  "startStand": "2a8e09fe2118078ebb8b3d112fa7ba4fa7cbf57d97b0e093e25b883083620c8d",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "Bereichskennung 'attachments:<p>' (Format v1, eingefroren) ist durch kein AC prüfbar",
+      "detail": "In Scope (Zeile 49) legt die AAD-Bereichskennungen 'shared', 'private:<p>' und 'attachments:<p>' fest. Durch feste Bytes belegt sind nur 'shared' (Inhaltsvektoren) und 'private:<p>' (Manifest-Vektor, AC-006). AC-008 nennt 'attachments:<p>' nur in Klammern und prüft lediglich einen Rundlauf. Ein Rundlauf mit derselben Umsetzung bemerkt eine falsche Kennung nicht (z. B. 'attachment:<p>' oder 'attachments/<p>'), denn Versiegeln und Öffnen bilden C gleich. Auch AC-003 prüft nur das Kopfbyte 0x03, nicht die AAD. Eine falsche Kennung käme so unbemerkt in ein schwer rückholbares Format (E-74).",
+      "fix": "AC-008 oder ein eigenes AC zu storage_area.dart um eine direkte Prüfung ergänzen. Mit p = Person aus V: SharedArea → genau 'shared', PrivateArea(p) → genau 'private:ffeeddccbbaa99887766554433221100', AttachmentArea(p) → genau 'attachments:ffeeddccbbaa99887766554433221100'. Wahlweise zusätzlich ein Anhangs-Vektor (z. B. leerer Inhalt im Bereich attachments, Person aus V) in gen_vectors.mjs und im Vektortest, damit die Kennung auch in Bytes gegen Node/OpenSSL feststeht."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "Prüfung der Ausnahmetexte erfasst Schlüssel und Klartext nur in Hex und nicht die ArgumentError-Fälle",
+      "detail": "AC-014 verlangt nur, dass die Hex-Darstellung von DEK, Bereichsschlüssel und Klartext fehlt. AC-033 sagt 'weder Schlüssel noch Klartext in Hex'. AC-015 prüft den Text seiner ArgumentError-Fälle gar nicht. Eine Umsetzung mit ArgumentError.value(dek, 'dek') für einen 31- oder 33-Byte-Schlüssel (oder mit einem Uint8List-Klartext in sealManifest) gibt die Bytes als Dezimalliste aus, z. B. 'Invalid argument (dek): [0, 1, 2, …]'. Diese Ausgabe besteht die Prüfungen von AC-014 und AC-033 und verstößt doch gegen die NFR Sicherheit ('Ausnahmen tragen nur die Fehlerart', keine Geheimnisse). Die AC sind damit falsch umsetzbar.",
+      "fix": "In AC-014 und AC-033 die Prüfung auf jede Darstellung ausdehnen: Der Text enthält weder die Hex-Darstellung noch das Ergebnis von List<int>.toString() (Dezimalliste) des Schlüssels oder des Klartexts, noch Dateibytes. Dieselbe Prüfung ausdrücklich auch für alle ArgumentError-Fälle von AC-015 (a) und AC-033 verlangen. Für AC-015 (a) als Prüfwert Schlüsselbytes nehmen, die erkennbar sind (z. B. 00..1f gekürzt bzw. verlängert)."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-NFR",
+      "file": "requirements.md",
+      "title": "Performance-Budget ohne Kennzahl (p95) und ohne Zahl der Läufe",
+      "detail": "STD-PERF-01 nennt Latenz p95. Das Budget (8 MiB versiegeln ≤ 500 ms, öffnen ≤ 1 000 ms) und AC-032 legen nicht fest, wie oft gemessen wird und welcher Wert zählt. Der Abstand zu den Messwerten (11 ms / 63 ms) ist groß, deshalb nicht blockierend.",
+      "fix": "In AC-032 z. B. 'n = 5 Läufe nach einem Aufwärmlauf, im Bericht Median und Maximum, bewertet wird das Maximum gegen das Budget' festlegen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-022 (e) lässt offen, ob Kommentare zählen",
+      "detail": "AC-023 regelt Kommentare ausdrücklich, AC-022 (e) nicht. Ein erklärender Kommentar wie 'kein fillRandomBytes' in storage_crypto.dart würde den Test je nach Umsetzung rot machen.",
+      "fix": "Wie in AC-023 vermerken, dass der Entwurf das entscheidet und erklärende Kommentare den Test nicht fälschlich rot machen dürfen."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "Nachschlagefunktion von StorageTypesV1 ohne konkrete Prüfwerte, Kopfkonstanten doppelt",
+      "detail": "AC-020 verweist für die Nachschlagefunktion nur auf A-04 und nennt keine Beispielwerte. AC-021 führt die Kopflängen 28/88 und die Blockgröße als Konstanten von StorageFormatV1, In Scope ordnet die Kopfkonstanten FnxFormat zu. Beides ist prüfbar, aber unscharf.",
+      "fix": "In AC-020 Beispielwerte nennen ('a.PDF' → application/pdf, 'pdf' → null, 'a.' → null, 'a.exe' → null). Den Ort der Kopfkonstanten im Entwurf festlegen, ohne doppelte Definition."
+    }
+  ],
+  "summary": "Die Anforderung deckt Fassung 4/5, die Festlegungen 1-7 und die Entscheidungen vom 13.12.2026 vollständig ab. Alle Zahlen sind nachgerechnet und stimmen, ebenso der Ist-Stand. Zwei blockierende Lücken bleiben: Die AAD-Bereichskennung 'attachments:<p>' des eingefrorenen Formats lässt sich mit keinem AC prüfen. Die Prüfung der Ausnahmetexte erfasst Schlüssel und Klartext nur in Hex-Form und gilt nicht für die ArgumentError-Fälle von AC-015.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Die Anforderung deckt Fassung 4/5, die Festlegungen 1-7 und die Entscheidungen vom 13.12.2026 vollständig ab. Alle Zahlen sind nachgerechnet und stimmen, ebenso der Ist-Stand. Zwei blockierende Lücken bleiben: Die AAD-Bereichskennung 'attachments:<p>' des eingefrorenen Formats lässt sich mit keinem AC prüfen. Die Prüfung der Ausnahmetexte erfasst Schlüssel und Klartext nur in Hex-Form und gilt nicht für die ArgumentError-Fälle von AC-015.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "Bereichskennung 'attachments:<p>' (Format v1, eingefroren) ist durch kein AC prüfbar",
+        "detail": "In Scope (Zeile 49) legt die AAD-Bereichskennungen 'shared', 'private:<p>' und 'attachments:<p>' fest. Durch feste Bytes belegt sind nur 'shared' (Inhaltsvektoren) und 'private:<p>' (Manifest-Vektor, AC-006). AC-008 nennt 'attachments:<p>' nur in Klammern und prüft lediglich einen Rundlauf. Ein Rundlauf mit derselben Umsetzung bemerkt eine falsche Kennung nicht (z. B. 'attachment:<p>' oder 'attachments/<p>'), denn Versiegeln und Öffnen bilden C gleich. Auch AC-003 prüft nur das Kopfbyte 0x03, nicht die AAD. Eine falsche Kennung käme so unbemerkt in ein schwer rückholbares Format (E-74).",
+        "fix": "AC-008 oder ein eigenes AC zu storage_area.dart um eine direkte Prüfung ergänzen. Mit p = Person aus V: SharedArea → genau 'shared', PrivateArea(p) → genau 'private:ffeeddccbbaa99887766554433221100', AttachmentArea(p) → genau 'attachments:ffeeddccbbaa99887766554433221100'. Wahlweise zusätzlich ein Anhangs-Vektor (z. B. leerer Inhalt im Bereich attachments, Person aus V) in gen_vectors.mjs und im Vektortest, damit die Kennung auch in Bytes gegen Node/OpenSSL feststeht."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "Prüfung der Ausnahmetexte erfasst Schlüssel und Klartext nur in Hex und nicht die ArgumentError-Fälle",
+        "detail": "AC-014 verlangt nur, dass die Hex-Darstellung von DEK, Bereichsschlüssel und Klartext fehlt. AC-033 sagt 'weder Schlüssel noch Klartext in Hex'. AC-015 prüft den Text seiner ArgumentError-Fälle gar nicht. Eine Umsetzung mit ArgumentError.value(dek, 'dek') für einen 31- oder 33-Byte-Schlüssel (oder mit einem Uint8List-Klartext in sealManifest) gibt die Bytes als Dezimalliste aus, z. B. 'Invalid argument (dek): [0, 1, 2, …]'. Diese Ausgabe besteht die Prüfungen von AC-014 und AC-033 und verstößt doch gegen die NFR Sicherheit ('Ausnahmen tragen nur die Fehlerart', keine Geheimnisse). Die AC sind damit falsch umsetzbar.",
+        "fix": "In AC-014 und AC-033 die Prüfung auf jede Darstellung ausdehnen: Der Text enthält weder die Hex-Darstellung noch das Ergebnis von List<int>.toString() (Dezimalliste) des Schlüssels oder des Klartexts, noch Dateibytes. Dieselbe Prüfung ausdrücklich auch für alle ArgumentError-Fälle von AC-015 (a) und AC-033 verlangen. Für AC-015 (a) als Prüfwert Schlüsselbytes nehmen, die erkennbar sind (z. B. 00..1f gekürzt bzw. verlängert)."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-NFR",
+        "file": "requirements.md",
+        "title": "Performance-Budget ohne Kennzahl (p95) und ohne Zahl der Läufe",
+        "detail": "STD-PERF-01 nennt Latenz p95. Das Budget (8 MiB versiegeln ≤ 500 ms, öffnen ≤ 1 000 ms) und AC-032 legen nicht fest, wie oft gemessen wird und welcher Wert zählt. Der Abstand zu den Messwerten (11 ms / 63 ms) ist groß, deshalb nicht blockierend.",
+        "fix": "In AC-032 z. B. 'n = 5 Läufe nach einem Aufwärmlauf, im Bericht Median und Maximum, bewertet wird das Maximum gegen das Budget' festlegen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-022 (e) lässt offen, ob Kommentare zählen",
+        "detail": "AC-023 regelt Kommentare ausdrücklich, AC-022 (e) nicht. Ein erklärender Kommentar wie 'kein fillRandomBytes' in storage_crypto.dart würde den Test je nach Umsetzung rot machen.",
+        "fix": "Wie in AC-023 vermerken, dass der Entwurf das entscheidet und erklärende Kommentare den Test nicht fälschlich rot machen dürfen."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "Nachschlagefunktion von StorageTypesV1 ohne konkrete Prüfwerte, Kopfkonstanten doppelt",
+        "detail": "AC-020 verweist für die Nachschlagefunktion nur auf A-04 und nennt keine Beispielwerte. AC-021 führt die Kopflängen 28/88 und die Blockgröße als Konstanten von StorageFormatV1, In Scope ordnet die Kopfkonstanten FnxFormat zu. Beides ist prüfbar, aber unscharf.",
+        "fix": "In AC-020 Beispielwerte nennen ('a.PDF' → application/pdf, 'pdf' → null, 'a.' → null, 'a.exe' → null). Den Ort der Kopfkonstanten im Entwurf festlegen, ohne doppelte Definition."
+      }
+    ],
+    "evidence": [
+      ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/requirements.md (vollständig)",
+      "build/qg-input/issue715_loesung.md (Fassung 4 Teile 1-4, Nachtrag, Fassung 5, Hinweise der Prüfer Iteration 4 und 5)",
+      "build/qg-input/entscheidungen_herausgeber_20261213.md",
+      "lib/domain/attachment_policy.dart:20-64",
+      "test/store/docs_consistency_test.dart:40-134",
+      "docs/ABHAENGIGKEITEN.md:3,7,9,53,105,106",
+      "docs/NEXTCLOUD_FAMILIENSPEICHER.md:98-147",
+      "README.md (Abschnittsüberschriften, Requirements ab :81)",
+      "User E2E Test/Codetestplan_Offene_Issues.md:3,24,75-76",
+      "git grep package:crypto/ in lib/features, lib/ui, lib/app (kein Treffer)",
+      ".quality/standards/STANDARDS.md (STD-SEC-09, STD-PERF-01/05, STD-TEST-01/07, STD-DOC-04)"
+    ]
+  }
+}

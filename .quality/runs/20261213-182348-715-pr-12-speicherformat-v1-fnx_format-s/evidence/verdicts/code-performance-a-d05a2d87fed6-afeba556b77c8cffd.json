@@ -1,0 +1,72 @@
+{
+  "agentId": "afeba556b77c8cffd",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-14T01:06:09.138Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "startStand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 140,
+      "title": "Synchrones SHA-256 dominiert die Öffnungszeit",
+      "detail": "Gemessen: Öffnen 171–239 ms gegenüber Versiegeln 14–44 ms bei 8 MiB. Der Unterschied ist im Wesentlichen das synchrone hash.sha256.convert(file) aus package:crypto auf dem aufrufenden Isolat (rund 50 MB/s auf der VM; unter dart2js voraussichtlich langsamer). Bei 25 MB wären das rund 0,5 s Blockade. In PR 1 ist das durch den Out-of-Scope-Vermerk (S2, Isolate.run) und durch AC-034 gedeckt.",
+      "fix": "Keine Änderung in PR 1. In S2 den gesamten openContent-Aufruf (einschließlich Hash) in Isolate.run/compute legen und für den Browser ein eigenes Budget bzw. eine eigene Messung vorsehen."
+    }
+  ],
+  "summary": "Performance-Budget aus AC-032 deutlich eingehalten (versiegeln max. 44 ms von 500 ms, öffnen mit SHA-256 max. 239 ms von 1000 ms bei 8 MiB). Alle Hot Paths sind linear bzw. O(1), keine Reservierung nach behaupteter Länge, ein Schlüsselimport je Datei, Blöcke als Sicht; Code entspricht dem freigegebenen Entwurf.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Budget aus AC-032 deutlich eingehalten (versiegeln max. 44 ms von 500 ms, öffnen mit SHA-256 max. 239 ms von 1000 ms bei 8 MiB). Alle Hot Paths sind linear bzw. O(1), keine Reservierung nach behaupteter Länge, ein Schlüsselimport je Datei, Blöcke als Sicht; Code entspricht dem freigegebenen Entwurf.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 140,
+        "title": "Synchrones SHA-256 dominiert die Öffnungszeit",
+        "detail": "Gemessen: Öffnen 171–239 ms gegenüber Versiegeln 14–44 ms bei 8 MiB. Der Unterschied ist im Wesentlichen das synchrone hash.sha256.convert(file) aus package:crypto auf dem aufrufenden Isolat (rund 50 MB/s auf der VM; unter dart2js voraussichtlich langsamer). Bei 25 MB wären das rund 0,5 s Blockade. In PR 1 ist das durch den Out-of-Scope-Vermerk (S2, Isolate.run) und durch AC-034 gedeckt.",
+        "fix": "Keine Änderung in PR 1. In S2 den gesamten openContent-Aufruf (einschließlich Hash) in Isolate.run/compute legen und für den Browser ein eigenes Budget bzw. eine eigene Messung vorsehen."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart: 'AC-032 #715 8 MiB: versiegeln [15, 44, 18, 14, 32] ms (Median 18, Maximum 44, Budget 500); öffnen mit SHA-256 [239, 196, 239, 179, 171] ms (Median 196, Maximum 239, Budget 1000)'; AC-034 grün; All tests passed (2)",
+      "flutter test test/data/storage/storage_crypto_preconditions_test.dart test/domain/storage/storage_names_test.dart: +69 All tests passed, unter 1 s, einschließlich 16-MiB-Fall (AC-033) und Linearitätsfällen normalizeV1 mit mindestens 10^6 Einheiten",
+      "Review lib/data/storage/storage_crypto.dart: _sealBlocks/_openBlocks O(n) nacheinander, sublistView je Block, ein importRawKey je Schlüssel und Datei, Klartextpuffer erst nach checkHeader und Hash",
+      "Review lib/domain/storage/fnx_format.dart: checkHeader O(1), liest nur Bytes 0..27, Grenzprüfung vor jeder Reservierung",
+      "Review lib/domain/storage/storage_names.dart: normalizeV1 linear (lastIndexOf, StringBuffer, ein Rand-Durchlauf, Regex ohne Quantoren)",
+      "Review test/fixtures/storage/storage_vectors.dart leaksIn: prüft nur die Anfänge der Werte, billig auch bei 16 MiB",
+      "checks-code-*.json konnte nicht gelesen werden (QG-GUARD); kein eigener Lauf der ganzen Suite gemäß Vorgabe"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB …' grün; Maxima 44 ms bzw. 239 ms innerhalb des Budgets 500 bzw. 1000 ms"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run …' grün; beide Ergebnisse 1 048 860 Byte, byte-gleich"
+      }
+    ]
+  }
+}

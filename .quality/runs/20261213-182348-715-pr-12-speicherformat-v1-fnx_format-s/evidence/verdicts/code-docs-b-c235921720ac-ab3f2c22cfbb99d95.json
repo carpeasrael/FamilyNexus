@@ -1,0 +1,252 @@
+{
+  "agentId": "ab3f2c22cfbb99d95",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-14T01:37:53.763Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "startStand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 36,
+      "title": "Doc of FnxFailure.damaged does not mention the FormatException mapping",
+      "detail": "Under Festlegung 2, StorageCrypto._decrypt maps a FormatException from webcrypto to damaged (storage_crypto.dart:310-311). The enum doc only lists header and length causes. FS 5.6.4 and the library doc of storage_crypto.dart do name the mapping, so nothing contradicts. It is just incomplete at the enum.",
+      "fix": "Optionally add to the doc: '… or the library rejects the input as malformed (FormatException).'"
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 470,
+      "title": "FS 5.6.9 gives the result of test case 16 but not its inputs",
+      "detail": "AC-025 asks for the V table and all expected values, and both are complete. The TC16 inputs (key, IV, AAD, plaintext) are only in storage_vectors.dart and gen_vectors.mjs. The test case is public (McGrew/Viega), so this is not a breach of the AC.",
+      "fix": "Optionally add one line with key, IV, AAD and plaintext of TC16 to 5.6.9, unbroken in code spans."
+    }
+  ],
+  "summary": "In the docs domain every AC is traced to a test with its AC-ID in the name, except the three Q-05 exceptions (AC-001 diff part, AC-024, AC-031). The tests are deterministic and cover negative, boundary and error paths. Exported symbols have Dart-Doc, and FS 5.6/§5.1, E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, the code test plan and the checklist match the solution text and the code. Only optional INFO notes remain.",
+  "raw": {
+    "result": "PASS",
+    "summary": "In the docs domain every AC is traced to a test with its AC-ID in the name, except the three Q-05 exceptions (AC-001 diff part, AC-024, AC-031). The tests are deterministic and cover negative, boundary and error paths. Exported symbols have Dart-Doc, and FS 5.6/§5.1, E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, the code test plan and the checklist match the solution text and the code. Only optional INFO notes remain.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 36,
+        "title": "Doc of FnxFailure.damaged does not mention the FormatException mapping",
+        "detail": "Under Festlegung 2, StorageCrypto._decrypt maps a FormatException from webcrypto to damaged (storage_crypto.dart:310-311). The enum doc only lists header and length causes. FS 5.6.4 and the library doc of storage_crypto.dart do name the mapping, so nothing contradicts. It is just incomplete at the enum.",
+        "fix": "Optionally add to the doc: '… or the library rejects the input as malformed (FormatException).'"
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 470,
+        "title": "FS 5.6.9 gives the result of test case 16 but not its inputs",
+        "detail": "AC-025 asks for the V table and all expected values, and both are complete. The TC16 inputs (key, IV, AAD, plaintext) are only in storage_vectors.dart and gen_vectors.mjs. The test case is public (McGrew/Viega), so this is not a breach of the AC.",
+        "fix": "Optionally add one line with key, IV, AAD and plaintext of TC16 to 5.6.9, unbroken in code spans."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 files; read all lib files, all test files, the fixtures, the generator and every doc diff in full",
+      "Compared FS 5.6 with build/qg-input/issue715_loesung.md 4.1–4.7, F5-2 and F5-6: content matches, with the additions Festlegung 2, iteration-4 rules 1–3, the 4.7 point-9 note, implementation rules and test vectors",
+      "flutter test test/domain/storage test/data/storage/storage_crypto_vectors_test.dart test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart: +251 All tests passed",
+      "flutter test test/docs/storage_format_docs_test.dart test/store/docs_consistency_test.dart test/architecture_storage_test.dart test/tool/removed_paths_test.dart test/data/storage/storage_crypto_benchmark_test.dart: +47 All tests passed; AC-032 seal max 16 ms (budget 500), open with SHA-256 max 131 ms (budget 1000)",
+      "git grep --cached for skip:/solo:/.only/ignore:/ignore_for_file/gitleaks/DateTime.now in lib and test storage files: no hits",
+      "git ls-files CHANGELOG*/docs/adr: none present; the decision is recorded in the E-74 addendum as the requirements allow",
+      "Coverage file written via --coverage-path, but reading it was denied; judged from code instead: untested lib lines are only 4 unreachable defensive StateError length checks and the FormatException catch, which the design already marks as not tested"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test: 'AC-001: pubspec.yaml pinnt …' and 'AC-001: pubspec.lock hat die 7 Pakete …' green; diff part by command (Q-05)"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test: four AC-002 tests green; docs_consistency_test green"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-003 group green (28/40/88 bytes, kindByte, offsetView)"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-004 table and cross-check 65601/111 green"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-005 cases 2^32−1/2^32/2^40, tooLarge at 2^40+1 and ArgumentError contracts green on VM; Chrome runs belong to the tester's report"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test AC-006: four vectors and TC16 green on VM"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "AC-007 cases are in the file (hashMismatch/authFailed, other family, tag); green on VM; DDC and Wasm runs belong to the tester's report"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "vectors_test AC-008 round trips and storage_area_test area labels green"
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "tamper_test AC-009 table including version before length check green"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "tamper_test AC-010: six manipulations ×2, wrong DEK/context, hash differing only in byte 31 green"
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "tamper_test AC-011 forgery with known DEK green"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "tamper_test AC-012 table, lengths 28–87, content as manifest and back, wrongArea for both contexts green"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "tamper_test AC-013 2^40/2^40+1 and 16 MiB/16 MiB+1 with keyFor call count 0 green"
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "expectFailure/leaksIn in every failure case, toString exact, StateError passes through; FormatException and environment errors not tested (review)"
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "preconditions_test (a), (b2)–(b4) and storage_area_test (b1) green"
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "tamper_test AC-016 and vectors_test AC-016 default-source tests green"
+      },
+      {
+        "ac": "AC-017",
+        "status": "PASS",
+        "evidence": "vectors_test AC-017 buffers unchanged, Future.wait byte-identical green"
+      },
+      {
+        "ac": "AC-018",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-018 table and linearity cases green"
+      },
+      {
+        "ac": "AC-019",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-019 10 000 cases with Random(715), 0 violations"
+      },
+      {
+        "ac": "AC-020",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-020 15 pairs, A-04, WriteRules green"
+      },
+      {
+        "ac": "AC-021",
+        "status": "PASS",
+        "evidence": "storage_format_v1_test AC-021 constants, readInt, shapes green on VM"
+      },
+      {
+        "ac": "AC-022",
+        "status": "PASS",
+        "evidence": "architecture_storage_test AC-022 (a)–(g) with self-tests green"
+      },
+      {
+        "ac": "AC-023",
+        "status": "PASS",
+        "evidence": "architecture_storage_test AC-023 scan and self-tests green"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "Q-05 command evidence by the tester; staged status shows only new files under test/; removed_paths_test green"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-025 (both) green; read 5.6 against solution 4.1–4.7"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-026 green; read points 1–11, first sentence and heading; PR text is checked by the orchestrator"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-027 green"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-028 green"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-029 green"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-030 green; checklist item read"
+      },
+      {
+        "ac": "AC-031",
+        "status": "PASS",
+        "evidence": "gen_vectors.mjs uses only node:crypto and the V inputs; running it is not possible in this session (Q-05, to be reported as not tested)"
+      },
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "benchmark_test AC-032 green; seal max 16 ms, open max 131 ms"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "preconditions_test AC-033 and fnx_format_test header-builder limits green; sealContent >2^40 not tested (review)"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "benchmark_test AC-034 Isolate.run byte-identical, 1 048 860 bytes, green"
+      }
+    ]
+  }
+}

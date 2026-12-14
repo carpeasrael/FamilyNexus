@@ -1,0 +1,107 @@
+{
+  "agentId": "ada1fcb9ed4752913",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-13T23:42:36.109Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "startStand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-09",
+      "file": "test/fixtures/storage/storage_randoms.dart",
+      "line": 1,
+      "title": "Testhelfer liegen im neuen Ordner test/fixtures/ statt im bestehenden test/support/",
+      "detail": "Gemeinsame Testhelfer und Fakes liegen im Projekt unter test/support/ (z. B. fake_*.dart, avatar_photo_fixtures.dart, text_norm.dart). Die Anforderung legt nur gen_vectors.mjs und ggf. die Vektordatei unter test/fixtures/storage/ fest. storage_randoms.dart (Fake-Zufall) und storage_test_helpers.dart (Matcher, Byte-Hilfen) sind keine Vektoren. Die Bündelung ist vertretbar, aber im Entwurf nicht begründet.",
+      "fix": "Optional: storage_randoms.dart und storage_test_helpers.dart nach test/support/storage/ verschieben oder die Ortswahl in design.md (Abschnitt „Drei Fixture-Dateien statt einer“) mit einem Satz begründen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 38,
+      "title": "Analyzer-Warnungen sind am Stand ohne lib/ nicht abschließend bewertbar",
+      "detail": "dart analyze meldet unused_element (_reader, vectors:38), dead_code (vectors:199), override_on_non_overriding_member (tamper:25, storage_randoms:33/51), inference_failure_on_untyped_parameter und avoid_dynamic_calls (tamper:485, vectors:408-412) sowie depend_on_referenced_packages (webcrypto). Vermutlich kommen alle daher, dass StorageCrypto, StorageRandom, PrivateArea und FnxFailure noch nicht existieren und webcrypto noch nicht in pubspec.yaml steht.",
+      "fix": "Im Code-Gate `flutter analyze` mit 0 Befunden belegen; bleibt eine der Warnungen nach der Implementierung bestehen, ist sie im Test zu beheben, nicht zu unterdrücken."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 255,
+      "title": "AC-016-Fälle mit StorageRandom.secure() nutzen bewusst ungeseedeten Zufall",
+      "detail": "Die Fälle zur Standardquelle (Zeilen 223, 245, 255, 267) prüfen auf Wunsch des Design-Gates (Iteration 3, Punkt 2) die Standardquelle. Die Zusicherungen sind invariant bis auf eine Falsch-Rot-Wahrscheinlichkeit von höchstens etwa 2^-64. Der Kommentar in Zeile 252 bis 254 begründet das.",
+      "fix": "Keine Änderung nötig; im Testbericht als bewusste, begründete Ausnahme von STD-TEST-04 führen."
+    }
+  ],
+  "summary": "Entwurf und vorab geschriebene Tests halten STD-CODE ein: Schichtgrenzen domain/data ohne Zyklen, typsichere minimale API, ein vollständiges Konzept der Fehlerbehandlung, benannte Abweichungen (STD-CODE-04/-06) mit Begründung. Die Tests folgen den Projektkonventionen, enthalten keine Unterdrückungen, sind deterministisch und tragen die AC-IDs im Namen. Es gibt nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und vorab geschriebene Tests halten STD-CODE ein: Schichtgrenzen domain/data ohne Zyklen, typsichere minimale API, ein vollständiges Konzept der Fehlerbehandlung, benannte Abweichungen (STD-CODE-04/-06) mit Begründung. Die Tests folgen den Projektkonventionen, enthalten keine Unterdrückungen, sind deterministisch und tragen die AC-IDs im Namen. Es gibt nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-09",
+        "file": "test/fixtures/storage/storage_randoms.dart",
+        "line": 1,
+        "title": "Testhelfer liegen im neuen Ordner test/fixtures/ statt im bestehenden test/support/",
+        "detail": "Gemeinsame Testhelfer und Fakes liegen im Projekt unter test/support/ (z. B. fake_*.dart, avatar_photo_fixtures.dart, text_norm.dart). Die Anforderung legt nur gen_vectors.mjs und ggf. die Vektordatei unter test/fixtures/storage/ fest. storage_randoms.dart (Fake-Zufall) und storage_test_helpers.dart (Matcher, Byte-Hilfen) sind keine Vektoren. Die Bündelung ist vertretbar, aber im Entwurf nicht begründet.",
+        "fix": "Optional: storage_randoms.dart und storage_test_helpers.dart nach test/support/storage/ verschieben oder die Ortswahl in design.md (Abschnitt „Drei Fixture-Dateien statt einer“) mit einem Satz begründen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 38,
+        "title": "Analyzer-Warnungen sind am Stand ohne lib/ nicht abschließend bewertbar",
+        "detail": "dart analyze meldet unused_element (_reader, vectors:38), dead_code (vectors:199), override_on_non_overriding_member (tamper:25, storage_randoms:33/51), inference_failure_on_untyped_parameter und avoid_dynamic_calls (tamper:485, vectors:408-412) sowie depend_on_referenced_packages (webcrypto). Vermutlich kommen alle daher, dass StorageCrypto, StorageRandom, PrivateArea und FnxFailure noch nicht existieren und webcrypto noch nicht in pubspec.yaml steht.",
+        "fix": "Im Code-Gate `flutter analyze` mit 0 Befunden belegen; bleibt eine der Warnungen nach der Implementierung bestehen, ist sie im Test zu beheben, nicht zu unterdrücken."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 255,
+        "title": "AC-016-Fälle mit StorageRandom.secure() nutzen bewusst ungeseedeten Zufall",
+        "detail": "Die Fälle zur Standardquelle (Zeilen 223, 245, 255, 267) prüfen auf Wunsch des Design-Gates (Iteration 3, Punkt 2) die Standardquelle. Die Zusicherungen sind invariant bis auf eine Falsch-Rot-Wahrscheinlichkeit von höchstens etwa 2^-64. Der Kommentar in Zeile 252 bis 254 begründet das.",
+        "fix": "Keine Änderung nötig; im Testbericht als bewusste, begründete Ausnahme von STD-TEST-04 führen."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md (833 Zeilen), design.md (813 Zeilen), STANDARDS.md, .quality/config.json, analysis_options.yaml (HEAD)",
+      "git diff --cached --stat: 14 neue Dateien nur unter test/ (3414 Zeilen), keine fremden Änderungen",
+      "Alle 14 gestagten Testdateien vollständig gelesen und gegen den Entwurf abgeglichen (Signaturen, Fixtures, Hilfen, AC-Zuordnung)",
+      "gitleaks protect --staged --redact --no-banner: no leaks found",
+      "git diff --cached -G 'ignore:|ignore_for_file|gitleaks:allow|skip:|solo:|\\.only|\\bprint\\(|debugger|TODO|FIXME' --name-only: keine Treffer",
+      "git grep --cached der #709-Zeichenfolgen in den neuen Tests: keine Treffer",
+      "dart analyze <neue Testdateien> | grep -v error: nur Warnungen/Infos, die vermutlich aus der fehlenden lib/ bzw. dem fehlenden pubspec-Eintrag stammen (siehe F-2); keine Befunde zu Stil-Lints",
+      "flutter test test/architecture_storage_test.dart: +11 -3; alle Selbsttests (Lexer, Regel a/e, Kommentarfilter) grün; rot nur (a), (g), AC-023-Hauptfall wegen fehlender lib/-Ordner (test-first erwartet)",
+      "flutter test test/docs/storage_format_docs_test.dart: lädt, alle Fälle rot wegen fehlender pubspec-/Doku-Änderungen (erwartet bis P5)",
+      "git ls-files test/support: 38 bestehende Helfer/Fakes (Grundlage F-1)",
+      "test/support/text_norm.dart: readNormalized und posix vorhanden (vom Doku- und Architekturtest genutzt)",
+      "pubspec.yaml environment sdk ^3.13.5: Null-aware Map-Elemente (?dek) und Records in den Tests zulässig",
+      "Nicht ausführbar (reviewerBashAllow): dart format; mcp__ide__getDiagnostics nicht verfügbar"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "agentId": "ab558a9e045d6ca7b",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-13T22:18:41.327Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "startStand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-01",
+      "file": "design.md",
+      "line": 534,
+      "title": "Messbedingungen für AC-032 nicht festgelegt",
+      "detail": "Der Entwurf legt Aufwärmlauf, 5 Läufe und Bewertung über das Maximum fest. Er sagt aber nicht, ob die Werte aus einem Einzellauf oder aus der ganzen Suite stammen. `flutter test` führt Testdateien standardmäßig parallel aus, eine je Kern. Fremdlast kann deshalb das Maximum verzerren. Der Abstand zum Budget ist groß (F5-8: 11/63 ms gegen 500/1000 ms), daher ist das Risiko gering.",
+      "fix": "Im Testbericht die Werte aus einem Einzellauf `flutter test test/data/storage/storage_crypto_benchmark_test.dart` oder mit `--concurrency=1` angeben, zusammen mit Rechner und Modus (JIT)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "design.md",
+      "line": 403,
+      "title": "Web: compute/Isolate.run entlastet das synchrone SHA-256 aus package:crypto nicht",
+      "detail": "`openContent` hasht die ganze Datei synchron mit `package:crypto`, wie die NFR es vorschreibt. Auf der VM hilft ab S2 `Isolate.run`. Im Browser gibt es kein `Isolate.run`, und `compute` läuft dort im selben Thread. Bei einem 25-MB-Dokument blockiert der Hash in dart2js dann den UI-Thread, geschätzt im Bereich von Hunderten Millisekunden. Die AES-GCM-Blöcke laufen dagegen asynchron über SubtleCrypto. PR 1 verdrahtet nichts, daher hat das keine Wirkung auf PR 1.",
+      "fix": "Für S2 vormerken: Budget und Messung im Browser, eventuell SHA-256 über WebCrypto (`Hash.sha256` aus `webcrypto`) im Web-Pfad. Das wäre eine Anforderungsänderung in S2, nicht in PR 1."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-PERF-01",
+      "file": "design.md",
+      "line": 386,
+      "title": "16-MiB-Manifest ohne Zeitmessung",
+      "detail": "Das Budget nennt nur 8 MiB Inhalt. Der 16-MiB-Manifestfall aus AC-033 belegt Rundlauf und Länge, misst aber keine Zeit. Bei linearer Laufzeit ist mit etwa dem Doppelten des 8-MiB-Werts zu rechnen. Das Manifest wird ohne SHA-256 geöffnet und trägt zusätzlich eine Umhüllung.",
+      "fix": "Optional die Dauer des 16-MiB-Falls im Testbericht festhalten, ohne Schranke im Test."
+    }
+  ],
+  "summary": "Im Performance-Bereich sind Entwurf und Tests tragfähig. Es gibt ein Budget mit Datenmengen und einen Benchmark mit realistischem Datengenerator (8 MiB, Aufwärmlauf plus 5 Läufe), und jeder Hot Path ist mit O(L) bzw. O(1) begründet. Die Speicherreservierung folgt der tatsächlichen Dateigröße, und die Grenzprüfungen laufen vor Hash und Entschlüsselung. Es bleiben nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Im Performance-Bereich sind Entwurf und Tests tragfähig. Es gibt ein Budget mit Datenmengen und einen Benchmark mit realistischem Datengenerator (8 MiB, Aufwärmlauf plus 5 Läufe), und jeder Hot Path ist mit O(L) bzw. O(1) begründet. Die Speicherreservierung folgt der tatsächlichen Dateigröße, und die Grenzprüfungen laufen vor Hash und Entschlüsselung. Es bleiben nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-01",
+        "file": "design.md",
+        "line": 534,
+        "title": "Messbedingungen für AC-032 nicht festgelegt",
+        "detail": "Der Entwurf legt Aufwärmlauf, 5 Läufe und Bewertung über das Maximum fest. Er sagt aber nicht, ob die Werte aus einem Einzellauf oder aus der ganzen Suite stammen. `flutter test` führt Testdateien standardmäßig parallel aus, eine je Kern. Fremdlast kann deshalb das Maximum verzerren. Der Abstand zum Budget ist groß (F5-8: 11/63 ms gegen 500/1000 ms), daher ist das Risiko gering.",
+        "fix": "Im Testbericht die Werte aus einem Einzellauf `flutter test test/data/storage/storage_crypto_benchmark_test.dart` oder mit `--concurrency=1` angeben, zusammen mit Rechner und Modus (JIT)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "design.md",
+        "line": 403,
+        "title": "Web: compute/Isolate.run entlastet das synchrone SHA-256 aus package:crypto nicht",
+        "detail": "`openContent` hasht die ganze Datei synchron mit `package:crypto`, wie die NFR es vorschreibt. Auf der VM hilft ab S2 `Isolate.run`. Im Browser gibt es kein `Isolate.run`, und `compute` läuft dort im selben Thread. Bei einem 25-MB-Dokument blockiert der Hash in dart2js dann den UI-Thread, geschätzt im Bereich von Hunderten Millisekunden. Die AES-GCM-Blöcke laufen dagegen asynchron über SubtleCrypto. PR 1 verdrahtet nichts, daher hat das keine Wirkung auf PR 1.",
+        "fix": "Für S2 vormerken: Budget und Messung im Browser, eventuell SHA-256 über WebCrypto (`Hash.sha256` aus `webcrypto`) im Web-Pfad. Das wäre eine Anforderungsänderung in S2, nicht in PR 1."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-PERF-01",
+        "file": "design.md",
+        "line": 386,
+        "title": "16-MiB-Manifest ohne Zeitmessung",
+        "detail": "Das Budget nennt nur 8 MiB Inhalt. Der 16-MiB-Manifestfall aus AC-033 belegt Rundlauf und Länge, misst aber keine Zeit. Bei linearer Laufzeit ist mit etwa dem Doppelten des 8-MiB-Werts zu rechnen. Das Manifest wird ohne SHA-256 geöffnet und trägt zusätzlich eine Umhüllung.",
+        "fix": "Optional die Dauer des 16-MiB-Falls im Testbericht festhalten, ohne Schranke im Test."
+      }
+    ],
+    "evidence": [
+      "requirements.md ganz gelesen. NFR Performance: Budget 8 MiB versiegeln ≤ 500 ms und öffnen mit SHA-256 ≤ 1000 ms, Speicher Datei plus Klartext plus ein Block, keine Reservierung nach behaupteter Länge.",
+      "design.md ganz gelesen, besonders 'Algorithmen, Datenmengen und Ressourcen', die Datenflüsse seal/open, die Kopfprüfung, normalizeV1 und die AC-032-Details.",
+      "git diff --cached --stat: 14 neue Test- und Fixture-Dateien, 3067 Zeilen.",
+      "storage_crypto_benchmark_test.dart gelesen: @TestOn('vm'), Aufwärmlauf plus 5 Läufe. Die Stoppuhr misst nur den Aufruf von sealContent bzw. openContent. sameBytes und sha256Hex liegen außerhalb. Ausgabe über stdout.writeln mit Median und Maximum, Timeout 3 min. AC-034 hat 1 MiB, nutzt Isolate.run mit eigenem QueueStorageRandom und vergleicht mit sameBytes.",
+      "storage_crypto_preconditions_test.dart (AC-033 16 MiB): mod251 plus sameBytes, Timeout 3 min, leaksIn nur über die Anfangsbytes, also billig.",
+      "storage_test_helpers.dart, storage_vectors.dart und storage_randoms.dart gelesen: sameBytes ist eine enge Schleife, leaksIn prüft nur die ersten 8 bzw. 4 Byte. Es gibt keine O(n²)-Muster.",
+      "architecture_storage_test.dart gelesen: stripComments und shiftFindings sind lineare Scanner mit StringBuffer. Sie laufen über rund 330 lib-Dateien und sind damit vertretbar.",
+      "Browserfähige Testdateien gelesen: der größte Puffer ist der Zwei-Block-Vektor mit 65 541 Byte.",
+      "Kein Testlauf möglich: lib/domain/storage und lib/data/storage gibt es noch nicht, die Tests sind gewollt rot (Test-first). Die Messung kommt im Code-Gate."
+    ],
+    "ac_results": []
+  }
+}

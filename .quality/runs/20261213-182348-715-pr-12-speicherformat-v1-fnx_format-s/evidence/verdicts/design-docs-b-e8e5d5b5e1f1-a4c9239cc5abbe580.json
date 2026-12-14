@@ -1,0 +1,271 @@
+{
+  "agentId": "a4c9239cc5abbe580",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-13T22:22:40.837Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "startStand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/fnx_format_test.dart",
+      "line": 135,
+      "title": "Keine Negativtests für die ArgumentError-Verträge von FnxFormat (Grenzen und Längen der Kopfbauer); Entwurf führt die 2^40-Prüfung trotzdem als nicht testbar",
+      "detail": "Entwurf, API-Block und Leitentscheidung 8: blocksFor/sealedLength werfen bei L < 0 oder L > Grenze der Art, contentHeader bei Präfix ≠ 8 Byte oder L außerhalb 0..2^40, manifestHeaderStart bei Präfix ≠ 8 bzw. Nonce ≠ 12 Byte, readPlainLength bei weniger als 28 Byte. Kein gestagter Test ruft einen dieser Fälle auf. Epoche und Manifestgröße sind nur indirekt über sealManifest (AC-033) abgedeckt. Die Präfix- und Nonce-Prüfung ist unerreichbar, weil _draw vorher StateError wirft (_ShortRandom). Gegenbeispiel 1: Ohne Bereichsprüfung schreibt contentHeader(plainLength: -1) hi = -1 ~/ 4294967296 = 0 und lo = -1 % 4294967296 = 4294967295; der Kopf behauptet 4 294 967 295 Byte, kein Test wird rot. Gegenbeispiel 2: Bei L = 2^40 + 2^32 entsteht hi = 257, eine Datei, die der eigene Leser mit tooLarge ablehnt (genau der K-1-Fall). Zusätzlich führt design.md, Zeile 510 (AC-033), und die Liste „Nicht getestet“ die 2^40-Vorbedingung als nur im Review prüfbar, obwohl Leitentscheidung 8 sie in die reine O(1)-Funktion FnxFormat.contentHeader legt. Diese Zweige drücken die Zweigabdeckung von fnx_format.dart im Code-Gate voraussichtlich unter 80 % (STD-TEST-05).",
+      "fix": "In fnx_format_test.dart (browserfähig, Testnamen mit AC-005 bzw. AC-033) ergänzen: blocksFor(-1) und blocksFor(1099511627777) → throwsArgumentError; sealedLength(content, 1099511627777), sealedLength(manifest, 16777217) und sealedLength(x, -1) → throwsArgumentError; contentHeader mit plainLength 1099511627777 bzw. -1 und mit Präfix 7 bzw. 9 Byte → throwsArgumentError; manifestHeaderStart mit Präfix 7 Byte, wrapNonce 11 bzw. 13 Byte, Epoche 0 bzw. 2147483648 und plainLength 16777217 → throwsArgumentError; readPlainLength(Uint8List(27)) → throwsArgumentError; dazu Gegenproben an der Grenze (2^40, 16777216, Epoche 1 und 2147483647). Im Entwurf die Zeile zu AC-033 und die Liste „Nicht getestet“ anpassen: Nur sealContent mit mehr als 2^40 Byte bleibt ungetestet, die Grenzprüfung selbst ist über contentHeader belegt."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-05",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 19,
+      "title": "Der Standard-Zufall StorageRandom.secure() bzw. StorageCrypto() ohne random wird in keinem Test ausgeführt",
+      "detail": "Alle Tests schleusen Queue- oder CountingStorageRandom ein. Liefert _SecureStorageRandom.nextBytes zum Beispiel Nullbytes, wären Präfix, Umhüllungs-Nonce und MDEK in der Produktion konstant (GCM-Nonce-Wiederholung unter dem Bereichsschlüssel), ohne dass ein Test rot wird. Die Anforderung (AC-016) weist das bewusst dem Code-Review zu, daher nur ein Hinweis.",
+      "fix": "Optional einen Test ergänzen: StorageCrypto() ohne random versiegelt und öffnet FamilyNexus im Rundlauf; StorageRandom.secure().nextBytes(n).length == n für n in {0, 8, 12, 32}. Die Prüfungen sind deterministisch, ohne Vergleich zufälliger Werte."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/docs/storage_format_docs_test.dart",
+      "line": 20,
+      "title": "Die Erwartungswerte stehen als zweite Literal-Kopie im Doku-Test; „zeichengleich mit dem Vektortest“ ist nur behauptet",
+      "detail": "_expectedValues ist eine Kopie der Konstanten aus test/fixtures/storage/storage_vectors.dart. Heute sind beide gleich. Ändert sich eine Kopie, laufen FS 5.6 und Vektortest auseinander, ohne dass ein Test rot wird (AC-025 verlangt zeichengleich).",
+      "fix": "storage_vectors.dart importieren (ohne dart:io, ohne lib-Import) und expectedEmptyHex, expectedFamilyNexusHex, expectedTwoBlockSha256, expectedManifestHex, expectedManifestSha256 und tc16Expected direkt verwenden."
+    }
+  ],
+  "summary": "Rückverfolgbarkeit vollständig (jedes AC außer den Q-05-Ausnahmen hat Tests mit AC-ID), Tests inhaltlich scharf und deterministisch, Doku-Test nachweislich rot, Dokumentationsplan vollständig. Es fehlen direkte Negativtests für die vom Entwurf festgelegten ArgumentError-Verträge von FnxFormat; die 2^40-Vorbedingung bleibt dadurch ungetestet, obwohl der Entwurf sie in eine reine O(1)-Funktion gelegt hat.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Rückverfolgbarkeit vollständig (jedes AC außer den Q-05-Ausnahmen hat Tests mit AC-ID), Tests inhaltlich scharf und deterministisch, Doku-Test nachweislich rot, Dokumentationsplan vollständig. Es fehlen direkte Negativtests für die vom Entwurf festgelegten ArgumentError-Verträge von FnxFormat; die 2^40-Vorbedingung bleibt dadurch ungetestet, obwohl der Entwurf sie in eine reine O(1)-Funktion gelegt hat.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/fnx_format_test.dart",
+        "line": 135,
+        "title": "Keine Negativtests für die ArgumentError-Verträge von FnxFormat (Grenzen und Längen der Kopfbauer); Entwurf führt die 2^40-Prüfung trotzdem als nicht testbar",
+        "detail": "Entwurf, API-Block und Leitentscheidung 8: blocksFor/sealedLength werfen bei L < 0 oder L > Grenze der Art, contentHeader bei Präfix ≠ 8 Byte oder L außerhalb 0..2^40, manifestHeaderStart bei Präfix ≠ 8 bzw. Nonce ≠ 12 Byte, readPlainLength bei weniger als 28 Byte. Kein gestagter Test ruft einen dieser Fälle auf. Epoche und Manifestgröße sind nur indirekt über sealManifest (AC-033) abgedeckt. Die Präfix- und Nonce-Prüfung ist unerreichbar, weil _draw vorher StateError wirft (_ShortRandom). Gegenbeispiel 1: Ohne Bereichsprüfung schreibt contentHeader(plainLength: -1) hi = -1 ~/ 4294967296 = 0 und lo = -1 % 4294967296 = 4294967295; der Kopf behauptet 4 294 967 295 Byte, kein Test wird rot. Gegenbeispiel 2: Bei L = 2^40 + 2^32 entsteht hi = 257, eine Datei, die der eigene Leser mit tooLarge ablehnt (genau der K-1-Fall). Zusätzlich führt design.md, Zeile 510 (AC-033), und die Liste „Nicht getestet“ die 2^40-Vorbedingung als nur im Review prüfbar, obwohl Leitentscheidung 8 sie in die reine O(1)-Funktion FnxFormat.contentHeader legt. Diese Zweige drücken die Zweigabdeckung von fnx_format.dart im Code-Gate voraussichtlich unter 80 % (STD-TEST-05).",
+        "fix": "In fnx_format_test.dart (browserfähig, Testnamen mit AC-005 bzw. AC-033) ergänzen: blocksFor(-1) und blocksFor(1099511627777) → throwsArgumentError; sealedLength(content, 1099511627777), sealedLength(manifest, 16777217) und sealedLength(x, -1) → throwsArgumentError; contentHeader mit plainLength 1099511627777 bzw. -1 und mit Präfix 7 bzw. 9 Byte → throwsArgumentError; manifestHeaderStart mit Präfix 7 Byte, wrapNonce 11 bzw. 13 Byte, Epoche 0 bzw. 2147483648 und plainLength 16777217 → throwsArgumentError; readPlainLength(Uint8List(27)) → throwsArgumentError; dazu Gegenproben an der Grenze (2^40, 16777216, Epoche 1 und 2147483647). Im Entwurf die Zeile zu AC-033 und die Liste „Nicht getestet“ anpassen: Nur sealContent mit mehr als 2^40 Byte bleibt ungetestet, die Grenzprüfung selbst ist über contentHeader belegt."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-05",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 19,
+        "title": "Der Standard-Zufall StorageRandom.secure() bzw. StorageCrypto() ohne random wird in keinem Test ausgeführt",
+        "detail": "Alle Tests schleusen Queue- oder CountingStorageRandom ein. Liefert _SecureStorageRandom.nextBytes zum Beispiel Nullbytes, wären Präfix, Umhüllungs-Nonce und MDEK in der Produktion konstant (GCM-Nonce-Wiederholung unter dem Bereichsschlüssel), ohne dass ein Test rot wird. Die Anforderung (AC-016) weist das bewusst dem Code-Review zu, daher nur ein Hinweis.",
+        "fix": "Optional einen Test ergänzen: StorageCrypto() ohne random versiegelt und öffnet FamilyNexus im Rundlauf; StorageRandom.secure().nextBytes(n).length == n für n in {0, 8, 12, 32}. Die Prüfungen sind deterministisch, ohne Vergleich zufälliger Werte."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/docs/storage_format_docs_test.dart",
+        "line": 20,
+        "title": "Die Erwartungswerte stehen als zweite Literal-Kopie im Doku-Test; „zeichengleich mit dem Vektortest“ ist nur behauptet",
+        "detail": "_expectedValues ist eine Kopie der Konstanten aus test/fixtures/storage/storage_vectors.dart. Heute sind beide gleich. Ändert sich eine Kopie, laufen FS 5.6 und Vektortest auseinander, ohne dass ein Test rot wird (AC-025 verlangt zeichengleich).",
+        "fix": "storage_vectors.dart importieren (ohne dart:io, ohne lib-Import) und expectedEmptyHex, expectedFamilyNexusHex, expectedTwoBlockSha256, expectedManifestHex, expectedManifestSha256 und tc16Expected direkt verwenden."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md (AC-001 bis AC-034), design.md vollständig, STANDARDS.md",
+      "git diff --cached --stat: 14 neue Dateien (nur Tests und Fixtures), 3067 Zeilen",
+      "Alle Testdateien und Fixtures gelesen; AC-IDs in den Testnamen gegen die AC-Liste abgeglichen: jedes AC außer AC-001 (Diff-Teil), AC-024 und AC-031 (Q-05) hat mindestens einen Test",
+      "flutter test test/docs/storage_format_docs_test.dart: kompiliert, alle Fälle rot wie erwartet (AC-001: kein webcrypto im Stand ohne pubspec; AC-002: Stand 2026-11-24, code_assets 1.2.1; AC-025: keine Überschrift 5.6; AC-027/AC-028: Begriffe fehlen)",
+      "Kontrolle der Bezugsstellen: Überschrift E-74 in docs/ENTSCHEIDUNGEN.md:472 gleich dem Literal im Test; pubspec.lock endet mit dem erwarteten sdks-Block; AttachmentPolicy.mimeForName passt zu den A-04-Fällen ('.pdf' → application/pdf); docs/ enthält kein CHANGELOG und kein adr/ (Begründung im Entwurf trägt)",
+      "Kein .only/.skip; Zufall nur über StorageRandom-Doubles bzw. Random(715); Stopwatch nur zur Messung ohne Schranke (AC-032)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-001: pubspec.yaml pinnt …' und 'AC-001: pubspec.lock hat die 7 Pakete …' (rot belegt); Diff-Teil per Befehl (Q-05)"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "vier Tests 'AC-002: …' (Zeilen, Art, Version gleich Lock, Lizenz, altes Datum, Pub-Punkte —, neuer:, Stand-Zeile), rot belegt; Bestandstest docs_consistency_test"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "fnx_format_test, Gruppe AC-003: Hex 28/40 Byte, 88 Byte gegen den Vektor, kindByte 1/2/3, Sicht mit 7 Vorbytes"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "fnx_format_test, Gruppe AC-004: L = 0, 1, 65536, 65537 und Gegenprobe 65541/7"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "fnx_format_test, Gruppe AC-005: 2^32−1, 2^32, 2^40, 2^40+1 → tooLarge, 2^40 → damaged, ffffffff…; ohne dart:io (Negativpfade der Kopfbauer fehlen, siehe F-1)"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test, Gruppe AC-006: vier Vektoren, Ziehungsreihenfolge [8, 12, 32], Testfall 16"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test, Gruppe AC-007: Bit in Block 1 (hashMismatch/authFailed), andere Familie, Manifest-Tag; Chrome-Läufe stehen noch aus"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Rundlauf in storage_crypto_vectors_test (private/attachments, gemeinsames Manifest, Sicht mit Offset); Bereichskennungen direkt in storage_area_test"
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test, Gruppe AC-009: alle Tabellenzeilen und Reihenfolgefälle"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test, Gruppe AC-010: 6 Manipulationen × 2 Hashes, falscher DEK/Kontext, Byte 31"
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test 'AC-011 …': Original-Hash → hashMismatch, Hash der Fälschung → deren Klartext"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test, Gruppe AC-012: alle Tabellenzeilen, 28 bis 87 Byte, Manifest als Inhalt"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test, Gruppe AC-013: 2^40/2^40+1 mit falschem DEK und fremdem Hash, Manifest 16 MiB ± 1 mit keyFor-Zähler 0"
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "expectFailure/expectArgumentError mit leaksIn; toString-Gleichheit; StateError beim Versiegeln; Rest im Review"
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test (a), (b2) bis (b4); storage_area_test (b1)"
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test, Gruppe AC-016; AC-022 (e) fillRandomBytes/Random(); Standardweg nur im Review (F-2)"
+      },
+      {
+        "ac": "AC-017",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test, Gruppe AC-017: Puffer unverändert, Future.wait byte-gleich"
+      },
+      {
+        "ac": "AC-018",
+        "status": "PASS",
+        "evidence": "storage_names_test, Gruppe AC-018: alle 11 Zeilen mit Fixpunkt, JSON und UTF-8"
+      },
+      {
+        "ac": "AC-019",
+        "status": "PASS",
+        "evidence": "storage_names_test 'AC-019 …': 10 000 Fälle, Random(715), geforderte Zeichen enthalten"
+      },
+      {
+        "ac": "AC-020",
+        "status": "PASS",
+        "evidence": "storage_names_test, Gruppe AC-020: 15 Paare, A-04-Fälle, WriteRules"
+      },
+      {
+        "ac": "AC-021",
+        "status": "PASS",
+        "evidence": "storage_format_v1_test: Konstanten, readInt-Fälle und Grenzen, Formen"
+      },
+      {
+        "ac": "AC-022",
+        "status": "PASS",
+        "evidence": "architecture_storage_test (a) bis (g) mit Positivproben und Selbsttests"
+      },
+      {
+        "ac": "AC-023",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: Lexer, alle Positiv- und Negativbeispiele, Kommentarfilter"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "Befehl nach Q-05 im Testbericht; keine Zeichenfolge aus dem Wächter von #709 in den neuen Dateien gesehen"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test, zwei Tests 'AC-025: …' (rot belegt)"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-026: …', Überschrift-Literal gleich ENTSCHEIDUNGEN.md:472"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-027: …' (rot belegt)"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-028: …' (rot belegt)"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-029: …'"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-030: …'"
+      },
+      {
+        "ac": "AC-031",
+        "status": "PASS",
+        "evidence": "gen_vectors.mjs nur mit node:crypto, Eingaben V, ohne Suchschleife; Lauf außerhalb dieser Sitzung (Q-05)"
+      },
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test 'AC-032: …', @TestOn('vm'), stdout.writeln, ohne Schranke"
+      },
+      {
+        "ac": "AC-033",
+        "status": "FAIL",
+        "evidence": "storage_crypto_preconditions_test deckt Epochen und 16 MiB ab; die 2^40-Vorbedingung bleibt ungetestet, obwohl sie in contentHeader testbar ist (F-1)"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test 'AC-034: …', Isolate.run gegen Haupt-Isolat, 1 048 860 Byte"
+      }
+    ]
+  }
+}

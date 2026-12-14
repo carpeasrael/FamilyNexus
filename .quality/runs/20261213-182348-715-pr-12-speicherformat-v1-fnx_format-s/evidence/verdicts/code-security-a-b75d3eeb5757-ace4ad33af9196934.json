@@ -1,0 +1,100 @@
+{
+  "agentId": "ace4ad33af9196934",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-14T02:41:56.229Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "startStand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "Hash check and decryption run on the caller's buffer (TOCTOU)",
+      "detail": "openContent hashes file, then decrypts the same view after await points. If the caller changes the buffer in between, the SA-9 binding no longer holds. This is documented in the doc comment (lines 116-121).",
+      "fix": "Optional: decrypt from a defensive copy taken before hashing, or keep the documented contract and have PR 2 (ManifestWriter/reader) pass in no shared buffers."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 191,
+      "title": "MDEK copies are not cleared after the key import",
+      "detail": "mdek in sealManifest (line 172/191) and the unwrapped mdek in openManifest (line 223/229) stay in memory until garbage collection.",
+      "fix": "Best effort: call mdek.fillRange(0, mdek.length, 0) once importRawKey has completed."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 76,
+      "title": "Public random-source seam can be used in production code",
+      "detail": "StorageCrypto({StorageRandom? random}) is public. Only documentation prevents a weak source in production code.",
+      "fix": "Optional: mark the parameter as test-only, or add an architecture-test rule that 'random:' is passed to StorageCrypto only under test/."
+    }
+  ],
+  "summary": "StorageCrypto, FnxFormat, StorageArea and StorageNames meet STD-SEC: input validation before any crypto call, header and length checks before hash and decryption with no allocation by claimed length, AES-256-GCM with per-block nonce and associated data (context, header, index, last-block flag), fail-closed error mapping without secrets in messages, randomness only from Random.secure, exact pin plus lock hashes. Only INFO notes.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto, FnxFormat, StorageArea and StorageNames meet STD-SEC: input validation before any crypto call, header and length checks before hash and decryption with no allocation by claimed length, AES-256-GCM with per-block nonce and associated data (context, header, index, last-block flag), fail-closed error mapping without secrets in messages, randomness only from Random.secure, exact pin plus lock hashes. Only INFO notes.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "Hash check and decryption run on the caller's buffer (TOCTOU)",
+        "detail": "openContent hashes file, then decrypts the same view after await points. If the caller changes the buffer in between, the SA-9 binding no longer holds. This is documented in the doc comment (lines 116-121).",
+        "fix": "Optional: decrypt from a defensive copy taken before hashing, or keep the documented contract and have PR 2 (ManifestWriter/reader) pass in no shared buffers."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 191,
+        "title": "MDEK copies are not cleared after the key import",
+        "detail": "mdek in sealManifest (line 172/191) and the unwrapped mdek in openManifest (line 223/229) stay in memory until garbage collection.",
+        "fix": "Best effort: call mdek.fillRange(0, mdek.length, 0) once importRawKey has completed."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 76,
+        "title": "Public random-source seam can be used in production code",
+        "detail": "StorageCrypto({StorageRandom? random}) is public. Only documentation prevents a weak source in production code.",
+        "fix": "Optional: mark the parameter as test-only, or add an architecture-test rule that 'random:' is passed to StorageCrypto only under test/."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~238 KB)",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto 0.6.4 pinned exactly, exactly 7 lock changes, each with sha256",
+      "flutter test storage_crypto_tamper_test.dart storage_crypto_preconditions_test.dart storage_area_test.dart: +157 All tests passed",
+      "flutter test storage_crypto_vectors_test.dart architecture_storage_test.dart: +37 All tests passed",
+      "semgrep: not installed in this session, not run; npm audit: not applicable (Dart/pub, no npm dependency changes)",
+      "Code review of storage_crypto.dart, fnx_format.dart, storage_area.dart, storage_format_v1.dart, storage_names.dart, gen_vectors.mjs, test fixtures"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,128 @@
+{
+  "agentId": "a95839fc371e8cc05",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-14T01:59:41.720Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "startStand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A06 Unsicheres Design)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 32,
+      "title": "Aufrufervertraege (DEK je Blob, < 2^32 Umhuellungen je Bereichsschluessel, Puffer unveraendert, StorageRandom nur in Tests) nur dokumentiert",
+      "detail": "Ein Produktionsaufrufer koennte einen DEK fuer zwei Inhalte wiederverwenden (Nonce = 8 Byte Zufall + Blockzaehler, Kollisionsrisiko) oder einen eigenen, schwachen StorageRandom uebergeben; der Code verhindert beides nicht. Fuer PR 1 nach Entwurf zulaessig, da nichts verdrahtet ist.",
+      "fix": "In PR 2: DEK-Erzeugung ausschliesslich im BlobUploader ueber StorageRandom.secure(); Architekturregel, dass ausserhalb von test/ kein `random:` an StorageCrypto uebergeben wird."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A09 Logging)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 10,
+      "title": "Sicherheitsereignisse werden (bewusst) nicht protokolliert",
+      "detail": "authFailed/hashMismatch/unknownEpoch sind sicherheitsrelevant; StorageCrypto protokolliert nichts. Fuer eine Kryptobibliothek richtig, die Protokollierung gehoert zum Aufrufer.",
+      "fix": "In PR 2 im Aufrufer (StorageRemote/ManifestGuard) Fehlerart ohne Bytes, IDs nur gekuerzt, protokollieren."
+    }
+  ],
+  "summary": "StorageCrypto und die FNX1-Kopfprüfung sind fail-closed: Vorbedingungen vor Hash und Krypto, Kopf-/Längenprüfung vor jeder Reservierung, Hash vor AES-GCM, AAD bindet Kontext, Kopf, Blockindex und Letzt-Flag; nur Bibliotheksfehler aus decryptBytes werden zu Fehlerarten, Meldungen ohne Werte. Keine Geheimnisse, keine unsicheren Zufallsquellen, Abhängigkeit exakt gepinnt mit Hashes im Lock.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto und die FNX1-Kopfprüfung sind fail-closed: Vorbedingungen vor Hash und Krypto, Kopf-/Längenprüfung vor jeder Reservierung, Hash vor AES-GCM, AAD bindet Kontext, Kopf, Blockindex und Letzt-Flag; nur Bibliotheksfehler aus decryptBytes werden zu Fehlerarten, Meldungen ohne Werte. Keine Geheimnisse, keine unsicheren Zufallsquellen, Abhängigkeit exakt gepinnt mit Hashes im Lock.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A06 Unsicheres Design)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 32,
+        "title": "Aufrufervertraege (DEK je Blob, < 2^32 Umhuellungen je Bereichsschluessel, Puffer unveraendert, StorageRandom nur in Tests) nur dokumentiert",
+        "detail": "Ein Produktionsaufrufer koennte einen DEK fuer zwei Inhalte wiederverwenden (Nonce = 8 Byte Zufall + Blockzaehler, Kollisionsrisiko) oder einen eigenen, schwachen StorageRandom uebergeben; der Code verhindert beides nicht. Fuer PR 1 nach Entwurf zulaessig, da nichts verdrahtet ist.",
+        "fix": "In PR 2: DEK-Erzeugung ausschliesslich im BlobUploader ueber StorageRandom.secure(); Architekturregel, dass ausserhalb von test/ kein `random:` an StorageCrypto uebergeben wird."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A09 Logging)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 10,
+        "title": "Sicherheitsereignisse werden (bewusst) nicht protokolliert",
+        "detail": "authFailed/hashMismatch/unknownEpoch sind sicherheitsrelevant; StorageCrypto protokolliert nichts. Fuer eine Kryptobibliothek richtig, die Protokollierung gehoert zum Aufrufer.",
+        "fix": "In PR 2 im Aufrufer (StorageRemote/ManifestGuard) Fehlerart ohne Bytes, IDs nur gekuerzt, protokollieren."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart test/domain/storage/fnx_format_test.dart test/domain/storage/storage_area_test.dart -> '+188: All tests passed!' (VM)",
+      "gitleaks protect --staged --redact --no-banner -> 'no leaks found' (~237 KB)",
+      "git diff --cached -- pubspec.yaml pubspec.lock -> webcrypto: 0.6.4 exakt gepinnt; Lock aendert genau webcrypto, boring, change_case, native_toolchain_cmake, code_assets, native_toolchain_c, objective_c, jeweils mit sha256",
+      "semgrep nicht installiert (laut Auftrag); npm audit nicht anwendbar (keine npm-Abhaengigkeiten); keine Chrome-Laeufe ausgefuehrt",
+      "Code-Review storage_crypto.dart: A1-A3 (Schluessel 32 Byte, isId, isSha256Hex) vor checkHeader und sha256; Klartextpuffer erst nach exakter Laengenpruefung; try/on nur um decryptBytes (OperationError->authFailed, FormatException->damaged); ArgumentError/StateError-Meldungen ohne Werte; Random.secure() als Standard; kein fillRandomBytes, kein print/log",
+      "Code-Review fnx_format.dart: Magic/Version/Mindestlaenge vor ByteData-Sicht; high > 256 -> null vor Multiplikation (kein Ueberlauf, < 2^53); exakte Gesamtlaenge; Vorbedingung ManifestArea vor jedem Lesezugriff",
+      "Code-Review storage_names.dart: Regex nur eine Zeichenklasse (kein ReDoS), letzte Pfadkomponente, fuehrende Punkte entfernt ('..' -> ''), einzelne Surrogate ersetzt, linear",
+      "git diff --cached -- docs/ABHAENGIGKEITEN.md docs/ENTSCHEIDUNGEN.md -> STD-SEC-09-Nachweis (Pflege, Lizenz, GHSA, Lieferkette mit fester Pruefsumme, F16/F17) vorhanden"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart Gruppe AC-009, gruen (VM)"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart Gruppe AC-010 (hashMismatch/authFailed, Byte-31-Fall), gruen"
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "AC-011 Faelschung mit bekanntem DEK -> hashMismatch, gruen"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart Gruppe AC-012, gruen"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "AC-013-Faelle inkl. keyFor-Zaehler 0, gruen; Code: Reservierung erst nach Laengenpruefung"
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "expectFailure mit leaksIn-Pruefung, gruen; Review: nur decryptBytes im try, keine untypisierten catch"
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test.dart und storage_area_test.dart, gruen"
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "AC-016-Tests gruen; Review: Standard Random.secure(), kein fillRandomBytes"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test.dart, gruen; Grenzen in FnxFormat.manifestHeaderStart/contentHeader"
+      }
+    ]
+  }
+}

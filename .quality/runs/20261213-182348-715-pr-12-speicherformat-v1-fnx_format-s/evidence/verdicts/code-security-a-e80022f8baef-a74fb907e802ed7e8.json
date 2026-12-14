@@ -1,0 +1,103 @@
+{
+  "agentId": "a74fb907e802ed7e8",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-14T07:33:40.921Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "startStand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "TOCTOU zwischen Hash und Entschlüsselung nur über Dart-Doc abgesichert",
+      "detail": "openContent hasht `file` und entschlüsselt dieselbe Sicht erst nach weiteren `await`. Ändert der Aufrufer den Puffer in der Zwischenzeit, gilt die Hashbindung nicht mehr. Das ist im Entwurf so freigegeben und im Dart-Doc (Zeilen 118-120) dokumentiert. Die AES-GCM-Prüfung bleibt in jedem Fall bestehen.",
+      "fix": "Keine Änderung in PR 1. In PR 2 sollte der Aufrufer (BlobUploader/Reader) den heruntergeladenen Puffer exklusiv halten und nicht teilen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 203,
+      "title": "Replay älterer Manifeste in PR 1 nicht erkannt",
+      "detail": "Ein älteres, gültiges Manifest derselben Epoche öffnet fehlerfrei. Das ist im Dart-Doc benannt und laut Entwurf (R14) an ManifestGuard/rev in PR 2 übergeben.",
+      "fix": "In PR 2 mit ManifestGuard (rev, Epoche, SHA-256) umsetzen und testen. Dazu, wie im Entwurf vorgemerkt, hashMismatch, authFailed und unknownEpoch protokollieren."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 1,
+      "title": "semgrep nicht verfügbar",
+      "detail": "`semgrep` ist auf dem Prüfrechner nicht installiert (command not found). Die Regelsätze p/owasp-top-ten und p/typescript decken Dart ohnehin kaum ab. Ersatz war ein manueller Durchgang über A01 bis A10 an jedem geänderten Hunk in lib/.",
+      "fix": "semgrep für das Gate bereitstellen oder für Dart-Code einen passenden Regelsatz bzw. ein anderes Werkzeug festlegen."
+    }
+  ],
+  "summary": "StorageCrypto und die Domäne des Formats v1 setzen die Prüfreihenfolge, die Größengrenzen vor jeder Entschlüsselung, die AAD-Bindung von Kontext, Kopf und Blockposition, die Hashbindung (SA-9) und die Fehlerabbildung fail-closed ohne Interna um. Die Lieferkette ist gepinnt und nachgewiesen. Es gibt keine sicherheitsrelevanten Befunde, nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto und die Domäne des Formats v1 setzen die Prüfreihenfolge, die Größengrenzen vor jeder Entschlüsselung, die AAD-Bindung von Kontext, Kopf und Blockposition, die Hashbindung (SA-9) und die Fehlerabbildung fail-closed ohne Interna um. Die Lieferkette ist gepinnt und nachgewiesen. Es gibt keine sicherheitsrelevanten Befunde, nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "TOCTOU zwischen Hash und Entschlüsselung nur über Dart-Doc abgesichert",
+        "detail": "openContent hasht `file` und entschlüsselt dieselbe Sicht erst nach weiteren `await`. Ändert der Aufrufer den Puffer in der Zwischenzeit, gilt die Hashbindung nicht mehr. Das ist im Entwurf so freigegeben und im Dart-Doc (Zeilen 118-120) dokumentiert. Die AES-GCM-Prüfung bleibt in jedem Fall bestehen.",
+        "fix": "Keine Änderung in PR 1. In PR 2 sollte der Aufrufer (BlobUploader/Reader) den heruntergeladenen Puffer exklusiv halten und nicht teilen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 203,
+        "title": "Replay älterer Manifeste in PR 1 nicht erkannt",
+        "detail": "Ein älteres, gültiges Manifest derselben Epoche öffnet fehlerfrei. Das ist im Dart-Doc benannt und laut Entwurf (R14) an ManifestGuard/rev in PR 2 übergeben.",
+        "fix": "In PR 2 mit ManifestGuard (rev, Epoche, SHA-256) umsetzen und testen. Dazu, wie im Entwurf vorgemerkt, hashMismatch, authFailed und unknownEpoch protokollieren."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 1,
+        "title": "semgrep nicht verfügbar",
+        "detail": "`semgrep` ist auf dem Prüfrechner nicht installiert (command not found). Die Regelsätze p/owasp-top-ten und p/typescript decken Dart ohnehin kaum ab. Ersatz war ein manueller Durchgang über A01 bis A10 an jedem geänderten Hunk in lib/.",
+        "fix": "semgrep für das Gate bereitstellen oder für Dart-Code einen passenden Regelsatz bzw. ein anderes Werkzeug festlegen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: ~238 KB gescannt, no leaks found",
+      "semgrep scan ...: nicht ausführbar (command not found), Ersatz: manueller Durchgang nach Katalog über lib/domain/storage/* und lib/data/storage/storage_crypto.dart",
+      "npm audit: nicht anwendbar (keine npm-Abhängigkeiten geändert; gen_vectors.mjs nutzt nur node:crypto)",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto 0.6.4 exakt gepinnt, Lock nur boring 0.6.0, change_case 2.2.0, native_toolchain_cmake 0.3.4, code_assets 2.2.0, native_toolchain_c 0.19.6, objective_c 9.6.4, webcrypto 0.6.4; sdks-Block unverändert",
+      "git diff --cached -- docs/ENTSCHEIDUNGEN.md docs/ABHAENGIGKEITEN.md README.md: STD-SEC-09-Nachweis (Pflege, Lizenz, GHSA, fest eingetragene Prüfsummen, F16/F17) vorhanden",
+      "Code-Review storage_crypto.dart: nur on OperationError/on FormatException direkt um decryptBytes, kein untypisiertes catch; ArgumentError ohne Werte; Random.secure() als einziger Zufall; Nonce/AAD je Block neu; AAD bindet C, Kopf, Index und Kennzeichen für den letzten Block; Umhüllung bindet Kopf[0..40); Klartextpuffer erst nach Längen- und Hashprüfung",
+      "Code-Review fnx_format.dart: Prüfreihenfolge 4.4, Grenzen 2^40 / 16 MiB vor jeder Reservierung, hi>256 -> null, ArgumentError-Vorbedingung für Manifest ohne ManifestArea",
+      "Code-Review storage_names.dart: Regex nur eine Zeichenklasse ohne Quantoren, identisch mit attachment_policy.dart:48; Zerlegung linear, ohne split",
+      "flutter test test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart test/architecture_storage_test.dart: +159, All tests passed!"
+    ],
+    "ac_results": []
+  }
+}

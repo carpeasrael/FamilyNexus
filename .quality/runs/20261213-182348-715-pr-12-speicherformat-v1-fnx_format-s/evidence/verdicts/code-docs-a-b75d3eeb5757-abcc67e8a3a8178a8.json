@@ -1,0 +1,124 @@
+{
+  "agentId": "abcc67e8a3a8178a8",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-14T02:43:33.144Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "startStand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 2,
+      "title": "Abschnittsverweise im TSDoc passen nicht zur Gliederung von FS 5.6",
+      "detail": "fnx_format.dart:2 verweist auf 'docs/NEXTCLOUD_FAMILIENSPEICHER.md, Abschnitt 5.6, Teile 4.2 bis 4.4', die FS gliedert aber in 5.6.1 bis 5.6.9 (keine Teile 4.x). Dasselbe gilt für storage_area.dart:2/19/23/43, storage_format_v1.dart:2/71/96, storage_names.dart:2 ('Abweichung 4.7 Punkt 9' statt 5.6.7) und :25 ('Fassung 4, 5.6, Schritte 1 bis 5', in der FS ist 5.6 der ganze Formatabschnitt, die Namensregel steht in 5.6.5), fnx_format.dart:30/168/262/274 und storage_crypto.dart:116/198/296/325 ('4.4', '4.3', '4.4 Schritt 10'). Die Lösung liegt nicht im Repository (git ls-files build leer); die Verweise führen ins Leere, und '5.6' bedeutet je nach Kommentar zwei verschiedene Dinge.",
+      "fix": "Verweise auf die FS-Nummerierung umstellen: 4.1→5.6.1, 4.2→5.6.2, 4.3→5.6.3, 4.4→5.6.4 (Schritte dort gleich nummeriert), 4.5→5.6.5, 4.6→5.6.6, 4.7→5.6.7, Namensregel → 5.6.5 'Namensregel'. Alternativ in der Einleitung von FS 5.6 einen Satz zur Zuordnung 'Lösung 4.x = 5.6.x' ergänzen und storage_names.dart:25 trotzdem auf 5.6.5 korrigieren."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 246,
+      "title": "AC-016-Tests nutzen echten Zufall (Random.secure)",
+      "detail": "Vom Entwurf freigegeben (Falsch-Rot-Wahrscheinlichkeit mindestens ~2^-64), daher kein Verstoß; nur zur Kenntnis.",
+      "fix": "keine"
+    }
+  ],
+  "summary": "Doku, TSDoc und Rückverfolgbarkeit sind vollständig und stimmen mit Anforderungen und Code überein; die Doku-Tests sind grün. Ein MINOR-Befund: Die TSDoc-Verweise in lib/ nutzen die Nummerierung der Lösung (4.1 bis 4.7) und verweisen dabei ausdrücklich auf docs/NEXTCLOUD_FAMILIENSPEICHER.md, deren Abschnitte 5.6.1 bis 5.6.9 heißen.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Doku, TSDoc und Rückverfolgbarkeit sind vollständig und stimmen mit Anforderungen und Code überein; die Doku-Tests sind grün. Ein MINOR-Befund: Die TSDoc-Verweise in lib/ nutzen die Nummerierung der Lösung (4.1 bis 4.7) und verweisen dabei ausdrücklich auf docs/NEXTCLOUD_FAMILIENSPEICHER.md, deren Abschnitte 5.6.1 bis 5.6.9 heißen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 2,
+        "title": "Abschnittsverweise im TSDoc passen nicht zur Gliederung von FS 5.6",
+        "detail": "fnx_format.dart:2 verweist auf 'docs/NEXTCLOUD_FAMILIENSPEICHER.md, Abschnitt 5.6, Teile 4.2 bis 4.4', die FS gliedert aber in 5.6.1 bis 5.6.9 (keine Teile 4.x). Dasselbe gilt für storage_area.dart:2/19/23/43, storage_format_v1.dart:2/71/96, storage_names.dart:2 ('Abweichung 4.7 Punkt 9' statt 5.6.7) und :25 ('Fassung 4, 5.6, Schritte 1 bis 5', in der FS ist 5.6 der ganze Formatabschnitt, die Namensregel steht in 5.6.5), fnx_format.dart:30/168/262/274 und storage_crypto.dart:116/198/296/325 ('4.4', '4.3', '4.4 Schritt 10'). Die Lösung liegt nicht im Repository (git ls-files build leer); die Verweise führen ins Leere, und '5.6' bedeutet je nach Kommentar zwei verschiedene Dinge.",
+        "fix": "Verweise auf die FS-Nummerierung umstellen: 4.1→5.6.1, 4.2→5.6.2, 4.3→5.6.3, 4.4→5.6.4 (Schritte dort gleich nummeriert), 4.5→5.6.5, 4.6→5.6.6, 4.7→5.6.7, Namensregel → 5.6.5 'Namensregel'. Alternativ in der Einleitung von FS 5.6 einen Satz zur Zuordnung 'Lösung 4.x = 5.6.x' ergänzen und storage_names.dart:25 trotzdem auf 5.6.5 korrigieren."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 246,
+        "title": "AC-016-Tests nutzen echten Zufall (Random.secure)",
+        "detail": "Vom Entwurf freigegeben (Falsch-Rot-Wahrscheinlichkeit mindestens ~2^-64), daher kein Verstoß; nur zur Kenntnis.",
+        "fix": "keine"
+      }
+    ],
+    "evidence": [
+      "flutter test test/docs/storage_format_docs_test.dart test/store/docs_consistency_test.dart -> All tests passed (27)",
+      "flutter test --coverage test/domain/storage test/data/storage/storage_crypto_{vectors,tamper,preconditions}_test.dart -> All tests passed (251); lcov.info nicht lesbar (Read abgelehnt), Coverage nur durch Durchsicht der Code-Pfade bewertet",
+      "flutter analyze lib/domain/storage lib/data/storage test/domain/storage test/data/storage test/docs/storage_format_docs_test.dart test/architecture_storage_test.dart test/fixtures/storage -> No issues found",
+      "git grep 'AC-0' -- test/ -> Tests mit AC-ID für AC-001 bis AC-023, AC-025 bis AC-030, AC-032 bis AC-034; AC-024 und AC-031 nach Q-05 per Befehl",
+      "git grep skip/solo/.only/DateTime.now/Random() in den neuen Tests -> nur Selbsttest-Literale im Architekturtest",
+      "git ls-files CHANGELOG.md docs/adr -> leer (laut Anforderung kein CHANGELOG/ADR)",
+      "git ls-files build -> leer (Lösung nicht im Repository, Grundlage für F-1)",
+      "git grep auf Verweise '(4.x)' unter lib/domain/storage und lib/data/storage -> 18 Fundstellen (F-1)",
+      "Durchsicht git diff --cached: README, Checkliste, Codetestplan, ABHAENGIGKEITEN, ARCHITEKTUR, E-74-Nachtrag, FS 5.6 und §5.1, TSDoc aller fünf lib-Dateien"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-001 (2 Tests) grün; Diff-Teil nach Q-05 im Testbericht"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-002 (4 Tests) und docs_consistency_test 'führt jede direkte Abhängigkeit' grün"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-025 (2 Tests) grün; Durchsicht: 5.6.1 bis 5.6.9 decken 4.1 bis 4.7, Umsetzungsregeln und Vektoren ab"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-026 grün; Durchsicht: Punkte 1 bis 11, erster Satz, Überschrift unverändert"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-027 und Bestandstest #657 grün"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-028 und README-Bestandstests grün"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-029 grün"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-030 grün; Durchsicht des Punkts vollständig"
+      }
+    ]
+  }
+}

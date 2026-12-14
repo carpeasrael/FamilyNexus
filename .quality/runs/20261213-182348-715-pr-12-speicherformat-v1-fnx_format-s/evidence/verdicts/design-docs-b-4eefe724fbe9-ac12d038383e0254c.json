@@ -1,0 +1,160 @@
+{
+  "agentId": "ac12d038383e0254c",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-13T21:53:05.443Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "startStand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 600,
+      "title": "Dokumentationsplan Punkt 6 (ARCHITEKTUR.md) erfüllt den AC-027-Test nicht",
+      "detail": "test/docs/storage_format_docs_test.dart:291 verlangt die Zeichenfolge 'domain/storage/' in docs/ARCHITEKTUR.md. Punkt 6 sieht im Baum nur ein eingerücktes 'storage/' unter 'domain/' vor, und der Satz in 'Sicherheitsgrundlagen' nennt nur 'lib/data/storage/storage_crypto.dart'. ARCHITEKTUR.md enthält 'domain/storage/' heute nirgends (Lauf: 'docs/ARCHITEKTUR.md nennt „domain/storage/“ nicht'). Wer den Plan genau umsetzt, behält einen roten AC-027-Test.",
+      "fix": "Punkt 6 so ergänzen, dass die Zeichenfolge entsteht, z. B. im Satz unter 'Sicherheitsgrundlagen': 'Format v1 in `lib/domain/storage/` (reines Dart), `package:webcrypto` nur in `lib/data/storage/storage_crypto.dart` …'; alternativ den Test auf die Baumstruktur (Zeile 'storage/' unter 'domain/') umstellen."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 11,
+      "title": "Kopfkommentar widerspricht dem Verhalten des Kommentarfilters",
+      "detail": "Die Zeilen 11-12 sagen, geprüft werde der Quelltext 'ohne Kommentare und ohne String-Inhalte'. stripComments lässt Zeichenketten aber stehen und prüft sie (Zeile 51: 'Zeichenketten bleiben unverändert und werden mitgeprüft'), und der Selbsttest in Zeile 308 erwartet für \"const s = 'a >> b';\" einen Fund.",
+      "fix": "Zeilen 11-12 ändern in: 'Geprüft werden Import-, Export- und Part-Anweisungen bzw. der Quelltext ohne Kommentare; Zeichenketten werden mitgeprüft (konservativ).'"
+    },
+    {
+      "id": "F-3",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 512,
+      "title": "Entwurfsabschnitt 'Architekturtest im Einzelnen' passt nicht mehr zu den Tests",
+      "detail": "Der Entwurf (Zeilen 512-527) beschreibt Regex-Verbotsmuster und nennt 'x>>(y) wird nicht gemeldet' als bewusste Grenze. Zu Anführungszeichen in ${…} nennt er die Review-Regel 'keine Zeichenkettenliterale innerhalb von Interpolationen'. Der Test (shiftFindings, Lexer mit Zählung der Typargumente) meldet 'x>>(y)' (Zeile 306) und verfolgt Interpolationen (Zeile 307). Grenze und Review-Regel des Entwurfs sind damit überholt und würden in Bericht und Review falsch übernommen.",
+      "fix": "design.md, Abschnitt 'Architekturtest im Einzelnen', an den Test angleichen: Lexer statt Regex, x>>(y) wird gemeldet, Interpolationen werden verfolgt, die Review-Regel zu Interpolationen entfällt."
+    },
+    {
+      "id": "F-4",
+      "severity": "MINOR",
+      "rule": "STD-TEST-03",
+      "file": "test/data/storage/storage_crypto_tamper_test.dart",
+      "line": 84,
+      "title": "AC-014-Leck-Prüfung lässt zwei Klartexte aus",
+      "detail": "AC-014 verlangt, dass in der Textdarstellung jeder Ausnahme kein nicht leerer Wert von Schlüssel, Klartext oder Datei vorkommt. manifestSecrets (Zeilen 84-90) prüft nur {\"v\":1} als Klartext; die Fälle mit manifest2 (Zeilen 312-323, Klartext mod251(131072)) prüfen ihren eigenen Klartext damit nicht. In AC-011 (Zeile 251) fehlt der gefälschte Klartext 'Fälschung' in contentSecrets(forged). Eine Ausnahme mit Teil-Klartext dieser Fälle bliebe unbemerkt.",
+      "fix": "manifestSecrets um 'Klartext zwei Blöcke': mod251(2 * _block) ergänzen; in AC-011 die Prüfwerte um 'Klartext Fälschung': forgedPlain erweitern."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 241,
+      "title": "Fixtures weichen vom Entwurf ab, zwei Dateien fehlen in der Testdatei-Tabelle",
+      "detail": "Der Entwurf legt QueueStorageRandom, CountingStorageRandom, expectNoLeak und fromHex/toHex in storage_vectors.dart ab (Zeilen 241, 489-494). Die Tests haben storage_randoms.dart und storage_test_helpers.dart mit hexOf und leaksIn; leaksIn prüft den Anfang jedes Werts statt der ganzen Darstellung. Die Trennung ist sinnvoll (Domänentests ohne Abhängigkeit von data/), aber beide Dateien fehlen in der Tabelle und damit in der Vorlage für die Codetestplan-Zeile #715 (AC-029).",
+      "fix": "Testdatei-Tabelle und 'Testdetails' in design.md nachziehen: storage_randoms.dart und storage_test_helpers.dart aufnehmen, hexOf und leaksIn mit Präfix-Semantik beschreiben."
+    },
+    {
+      "id": "F-6",
+      "severity": "INFO",
+      "rule": "STD-DOC-03",
+      "file": "design.md",
+      "line": 546,
+      "title": "Kommentar in pubspec.yaml: Zuständigkeit gegen Wiedereintrag 'unverändert' absichern",
+      "detail": "Der AC-001-Test verlangt direkt über '  webcrypto: 0.6.4' einen Kommentar mit 'Apache-2.0', '#715' und 'AES-256-GCM'. Laut Entwurf (Punkt 2) trägt ihn der Orchestrator ein, laut Rahmendaten wird pubspec.* aber unverändert wieder eingetragen. Fehlt die Zeile im vorbereiteten Stand, bleibt AC-001 rot, und der Implementierer darf die Datei nicht ändern.",
+      "fix": "Vor der Freigabe sicherstellen, dass das vorbereitete pubspec.yaml die Kommentarzeile aus Punkt 2 enthält."
+    }
+  ],
+  "summary": "Rückverfolgbarkeit vollständig (alle 34 AC mit AC-ID im Test, Q-05-Ausnahmen benannt), Tests deterministisch, ohne .only/.skip und nachweislich rot. FAIL wegen eines Widerspruchs zwischen Dokumentationsplan und AC-027-Test, eines widersprüchlichen Testkommentars, eines veralteten Entwurfsabschnitts zum Architekturtest und einer Lücke in der AC-014-Leck-Prüfung.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Rückverfolgbarkeit vollständig (alle 34 AC mit AC-ID im Test, Q-05-Ausnahmen benannt), Tests deterministisch, ohne .only/.skip und nachweislich rot. FAIL wegen eines Widerspruchs zwischen Dokumentationsplan und AC-027-Test, eines widersprüchlichen Testkommentars, eines veralteten Entwurfsabschnitts zum Architekturtest und einer Lücke in der AC-014-Leck-Prüfung.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 600,
+        "title": "Dokumentationsplan Punkt 6 (ARCHITEKTUR.md) erfüllt den AC-027-Test nicht",
+        "detail": "test/docs/storage_format_docs_test.dart:291 verlangt die Zeichenfolge 'domain/storage/' in docs/ARCHITEKTUR.md. Punkt 6 sieht im Baum nur ein eingerücktes 'storage/' unter 'domain/' vor, und der Satz in 'Sicherheitsgrundlagen' nennt nur 'lib/data/storage/storage_crypto.dart'. ARCHITEKTUR.md enthält 'domain/storage/' heute nirgends (Lauf: 'docs/ARCHITEKTUR.md nennt „domain/storage/“ nicht'). Wer den Plan genau umsetzt, behält einen roten AC-027-Test.",
+        "fix": "Punkt 6 so ergänzen, dass die Zeichenfolge entsteht, z. B. im Satz unter 'Sicherheitsgrundlagen': 'Format v1 in `lib/domain/storage/` (reines Dart), `package:webcrypto` nur in `lib/data/storage/storage_crypto.dart` …'; alternativ den Test auf die Baumstruktur (Zeile 'storage/' unter 'domain/') umstellen."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 11,
+        "title": "Kopfkommentar widerspricht dem Verhalten des Kommentarfilters",
+        "detail": "Die Zeilen 11-12 sagen, geprüft werde der Quelltext 'ohne Kommentare und ohne String-Inhalte'. stripComments lässt Zeichenketten aber stehen und prüft sie (Zeile 51: 'Zeichenketten bleiben unverändert und werden mitgeprüft'), und der Selbsttest in Zeile 308 erwartet für \"const s = 'a >> b';\" einen Fund.",
+        "fix": "Zeilen 11-12 ändern in: 'Geprüft werden Import-, Export- und Part-Anweisungen bzw. der Quelltext ohne Kommentare; Zeichenketten werden mitgeprüft (konservativ).'"
+      },
+      {
+        "id": "F-3",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 512,
+        "title": "Entwurfsabschnitt 'Architekturtest im Einzelnen' passt nicht mehr zu den Tests",
+        "detail": "Der Entwurf (Zeilen 512-527) beschreibt Regex-Verbotsmuster und nennt 'x>>(y) wird nicht gemeldet' als bewusste Grenze. Zu Anführungszeichen in ${…} nennt er die Review-Regel 'keine Zeichenkettenliterale innerhalb von Interpolationen'. Der Test (shiftFindings, Lexer mit Zählung der Typargumente) meldet 'x>>(y)' (Zeile 306) und verfolgt Interpolationen (Zeile 307). Grenze und Review-Regel des Entwurfs sind damit überholt und würden in Bericht und Review falsch übernommen.",
+        "fix": "design.md, Abschnitt 'Architekturtest im Einzelnen', an den Test angleichen: Lexer statt Regex, x>>(y) wird gemeldet, Interpolationen werden verfolgt, die Review-Regel zu Interpolationen entfällt."
+      },
+      {
+        "id": "F-4",
+        "severity": "MINOR",
+        "rule": "STD-TEST-03",
+        "file": "test/data/storage/storage_crypto_tamper_test.dart",
+        "line": 84,
+        "title": "AC-014-Leck-Prüfung lässt zwei Klartexte aus",
+        "detail": "AC-014 verlangt, dass in der Textdarstellung jeder Ausnahme kein nicht leerer Wert von Schlüssel, Klartext oder Datei vorkommt. manifestSecrets (Zeilen 84-90) prüft nur {\"v\":1} als Klartext; die Fälle mit manifest2 (Zeilen 312-323, Klartext mod251(131072)) prüfen ihren eigenen Klartext damit nicht. In AC-011 (Zeile 251) fehlt der gefälschte Klartext 'Fälschung' in contentSecrets(forged). Eine Ausnahme mit Teil-Klartext dieser Fälle bliebe unbemerkt.",
+        "fix": "manifestSecrets um 'Klartext zwei Blöcke': mod251(2 * _block) ergänzen; in AC-011 die Prüfwerte um 'Klartext Fälschung': forgedPlain erweitern."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 241,
+        "title": "Fixtures weichen vom Entwurf ab, zwei Dateien fehlen in der Testdatei-Tabelle",
+        "detail": "Der Entwurf legt QueueStorageRandom, CountingStorageRandom, expectNoLeak und fromHex/toHex in storage_vectors.dart ab (Zeilen 241, 489-494). Die Tests haben storage_randoms.dart und storage_test_helpers.dart mit hexOf und leaksIn; leaksIn prüft den Anfang jedes Werts statt der ganzen Darstellung. Die Trennung ist sinnvoll (Domänentests ohne Abhängigkeit von data/), aber beide Dateien fehlen in der Tabelle und damit in der Vorlage für die Codetestplan-Zeile #715 (AC-029).",
+        "fix": "Testdatei-Tabelle und 'Testdetails' in design.md nachziehen: storage_randoms.dart und storage_test_helpers.dart aufnehmen, hexOf und leaksIn mit Präfix-Semantik beschreiben."
+      },
+      {
+        "id": "F-6",
+        "severity": "INFO",
+        "rule": "STD-DOC-03",
+        "file": "design.md",
+        "line": 546,
+        "title": "Kommentar in pubspec.yaml: Zuständigkeit gegen Wiedereintrag 'unverändert' absichern",
+        "detail": "Der AC-001-Test verlangt direkt über '  webcrypto: 0.6.4' einen Kommentar mit 'Apache-2.0', '#715' und 'AES-256-GCM'. Laut Entwurf (Punkt 2) trägt ihn der Orchestrator ein, laut Rahmendaten wird pubspec.* aber unverändert wieder eingetragen. Fehlt die Zeile im vorbereiteten Stand, bleibt AC-001 rot, und der Implementierer darf die Datei nicht ändern.",
+        "fix": "Vor der Freigabe sicherstellen, dass das vorbereitete pubspec.yaml die Kommentarzeile aus Punkt 2 enthält."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (833 Zeilen) und design.md (663 Zeilen) vollständig; alle 14 gestagten Dateien gelesen (git diff --cached --stat: 14 Dateien, 2859 Zeilen)",
+      "flutter test test/docs/storage_format_docs_test.dart: alle Doku-Tests rot (u. a. AC-001: webcrypto fehlt; AC-027: 'docs/ARCHITEKTUR.md nennt „domain/storage/“ nicht')",
+      "flutter test test/domain/storage/storage_area_test.dart: Kompilierfehler, lib/domain/storage/storage_area.dart fehlt (Rot-Nachweis)",
+      "flutter test test/architecture_storage_test.dart: +9 -3; AC-022 (a), AC-022 (g) und der Lauf AC-023 über die leeren Ordner rot; die vier AC-023-Selbsttests (Positiv-, Negativbeispiele, Kommentarfilter) grün",
+      "git grep auf docs/ABHAENGIGKEITEN.md, Codetestplan, ARCHITEKTUR.md, FS, Checkliste, pubspec.yaml: Anker der Doku-Tests vorhanden ('Stand:'-Zeilen, '### 5.5 ', '## 6.', E-74-Überschrift zeichengleich, Punkt '- **Algorithmen'); kein 'domain/storage/' in ARCHITEKTUR.md",
+      "lib/domain/attachment_policy.dart gelesen: mimeForName('.pdf') = application/pdf, passt zum AC-020-Test"
+    ],
+    "ac_results": []
+  }
+}

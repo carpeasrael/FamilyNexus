@@ -1,0 +1,40 @@
+{
+  "phase": "code",
+  "pass": true,
+  "complete": true,
+  "reasons": [],
+  "domains": {
+    "standards": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "security": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "performance": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "docs": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "acceptance": {
+      "a": "PASS",
+      "b": "PASS"
+    }
+  },
+  "stand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "level": "high",
+  "evaluatedAt": "2026-12-14T07:37:08.586Z",
+  "runId": "20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s",
+  "designGate": {
+    "stand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+    "stagedHash": "555342e33c2c69b72b2b943511c53821187ed2c09080f1c167bf23c30c45e790",
+    "testsHash": "bc156e17e34d0dcff190138e260cc963e3c52b58d1311eacf5e5d10971360761",
+    "designHash": "41427ac31d94ca1bf2ec441bb0a7683b7b90a1c0b5b1191d9441750765ac20d8",
+    "level": "high",
+    "at": "2026-12-14T00:27:32.454Z"
+  }
+}

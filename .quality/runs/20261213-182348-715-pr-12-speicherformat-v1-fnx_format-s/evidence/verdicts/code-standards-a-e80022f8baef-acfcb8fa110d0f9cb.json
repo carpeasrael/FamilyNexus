@@ -1,0 +1,102 @@
+{
+  "agentId": "acfcb8fa110d0f9cb",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-14T07:34:05.176Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "startStand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 271,
+      "title": "Kopf-Offsets 4 bis 7 als nackte Literale",
+      "detail": "_checkStart (Z. 271), _checkKindAndArea (Z. 277-279) und _base (Z. 291-294) greifen über file[4], file[5], file[6], file[7] bzw. out[4..7] zu, während epochOffset, prefixOffset, lengthOffset usw. benannte Konstanten sind. Die Dart-Docs erklären die Stellen, die Lesbarkeit ist daher nur leicht gemindert.",
+      "fix": "Optional private Konstanten _versionOffset = 4, _kindOffset = 5, _areaOffset = 6, _reservedOffset = 7 einführen und an allen Stellen nutzen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-10",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 130,
+      "title": "FnxFormat.wrappedKeyLength in lib/ ungenutzt",
+      "detail": "storage_crypto.dart (Z. 190, 227) begrenzt den umhüllten MDEK über StorageFormatV1.manifestHeaderLength statt über wrappedKeyOffset + wrappedKeyLength. Die Konstante ist Teil der freigegebenen Entwurfs-API, also kein toter Code im engeren Sinn.",
+      "fix": "Optional in storage_crypto.dart als Ende `FnxFormat.wrappedKeyOffset + FnxFormat.wrappedKeyLength` verwenden, damit die Konstante ihren Zweck im Code belegt."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 1,
+      "title": "Formatprüfung nicht ausführbar",
+      "detail": "`dart format --output=none --set-exit-if-changed` wurde vom QG-Guard (reviewerBashAllow) abgelehnt, mcp__ide__getDiagnostics ist in dieser Umgebung nicht verfügbar. Die CI prüft die Formatierung nicht (kein format-Schritt in .github/workflows). Optisch ist der Code einheitlich mit 120 Zeichen formatiert.",
+      "fix": "Im Orchestrator bzw. qg checks einmal `dart format --output=none --set-exit-if-changed -l 120` über die geänderten Dart-Dateien laufen lassen und das Ergebnis im Testbericht festhalten."
+    }
+  ],
+  "summary": "Der gestagte Code für PR 1 von #715 hält STD-CODE ein: dart analyze ohne Befund, keine Unterdrückungen oder Debug-Reste, typisierte Fehlerbehandlung ohne pauschales catch, Schichtgrenzen und Entwurfssignaturen eingehalten, Abweichungen von STD-CODE-04/-06 begründet und in E-74 dokumentiert. Nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Code für PR 1 von #715 hält STD-CODE ein: dart analyze ohne Befund, keine Unterdrückungen oder Debug-Reste, typisierte Fehlerbehandlung ohne pauschales catch, Schichtgrenzen und Entwurfssignaturen eingehalten, Abweichungen von STD-CODE-04/-06 begründet und in E-74 dokumentiert. Nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 271,
+        "title": "Kopf-Offsets 4 bis 7 als nackte Literale",
+        "detail": "_checkStart (Z. 271), _checkKindAndArea (Z. 277-279) und _base (Z. 291-294) greifen über file[4], file[5], file[6], file[7] bzw. out[4..7] zu, während epochOffset, prefixOffset, lengthOffset usw. benannte Konstanten sind. Die Dart-Docs erklären die Stellen, die Lesbarkeit ist daher nur leicht gemindert.",
+        "fix": "Optional private Konstanten _versionOffset = 4, _kindOffset = 5, _areaOffset = 6, _reservedOffset = 7 einführen und an allen Stellen nutzen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-10",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 130,
+        "title": "FnxFormat.wrappedKeyLength in lib/ ungenutzt",
+        "detail": "storage_crypto.dart (Z. 190, 227) begrenzt den umhüllten MDEK über StorageFormatV1.manifestHeaderLength statt über wrappedKeyOffset + wrappedKeyLength. Die Konstante ist Teil der freigegebenen Entwurfs-API, also kein toter Code im engeren Sinn.",
+        "fix": "Optional in storage_crypto.dart als Ende `FnxFormat.wrappedKeyOffset + FnxFormat.wrappedKeyLength` verwenden, damit die Konstante ihren Zweck im Code belegt."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 1,
+        "title": "Formatprüfung nicht ausführbar",
+        "detail": "`dart format --output=none --set-exit-if-changed` wurde vom QG-Guard (reviewerBashAllow) abgelehnt, mcp__ide__getDiagnostics ist in dieser Umgebung nicht verfügbar. Die CI prüft die Formatierung nicht (kein format-Schritt in .github/workflows). Optisch ist der Code einheitlich mit 120 Zeichen formatiert.",
+        "fix": "Im Orchestrator bzw. qg checks einmal `dart format --output=none --set-exit-if-changed -l 120` über die geänderten Dart-Dateien laufen lassen und das Ergebnis im Testbericht festhalten."
+      }
+    ],
+    "evidence": [
+      "dart analyze --fatal-infos lib/domain/storage lib/data/storage test/architecture_storage_test.dart test/data/storage test/docs/storage_format_docs_test.dart test/domain/storage test/fixtures/storage -> No issues found!",
+      "flutter test test/domain/storage test/architecture_storage_test.dart -> 97 Tests, All tests passed!",
+      "git grep --cached nach // ignore, ignore_for_file, skip:, .skip(, solo:, print(, debugger, dynamic -> keine Treffer in lib/ und den neuen Tests (nur erwartete @TestOn('vm') im Benchmark und Random(715) mit fester Saat im Namenstest)",
+      "git diff --cached -U0 -- pubspec.lock -> genau webcrypto 0.6.4, boring 0.6.0, change_case 2.2.0, native_toolchain_cmake 0.3.4, code_assets 2.2.0, native_toolchain_c 0.19.6, objective_c 9.6.4",
+      "git grep pubspec.yaml -> crypto: 3.0.7 ist direkte Abhängigkeit (Import package:crypto in storage_crypto.dart zulässig)",
+      "Review storage_crypto.dart: einziges catch in _decrypt mit on OperationError/on FormatException, kein untypisiertes catch; alle vier Methoden async; Schlüsselimport einmal je Datei; _sameHex mit Akkumulator ohne vorzeitigen Abbruch",
+      "git diff --cached docs/ENTSCHEIDUNGEN.md -> Abweichungen STD-CODE-04 (benannte Pflichtparameter) und STD-CODE-06 (kein cause) mit Begründung benannt",
+      "dart format --set-exit-if-changed: vom QG-Guard abgelehnt; mcp__ide__getDiagnostics: nicht verfügbar; ESLint/tsc/Prettier: im Dart-Projekt nicht anwendbar"
+    ],
+    "ac_results": []
+  }
+}

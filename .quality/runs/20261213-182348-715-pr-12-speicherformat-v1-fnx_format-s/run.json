@@ -1,0 +1,231 @@
+{
+  "id": "20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s",
+  "title": "#715 PR 1/2: Speicherformat v1 (fnx_format, storage_format_v1, storage_names, storage_crypto mit webcrypto 0.6.4), Tests, Doku",
+  "createdAt": "2026-12-13T18:23:48.772Z",
+  "kitVersion": "2.0.0",
+  "phase": "code",
+  "tier": "high",
+  "level": "high",
+  "tierHistory": [
+    {
+      "at": "2026-12-13T18:24:17.514Z",
+      "from": null,
+      "to": "high",
+      "reason": "Kryptografie (AES-GCM/HKDF ueber webcrypto), neues versioniertes Speicherformat v1, neue Abhaengigkeit, mehr als 15 Dateien; eigene Bewertung und Gegenpruefung uebereinstimmend high",
+      "floor": "low",
+      "tierCheck": "high"
+    }
+  ],
+  "levelHistory": [
+    {
+      "at": "2026-12-13T18:24:17.514Z",
+      "from": null,
+      "to": "high",
+      "cause": "Komplexität"
+    }
+  ],
+  "tierCheck": {
+    "tier": "high",
+    "reasons": [
+      "Kryptografie: lib/data/storage/storage_crypto.dart verschlüsselt das Speicherformat mit package:webcrypto; die Lösung erwähnt AES, GCM, HKDF, PBKDF, Nonces und webcrypto 67-mal (build/qg-input/issue715_loesung.md)",
+      "Datenmodell: neues versioniertes Speicherformat v1 mit Kopf und Namen (lib/domain/storage/fnx_format.dart, storage_format_v1.dart, storage_names.dart), Grenzfälle ab 2^32",
+      "Neue Abhängigkeit webcrypto 0.6.4 (pubspec.yaml, pubspec.lock, docs/ABHAENGIGKEITEN.md)",
+      "Mehr als 15 Dateien: etwa 18 (3 Abhängigkeit, 4 neue Quelldateien, mehrere Tests, 6 Doku-Dateien)",
+      "Neue Module lib/domain/storage und lib/data/storage, die es noch nicht gibt (Glob ohne Treffer)"
+    ],
+    "at": "2026-12-13T18:24:11.215Z",
+    "agentId": "ad660d1f284b79fed"
+  },
+  "reqLock": {
+    "hash": "77201c8c9ac6da3d08cf0d545bb9fa67e25f22c828da25aef47282e6af2e01d2",
+    "acs": [
+      "AC-001",
+      "AC-002",
+      "AC-003",
+      "AC-004",
+      "AC-005",
+      "AC-006",
+      "AC-007",
+      "AC-008",
+      "AC-009",
+      "AC-010",
+      "AC-011",
+      "AC-012",
+      "AC-013",
+      "AC-014",
+      "AC-015",
+      "AC-016",
+      "AC-017",
+      "AC-018",
+      "AC-019",
+      "AC-020",
+      "AC-021",
+      "AC-022",
+      "AC-023",
+      "AC-024",
+      "AC-025",
+      "AC-026",
+      "AC-027",
+      "AC-028",
+      "AC-029",
+      "AC-030",
+      "AC-031",
+      "AC-032",
+      "AC-033",
+      "AC-034"
+    ],
+    "approvedBy": "Carpe Asrael",
+    "at": "2026-12-13T20:25:24.804Z",
+    "version": 1,
+    "level": "high"
+  },
+  "designGate": {
+    "stand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+    "stagedHash": "555342e33c2c69b72b2b943511c53821187ed2c09080f1c167bf23c30c45e790",
+    "testsHash": "bc156e17e34d0dcff190138e260cc963e3c52b58d1311eacf5e5d10971360761",
+    "designHash": "41427ac31d94ca1bf2ec441bb0a7683b7b90a1c0b5b1191d9441750765ac20d8",
+    "level": "high",
+    "at": "2026-12-14T00:27:32.454Z"
+  },
+  "codeGate": {
+    "stand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+    "level": "high",
+    "at": "2026-12-14T07:37:06.730Z"
+  },
+  "iterations": {
+    "req": [
+      {
+        "n": 1,
+        "stand": "9d6b6b3bde770964d38dbbb11945c3d3acb1bb07c9d52035b5ab755d0596594f",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-13T18:49:18.939Z"
+      },
+      {
+        "n": 2,
+        "stand": "74803bfd2d0048b6f1c8e66583698495ede95838f489d594e5679607127da6e4",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-13T19:03:36.871Z"
+      },
+      {
+        "n": 3,
+        "stand": "220eb12639e7d26094d126638eebe03f0b8222e806912c789e9addc72227d6ec",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-13T19:29:42.068Z"
+      },
+      {
+        "n": 4,
+        "stand": "8f4a28bbdaeda30e3ca38b6e713c0cacdf3915e04b619fa973535a29245344bc",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-13T19:51:42.124Z"
+      },
+      {
+        "n": 5,
+        "stand": "2a8e09fe2118078ebb8b3d112fa7ba4fa7cbf57d97b0e093e25b883083620c8d",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-13T20:08:04.635Z"
+      },
+      {
+        "n": 6,
+        "stand": "77201c8c9ac6da3d08cf0d545bb9fa67e25f22c828da25aef47282e6af2e01d2",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-13T20:20:18.702Z"
+      }
+    ],
+    "design": [
+      {
+        "n": 1,
+        "stand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-13T21:54:06.744Z"
+      },
+      {
+        "n": 2,
+        "stand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-13T22:22:43.066Z"
+      },
+      {
+        "n": 3,
+        "stand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-13T23:03:03.252Z"
+      },
+      {
+        "n": 4,
+        "stand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-13T23:47:56.866Z"
+      },
+      {
+        "n": 5,
+        "stand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-14T00:27:32.421Z"
+      }
+    ],
+    "code": [
+      {
+        "n": 1,
+        "stand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-14T01:11:07.029Z"
+      },
+      {
+        "n": 2,
+        "stand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-14T01:37:56.840Z"
+      },
+      {
+        "n": 3,
+        "stand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-14T02:03:00.332Z"
+      },
+      {
+        "n": 4,
+        "stand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-14T02:24:47.495Z"
+      },
+      {
+        "n": 5,
+        "stand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-14T02:44:48.560Z"
+      },
+      {
+        "n": 6,
+        "stand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-14T03:07:55.299Z"
+      },
+      {
+        "n": 7,
+        "stand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-14T07:37:06.730Z"
+      }
+    ]
+  },
+  "escalations": [],
+  "closedAt": null
+}

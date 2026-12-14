@@ -1,0 +1,82 @@
+{
+  "agentId": "ab5f4739a28c1fe64",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-14T01:34:34.524Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "startStand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 238,
+      "title": "Defensive length checks that the design does not include",
+      "detail": "openManifest checks `mdek.length != _keyLength` and throws StateError. The design (section 'Öffnen', note after the openManifest table) says explicitly: 'Der entschlüsselte MDEK hat immer 32 Byte … Eine weitere Längenprüfung entfällt.' Three more length checks after encryptBytes/decryptBytes (lines 194-196, 271-273, 296) are not in the design either. With AES-GCM none of these branches can be reached, and no test can reach them through the only test seam (StorageRandom).",
+      "fix": "Either remove the checks to match the design, or name them in design.md / the PR text as a deliberate defensive deviation (fail-closed). No functional change is needed."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "lib/domain/storage/storage_area.dart",
+      "line": 4,
+      "title": "Comments that refer to the PR and will go stale",
+      "detail": "The doc comments say 'kommen mit PR 2' (storage_area.dart:4), 'Kein Aufrufer braucht sie in PR 1' (storage_area.dart:12) and 'liegt beim Aufrufer (ab PR 2)' (storage_crypto.dart:213). These become outdated once PR 2 is merged.",
+      "fix": "Phrase them independently of the PR (for example 'kommt mit dem Schlüsselring/ManifestGuard, #715 S1'), or adjust them in PR 2."
+    }
+  ],
+  "summary": "The staged code in lib/domain/storage and lib/data/storage meets STD-CODE: types are sound, the sealed hierarchy gives exhaustive switches, no catch without a type, no suppressions or debug leftovers, the layer rules hold and the named API from the design is in place. dart analyze --fatal-infos reports no issues and the targeted test run is green. The only notes are minor departures from the design and comments that will go stale, both rated INFO.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The staged code in lib/domain/storage and lib/data/storage meets STD-CODE: types are sound, the sealed hierarchy gives exhaustive switches, no catch without a type, no suppressions or debug leftovers, the layer rules hold and the named API from the design is in place. dart analyze --fatal-infos reports no issues and the targeted test run is green. The only notes are minor departures from the design and comments that will go stale, both rated INFO.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 238,
+        "title": "Defensive length checks that the design does not include",
+        "detail": "openManifest checks `mdek.length != _keyLength` and throws StateError. The design (section 'Öffnen', note after the openManifest table) says explicitly: 'Der entschlüsselte MDEK hat immer 32 Byte … Eine weitere Längenprüfung entfällt.' Three more length checks after encryptBytes/decryptBytes (lines 194-196, 271-273, 296) are not in the design either. With AES-GCM none of these branches can be reached, and no test can reach them through the only test seam (StorageRandom).",
+        "fix": "Either remove the checks to match the design, or name them in design.md / the PR text as a deliberate defensive deviation (fail-closed). No functional change is needed."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "lib/domain/storage/storage_area.dart",
+        "line": 4,
+        "title": "Comments that refer to the PR and will go stale",
+        "detail": "The doc comments say 'kommen mit PR 2' (storage_area.dart:4), 'Kein Aufrufer braucht sie in PR 1' (storage_area.dart:12) and 'liegt beim Aufrufer (ab PR 2)' (storage_crypto.dart:213). These become outdated once PR 2 is merged.",
+        "fix": "Phrase them independently of the PR (for example 'kommt mit dem Schlüsselring/ManifestGuard, #715 S1'), or adjust them in PR 2."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 files; new code in lib/domain/storage (4 files) and lib/data/storage/storage_crypto.dart; nothing outside storage/, docs, pubspec and tests",
+      "dart analyze --fatal-infos on lib/domain/storage, lib/data/storage, test/domain/storage, test/data/storage, test/fixtures/storage, test/architecture_storage_test.dart, test/docs/storage_format_docs_test.dart: 'No issues found!' (strict-casts, strict-inference, strict-raw-types, unawaited_futures, avoid_dynamic_calls active)",
+      "dart format --set-exit-if-changed: blocked by the QG-GUARD hook (reviewerBashAllow), so not run. The project has no format gate in CI or tool/. The switch-expression style matches existing code (git grep '=> switch' -- lib).",
+      "git grep for ignore:/ignore_for_file/.skip/skip:/solo:/print(/debugger/TODO/dynamic/as-casts/catch without type: no hits; only typed catches `on FnxException`/`on ArgumentError` in test/fixtures/storage/storage_test_helpers.dart",
+      "flutter test test/architecture_storage_test.dart test/domain/storage/fnx_format_test.dart test/domain/storage/storage_area_test.dart: +57 'All tests passed!'",
+      "Code review against the design API (design.md lines 69-266): signatures of StorageFormatV1, StorageNames/StorageTypesV1/WriteRules, StorageArea/ManifestArea (sealed, exhaustive), FnxFormat/FnxHeader/FnxException, and StorageCrypto/StorageRandom/OpenedManifest/StorageKeyLookup match. All four methods are async. Exceptions are mapped only in _decrypt (OperationError -> authFailed, FormatException -> damaged); ArgumentError messages contain no values. The named deviations from STD-CODE-04 (named required parameters) and STD-CODE-06 (no cause) are justified in the design and the E-74 addendum.",
+      "Cognitive complexity estimated per function (checkHeader ~8, _withoutLoneSurrogates ~10, _ShiftScanner/_CommentStripper split into small steps): all <= 15",
+      "Layers: lib/domain/storage imports only dart:typed_data and its own files; lib/data/storage imports domain, package:crypto and package:webcrypto; no import from app/features/ui (AC-022 (f) green)"
+    ],
+    "ac_results": []
+  }
+}

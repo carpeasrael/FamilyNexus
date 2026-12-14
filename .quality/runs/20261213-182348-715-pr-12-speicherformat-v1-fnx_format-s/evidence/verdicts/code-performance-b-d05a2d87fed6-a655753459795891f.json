@@ -1,0 +1,97 @@
+{
+  "agentId": "a655753459795891f",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-14T01:06:32.369Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "startStand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 140,
+      "title": "SHA-256 der ganzen Datei synchron auf dem aufrufenden Isolat",
+      "detail": "hash.sha256.convert(file) läuft synchron. Gemessen: rund 100 ms für 8 MiB (Großteil der Öffnungszeit). Bei 25 MB wären das hochgerechnet rund 300 ms Blockade der Event-Loop. In PR 1 ist nichts verdrahtet; NFR Event-Loop und F5-4 verschieben Isolate.run/compute nach S2. Kein Befund für PR 1.",
+      "fix": "In S2 (PR 2 oder später) openContent und sealContent für große Inhalte über Isolate.run/compute aufrufen (AC-034 belegt die Fähigkeit) und das im Entwurf von S2 als Pflicht übernehmen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "lib/domain/storage/storage_names.dart",
+      "line": 94,
+      "title": "_isSpace legt für Nicht-ASCII-Randzeichen je Zeichen einen String an",
+      "detail": "String.fromCharCode(c).trim().isEmpty wird für jedes Nicht-ASCII-Zeichen am Rand aufgerufen. Ein Name aus 10^6 Mal U+3000 oder U+00A0 erzeugt 10^6 kurze Strings. Das bleibt O(m) und korrekt, ist aber deutlich langsamer als der ASCII-Pfad. Der Linearitätstest deckt nur ASCII-Leerraum ab (' ' * 1000000).",
+      "fix": "Optional die feste Menge der Unicode-Leerraumzeichen von String.trim (U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF) als Bereichsvergleich prüfen und den Linearitätstest um z. B. 'x' + '\\u3000' * 1000000 ergänzen."
+    }
+  ],
+  "summary": "Budget aus AC-032 weit unterschritten (8 MiB: versiegeln max. 14 ms von 500, öffnen mit SHA-256 max. 103 ms von 1000). Alle Hot Paths sind linear in der Blockzahl, Speicher beim Öffnen ist Datei plus Klartext plus ein Block, keine Reservierung nach behaupteter Länge, ein Schlüsselimport je Datei, normalizeV1 linear. Nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Budget aus AC-032 weit unterschritten (8 MiB: versiegeln max. 14 ms von 500, öffnen mit SHA-256 max. 103 ms von 1000). Alle Hot Paths sind linear in der Blockzahl, Speicher beim Öffnen ist Datei plus Klartext plus ein Block, keine Reservierung nach behaupteter Länge, ein Schlüsselimport je Datei, normalizeV1 linear. Nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 140,
+        "title": "SHA-256 der ganzen Datei synchron auf dem aufrufenden Isolat",
+        "detail": "hash.sha256.convert(file) läuft synchron. Gemessen: rund 100 ms für 8 MiB (Großteil der Öffnungszeit). Bei 25 MB wären das hochgerechnet rund 300 ms Blockade der Event-Loop. In PR 1 ist nichts verdrahtet; NFR Event-Loop und F5-4 verschieben Isolate.run/compute nach S2. Kein Befund für PR 1.",
+        "fix": "In S2 (PR 2 oder später) openContent und sealContent für große Inhalte über Isolate.run/compute aufrufen (AC-034 belegt die Fähigkeit) und das im Entwurf von S2 als Pflicht übernehmen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "lib/domain/storage/storage_names.dart",
+        "line": 94,
+        "title": "_isSpace legt für Nicht-ASCII-Randzeichen je Zeichen einen String an",
+        "detail": "String.fromCharCode(c).trim().isEmpty wird für jedes Nicht-ASCII-Zeichen am Rand aufgerufen. Ein Name aus 10^6 Mal U+3000 oder U+00A0 erzeugt 10^6 kurze Strings. Das bleibt O(m) und korrekt, ist aber deutlich langsamer als der ASCII-Pfad. Der Linearitätstest deckt nur ASCII-Leerraum ab (' ' * 1000000).",
+        "fix": "Optional die feste Menge der Unicode-Leerraumzeichen von String.trim (U+0085, U+00A0, U+1680, U+2000–U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, U+FEFF) als Bereichsvergleich prüfen und den Linearitätstest um z. B. 'x' + '\\u3000' * 1000000 ergänzen."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart -r expanded: 'AC-032 #715 8 MiB: versiegeln [7, 14, 8, 6, 11] ms (Median 8, Maximum 14, Budget 500); öffnen mit SHA-256 [103, 97, 100, 96, 96] ms (Median 97, Maximum 103, Budget 1000)'; AC-034 grün; All tests passed (2)",
+      "flutter test test/domain/storage/storage_names_test.dart test/data/storage/storage_crypto_preconditions_test.dart: All tests passed (69), Laufzeit rund 2 s einschließlich der Linearitätsfälle mit 10^6 Zeichen und des 16-MiB-Rundlaufs (AC-033)",
+      "Review lib/data/storage/storage_crypto.dart: _sealBlocks und _openBlocks laufen sequenziell über n = ceil(L/65536) Blöcke mit sublistView; Ausgabe- bzw. Klartextpuffer wird einmal angelegt, der Klartextpuffer erst nach checkHeader und dem Hash; je Datei ein importRawKey (Manifest: Bereichsschlüssel und MDEK je einmal); Nonce und AAD unter 200 Byte je Block",
+      "Review lib/domain/storage/fnx_format.dart: checkHeader ist O(1) und liest nur 28 Byte; file.length == sealedLength vor jeder Reservierung, daher keine Reservierung nach behaupteter Länge (AC-013)",
+      "Review lib/domain/storage/storage_names.dart: lastIndexOf, replaceAll mit Zeichenklasse ohne Quantoren, StringBuffer, Rand-Trim mit Indizes und ein substring: O(m)",
+      "Review test/fixtures/storage/storage_vectors.dart (leaksIn prüft nur die Anfänge der Werte) und test/fixtures/storage/storage_test_helpers.dart (sameBytes als enge Schleife): auch bei 16 MiB billig",
+      "Lesezugriff auf .quality/state/.../checks-code-d05a2d87fed6.json durch das Gate gesperrt (Unabhängigkeit der Prüfer); keine eigene Suite gestartet"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB versiegeln und mit Hashprüfung öffnen …' grün; Rundlauf byte-gleich; versiegeln max. 14 ms (≤ 500), öffnen max. 103 ms (≤ 1000)"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run liefert dieselben Bytes …' grün; beide Ergebnisse 1 048 860 Byte und byte-gleich"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test.dart grün einschließlich 16 777 216 Byte (Datei 16 781 400 Byte, byte-gleicher Rundlauf) und 16 777 217 Byte mit ArgumentError"
+      }
+    ]
+  }
+}

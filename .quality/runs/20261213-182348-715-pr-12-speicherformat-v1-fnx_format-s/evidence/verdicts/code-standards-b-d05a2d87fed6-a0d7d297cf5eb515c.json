@@ -1,0 +1,101 @@
+{
+  "agentId": "a0d7d297cf5eb515c",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-14T01:07:30.126Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "startStand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 236,
+      "title": "Längenprüfung des MDEK entgegen Entwurf; weitere defensive StateError-Zweige nicht im Entwurf",
+      "detail": "Entwurf (openManifest): 'Der entschlüsselte MDEK hat immer 32 Byte … Eine weitere Längenprüfung entfällt.' Der Code prüft trotzdem (StateError). Gleichartige nicht erreichbare Prüfungen stehen in den Zeilen 192, 269 und 294. Fail-closed und ohne Schaden, aber eine unbegründete Abweichung und ungetestete Zweige.",
+      "fix": "Im Entwurf bzw. E-74-Nachtrag als bewusste Absicherung vermerken oder die Prüfung in Zeile 236 entfernen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 145,
+      "title": "Kleine Dubletten beim Aufbau von _BlockFrame und bei der Längenprüfung",
+      "detail": "storage_crypto.dart:145-150 und :238-243 bauen _BlockFrame aus der Datei gleich auf. fnx_format.dart:160-162 (blocksFor) wiederholt die Prüfung und die Meldung von _checkPlainLength(FnxKind.content, …).",
+      "fix": "Private Fabrik _BlockFrame.ofFile(key, context, file, header); in blocksFor _checkPlainLength(FnxKind.content, plainLength) aufrufen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "lib/domain/storage/storage_area.dart",
+      "line": 1,
+      "title": "Kommentare mit PR-Bezug veralten mit PR 2",
+      "detail": "storage_area.dart:1, :4, :12 ('PR 1', 'kommen mit PR 2', 'Kein Aufrufer braucht sie in PR 1') und storage_crypto.dart:211 ('ab PR 2').",
+      "fix": "In PR 2 nachziehen oder schon jetzt neutral formulieren (z. B. Verweis auf #715 und die Bereichsdomäne statt auf PR-Nummern)."
+    }
+  ],
+  "summary": "Code und Tests halten STD-CODE ein: Schichtgrenzen, Typsicherheit, typisierte Fehlerbehandlung ohne Pauschal-catch, keine Unterdrückungen oder Debug-Reste. dart analyze --fatal-infos meldet nichts, die gezielten Testläufe sind grün. Es bleiben nur INFO-Hinweise (defensive Längenprüfungen entgegen dem Entwurf, kleine Dubletten, PR-bezogene Kommentare).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Code und Tests halten STD-CODE ein: Schichtgrenzen, Typsicherheit, typisierte Fehlerbehandlung ohne Pauschal-catch, keine Unterdrückungen oder Debug-Reste. dart analyze --fatal-infos meldet nichts, die gezielten Testläufe sind grün. Es bleiben nur INFO-Hinweise (defensive Längenprüfungen entgegen dem Entwurf, kleine Dubletten, PR-bezogene Kommentare).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 236,
+        "title": "Längenprüfung des MDEK entgegen Entwurf; weitere defensive StateError-Zweige nicht im Entwurf",
+        "detail": "Entwurf (openManifest): 'Der entschlüsselte MDEK hat immer 32 Byte … Eine weitere Längenprüfung entfällt.' Der Code prüft trotzdem (StateError). Gleichartige nicht erreichbare Prüfungen stehen in den Zeilen 192, 269 und 294. Fail-closed und ohne Schaden, aber eine unbegründete Abweichung und ungetestete Zweige.",
+        "fix": "Im Entwurf bzw. E-74-Nachtrag als bewusste Absicherung vermerken oder die Prüfung in Zeile 236 entfernen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 145,
+        "title": "Kleine Dubletten beim Aufbau von _BlockFrame und bei der Längenprüfung",
+        "detail": "storage_crypto.dart:145-150 und :238-243 bauen _BlockFrame aus der Datei gleich auf. fnx_format.dart:160-162 (blocksFor) wiederholt die Prüfung und die Meldung von _checkPlainLength(FnxKind.content, …).",
+        "fix": "Private Fabrik _BlockFrame.ofFile(key, context, file, header); in blocksFor _checkPlainLength(FnxKind.content, plainLength) aufrufen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "lib/domain/storage/storage_area.dart",
+        "line": 1,
+        "title": "Kommentare mit PR-Bezug veralten mit PR 2",
+        "detail": "storage_area.dart:1, :4, :12 ('PR 1', 'kommen mit PR 2', 'Kein Aufrufer braucht sie in PR 1') und storage_crypto.dart:211 ('ab PR 2').",
+        "fix": "In PR 2 nachziehen oder schon jetzt neutral formulieren (z. B. Verweis auf #715 und die Bereichsdomäne statt auf PR-Nummern)."
+      }
+    ],
+    "evidence": [
+      "dart analyze --fatal-infos lib/domain/storage lib/data/storage test/domain/storage test/data/storage test/fixtures/storage test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart -> No issues found!",
+      "flutter test test/domain/storage/fnx_format_test.dart test/architecture_storage_test.dart -> +45: All tests passed!",
+      "git grep nach ignore:/ignore_for_file/.skip/solo:/print(/debugger/TODO/dynamic/' as '/catch (/on Object in den geänderten Dart-Dateien -> nur 'on FnxException catch' und 'on ArgumentError catch' in storage_test_helpers.dart (typisiert)",
+      "git grep nach Random(/DateTime.now/Stopwatch/Future.delayed/@TestOn/timeout: -> nur Random(715) (Seed), Stopwatch im @TestOn('vm')-Benchmark ohne Schranke, Timeouts von 3 min für große Fälle wie im Entwurf",
+      "git diff --cached --stat -> 28 Dateien; pubspec.yaml: nur webcrypto: 0.6.4 mit Kommentar",
+      "Durchsicht der lib-Dateien storage_crypto.dart, fnx_format.dart, storage_area.dart, storage_format_v1.dart, storage_names.dart gegen Entwurf (API, Prüfreihenfolge, Fehlerbehandlung, Schichtgrenzen)",
+      "Nicht ausführbar: dart format --set-exit-if-changed (Prüfer-Allowlist); checks-code-JSON nicht lesbar (Unabhängigkeit); ESLint/tsc/Prettier und getDiagnostics passen nicht zum Dart-Projekt"
+    ],
+    "ac_results": []
+  }
+}

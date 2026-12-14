@@ -1,0 +1,83 @@
+{
+  "agentId": "a921100101f135555",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-13T23:00:33.607Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "startStand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 11,
+      "title": "Bewusste Grenze des Verschiebungs-Scanners nicht im Testkopf, anders als im Entwurf festgelegt",
+      "detail": "design.md, Abschnitt 'Architekturtest (AC-022, AC-023) im Einzelnen', Punkt 'Grenze (bewusst, im Testkopf kommentiert)': nur statischer Quelltext UND Vergleiche mit '<' direkt vor einem Bezeichner vor einem '>>' in derselben Anweisung (z. B. f(a<b, c<d>>e)) heben die Meldung auf; Ausgleich dart format und Review. Der Testkopf (Zeilen 11-14) nennt nur 'Zur Laufzeit zusammengesetzte Bezeichner fallen nicht auf'; auch die TSDoc von shiftFindings (Zeilen 238-242) nennt die zweite Grenze nicht. Leser des Tests gehen sonst von einer Abdeckung aus, die der Scanner nicht hat.",
+      "fix": "Im Kopf von test/architecture_storage_test.dart (nach Zeile 14) ergänzen: 'Außerdem heben Vergleiche mit `<` direkt vor einem Bezeichner ohne Leerraum, die in derselben Anweisung vor einem `>>` stehen (z. B. `f(a<b, c<d>>e)`), die Meldung auf; Ausgleich: `dart format` und Review.'"
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/fixtures/storage/storage_test_helpers.dart",
+      "line": 1,
+      "title": "Dateikopf nennt nur Manipulations- und Vorbedingungstests",
+      "detail": "throwsFailure und sameBytes werden auch von fnx_format_test.dart, storage_crypto_vectors_test.dart und storage_crypto_benchmark_test.dart genutzt (Entwurf: 'gemeinsam für Domänen- und Vektortests').",
+      "fix": "Kopf z. B. auf 'gemeinsame Hilfen der Speichertests (Domäne, Vektoren, Manipulation, Vorbedingungen, Messung)' erweitern."
+    }
+  ],
+  "summary": "Rückverfolgbarkeit, Testqualität, Rot-Nachweis und Dokumentationsplan sind vollständig und stimmig; die Doku-Tests passen zu den tatsächlichen Dateien und sind am Stand rot. Ein kleiner Widerspruch zwischen Entwurf und Teststand: die im Entwurf als 'im Testkopf kommentiert' benannte Lexer-Grenze fehlt im Kopf des Architekturtests.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Rückverfolgbarkeit, Testqualität, Rot-Nachweis und Dokumentationsplan sind vollständig und stimmig; die Doku-Tests passen zu den tatsächlichen Dateien und sind am Stand rot. Ein kleiner Widerspruch zwischen Entwurf und Teststand: die im Entwurf als 'im Testkopf kommentiert' benannte Lexer-Grenze fehlt im Kopf des Architekturtests.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 11,
+        "title": "Bewusste Grenze des Verschiebungs-Scanners nicht im Testkopf, anders als im Entwurf festgelegt",
+        "detail": "design.md, Abschnitt 'Architekturtest (AC-022, AC-023) im Einzelnen', Punkt 'Grenze (bewusst, im Testkopf kommentiert)': nur statischer Quelltext UND Vergleiche mit '<' direkt vor einem Bezeichner vor einem '>>' in derselben Anweisung (z. B. f(a<b, c<d>>e)) heben die Meldung auf; Ausgleich dart format und Review. Der Testkopf (Zeilen 11-14) nennt nur 'Zur Laufzeit zusammengesetzte Bezeichner fallen nicht auf'; auch die TSDoc von shiftFindings (Zeilen 238-242) nennt die zweite Grenze nicht. Leser des Tests gehen sonst von einer Abdeckung aus, die der Scanner nicht hat.",
+        "fix": "Im Kopf von test/architecture_storage_test.dart (nach Zeile 14) ergänzen: 'Außerdem heben Vergleiche mit `<` direkt vor einem Bezeichner ohne Leerraum, die in derselben Anweisung vor einem `>>` stehen (z. B. `f(a<b, c<d>>e)`), die Meldung auf; Ausgleich: `dart format` und Review.'"
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/fixtures/storage/storage_test_helpers.dart",
+        "line": 1,
+        "title": "Dateikopf nennt nur Manipulations- und Vorbedingungstests",
+        "detail": "throwsFailure und sameBytes werden auch von fnx_format_test.dart, storage_crypto_vectors_test.dart und storage_crypto_benchmark_test.dart genutzt (Entwurf: 'gemeinsam für Domänen- und Vektortests').",
+        "fix": "Kopf z. B. auf 'gemeinsame Hilfen der Speichertests (Domäne, Vektoren, Manipulation, Vorbedingungen, Messung)' erweitern."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (AC-001..AC-034, Q-05-Ausnahmen) und design.md vollständig, inkl. Abbildung AC, Testdetails, Dokumentationsplan 1-11",
+      "git diff --cached --stat: 14 neue Dateien nur unter test/ (3332 Zeilen)",
+      "git grep --cached -n 'AC-0' über test/domain/storage, test/data/storage, test/architecture_storage_test.dart: jedes AC außer AC-024/AC-031 (Q-05) mit Test im Namen; AC-001/002/025-030 im Doku-Test",
+      "Alle 14 Testdateien gelesen: keine .only, kein skip:, keine // ignore oder gitleaks:allow; Random(715) mit Saat; Stopwatch nur Messung ohne Schranke",
+      "flutter test test/docs/storage_format_docs_test.dart: rot (AC-001 Pin fehlt, AC-002 Zeilen fehlen/alte Versionen, AC-025 5.6 fehlt, AC-027 'domain/storage/' fehlt, AC-028 'webcrypto' fehlt, …) wie erwartet",
+      "flutter test test/domain/storage/storage_area_test.dart: Kompilierfehler, lib/domain/storage/storage_area.dart fehlt (Rot-Nachweis)",
+      "git grep: E-74-Überschrift docs/ENTSCHEIDUNGEN.md:472 zeichengleich zum Testliteral; FS §5.1 Algorithmen enthält noch '(Vorschlag)' und den ABHAENGIGKEITEN-Satz; ABHAENGIGKEITEN.md Spalten Paket|Art|Version|Veröffentlicht|Lizenz|Pub-Punkte|Hinweis passen zu _depRows-Indizes; pubspec.yaml ohne 'cryptography'/'boring'",
+      "git ls-files CHANGELOG.md docs/adr: leer (Begründung 'kein CHANGELOG, kein ADR, E-74-Nachtrag' zutreffend)",
+      "lib/domain/attachment_policy.dart:26-64 gelesen: 15 Paare, Zeichenklasse und mimeForName stimmen mit storage_names_test.dart überein"
+    ],
+    "ac_results": []
+  }
+}

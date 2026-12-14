@@ -1,0 +1,82 @@
+{
+  "agentId": "a2c8acac511297360",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-14T02:41:14.780Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "startStand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "SHA-256 und native AES-GCM rechnen synchron auf dem aufrufenden Isolat",
+      "detail": "hash.sha256.convert(file) läuft vor dem ersten await synchron über die ganze Datei. Die Awaits zwischen den Blöcken geben nur Microtasks frei, keine Event-Loop-Runden. Bei 25 MB (übliche Obergrenze laut NFR) sind nach Messung grob 150 bis 200 ms Blockade zu erwarten (8 MiB öffnen: rund 56 ms). Die NFR nimmt das für PR 1 ausdrücklich hin (Out of Scope, S2), und AC-034 belegt die Isolat-Fähigkeit.",
+      "fix": "Keine Änderung in PR 1. In S2 Aufrufe ab einer Schwelle (z. B. 1 MiB) über Isolate.run/compute ausführen, wie in F5-4 vorgesehen."
+    }
+  ],
+  "summary": "Budget aus AC-032 klar eingehalten (8 MiB versiegeln max. 7 ms von 500 ms, öffnen mit SHA-256 max. 60 ms von 1000 ms). Hot Paths linear in der Blockzahl, Blöcke als Sicht, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge (Gesamtlängenprüfung vor Allokation, Hash und Entschlüsselung). Nur ein INFO-Hinweis für S2.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Budget aus AC-032 klar eingehalten (8 MiB versiegeln max. 7 ms von 500 ms, öffnen mit SHA-256 max. 60 ms von 1000 ms). Hot Paths linear in der Blockzahl, Blöcke als Sicht, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge (Gesamtlängenprüfung vor Allokation, Hash und Entschlüsselung). Nur ein INFO-Hinweis für S2.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "SHA-256 und native AES-GCM rechnen synchron auf dem aufrufenden Isolat",
+        "detail": "hash.sha256.convert(file) läuft vor dem ersten await synchron über die ganze Datei. Die Awaits zwischen den Blöcken geben nur Microtasks frei, keine Event-Loop-Runden. Bei 25 MB (übliche Obergrenze laut NFR) sind nach Messung grob 150 bis 200 ms Blockade zu erwarten (8 MiB öffnen: rund 56 ms). Die NFR nimmt das für PR 1 ausdrücklich hin (Out of Scope, S2), und AC-034 belegt die Isolat-Fähigkeit.",
+        "fix": "Keine Änderung in PR 1. In S2 Aufrufe ab einer Schwelle (z. B. 1 MiB) über Isolate.run/compute ausführen, wie in F5-4 vorgesehen."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart: All tests passed (2). Ausgabe: 'AC-032 #715 8 MiB: versiegeln [4, 6, 4, 3, 7] ms (Median 4, Maximum 7, Budget 500); öffnen mit SHA-256 [56, 55, 60, 57, 54] ms (Median 56, Maximum 60, Budget 1000)'. AC-034: beide Ergebnisse 1 048 860 Byte, byte-gleich.",
+      "flutter test test/data/storage/storage_crypto_preconditions_test.dart --reporter expanded: All tests passed (52), 16-MiB-Rundlauf in unter 1 s.",
+      "Review lib/data/storage/storage_crypto.dart: _sealBlocks/_openBlocks O(Blöcke) mit sublistView, Allokation Uint8List(header.plainLength) erst nach checkHeader (Gesamtlänge) und bei Inhalten nach dem Hashvergleich; Schlüsselimport einmal je Datei (Manifest: Bereichsschlüssel und MDEK).",
+      "Review lib/domain/storage/fnx_format.dart: checkHeader liest nur Bytes 0..27 in O(1); _readLength bricht bei high > 256 ab (unter 2^53); Grenzen als Zahlvergleiche vor jedem Kryptoaufruf.",
+      "Review lib/domain/storage/storage_names.dart, storage_format_v1.dart: normalizeV1 linear (Zeichenklassen-RegExp ohne Quantoren, Trimmen in einem Durchlauf), isId/isSha256Hex/isMime O(n) mit fester Obergrenze.",
+      "Review der Testhilfen (storage_vectors.dart leaksIn nur Präfixe, storage_test_helpers.dart sameBytes enge Schleife): auch mit 16 MiB billig.",
+      "Ergebnisdatei von qg checks nicht lesbar (QG-GUARD, Unabhängigkeit); bewertet über Analyse und gezielte Einzelläufe."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB …' grün, Rundlauf byte-gleich; Maximum versiegeln 7 ms (≤ 500), öffnen 60 ms (≤ 1000)"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run …' grün, 1 048 860 Byte, byte-gleich"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "Review: keine Allokation nach behaupteter Länge; checkHeader prüft tooLarge und die Gesamtlänge vor SHA-256 und Entschlüsselung"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test.dart: 16 777 216 Byte ergeben 16 781 400 Byte und den Rundlauf, 16 777 217 Byte ergeben ArgumentError; alle 52 Tests grün"
+      }
+    ]
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "agentId": "ab71d81ae19447a6b",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-14T01:35:13.331Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "startStand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-CODE-08",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 238,
+      "title": "Unbegründete Abweichung vom Entwurf: zusätzliche, unerreichbare Längenprüfungen mit StateError",
+      "detail": "Der Code wirft StateError bei Längenabweichungen von AES-GCM: Z. 194 (umhüllter MDEK != 48), Z. 238 (MDEK != 32), Z. 271 (versiegelter Block), Z. 296 (geöffneter Block). Der freigegebene Entwurf sagt zu openManifest ausdrücklich: 'Der entschlüsselte MDEK hat immer 32 Byte … Eine weitere Längenprüfung entfällt', und die Fehlertabelle sieht StateError (eigene) nur für eine falsche Länge aus StorageRandom vor. Mit einer korrekten Bibliothek sind die vier Zweige unerreichbar (toter Code, nicht testbar, senkt die Zweigabdeckung). Das Dart-Doc von sealContent/sealManifest nennt StateError nur für StorageRandom, die @throws-Angaben sind also unvollständig. Eine Begründung fehlt im Code und im Entwurf.",
+      "fix": "Entweder die vier Prüfungen entfernen (entwurfskonform) oder im Entwurf begründen (Abwehr eines Bibliotheksdefekts), in die Fehlertabelle aufnehmen und im Dart-Doc aller vier Methoden als StateError ('AES-GCM: unerwartete Länge') nennen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-04",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 248,
+      "title": "Unterscheidung nach FnxKind per ==/Ternär statt erschöpfendem switch",
+      "detail": "Z. 248 (epochValid) und Z. 308 (Meldung in _checkPlainLength) behandeln jede Art außer content als Manifest. Eine neue FnxKind fiele ohne Compilerfehler in den Manifestzweig. headerLength und maxPlainLength nutzen dagegen erschöpfende switch-Ausdrücke.",
+      "fix": "switch (kind) { FnxKind.content => …, FnxKind.manifest => … } verwenden."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 147,
+      "title": "Doppelter Aufbau des _BlockFrame aus der Datei",
+      "detail": "openContent (Z. 147-152) und openManifest (Z. 240-245) bauen den Rahmen identisch aus Präfix-Kopie und Kopfsicht.",
+      "fix": "Private Fabrik, z. B. _BlockFrame.fromFile(key, context, file, header)."
+    }
+  ],
+  "summary": "Code is analyzer-clean, without suppressions, typed and layered per the design; the targeted tests are green. One MINOR finding: four unreachable StateError length checks in storage_crypto.dart, added without justification against the approved design and missing from the Dart-Doc.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Code is analyzer-clean, without suppressions, typed and layered per the design; the targeted tests are green. One MINOR finding: four unreachable StateError length checks in storage_crypto.dart, added without justification against the approved design and missing from the Dart-Doc.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-CODE-08",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 238,
+        "title": "Unbegründete Abweichung vom Entwurf: zusätzliche, unerreichbare Längenprüfungen mit StateError",
+        "detail": "Der Code wirft StateError bei Längenabweichungen von AES-GCM: Z. 194 (umhüllter MDEK != 48), Z. 238 (MDEK != 32), Z. 271 (versiegelter Block), Z. 296 (geöffneter Block). Der freigegebene Entwurf sagt zu openManifest ausdrücklich: 'Der entschlüsselte MDEK hat immer 32 Byte … Eine weitere Längenprüfung entfällt', und die Fehlertabelle sieht StateError (eigene) nur für eine falsche Länge aus StorageRandom vor. Mit einer korrekten Bibliothek sind die vier Zweige unerreichbar (toter Code, nicht testbar, senkt die Zweigabdeckung). Das Dart-Doc von sealContent/sealManifest nennt StateError nur für StorageRandom, die @throws-Angaben sind also unvollständig. Eine Begründung fehlt im Code und im Entwurf.",
+        "fix": "Entweder die vier Prüfungen entfernen (entwurfskonform) oder im Entwurf begründen (Abwehr eines Bibliotheksdefekts), in die Fehlertabelle aufnehmen und im Dart-Doc aller vier Methoden als StateError ('AES-GCM: unerwartete Länge') nennen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-04",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 248,
+        "title": "Unterscheidung nach FnxKind per ==/Ternär statt erschöpfendem switch",
+        "detail": "Z. 248 (epochValid) und Z. 308 (Meldung in _checkPlainLength) behandeln jede Art außer content als Manifest. Eine neue FnxKind fiele ohne Compilerfehler in den Manifestzweig. headerLength und maxPlainLength nutzen dagegen erschöpfende switch-Ausdrücke.",
+        "fix": "switch (kind) { FnxKind.content => …, FnxKind.manifest => … } verwenden."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 147,
+        "title": "Doppelter Aufbau des _BlockFrame aus der Datei",
+        "detail": "openContent (Z. 147-152) und openManifest (Z. 240-245) bauen den Rahmen identisch aus Präfix-Kopie und Kopfsicht.",
+        "fix": "Private Fabrik, z. B. _BlockFrame.fromFile(key, context, file, header)."
+      }
+    ],
+    "evidence": [
+      "dart analyze lib/domain/storage lib/data/storage test/domain/storage test/data/storage test/fixtures/storage test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart -> No issues found!",
+      "flutter test test/domain/storage/fnx_format_test.dart test/architecture_storage_test.dart -> +45 All tests passed!",
+      "git grep --cached on ignore:|ignore_for_file|.skip|skip:|solo:|.only|print(|debugger|TODO|FIXME|gitleaks|dynamic in all new lib/test files -> no hits",
+      "git grep --cached on catch/late/casts -> only typed 'on FnxException/ArgumentError catch' in the test helpers, late fields only in the tamper test",
+      "Read review of all 5 lib files against design.md (API, Fehlerbehandlung, Datenfluss): only deviation F-1",
+      "dart format check not runnable (reviewerBashAllow); CI (dart.yml) has no format step, existing code is not formatted to 80 columns"
+    ],
+    "ac_results": []
+  }
+}

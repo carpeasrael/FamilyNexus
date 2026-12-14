@@ -1,0 +1,143 @@
+{
+  "agentId": "aec533e735fb18163",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-14T02:02:33.279Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "startStand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "docs/ENTSCHEIDUNGEN.md",
+      "line": 496,
+      "title": "E-74: benannte Abweichungen ohne „Bestätigung durch den Herausgeber erbeten“, entgegen dem Entwurf",
+      "detail": "Entwurf, Dokumentationsplan Punkt 5 und Fix-Liste Iteration 2 Punkt 9, verlangt den Unterpunkt „Benannte Abweichungen (Bestätigung durch den Herausgeber erbeten)“. PR-Text (Punkt 10) und Fehlerbehandlung führen dieselben Abweichungen als erbeten. Gestagt steht nur „- **Benannte Abweichungen:** …“; git grep --cached 'erbeten' über docs, lib und test findet nichts. So hält E-74 eine Abweichung von STD-CODE-06 [M] und von STD-CODE-04 als entschieden fest, obwohl die Anforderungen keine Entscheidung des Herausgebers dazu enthalten. Der Doku-Test verbietet nur „… bei der Freigabe offen“ (zu F13 bis F17) und fängt das darum nicht.",
+      "fix": "In docs/ENTSCHEIDUNGEN.md:496 „**Benannte Abweichungen:**“ ersetzen durch „**Benannte Abweichungen (Bestätigung durch den Herausgeber erbeten):**“. Den Vermerk „Bestätigung durch den Herausgeber bei der Freigabe offen“ zu F13 bis F17 weiterhin nicht aufnehmen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 214,
+      "title": "FS 5.6.4 nennt die Vorbedingungen beim Öffnen nicht",
+      "detail": "openContent prüft vor Schritt 1 die Schlüssellänge, die ID-Form und die Form von expectedSha256 (64 Zeichen [0-9a-f], sonst ArgumentError, A-05); openManifest prüft die familyId und die Länge des Schlüssels aus keyFor. FS 5.6.4 beginnt direkt mit „Länge ≥ 4 und Magic“; 5.6.8 nennt nur die Schlüssellänge und die IDs beim Versiegeln. Belegt ist das Verhalten nur im Dart-Doc.",
+      "fix": "Vor Schritt 1 einen Satz ergänzen: Vorbedingungen (32-Byte-Schlüssel, IDs nach 5.6.1, expectedSha256 als 64 Zeichen [0-9a-f]) werden vor jeder Datei-, Hash- und Kryptoprüfung geprüft, sonst ArgumentError und keine Fehlerart der Datei."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 259,
+      "title": "Fall-Tabelle 5.6.4: Satz zu 2^40 in der Zeile mit dem Ergebnis tooLarge",
+      "detail": "Die Zeile „Länge > 2^40 (Inhalt) bzw. > 16 MiB (Manifest); Länge genau 2^40 besteht die Grenzprüfung | tooLarge“ liest sich so, als ergäbe genau 2^40 tooLarge. Code und Test (AC-005, AC-013) ergeben bei genau 2^40 damaged wegen der Gesamtlänge.",
+      "fix": "Den Satz „Länge genau 2^40 besteht die Grenzprüfung“ aus der Zelle nehmen und als eigenen Satz unter die Tabelle setzen oder als eigene Zeile mit dem Ergebnis damaged."
+    }
+  ],
+  "summary": "Code, Tests und die übrige Doku entsprechen Anforderungen und Entwurf; die gezielten Läufe sind grün. Der E-74-Nachtrag führt die zwei benannten Abweichungen (kein cause, mehr als 4 Parameter) ohne die im Entwurf verlangte Kennzeichnung „Bestätigung durch den Herausgeber erbeten“ und weicht damit unbegründet vom Entwurf und vom PR-Text ab.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Code, Tests und die übrige Doku entsprechen Anforderungen und Entwurf; die gezielten Läufe sind grün. Der E-74-Nachtrag führt die zwei benannten Abweichungen (kein cause, mehr als 4 Parameter) ohne die im Entwurf verlangte Kennzeichnung „Bestätigung durch den Herausgeber erbeten“ und weicht damit unbegründet vom Entwurf und vom PR-Text ab.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "docs/ENTSCHEIDUNGEN.md",
+        "line": 496,
+        "title": "E-74: benannte Abweichungen ohne „Bestätigung durch den Herausgeber erbeten“, entgegen dem Entwurf",
+        "detail": "Entwurf, Dokumentationsplan Punkt 5 und Fix-Liste Iteration 2 Punkt 9, verlangt den Unterpunkt „Benannte Abweichungen (Bestätigung durch den Herausgeber erbeten)“. PR-Text (Punkt 10) und Fehlerbehandlung führen dieselben Abweichungen als erbeten. Gestagt steht nur „- **Benannte Abweichungen:** …“; git grep --cached 'erbeten' über docs, lib und test findet nichts. So hält E-74 eine Abweichung von STD-CODE-06 [M] und von STD-CODE-04 als entschieden fest, obwohl die Anforderungen keine Entscheidung des Herausgebers dazu enthalten. Der Doku-Test verbietet nur „… bei der Freigabe offen“ (zu F13 bis F17) und fängt das darum nicht.",
+        "fix": "In docs/ENTSCHEIDUNGEN.md:496 „**Benannte Abweichungen:**“ ersetzen durch „**Benannte Abweichungen (Bestätigung durch den Herausgeber erbeten):**“. Den Vermerk „Bestätigung durch den Herausgeber bei der Freigabe offen“ zu F13 bis F17 weiterhin nicht aufnehmen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 214,
+        "title": "FS 5.6.4 nennt die Vorbedingungen beim Öffnen nicht",
+        "detail": "openContent prüft vor Schritt 1 die Schlüssellänge, die ID-Form und die Form von expectedSha256 (64 Zeichen [0-9a-f], sonst ArgumentError, A-05); openManifest prüft die familyId und die Länge des Schlüssels aus keyFor. FS 5.6.4 beginnt direkt mit „Länge ≥ 4 und Magic“; 5.6.8 nennt nur die Schlüssellänge und die IDs beim Versiegeln. Belegt ist das Verhalten nur im Dart-Doc.",
+        "fix": "Vor Schritt 1 einen Satz ergänzen: Vorbedingungen (32-Byte-Schlüssel, IDs nach 5.6.1, expectedSha256 als 64 Zeichen [0-9a-f]) werden vor jeder Datei-, Hash- und Kryptoprüfung geprüft, sonst ArgumentError und keine Fehlerart der Datei."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 259,
+        "title": "Fall-Tabelle 5.6.4: Satz zu 2^40 in der Zeile mit dem Ergebnis tooLarge",
+        "detail": "Die Zeile „Länge > 2^40 (Inhalt) bzw. > 16 MiB (Manifest); Länge genau 2^40 besteht die Grenzprüfung | tooLarge“ liest sich so, als ergäbe genau 2^40 tooLarge. Code und Test (AC-005, AC-013) ergeben bei genau 2^40 damaged wegen der Gesamtlänge.",
+        "fix": "Den Satz „Länge genau 2^40 besteht die Grenzprüfung“ aus der Zelle nehmen und als eigenen Satz unter die Tabelle setzen oder als eigene Zeile mit dem Ergebnis damaged."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 Dateien; Doku-Diffs (README, ABHAENGIGKEITEN, ARCHITEKTUR, ENTSCHEIDUNGEN, FS, Codetestplan, Checkliste, pubspec.yaml) vollständig gelesen",
+      "lib/domain/storage/*.dart und lib/data/storage/storage_crypto.dart gelesen: Dart-Doc für alle öffentlichen Symbole mit Zweck, Parametern, Rückgabe und Fehlern; Vorbedingungen aus AC-033 bei sealContent und sealManifest; Kommentare erklären das Warum",
+      "flutter test --coverage test/domain/storage plus Vektor-, Tamper- und Vorbedingungstest: 251 Tests, All tests passed",
+      "flutter test test/docs/storage_format_docs_test.dart test/architecture_storage_test.dart test/store/docs_consistency_test.dart: 41 Tests, All tests passed",
+      "git grep --cached nach .only, .skip, solo:, skip:, // ignore, ignore_for_file, gitleaks in den neuen Tests und im neuen Code: keine Treffer",
+      "git grep --cached nach Random(, DateTime.now, Stopwatch: nur Random(715) mit Saat und die Stoppuhr im Benchmark ohne Schranke",
+      "git grep --cached 'erbeten' -- docs 'User E2E Test' README.md lib test: keine Treffer (Beleg für F-1)",
+      "Coverage-Bericht (lcov) und Checks-Datei des Gates nicht lesbar (Zugriff gesperrt); Abdeckung darum nur von Hand geprüft: ungetestet nur 'on FormatException' (ausgewiesen als nicht getestet) und der nicht erreichbare Längenzweig in _sameHex"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "AC-001-Tests in storage_format_docs_test grün; Diff-Teil nach Q-05 im Testbericht"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "4 AC-002-Tests grün; Diff zeigt die 7 Zeilen und die Stand-Zeile; docs_consistency_test grün"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "2 AC-025-Tests grün; Durchsicht: 5.6.1 bis 5.6.9 decken 4.1 bis 4.7, Fehlerabbildung nach Festlegung 2, Iteration 4 Nr. 1 bis 3, Hinweis zu Punkt 9 ab"
+      },
+      {
+        "ac": "AC-026",
+        "status": "FAIL",
+        "evidence": "Test grün und Punkte 1 bis 11 vorhanden, aber F-1: Kennzeichnung „Bestätigung durch den Herausgeber erbeten“ entgegen dem Entwurf entfallen"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "AC-027-Test und Bestandstest #657 grün"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "AC-028-Test grün; README-Zeile auf Englisch mit allen vier Punkten"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "AC-029-Test grün; Zeile #715 mit Testdateien, Chrome-Läufen, Lücke und Pflichtschritt"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "AC-030-Test grün; Punkt nennt Fälligkeit, Plattformen, Prüfpunkt, Folge #684, Grenze und Vormerkung"
+      }
+    ]
+  }
+}

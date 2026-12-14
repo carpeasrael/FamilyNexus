@@ -1,0 +1,84 @@
+{
+  "agentId": "aada3edfd9f030e54",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-14T01:59:37.295Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "startStand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-11",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 289,
+      "title": "Sicherheitsereignisse (authFailed, hashMismatch) werden in PR 1 nicht protokolliert",
+      "detail": "StorageCrypto protokolliert bewusst nichts (Entwurf 'Geheimnisse'); in PR 1 ist nichts verdrahtet. Die typisierte FnxException ermöglicht späteres Logging beim Aufrufer.",
+      "fix": "In PR 2 (StorageRemote/ManifestWriter) authFailed/hashMismatch/unknownEpoch ohne IDs und Bytes protokollieren."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-01",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "Hashbindung gilt nur bei unverändertem Puffer (TOCTOU, dokumentiert)",
+      "detail": "Hash (Z. 142) und Entschlüsselung (Z. 147) lesen dieselbe Sicht zu verschiedenen Zeitpunkten; Kopf für die AAD ist eine Sicht auf file. Im Dart-Doc von openContent und im Entwurf benannt.",
+      "fix": "Aufrufer in PR 2 dürfen den Puffer bis zum Abschluss des Futures nicht verändern (wie dokumentiert); keine Änderung in PR 1 nötig."
+    }
+  ],
+  "summary": "StorageCrypto und FnxFormat setzen die Vertrauensgrenzen fail-closed um: Allowlist-Kopfprüfung vor Hash und Entschlüsselung, Reservierung nur nach tatsächlicher Dateigröße, AAD-Bindung von Kontext/Kopf/Blockindex/Letztmarke, 32-Byte-Schlüssel, Random.secure, keine Interna in Ausnahmen. Lieferkette exakt gepinnt und in E-74/ABHAENGIGKEITEN begründet; gitleaks ohne Funde, gezielte Tests grün.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto und FnxFormat setzen die Vertrauensgrenzen fail-closed um: Allowlist-Kopfprüfung vor Hash und Entschlüsselung, Reservierung nur nach tatsächlicher Dateigröße, AAD-Bindung von Kontext/Kopf/Blockindex/Letztmarke, 32-Byte-Schlüssel, Random.secure, keine Interna in Ausnahmen. Lieferkette exakt gepinnt und in E-74/ABHAENGIGKEITEN begründet; gitleaks ohne Funde, gezielte Tests grün.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-11",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 289,
+        "title": "Sicherheitsereignisse (authFailed, hashMismatch) werden in PR 1 nicht protokolliert",
+        "detail": "StorageCrypto protokolliert bewusst nichts (Entwurf 'Geheimnisse'); in PR 1 ist nichts verdrahtet. Die typisierte FnxException ermöglicht späteres Logging beim Aufrufer.",
+        "fix": "In PR 2 (StorageRemote/ManifestWriter) authFailed/hashMismatch/unknownEpoch ohne IDs und Bytes protokollieren."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-01",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "Hashbindung gilt nur bei unverändertem Puffer (TOCTOU, dokumentiert)",
+        "detail": "Hash (Z. 142) und Entschlüsselung (Z. 147) lesen dieselbe Sicht zu verschiedenen Zeitpunkten; Kopf für die AAD ist eine Sicht auf file. Im Dart-Doc von openContent und im Entwurf benannt.",
+        "fix": "Aufrufer in PR 2 dürfen den Puffer bis zum Abschluss des Futures nicht verändern (wie dokumentiert); keine Änderung in PR 1 nötig."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: ~237 KB gescannt, no leaks found",
+      "semgrep: in dieser Sitzung nicht installiert (Rahmendaten); manuelle Prüfung auf eval/Process/innerHTML/Regex-Quantoren/Deserialisierung ohne Fund",
+      "npm audit: nicht anwendbar (keine npm-Abhängigkeiten geändert; gen_vectors.mjs nutzt nur node:crypto)",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto 0.6.4 exakt gepinnt; Lock ändert genau boring 0.6.0, change_case 2.2.0, native_toolchain_cmake 0.3.4, code_assets 2.2.0, native_toolchain_c 0.19.6, objective_c 9.6.4, webcrypto 0.6.4, alle hosted pub.dev mit sha256",
+      "flutter test test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart: +145 All tests passed",
+      "flutter test test/data/storage/storage_crypto_vectors_test.dart test/architecture_storage_test.dart test/domain/storage/fnx_format_test.dart test/domain/storage/storage_area_test.dart: +80 All tests passed",
+      "Review storage_crypto.dart: Vorbedingungen (Schlüssel 32 Byte, isId, isSha256Hex) vor checkHeader/Hash/Import; catch nur OperationError/FormatException um decryptBytes; ArgumentError ohne Wert; Klartextpuffer erst nach Längen- und Hashprüfung; je Datei ein Schlüsselimport; Nonce/AAD je Block neu",
+      "Review fnx_format.dart: Prüfreihenfolge 4.4, readPlainLength begrenzt hi<=256 vor Multiplikation, exakte Gesamtlänge vor Rückgabe; Kopfbauer lehnen Epoche/Länge/Präfix/Nonce außerhalb ab",
+      "Review storage_area.dart: sealed Typen, personId-Formprüfung beim Anlegen; storage_names.dart: Zeichenklasse ohne Quantoren, lineare Normalisierung",
+      "Review docs/ENTSCHEIDUNGEN.md E-74-Nachtrag und docs/ABHAENGIGKEITEN.md: STD-SEC-09-Nachweis (Pflege, Lizenz, GHSA, fixierte BoringSSL-Prüfsummen, F16/F17)"
+    ],
+    "ac_results": []
+  }
+}

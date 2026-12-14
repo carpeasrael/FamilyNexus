@@ -1,0 +1,83 @@
+{
+  "agentId": "a40213ec2c4c4233d",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-14T03:05:00.985Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "startStand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 130,
+      "title": "FnxFormat.wrappedKeyLength is used nowhere",
+      "detail": "git grep finds wrappedKeyLength only at its definition. storage_crypto.dart:190 and :227 end the wrapped-MDEK range with StorageFormatV1.manifestHeaderLength instead of wrappedKeyOffset + wrappedKeyLength. The constant is part of the approved API, so it is not dead code in the strict sense.",
+      "fix": "Optional: end the ranges in storage_crypto.dart with FnxFormat.wrappedKeyOffset + FnxFormat.wrappedKeyLength (or assert it in fnx_format_test), so the constant has a reader."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 256,
+      "title": "Behaviour test of the default source uses unseeded randomness",
+      "detail": "Two tests check StorageRandom.secure() and StorageCrypto() without injected randomness. The false-red probability is at most about 2^-64. The design ('Standardquelle') explicitly provides for this and justifies it.",
+      "fix": "None needed. Keep the documented false-red probability in the test comment, as it is now."
+    }
+  ],
+  "summary": "The staged code follows the design's binding signatures, error-handling concept and layer rules. flutter analyze is clean, the 280 targeted storage tests are green, and there are no suppressions, untyped catches, debug leftovers or unrelated changes. The deviations from STD-CODE-04 and STD-CODE-06 are named, justified and documented in E-74. Only INFO notes remain.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The staged code follows the design's binding signatures, error-handling concept and layer rules. flutter analyze is clean, the 280 targeted storage tests are green, and there are no suppressions, untyped catches, debug leftovers or unrelated changes. The deviations from STD-CODE-04 and STD-CODE-06 are named, justified and documented in E-74. Only INFO notes remain.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 130,
+        "title": "FnxFormat.wrappedKeyLength is used nowhere",
+        "detail": "git grep finds wrappedKeyLength only at its definition. storage_crypto.dart:190 and :227 end the wrapped-MDEK range with StorageFormatV1.manifestHeaderLength instead of wrappedKeyOffset + wrappedKeyLength. The constant is part of the approved API, so it is not dead code in the strict sense.",
+        "fix": "Optional: end the ranges in storage_crypto.dart with FnxFormat.wrappedKeyOffset + FnxFormat.wrappedKeyLength (or assert it in fnx_format_test), so the constant has a reader."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 256,
+        "title": "Behaviour test of the default source uses unseeded randomness",
+        "detail": "Two tests check StorageRandom.secure() and StorageCrypto() without injected randomness. The false-red probability is at most about 2^-64. The design ('Standardquelle') explicitly provides for this and justifies it.",
+        "fix": "None needed. Keep the documented false-red probability in the test comment, as it is now."
+      }
+    ],
+    "evidence": [
+      "flutter analyze lib/domain/storage lib/data/storage test/domain/storage test/data/storage test/fixtures/storage test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart -> No issues found!",
+      "flutter test test/domain/storage test/data/storage test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart -> +280: All tests passed! (AC-032: seal [6,9,5,4,7] ms, open with SHA-256 [62,58,63,56,56] ms)",
+      "git grep for ignore:, ignore_for_file, skip:, .skip, solo:, print(, debugPrint, TODO, FIXME, dynamic in the changed Dart files -> no hits",
+      "git grep for catch clauses and casts in lib/*/storage -> only typed 'on OperationError' / 'on FormatException' in _decrypt; test helpers only 'on FnxException' / 'on ArgumentError'",
+      "git diff --cached -U0 -- pubspec.lock -> exactly webcrypto, boring, change_case, native_toolchain_cmake, code_assets, native_toolchain_c, objective_c; sdks: unchanged",
+      "git diff --cached -- docs/ENTSCHEIDUNGEN.md -> E-74 addendum names the deviations STD-CODE-06 (no cause) and STD-CODE-04 (>4 named required parameters) as 'Bestätigung durch den Herausgeber erbeten'",
+      "Manual reading of all 5 lib files: estimated cognitive complexity per function <= 10, exhaustive switches over FnxKind, ArgumentError messages without values, no logging, no mutation of input buffers, nonce and AAD built fresh per block, one key import per key",
+      "Boolean naming (STD-CODE-05) checked against project convention: lib/domain and lib/data widely use unprefixed booleans (deleted, enabled, online), so epochValid/lone/last are consistent with the project",
+      "Not run: dart format (blocked by QG-GUARD; not a project standard per docs/release-reviews/1.2.3+28.md:110), mcp__ide__getDiagnostics (tool not available in this session)"
+    ],
+    "ac_results": []
+  }
+}

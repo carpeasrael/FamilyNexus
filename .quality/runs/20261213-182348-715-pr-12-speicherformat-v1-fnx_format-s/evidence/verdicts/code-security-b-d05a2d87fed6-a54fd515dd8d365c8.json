@@ -1,0 +1,105 @@
+{
+  "agentId": "a54fd515dd8d365c8",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-14T01:07:30.446Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "startStand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (OWASP A09)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 10,
+      "title": "Keine Sicherheitsprotokollierung von authFailed/hashMismatch in PR 1",
+      "detail": "StorageCrypto protokolliert bewusst nichts (Dart-Doc Zeile 10). Wiederholte authFailed/hashMismatch (z. B. ein manipulierter Server, der Blobs tauscht, Szenario AC-011) bleiben ohne Spur, bis ein Aufrufer sie protokolliert. In PR 1 ist das zulässig, weil nichts verdrahtet ist.",
+      "fix": "In PR 2 (Uploader/ManifestGuard) die Fehlerart ohne Bytes, IDs oder Hashwerte als Sicherheitsereignis protokollieren."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (OWASP A04)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 74,
+      "title": "Testnaht `random:` ist öffentlich, ohne automatische Sperre in lib/",
+      "detail": "Jede Datei unter lib/ könnte `StorageCrypto(random: …)` mit einer schwachen Quelle aufrufen; Regel (e) des Architekturtests verbietet nur `Random()` in lib/data/storage. Bei Wiederverwendung des Präfixes unter demselben DEK würde die Nonce wiederholt.",
+      "fix": "In PR 2 eine Architekturregel ergänzen: außerhalb von test/ kein Argument `random:` an StorageCrypto."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC (OWASP A04)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 282,
+      "title": "Teil-Klartext und MDEK werden nach Fehler bzw. Gebrauch nicht überschrieben",
+      "detail": "Scheitert in _openBlocks Block i>0, bleibt der teilweise gefüllte Puffer `plain` bis zur Speicherbereinigung im Heap; dasselbe gilt für den MDEK. Er wird nie zurückgegeben (AC-014 erfüllt), und der Entwurf verwirft das Überschreiben begründet (keine Garantie in Dart).",
+      "fix": "Keine Änderung nötig; optional `plain.fillRange(0, end, 0)` im Fehlerpfad als Härtung."
+    }
+  ],
+  "summary": "StorageCrypto und FnxFormat prüfen untrusted Dateibytes fail-closed in der Reihenfolge von 4.4 (Vorbedingungen, Kopf, exakte Länge, Hash, AES-GCM), binden Kontext, Kopf, Blockindex und letzten Block in die AAD und geben keine Interna nach außen. Lieferkette exakt gepinnt und in E-74 nachgewiesen; keine Geheimnisse im Diff. Nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto und FnxFormat prüfen untrusted Dateibytes fail-closed in der Reihenfolge von 4.4 (Vorbedingungen, Kopf, exakte Länge, Hash, AES-GCM), binden Kontext, Kopf, Blockindex und letzten Block in die AAD und geben keine Interna nach außen. Lieferkette exakt gepinnt und in E-74 nachgewiesen; keine Geheimnisse im Diff. Nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (OWASP A09)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 10,
+        "title": "Keine Sicherheitsprotokollierung von authFailed/hashMismatch in PR 1",
+        "detail": "StorageCrypto protokolliert bewusst nichts (Dart-Doc Zeile 10). Wiederholte authFailed/hashMismatch (z. B. ein manipulierter Server, der Blobs tauscht, Szenario AC-011) bleiben ohne Spur, bis ein Aufrufer sie protokolliert. In PR 1 ist das zulässig, weil nichts verdrahtet ist.",
+        "fix": "In PR 2 (Uploader/ManifestGuard) die Fehlerart ohne Bytes, IDs oder Hashwerte als Sicherheitsereignis protokollieren."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (OWASP A04)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 74,
+        "title": "Testnaht `random:` ist öffentlich, ohne automatische Sperre in lib/",
+        "detail": "Jede Datei unter lib/ könnte `StorageCrypto(random: …)` mit einer schwachen Quelle aufrufen; Regel (e) des Architekturtests verbietet nur `Random()` in lib/data/storage. Bei Wiederverwendung des Präfixes unter demselben DEK würde die Nonce wiederholt.",
+        "fix": "In PR 2 eine Architekturregel ergänzen: außerhalb von test/ kein Argument `random:` an StorageCrypto."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC (OWASP A04)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 282,
+        "title": "Teil-Klartext und MDEK werden nach Fehler bzw. Gebrauch nicht überschrieben",
+        "detail": "Scheitert in _openBlocks Block i>0, bleibt der teilweise gefüllte Puffer `plain` bis zur Speicherbereinigung im Heap; dasselbe gilt für den MDEK. Er wird nie zurückgegeben (AC-014 erfüllt), und der Entwurf verwirft das Überschreiben begründet (keine Garantie in Dart).",
+        "fix": "Keine Änderung nötig; optional `plain.fillRange(0, end, 0)` im Fehlerpfad als Härtung."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: ~233.8 KB gescannt, no leaks found",
+      "flutter test test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart: +145, All tests passed!",
+      "flutter test test/architecture_storage_test.dart test/domain/storage/storage_area_test.dart: +26, All tests passed!",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto 0.6.4 exakt gepinnt; im Lock genau 7 Pakete geändert (webcrypto, boring, native_toolchain_cmake, change_case neu; code_assets, native_toolchain_c, objective_c angehoben), sdks-Block unverändert",
+      "git diff --cached -- docs/ENTSCHEIDUNGEN.md docs/ABHAENGIGKEITEN.md: STD-SEC-09-Nachweis (Pflege, Lizenz, GHSA, Lieferkette mit fester SHA-256 in boring/hashes.dart, F16 fetch, F17 change_case) vorhanden",
+      "Code-Review storage_crypto.dart: Vorbedingungen vor Hash/Krypto; nur decryptBytes in try mit on OperationError/on FormatException; AAD = C ‖ Kopf ‖ uint32(i) ‖ last; Wrap-AAD = C ‖ Kopf[0..40); _draw kopiert und prüft Länge; Random.secure; ArgumentError ohne Wert; FnxException.toString nur Fehlerart",
+      "Code-Review fnx_format.dart: Magic/Version/Länge nur auf vorhandenen Indizes; hoher Längenteil > 256 ergibt tooLarge ohne Überlauf; exakte Gesamtlänge vor jeder Allokation; Manifest-Vorbedingung ManifestArea",
+      "Code-Review storage_names.dart: einzelne Zeichenklasse ohne Quantoren (kein ReDoS), lineare Laufzeit, Pfadsegmente entfernt, führende Punkte entfernt, einzelne Surrogate ersetzt",
+      "gen_vectors.mjs: nur node:crypto, kein child_process, keine npm-Abhängigkeiten",
+      "semgrep: nicht installiert, nicht ausgeführt (laut Auftrag); OWASP-Punkte manuell geprüft",
+      "npm audit: entfällt, keine npm-Abhängigkeiten geändert"
+    ],
+    "ac_results": []
+  }
+}

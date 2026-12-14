@@ -1,0 +1,103 @@
+{
+  "agentId": "ab7e8d4838b7bb75a",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-14T02:21:23.556Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "startStand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 76,
+      "title": "Testnaht StorageRandom ist öffentlich und kann im Produktivcode schwachen Zufall einschleusen",
+      "detail": "Szenario: Ein späterer Aufrufer in PR 2 übergibt versehentlich ein StorageRandom, das feste Bytes liefert. Dann wiederholen sich Präfix, Umhüllungs-Nonce und MDEK, und unter dem langlebigen Bereichsschlüssel wird die GCM-Nonce mehrfach verwendet. Laut Entwurf (Leitentscheidung 4) ist das bewusst so, und die Dart-Docs sagen es.",
+      "fix": "Optional in PR 2: Ein Architekturtest prüft, dass `StorageCrypto(random:` unter lib/ nicht vorkommt."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 88,
+      "title": "Die Bedingung, dass jeder DEK nur einen Inhalt verschlüsselt, ist nur ein Vertrag mit dem Aufrufer",
+      "detail": "Szenario: Derselbe DEK verschlüsselt zwei Inhalte. Dann hängt die Eindeutigkeit der Nonce nur an 64 Bit Zufallspräfix. Bei einer Kollision gehen Vertraulichkeit und Integrität beider Inhalte verloren. Das steht im Dart-Doc und in FS 5.6, PR 1 hat keinen Aufrufer.",
+      "fix": "In PR 2 den DEK im Uploader je Blob frisch aus StorageRandom.secure() erzeugen und das mit einem Test belegen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-09",
+      "file": "docs/ENTSCHEIDUNGEN.md",
+      "line": 485,
+      "title": "Prüfsumme im Paket boring nicht unabhängig nachgesehen",
+      "detail": "Der Zugriff auf den Pub-Cache (boring-0.6.0/hashes.dart) war in dieser Sitzung gesperrt. Dass die SHA-256 des heruntergeladenen BoringSSL-Binarys fest im Paket steht, belegt nur der Nachtrag in E-74.",
+      "fix": "Der Orchestrator oder der Herausgeber sieht hashes.dart einmal nach und vermerkt das im PR-Text."
+    }
+  ],
+  "summary": "StorageCrypto und die Kopfprüfung sind fail-closed: Kopf- und Längenprüfung sowie der Hash kommen vor jeder Entschlüsselung, der Kontext C wird aus den Erwartungen des Lesers gebildet, die Fehlerabbildung ist eng und gibt keine Interna oder Bytes preis, und die Abhängigkeit ist exakt gepinnt. Keine Befunde der Stufen BLOCKER, MAJOR oder MINOR, nur Hinweise zu Verträgen, die bewusst beim Aufrufer liegen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto und die Kopfprüfung sind fail-closed: Kopf- und Längenprüfung sowie der Hash kommen vor jeder Entschlüsselung, der Kontext C wird aus den Erwartungen des Lesers gebildet, die Fehlerabbildung ist eng und gibt keine Interna oder Bytes preis, und die Abhängigkeit ist exakt gepinnt. Keine Befunde der Stufen BLOCKER, MAJOR oder MINOR, nur Hinweise zu Verträgen, die bewusst beim Aufrufer liegen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 76,
+        "title": "Testnaht StorageRandom ist öffentlich und kann im Produktivcode schwachen Zufall einschleusen",
+        "detail": "Szenario: Ein späterer Aufrufer in PR 2 übergibt versehentlich ein StorageRandom, das feste Bytes liefert. Dann wiederholen sich Präfix, Umhüllungs-Nonce und MDEK, und unter dem langlebigen Bereichsschlüssel wird die GCM-Nonce mehrfach verwendet. Laut Entwurf (Leitentscheidung 4) ist das bewusst so, und die Dart-Docs sagen es.",
+        "fix": "Optional in PR 2: Ein Architekturtest prüft, dass `StorageCrypto(random:` unter lib/ nicht vorkommt."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 88,
+        "title": "Die Bedingung, dass jeder DEK nur einen Inhalt verschlüsselt, ist nur ein Vertrag mit dem Aufrufer",
+        "detail": "Szenario: Derselbe DEK verschlüsselt zwei Inhalte. Dann hängt die Eindeutigkeit der Nonce nur an 64 Bit Zufallspräfix. Bei einer Kollision gehen Vertraulichkeit und Integrität beider Inhalte verloren. Das steht im Dart-Doc und in FS 5.6, PR 1 hat keinen Aufrufer.",
+        "fix": "In PR 2 den DEK im Uploader je Blob frisch aus StorageRandom.secure() erzeugen und das mit einem Test belegen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-09",
+        "file": "docs/ENTSCHEIDUNGEN.md",
+        "line": 485,
+        "title": "Prüfsumme im Paket boring nicht unabhängig nachgesehen",
+        "detail": "Der Zugriff auf den Pub-Cache (boring-0.6.0/hashes.dart) war in dieser Sitzung gesperrt. Dass die SHA-256 des heruntergeladenen BoringSSL-Binarys fest im Paket steht, belegt nur der Nachtrag in E-74.",
+        "fix": "Der Orchestrator oder der Herausgeber sieht hashes.dart einmal nach und vermerkt das im PR-Text."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~237 KB gescannt)",
+      "flutter test test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart test/architecture_storage_test.dart: +159, All tests passed!",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto 0.6.4 exakt gepinnt; im Lock genau 7 Pakete geändert (webcrypto, boring, native_toolchain_cmake, change_case, code_assets, native_toolchain_c, objective_c), alle mit sha256; crypto 3.0.7 ist bereits direkte Abhängigkeit",
+      "Code-Review storage_crypto.dart: nur `on OperationError` und `on FormatException` um decryptBytes, kein catch ohne Typ, kein Logging; ArgumentError(message, name) ohne Wert; _sameHex vergleicht alle 64 Zeichen mit Akkumulator; Klartextpuffer erst nach checkHeader und Hash",
+      "Code-Review fnx_format.dart: Vorbedingung ManifestArea vor jedem Lesezugriff; Magic/Version/Länge nur über vorhandene Indizes; Längenfeld begrenzt über hi > 256 und dann maxPlainLength; exakte Gesamtlänge vor jeder Reservierung",
+      "Code-Review storage_area.dart: sealed StorageArea, Unterarten final, personId mit isId geprüft (ArgumentError ohne Wert)",
+      "Code-Review storage_names.dart: Zeichenklasse ohne Quantoren (kein ReDoS), Zeichenliste gleich attachment_policy.dart:48, lineare Durchläufe",
+      "gen_vectors.mjs: nur node:crypto, kein Netz, kein child_process",
+      "semgrep: nicht installiert (Rahmendaten), nicht ausgeführt; npm audit: trifft nicht zu (Dart, package.json unverändert)"
+    ],
+    "ac_results": []
+  }
+}

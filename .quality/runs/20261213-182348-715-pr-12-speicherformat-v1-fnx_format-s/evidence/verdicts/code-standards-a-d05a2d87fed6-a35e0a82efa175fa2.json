@@ -1,0 +1,81 @@
+{
+  "agentId": "a35e0a82efa175fa2",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-14T01:07:14.753Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "startStand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 145,
+      "title": "Identical _BlockFrame construction in openContent and openManifest",
+      "detail": "Lines 145-150 and 238-243 build the frame identically from file and header (prefix copy at prefixOffset..lengthOffset, header view 0..headerLength); only the key differs.",
+      "fix": "Optional: a private helper, e.g. static _BlockFrame _frameFromFile(AesGcmSecretKey key, Uint8List context, Uint8List file, FnxHeader header)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 236,
+      "title": "Defensive StateError length checks not in the design",
+      "detail": "The design (openManifest step table, note after it) says: 'Eine weitere Längenprüfung entfällt' for the MDEK. The code still checks the MDEK length (236), the wrap length (192-194) and the block lengths when sealing and opening (269-271, 294). These branches cannot be reached with a correct library and are untestable, which slightly lowers branch coverage. They are harmless for behaviour (fail-closed, StateError counts as an environment error).",
+      "fix": "Optional: either remove the checks as the design says, or keep them and add one sentence to the design or to the doc comment of StorageCrypto naming them as defence against library errors."
+    }
+  ],
+  "summary": "The staged code follows STD-CODE: dart analyze --fatal-infos is clean, there are no suppressions or debug leftovers, error handling is typed and fail-closed, layers are respected, and the two named deviations (STD-CODE-04, STD-CODE-06) are documented in the E-74 addendum. There are only two INFO notes: duplicated frame construction and extra defensive length checks that the design does not include.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The staged code follows STD-CODE: dart analyze --fatal-infos is clean, there are no suppressions or debug leftovers, error handling is typed and fail-closed, layers are respected, and the two named deviations (STD-CODE-04, STD-CODE-06) are documented in the E-74 addendum. There are only two INFO notes: duplicated frame construction and extra defensive length checks that the design does not include.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 145,
+        "title": "Identical _BlockFrame construction in openContent and openManifest",
+        "detail": "Lines 145-150 and 238-243 build the frame identically from file and header (prefix copy at prefixOffset..lengthOffset, header view 0..headerLength); only the key differs.",
+        "fix": "Optional: a private helper, e.g. static _BlockFrame _frameFromFile(AesGcmSecretKey key, Uint8List context, Uint8List file, FnxHeader header)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 236,
+        "title": "Defensive StateError length checks not in the design",
+        "detail": "The design (openManifest step table, note after it) says: 'Eine weitere Längenprüfung entfällt' for the MDEK. The code still checks the MDEK length (236), the wrap length (192-194) and the block lengths when sealing and opening (269-271, 294). These branches cannot be reached with a correct library and are untestable, which slightly lowers branch coverage. They are harmless for behaviour (fail-closed, StateError counts as an environment error).",
+        "fix": "Optional: either remove the checks as the design says, or keep them and add one sentence to the design or to the doc comment of StorageCrypto naming them as defence against library errors."
+      }
+    ],
+    "evidence": [
+      "dart analyze --fatal-infos lib/domain/storage lib/data/storage test/domain/storage test/data/storage test/fixtures/storage test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart -> No issues found!",
+      "flutter test test/domain/storage/fnx_format_test.dart test/domain/storage/storage_area_test.dart test/architecture_storage_test.dart -> +57 All tests passed!",
+      "flutter test test/data/storage/storage_crypto_vectors_test.dart test/data/storage/storage_crypto_tamper_test.dart -> +116 All tests passed!",
+      "git grep for ignore:/ignore_for_file/skip/print(/debugger/dynamic/catch in new files -> only two typed 'on FnxException catch' / 'on ArgumentError catch' in test helpers; no suppressions",
+      "git grep 'package:crypto/crypto.dart' and relative imports under lib/data -> import style consistent with existing code",
+      "git diff --cached docs/ENTSCHEIDUNGEN.md -> named deviations STD-CODE-04/-06 documented in the E-74 addendum",
+      "dart format --set-exit-if-changed was blocked by the gate (reviewerBashAllow); the project has no format check in .github/tool/analysis_options.yaml; long lines are common in the codebase"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "agentId": "a5bce62ec964bd19d",
+  "agentType": "qg-reqcheck-high",
+  "recordedAt": "2026-12-13T20:20:16.394Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "high",
+  "stand": "77201c8c9ac6da3d08cf0d545bb9fa67e25f22c828da25aef47282e6af2e01d2",
+  "startStand": "77201c8c9ac6da3d08cf0d545bb9fa67e25f22c828da25aef47282e6af2e01d2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "REQ-NFR",
+      "file": "requirements.md",
+      "title": "Performance-Budget ohne p95",
+      "detail": "STD-PERF-01 nennt Latenz p95. Das Budget (8 MiB versiegeln ≤ 500 ms, öffnen ≤ 1 000 ms) ist ein Einzelmesswert aus AC-032. Wegen des Abstands zu den Messwerten (11 ms und 63 ms) ist das unkritisch.",
+      "fix": "Optional: In AC-032 mehrere Läufe nennen und den höchsten Wert bzw. p95 berichten."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-013: „DEK“ auch beim Manifestfall",
+      "detail": "Der Beleg „endet auch mit einem DEK, der beim Entschlüsseln scheitern würde“ steht für alle Fälle. Beim Manifest kommt der Schlüssel aber über keyFor (Bereichsschlüssel). Wie der Test aussehen muss, ist trotzdem klar.",
+      "fix": "Beim Manifestfall „keyFor liefert einen nicht passenden Bereichsschlüssel“ schreiben."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-015 (a) und AC-012: einige Eingaben nur stillschweigend festgelegt",
+      "detail": "AC-015 (a) nennt für openContent keinen expectedSha256; gemeint ist der echte Hash des Vektors. In AC-012 ist der Kontext ab Zeile 4 nicht genannt; die erwarteten Fehlerarten erzwingen privat mit der Person aus V. Beides lässt sich eindeutig umsetzen.",
+      "fix": "Optional: „expectedSha256 = Hash des Vektors“ und „sonst Kontext privat (Person aus V)“ ergänzen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "FS bleibt bis PR 2 in sich uneinheitlich",
+      "detail": "AC-025 lässt den Rest von §5.1 unverändert. FS:115 (AAD mit „Datei-ID“) und FS:129 (Kopf) weichen damit von §5.6 ab, bis PR 2 kommt. 5.6 nennt die Abweichungen nach 4.7, das ist also gewollt. Offen ist nur, ob der Zusatz „(Vorschlag)“ in FS:111 bleibt.",
+      "fix": "Im Entwurf festlegen, ob „(Vorschlag)“ entfällt. Optional in 5.6 vermerken, dass §5.1 (AAD) und §5.2 (Kopf) mit PR 2 nachgezogen werden."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "Einige Doku- und Speicherpunkte werden nur durchgesehen",
+      "detail": "Diese Punkte prüft kein Test: die Stand-Zeile und die Hinweistexte in AC-002 (z. B. change_case, F17) und „keine Reservierung nach der behaupteten Länge“ beim 16-MiB-Manifest in AC-013. Ein Test erkennt nur den 2^40-Fall, weil der abstürzen würde. STD-TEST-01 ist trotzdem erfüllt.",
+      "fix": "Optional: Stand-Zeile und change_case-Hinweis in storage_format_docs_test aufnehmen. Den Speicherpunkt im Testbericht als Code-Review führen."
+    },
+    {
+      "id": "F-6",
+      "severity": "INFO",
+      "rule": "REQ-SCOPE",
+      "file": "requirements.md",
+      "title": "Festes Datum 2026-12-13 in mehreren AC",
+      "detail": "AC-002 (A-06), AC-026 und AC-029 legen 2026-12-13 fest. Zieht sich die Umsetzung über mehrere Tage, passen Datum und Stand nicht mehr zusammen. Prüfbar bleibt es trotzdem.",
+      "fix": "Optional: „Datum der Umsetzung (Stand 2026-12-13)“ zulassen oder das Datum bewusst festhalten."
+    }
+  ],
+  "summary": "Die Anforderung deckt PR 1 von #715 vollständig ab: Fassung 4 mit Fassung 5, die Festlegungen 1 bis 7 der Iteration 5, die Festlegung 4 der Iteration 4 und die Entscheidungen Q-01 bis Q-07, F13 bis F17, D-1 bis D-4, K-1 und K-2. Nachgerechnet und stimmig sind: Kopfbytes, sealedLength/blocksFor (0, 1, 65 536, 65 537, 2^32−1, 2^32, 2^40), Vektorlängen 44/55/65 601/111, 16 781 400 und 1 048 860 Byte, Testfall 16, die normalizeV1-Tabelle und die 15 MIME-Paare (attachment_policy.dart:26-42). Jede Zeile der Fehlertabelle aus 4.4 hat ein AC mit genau einer Fehlerart. Beide Schutzschichten, die Hash-Reihenfolge und die Vorbedingungen beim Versiegeln sind einzeln prüfbar. Die Ist-Angaben (pubspec.yaml, ABHAENGIGKEITEN.md mit den alten Daten und Pub-Punkten, E-74-Überschrift :472, FS:111-114, README:81-92, Wächter docs_consistency_test.dart:60-79) stimmen mit acbf8d42 überein. AC-022 (c) ist ohne Änderung an lib/features und lib/ui erfüllbar. Nur Hinweise, keine blockierenden Befunde.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Anforderung deckt PR 1 von #715 vollständig ab: Fassung 4 mit Fassung 5, die Festlegungen 1 bis 7 der Iteration 5, die Festlegung 4 der Iteration 4 und die Entscheidungen Q-01 bis Q-07, F13 bis F17, D-1 bis D-4, K-1 und K-2. Nachgerechnet und stimmig sind: Kopfbytes, sealedLength/blocksFor (0, 1, 65 536, 65 537, 2^32−1, 2^32, 2^40), Vektorlängen 44/55/65 601/111, 16 781 400 und 1 048 860 Byte, Testfall 16, die normalizeV1-Tabelle und die 15 MIME-Paare (attachment_policy.dart:26-42). Jede Zeile der Fehlertabelle aus 4.4 hat ein AC mit genau einer Fehlerart. Beide Schutzschichten, die Hash-Reihenfolge und die Vorbedingungen beim Versiegeln sind einzeln prüfbar. Die Ist-Angaben (pubspec.yaml, ABHAENGIGKEITEN.md mit den alten Daten und Pub-Punkten, E-74-Überschrift :472, FS:111-114, README:81-92, Wächter docs_consistency_test.dart:60-79) stimmen mit acbf8d42 überein. AC-022 (c) ist ohne Änderung an lib/features und lib/ui erfüllbar. Nur Hinweise, keine blockierenden Befunde.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "REQ-NFR",
+        "file": "requirements.md",
+        "title": "Performance-Budget ohne p95",
+        "detail": "STD-PERF-01 nennt Latenz p95. Das Budget (8 MiB versiegeln ≤ 500 ms, öffnen ≤ 1 000 ms) ist ein Einzelmesswert aus AC-032. Wegen des Abstands zu den Messwerten (11 ms und 63 ms) ist das unkritisch.",
+        "fix": "Optional: In AC-032 mehrere Läufe nennen und den höchsten Wert bzw. p95 berichten."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-013: „DEK“ auch beim Manifestfall",
+        "detail": "Der Beleg „endet auch mit einem DEK, der beim Entschlüsseln scheitern würde“ steht für alle Fälle. Beim Manifest kommt der Schlüssel aber über keyFor (Bereichsschlüssel). Wie der Test aussehen muss, ist trotzdem klar.",
+        "fix": "Beim Manifestfall „keyFor liefert einen nicht passenden Bereichsschlüssel“ schreiben."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-015 (a) und AC-012: einige Eingaben nur stillschweigend festgelegt",
+        "detail": "AC-015 (a) nennt für openContent keinen expectedSha256; gemeint ist der echte Hash des Vektors. In AC-012 ist der Kontext ab Zeile 4 nicht genannt; die erwarteten Fehlerarten erzwingen privat mit der Person aus V. Beides lässt sich eindeutig umsetzen.",
+        "fix": "Optional: „expectedSha256 = Hash des Vektors“ und „sonst Kontext privat (Person aus V)“ ergänzen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "FS bleibt bis PR 2 in sich uneinheitlich",
+        "detail": "AC-025 lässt den Rest von §5.1 unverändert. FS:115 (AAD mit „Datei-ID“) und FS:129 (Kopf) weichen damit von §5.6 ab, bis PR 2 kommt. 5.6 nennt die Abweichungen nach 4.7, das ist also gewollt. Offen ist nur, ob der Zusatz „(Vorschlag)“ in FS:111 bleibt.",
+        "fix": "Im Entwurf festlegen, ob „(Vorschlag)“ entfällt. Optional in 5.6 vermerken, dass §5.1 (AAD) und §5.2 (Kopf) mit PR 2 nachgezogen werden."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "Einige Doku- und Speicherpunkte werden nur durchgesehen",
+        "detail": "Diese Punkte prüft kein Test: die Stand-Zeile und die Hinweistexte in AC-002 (z. B. change_case, F17) und „keine Reservierung nach der behaupteten Länge“ beim 16-MiB-Manifest in AC-013. Ein Test erkennt nur den 2^40-Fall, weil der abstürzen würde. STD-TEST-01 ist trotzdem erfüllt.",
+        "fix": "Optional: Stand-Zeile und change_case-Hinweis in storage_format_docs_test aufnehmen. Den Speicherpunkt im Testbericht als Code-Review führen."
+      },
+      {
+        "id": "F-6",
+        "severity": "INFO",
+        "rule": "REQ-SCOPE",
+        "file": "requirements.md",
+        "title": "Festes Datum 2026-12-13 in mehreren AC",
+        "detail": "AC-002 (A-06), AC-026 und AC-029 legen 2026-12-13 fest. Zieht sich die Umsetzung über mehrere Tage, passen Datum und Stand nicht mehr zusammen. Prüfbar bleibt es trotzdem.",
+        "fix": "Optional: „Datum der Umsetzung (Stand 2026-12-13)“ zulassen oder das Datum bewusst festhalten."
+      }
+    ],
+    "evidence": [
+      ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/requirements.md (vollständig)",
+      "build/qg-input/issue715_loesung.md (Fassung 4 Teile 1-4, Nachtrag 11.12., Fassung 5 mit F5-0 bis F5-10, Hinweise der Prüfer Iteration 4 und 5)",
+      "build/qg-input/entscheidungen_herausgeber_20261213.md",
+      ".quality/standards/STANDARDS.md",
+      "pubspec.yaml",
+      "docs/ABHAENGIGKEITEN.md:1-60",
+      "docs/ENTSCHEIDUNGEN.md:472",
+      "docs/NEXTCLOUD_FAMILIENSPEICHER.md:95-159",
+      "README.md:81-92",
+      "lib/domain/attachment_policy.dart:26-64",
+      "test/architecture_test.dart:1-60",
+      "test/store/docs_consistency_test.dart:1-134",
+      "User E2E Test/Codetestplan_Offene_Issues.md:1-12",
+      "User E2E Test/Checkliste_Geraetenachtests.md:1-30",
+      "docs/qg-auftraege-release-1.3.md:67,81",
+      "git grep package:crypto/ in lib (nur lib/domain/cash_receipt_check.dart)",
+      "git ls-files: docs/KRYPTOGRAFIE.md nicht vorhanden, test/tool/removed_paths_test.dart vorhanden"
+    ]
+  }
+}

@@ -1,0 +1,121 @@
+{
+  "agentId": "a2cbc67e613cf4c24",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-13T22:19:12.741Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "startStand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "test/fixtures/storage/storage_vectors.dart",
+      "line": 91,
+      "title": "leaksIn erkennt nur den Anfang eines Werts in Kleinbuchstaben-Hex bzw. als Dezimalliste",
+      "detail": "Geprüft werden das Hex der ersten 8 Byte und die Dezimalliste der ersten 4 Byte. Ein Text mit einem späteren Ausschnitt des Schlüssels (z. B. den letzten Bytes) oder mit Hex in Großbuchstaben fiele nicht auf. Die AC verlangt nur die ganze Darstellung, insofern genügt die Prüfung.",
+      "fix": "Optional: zusätzlich Großbuchstaben-Hex prüfen und für Schlüssel (32 Byte) jedes 8-Byte-Fenster als Hex suchen, das ist billig."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "design.md",
+      "line": 209,
+      "title": "Testnaht StorageRandom ist über den öffentlichen Konstruktor auch im Produktcode erreichbar",
+      "detail": "StorageCrypto({StorageRandom? random}) erlaubt jedem Aufrufer in lib/, einen schwachen Zufall einzuschleusen. Regel AC-022 (e) prüft Random() nur unter lib/data/storage. Wird das ab PR 2 verdrahtet, könnte ein Aufrufer außerhalb davon eine eigene StorageRandom-Umsetzung übergeben.",
+      "fix": "Im Dart-Doc von StorageCrypto/StorageRandom festhalten: nur Tests übergeben random. In PR 2 eine Architekturregel ergänzen: kein `implements StorageRandom` und kein `random:`-Argument an StorageCrypto unter lib/ außerhalb von lib/data/storage."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-11",
+      "file": "design.md",
+      "line": 456,
+      "title": "Protokollierung sicherheitsrelevanter Ereignisse erst in PR 2",
+      "detail": "hashMismatch und authFailed sind Hinweise auf Manipulation. PR 1 protokolliert bewusst nichts, weil nichts verdrahtet ist. Laut Entwurf protokollieren die Aufrufer ab PR 2 nur failure.name.",
+      "fix": "Die Protokollierung von hashMismatch, authFailed und unknownEpoch (nur Fehlerart, ohne IDs und Bytes) als Anforderung in PR 2 aufnehmen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "design.md",
+      "line": 377,
+      "title": "Hash und Entschlüsselung lesen denselben Aufruferpuffer über await-Grenzen",
+      "detail": "openContent hasht `file` synchron und entschlüsselt danach blockweise mit await. Verändert der Aufrufer den Puffer dazwischen, prüft der Hash nicht mehr genau die entschlüsselten Bytes. Das ist nur innerhalb des Prozesses möglich und als Vertrag im Dart-Doc festgehalten, ein externer Angriffsweg besteht nicht.",
+      "fix": "Optional: im Dart-Doc von openContent ausdrücklich nennen, dass die Hashbindung (SA-9) nur gilt, solange der Puffer unverändert bleibt. Alternativ ab S5 (Streaming) die Bytes beim Hashen kopieren."
+    }
+  ],
+  "summary": "Entwurf und vorab geschriebene Tests decken die Sicherheitsanforderungen vollständig ab: Vertrauensgrenzen mit Allowlist-Prüfung und STRIDE, AES-256-GCM mit AAD-Bindung, fail-closed-Fehlerabbildung ohne Interna, Größengrenzen vor Hash und Entschlüsselung, Lieferkette begründet. Es bleiben nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und vorab geschriebene Tests decken die Sicherheitsanforderungen vollständig ab: Vertrauensgrenzen mit Allowlist-Prüfung und STRIDE, AES-256-GCM mit AAD-Bindung, fail-closed-Fehlerabbildung ohne Interna, Größengrenzen vor Hash und Entschlüsselung, Lieferkette begründet. Es bleiben nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "test/fixtures/storage/storage_vectors.dart",
+        "line": 91,
+        "title": "leaksIn erkennt nur den Anfang eines Werts in Kleinbuchstaben-Hex bzw. als Dezimalliste",
+        "detail": "Geprüft werden das Hex der ersten 8 Byte und die Dezimalliste der ersten 4 Byte. Ein Text mit einem späteren Ausschnitt des Schlüssels (z. B. den letzten Bytes) oder mit Hex in Großbuchstaben fiele nicht auf. Die AC verlangt nur die ganze Darstellung, insofern genügt die Prüfung.",
+        "fix": "Optional: zusätzlich Großbuchstaben-Hex prüfen und für Schlüssel (32 Byte) jedes 8-Byte-Fenster als Hex suchen, das ist billig."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "design.md",
+        "line": 209,
+        "title": "Testnaht StorageRandom ist über den öffentlichen Konstruktor auch im Produktcode erreichbar",
+        "detail": "StorageCrypto({StorageRandom? random}) erlaubt jedem Aufrufer in lib/, einen schwachen Zufall einzuschleusen. Regel AC-022 (e) prüft Random() nur unter lib/data/storage. Wird das ab PR 2 verdrahtet, könnte ein Aufrufer außerhalb davon eine eigene StorageRandom-Umsetzung übergeben.",
+        "fix": "Im Dart-Doc von StorageCrypto/StorageRandom festhalten: nur Tests übergeben random. In PR 2 eine Architekturregel ergänzen: kein `implements StorageRandom` und kein `random:`-Argument an StorageCrypto unter lib/ außerhalb von lib/data/storage."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-11",
+        "file": "design.md",
+        "line": 456,
+        "title": "Protokollierung sicherheitsrelevanter Ereignisse erst in PR 2",
+        "detail": "hashMismatch und authFailed sind Hinweise auf Manipulation. PR 1 protokolliert bewusst nichts, weil nichts verdrahtet ist. Laut Entwurf protokollieren die Aufrufer ab PR 2 nur failure.name.",
+        "fix": "Die Protokollierung von hashMismatch, authFailed und unknownEpoch (nur Fehlerart, ohne IDs und Bytes) als Anforderung in PR 2 aufnehmen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "design.md",
+        "line": 377,
+        "title": "Hash und Entschlüsselung lesen denselben Aufruferpuffer über await-Grenzen",
+        "detail": "openContent hasht `file` synchron und entschlüsselt danach blockweise mit await. Verändert der Aufrufer den Puffer dazwischen, prüft der Hash nicht mehr genau die entschlüsselten Bytes. Das ist nur innerhalb des Prozesses möglich und als Vertrag im Dart-Doc festgehalten, ein externer Angriffsweg besteht nicht.",
+        "fix": "Optional: im Dart-Doc von openContent ausdrücklich nennen, dass die Hashbindung (SA-9) nur gilt, solange der Puffer unverändert bleibt. Alternativ ab S5 (Streaming) die Bytes beim Hashen kopieren."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: rund 132,30 KB geprüft, keine Funde",
+      "semgrep scan …: nicht ausführbar (command not found: semgrep); p/typescript passt ohnehin nicht zu Dart; gen_vectors.mjs von Hand gelesen: nur node:crypto, kein eval und kein child_process",
+      "npm audit: nicht anwendbar (Dart-Projekt, pubspec.* noch nicht im Prüfstand)",
+      "git diff --cached --stat: 14 neue Testdateien, 3067 Zeilen, nur Tests und Fixtures",
+      "design.md vollständig gelesen (Zeilen 1–736): Vertrauensgrenzen TB1–TB4, Prüfreihenfolge, Fehlertabelle, Kontext C, Nonce-Verträge, Lieferkette",
+      "requirements.md vollständig gelesen (Zeilen 1–833), einschließlich NFR Sicherheit und STRIDE-Tabelle",
+      "Tests auf Missbrauchsfälle durchgesehen: storage_crypto_tamper_test.dart (AC-009 bis AC-014, AC-016), storage_crypto_preconditions_test.dart (AC-015, AC-033), storage_area_test.dart (AC-015 b1), architecture_storage_test.dart (AC-022 a, b, e mit Selbsttests), storage_crypto_vectors_test.dart (AC-007, AC-017), Fixtures leaksIn, expectFailure, expectArgumentError"
+    ],
+    "ac_results": []
+  }
+}

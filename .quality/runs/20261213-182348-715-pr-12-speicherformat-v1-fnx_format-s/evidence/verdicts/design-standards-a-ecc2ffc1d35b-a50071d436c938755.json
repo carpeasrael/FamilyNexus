@@ -1,0 +1,85 @@
+{
+  "agentId": "a50071d436c938755",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-14T00:24:25.574Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+  "startStand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "test/architecture_storage_test.dart",
+      "line": 352,
+      "title": "Datei wird für Regel (e) zweimal gelesen und zweimal vom Kommentarfilter verarbeitet",
+      "detail": "Zeile 348 bildet code = stripComments(f.readAsStringSync()), Zeile 352 ruft usesPlainRandom(f.readAsStringSync()) auf, das intern erneut stripComments ausführt.",
+      "fix": "Das Muster \\bRandom\\s*(\\(|\\.\\s*new\\b) direkt auf den schon vorhandenen Text `code` anwenden, z. B. über eine Hilfsfunktion, die kommentarfreien Text annimmt."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "test/data/storage/storage_crypto_preconditions_test.dart",
+      "line": 259,
+      "title": "Viermal verschachteltes withByte für die Epoche ffffffff",
+      "detail": "withByte(withByte(withByte(withByte(m, 8, 0xff), 9, 0xff), 10, 0xff), 11, 0xff) ist schwer lesbar.",
+      "fix": "Uint8List.fromList(m)..setRange(8, 12, <int>[0xff, 0xff, 0xff, 0xff]) oder eine kleine Hilfe withEpoch(file, value) nutzen."
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests halten Schichtgrenzen, typsichere minimale Schnittstellen, ein dokumentiertes Fehlerkonzept und die Projektkonventionen ein. Der Analyzer zeigt nur Folgefehler der test-first fehlenden lib-Dateien. Es gibt keine Unterdrückungen und keine Debug-Reste. Nur zwei INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und gestagte Tests halten Schichtgrenzen, typsichere minimale Schnittstellen, ein dokumentiertes Fehlerkonzept und die Projektkonventionen ein. Der Analyzer zeigt nur Folgefehler der test-first fehlenden lib-Dateien. Es gibt keine Unterdrückungen und keine Debug-Reste. Nur zwei INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "test/architecture_storage_test.dart",
+        "line": 352,
+        "title": "Datei wird für Regel (e) zweimal gelesen und zweimal vom Kommentarfilter verarbeitet",
+        "detail": "Zeile 348 bildet code = stripComments(f.readAsStringSync()), Zeile 352 ruft usesPlainRandom(f.readAsStringSync()) auf, das intern erneut stripComments ausführt.",
+        "fix": "Das Muster \\bRandom\\s*(\\(|\\.\\s*new\\b) direkt auf den schon vorhandenen Text `code` anwenden, z. B. über eine Hilfsfunktion, die kommentarfreien Text annimmt."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "test/data/storage/storage_crypto_preconditions_test.dart",
+        "line": 259,
+        "title": "Viermal verschachteltes withByte für die Epoche ffffffff",
+        "detail": "withByte(withByte(withByte(withByte(m, 8, 0xff), 9, 0xff), 10, 0xff), 11, 0xff) ist schwer lesbar.",
+        "fix": "Uint8List.fromList(m)..setRange(8, 12, <int>[0xff, 0xff, 0xff, 0xff]) oder eine kleine Hilfe withEpoch(file, value) nutzen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 14 neue Dateien unter test/ (3420 Zeilen), nur Tests und Fixtures",
+      "dart analyze test/architecture_storage_test.dart test/data/storage test/docs/storage_format_docs_test.dart test/domain/storage test/fixtures/storage | grep -v '^  error - ': nur Folgemeldungen fehlender lib-Typen (override_on_non_overriding_member, unused_element _reader, dead_code, avoid_dynamic_calls, inference_failure) und depend_on_referenced_packages webcrypto (pubspec noch nicht eingetragen)",
+      "dart analyze test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart test/domain/storage/storage_names_test.dart test/fixtures/storage/storage_vectors.dart: nur 20 uri_does_not_exist/undefined (storage_names.dart fehlt), keine Meldungen in Architektur-, Doku-Test und Vektor-Fixture",
+      "flutter test test/architecture_storage_test.dart: +11 -3; Selbsttests AC-022 (a)/(e) und AC-023 (Positiv-, Negativfälle, Kommentarfilter) grün; rot nur (a), (g) und AC-023 mangels lib/domain/storage und lib/data/storage (test-first)",
+      "flutter test test/docs/storage_format_docs_test.dart: lädt, alle Fälle erwartet rot (Doku und pubspec folgen nach der Freigabe bzw. in P5)",
+      "gitleaks protect --staged --redact --no-banner: no leaks found",
+      "git grep nach ignore:/ignore_for_file/gitleaks:allow/.skip/.only/print(/debugger in den neuen Dateien: keine Treffer",
+      "git grep AC-0xx in den neuen Tests: AC-001 bis AC-034 ausser AC-024 und AC-031 (Ausnahmen nach Q-05)",
+      "E-74-Überschrift docs/ENTSCHEIDUNGEN.md:472 und sdks-Block pubspec.lock:1148-1150 zeichengleich zu den Literalen im Doku-Test",
+      "pubspec.yaml sdk ^3.13.5: Null-aware Map-Element (?dek) im Tamper-Test zulässig",
+      "eslint/prettier nicht anwendbar (Flutter-Projekt, keine Node-Werkzeuge); dart format nicht in reviewerBashAllow, das Repository erzwingt keine Formatierung"
+    ],
+    "ac_results": []
+  }
+}

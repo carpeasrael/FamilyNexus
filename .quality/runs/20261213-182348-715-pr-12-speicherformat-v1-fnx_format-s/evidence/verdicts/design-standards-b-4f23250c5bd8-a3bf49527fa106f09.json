@@ -1,0 +1,162 @@
+{
+  "agentId": "a3bf49527fa106f09",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-13T23:03:00.940Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "startStand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-03",
+      "file": "test/data/storage/storage_crypto_preconditions_test.dart",
+      "line": 17,
+      "title": "Formfälle mit \\n und U+0660 über StorageCrypto fehlen, obwohl der Entwurf sie als bindend und umgesetzt nennt",
+      "detail": "design.md Zeile 521 (AC-015: 'Formfälle für ID und Hash mit \\n am Ende und U+0660 ... in storage_format_v1_test.dart und über StorageCrypto'), Zeile 566 ('über StorageCrypto enden dieselben Werte als ArgumentError') und Zeile 800 (Teststand Iteration 2: 'ID-/Hash-Formfälle mit \\n und U+0660 (AC-015, ...)'). Im Teststand stehen diese Werte nur in test/domain/storage/storage_format_v1_test.dart:121-123 und :167-170. _badIds in storage_crypto_preconditions_test.dart:17-22 enthält nur 31/33 Zeichen, Großbuchstabe und g; die (b4)-Fälle :179-185 nur leer, kurz, lang, Großbuchstabe und g. Szenario: Prüft StorageCrypto familyId/blobId/expectedSha256 mit einer eigenen Hilfsfunktion statt mit StorageFormatV1.isId/isSha256Hex (z. B. mit Unicode-Ziffernerkennung oder Abschneiden von Leerraum), bleibt die Abweichung unentdeckt, obwohl der Entwurf diesen End-to-End-Schutz zusagt.",
+      "fix": "In storage_crypto_preconditions_test.dart '${vFamily}\\n' bzw. '0123456789abcdef0123456789abcdef\\n' und eine ID mit String.fromCharCode(0x0660) an einer Stelle in die Fälle (b2)/(b3) aufnehmen, dazu in (b4) '${fnSha.substring(0, 63)}\\n' und '${fnSha.substring(0, 63)}${String.fromCharCode(0x0660)}'. Alle sollen mit expectArgumentError enden. Alternativ den Anspruch 'über StorageCrypto' in design.md Zeilen 521, 566 und 800 streichen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 363,
+      "title": "Negativfälle des Random-Selbsttests weichen vom Wortlaut des Entwurfs ab",
+      "detail": "design.md Zeile 612 nennt als Negativfälle 'Random.secure()', 'StorageRandom.secure()' und '_SecureStorageRandom()'. Der Test prüft 'QueueStorageRandom(values)', '_SecureRandom()' und 'StorageRandom random'. Gleichwertig, aber nicht wörtlich.",
+      "fix": "'StorageRandom.secure()' und '_SecureStorageRandom()' in die Liste der Negativfälle aufnehmen oder den Entwurf angleichen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 223,
+      "title": "Ungeseedeter Zufall (Random.secure) in zwei Tests",
+      "detail": "'AC-008 AC-016: StorageCrypto() ohne random' und 'AC-016: StorageRandom.secure() liefert ...' nutzen echten Zufall. Die Assertions hängen nicht vom Zufallswert ab: nur Länge, Kopf ohne Präfix, Längenfeld und Rundlauf. Das Ergebnis bleibt deterministisch; der Zweck (Standardquelle verdrahtet) rechtfertigt es.",
+      "fix": "Keine Pflicht. Optional im Testkommentar festhalten, dass das Ergebnis vom Zufallswert unabhängig ist."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-CODE-04",
+      "file": "test/data/storage/storage_crypto_tamper_test.dart",
+      "line": 37,
+      "title": "Testhilfen mit mehr als 4 Parametern",
+      "detail": "open(file, sha, {dek, familyId, area, blobId}) hat 6 Parameter, openFn in storage_crypto_preconditions_test.dart:45 hat 5. Es sind optionale benannte Parameter, also dieselbe Begründung wie bei der benannten Abweichung der API. Die Abweichung im Entwurf nennt aber nur die Produkt-API.",
+      "fix": "Optional in der benannten Abweichung (E-74-Nachtrag, PR-Text) vermerken, dass sie auch für Testhilfen mit optionalen benannten Parametern gilt."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "test/fixtures/storage/gen_vectors.mjs",
+      "line": 131,
+      "title": "TC16-Schlüssel im Generator als 64-stelliges Hex-Literal, im Dart-Fixture zusammengesetzt",
+      "detail": "design.md (Testdetails, 'Geheimnisse') setzt tc16Key in storage_vectors.dart aus zwei Hälften zusammen, weil 'ein 64-stelliges Hex-Literal für Geheimnisscanner wie ein Schlüssel aussieht'. gen_vectors.mjs:131 enthält dasselbe Literal vollständig. Kein Scanner in der CI belegt; inhaltlich ein öffentlicher Testvektor.",
+      "fix": "Im Generator ebenfalls aus der 16-Byte-Hälfte zusammensetzen (z. B. const half = 'feffe9928665731c6d6a8f9467308308'; Buffer.from(half + half, 'hex')) oder die Begründung im Entwurf auf das Unterdrückungsverbot beschränken."
+    },
+    {
+      "id": "F-6",
+      "severity": "INFO",
+      "rule": "STD-CODE-06",
+      "file": "design.md",
+      "line": 44,
+      "title": "Benannte Abweichungen (kein cause, mehr als 4 Parameter) warten auf die Bestätigung des Herausgebers",
+      "detail": "Beide Abweichungen sind begründet (STD-SEC-10 bzw. benannte Pflichtparameter) und im E-74-Nachtrag und im PR-Text als 'Bestätigung erbeten' vorgesehen. Bis zur Bestätigung bleibt das ein offener Punkt für den Merge, nicht für die Implementierung.",
+      "fix": "Die Bestätigung vor dem Merge einholen und im PR festhalten."
+    }
+  ],
+  "summary": "Entwurf und Teststand sind in Architektur, Typsicherheit, Fehlerkonzept und AC-Abdeckung (STD-TEST-01) stimmig; die Selbsttests des Architekturtests sind grün, alle übrigen Tests ohne Implementierung erwartungsgemäß rot. Ein bindendes Testdetail des Entwurfs fehlt im gestagten Stand: die Formfälle mit Zeilenumbruch und U+0660 über StorageCrypto.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf und Teststand sind in Architektur, Typsicherheit, Fehlerkonzept und AC-Abdeckung (STD-TEST-01) stimmig; die Selbsttests des Architekturtests sind grün, alle übrigen Tests ohne Implementierung erwartungsgemäß rot. Ein bindendes Testdetail des Entwurfs fehlt im gestagten Stand: die Formfälle mit Zeilenumbruch und U+0660 über StorageCrypto.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-03",
+        "file": "test/data/storage/storage_crypto_preconditions_test.dart",
+        "line": 17,
+        "title": "Formfälle mit \\n und U+0660 über StorageCrypto fehlen, obwohl der Entwurf sie als bindend und umgesetzt nennt",
+        "detail": "design.md Zeile 521 (AC-015: 'Formfälle für ID und Hash mit \\n am Ende und U+0660 ... in storage_format_v1_test.dart und über StorageCrypto'), Zeile 566 ('über StorageCrypto enden dieselben Werte als ArgumentError') und Zeile 800 (Teststand Iteration 2: 'ID-/Hash-Formfälle mit \\n und U+0660 (AC-015, ...)'). Im Teststand stehen diese Werte nur in test/domain/storage/storage_format_v1_test.dart:121-123 und :167-170. _badIds in storage_crypto_preconditions_test.dart:17-22 enthält nur 31/33 Zeichen, Großbuchstabe und g; die (b4)-Fälle :179-185 nur leer, kurz, lang, Großbuchstabe und g. Szenario: Prüft StorageCrypto familyId/blobId/expectedSha256 mit einer eigenen Hilfsfunktion statt mit StorageFormatV1.isId/isSha256Hex (z. B. mit Unicode-Ziffernerkennung oder Abschneiden von Leerraum), bleibt die Abweichung unentdeckt, obwohl der Entwurf diesen End-to-End-Schutz zusagt.",
+        "fix": "In storage_crypto_preconditions_test.dart '${vFamily}\\n' bzw. '0123456789abcdef0123456789abcdef\\n' und eine ID mit String.fromCharCode(0x0660) an einer Stelle in die Fälle (b2)/(b3) aufnehmen, dazu in (b4) '${fnSha.substring(0, 63)}\\n' und '${fnSha.substring(0, 63)}${String.fromCharCode(0x0660)}'. Alle sollen mit expectArgumentError enden. Alternativ den Anspruch 'über StorageCrypto' in design.md Zeilen 521, 566 und 800 streichen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 363,
+        "title": "Negativfälle des Random-Selbsttests weichen vom Wortlaut des Entwurfs ab",
+        "detail": "design.md Zeile 612 nennt als Negativfälle 'Random.secure()', 'StorageRandom.secure()' und '_SecureStorageRandom()'. Der Test prüft 'QueueStorageRandom(values)', '_SecureRandom()' und 'StorageRandom random'. Gleichwertig, aber nicht wörtlich.",
+        "fix": "'StorageRandom.secure()' und '_SecureStorageRandom()' in die Liste der Negativfälle aufnehmen oder den Entwurf angleichen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 223,
+        "title": "Ungeseedeter Zufall (Random.secure) in zwei Tests",
+        "detail": "'AC-008 AC-016: StorageCrypto() ohne random' und 'AC-016: StorageRandom.secure() liefert ...' nutzen echten Zufall. Die Assertions hängen nicht vom Zufallswert ab: nur Länge, Kopf ohne Präfix, Längenfeld und Rundlauf. Das Ergebnis bleibt deterministisch; der Zweck (Standardquelle verdrahtet) rechtfertigt es.",
+        "fix": "Keine Pflicht. Optional im Testkommentar festhalten, dass das Ergebnis vom Zufallswert unabhängig ist."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-CODE-04",
+        "file": "test/data/storage/storage_crypto_tamper_test.dart",
+        "line": 37,
+        "title": "Testhilfen mit mehr als 4 Parametern",
+        "detail": "open(file, sha, {dek, familyId, area, blobId}) hat 6 Parameter, openFn in storage_crypto_preconditions_test.dart:45 hat 5. Es sind optionale benannte Parameter, also dieselbe Begründung wie bei der benannten Abweichung der API. Die Abweichung im Entwurf nennt aber nur die Produkt-API.",
+        "fix": "Optional in der benannten Abweichung (E-74-Nachtrag, PR-Text) vermerken, dass sie auch für Testhilfen mit optionalen benannten Parametern gilt."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "test/fixtures/storage/gen_vectors.mjs",
+        "line": 131,
+        "title": "TC16-Schlüssel im Generator als 64-stelliges Hex-Literal, im Dart-Fixture zusammengesetzt",
+        "detail": "design.md (Testdetails, 'Geheimnisse') setzt tc16Key in storage_vectors.dart aus zwei Hälften zusammen, weil 'ein 64-stelliges Hex-Literal für Geheimnisscanner wie ein Schlüssel aussieht'. gen_vectors.mjs:131 enthält dasselbe Literal vollständig. Kein Scanner in der CI belegt; inhaltlich ein öffentlicher Testvektor.",
+        "fix": "Im Generator ebenfalls aus der 16-Byte-Hälfte zusammensetzen (z. B. const half = 'feffe9928665731c6d6a8f9467308308'; Buffer.from(half + half, 'hex')) oder die Begründung im Entwurf auf das Unterdrückungsverbot beschränken."
+      },
+      {
+        "id": "F-6",
+        "severity": "INFO",
+        "rule": "STD-CODE-06",
+        "file": "design.md",
+        "line": 44,
+        "title": "Benannte Abweichungen (kein cause, mehr als 4 Parameter) warten auf die Bestätigung des Herausgebers",
+        "detail": "Beide Abweichungen sind begründet (STD-SEC-10 bzw. benannte Pflichtparameter) und im E-74-Nachtrag und im PR-Text als 'Bestätigung erbeten' vorgesehen. Bis zur Bestätigung bleibt das ein offener Punkt für den Merge, nicht für die Implementierung.",
+        "fix": "Die Bestätigung vor dem Merge einholen und im PR festhalten."
+      }
+    ],
+    "evidence": [
+      "flutter analyze test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart: No issues found",
+      "flutter analyze auf den übrigen Testdateien und Fixtures: nur uri_does_not_exist und Folgefehler, weil lib/domain/storage und lib/data/storage fehlen (erwartet, test-first); Lints dieser Dateien sind vor der Implementierung nicht voll prüfbar",
+      "flutter test test/architecture_storage_test.dart: +11 -3; alle Selbsttests (AC-022 (a), AC-022 (e), AC-023 positiv/negativ/Kommentarfilter) sowie (b), (c), (d), (e), (f) grün; rot nur (a) Positivprobe, (g) und AC-023 Dateilauf (Ordner fehlen)",
+      "flutter test test/docs/storage_format_docs_test.dart: rot wie erwartet (pubspec ohne webcrypto, Doku noch nicht nachgezogen)",
+      "git grep: pubspec.lock ohne cryptography/webcrypto; sdks-Block Zeilen 1148-1150 gleich dem Literal im Test; Überschrift E-74 in docs/ENTSCHEIDUNGEN.md:472 gleich _e74Heading; README '## Requirements', Checkliste '## Browser (Web)', FS '### 5.1', '### 5.5', '## 6.' vorhanden",
+      "Durchsicht aller 14 gestagten Dateien: jedes AC außer den Q-05-Ausnahmen (AC-001 Diff, AC-024, AC-031) mit AC-ID im Testnamen; kein .only/.skip, keine ignore-/gitleaks-Kommentare, kein print",
+      "Durchsicht design.md (801 Zeilen) gegen requirements.md und STANDARDS.md: Schichtgrenzen domain/data eingehalten, Domänentests ohne data/, sealed StorageArea/ManifestArea erschöpfend, Fehlerkonzept mit Klassen und Weitergabe beschrieben, keine Breaking Changes",
+      "dart format: vom Gate-Hook nicht freigegeben; die CI (dart.yml) prüft keine Formatierung"
+    ],
+    "ac_results": []
+  }
+}

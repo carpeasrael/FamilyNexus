@@ -1,0 +1,124 @@
+{
+  "agentId": "abb04685873ec67c0",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-14T02:44:11.896Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "startStand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 291,
+      "title": "Only uncovered line is the FormatException branch; branch coverage not measurable",
+      "detail": "coverage/lcov.info: storage_crypto.dart LH 135/LF 136 (line 291 = `throw const FnxException(FnxFailure.damaged)` after `on FormatException`); all other new lib files 100 % lines. AC-014 explicitly lists this case as 'nicht getestet' (review only). Dart lcov carries no BRDA data, so the 80 % branch threshold cannot be shown numerically.",
+      "fix": "No action needed; list line 291 in the test report as 'nicht getestet (review)' and note that branch coverage is not available from the tooling."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 466,
+      "title": "Claim 'Erzeugt mit Node/OpenSSL (gen_vectors.mjs)' not verified in this session",
+      "detail": "FS 5.6.9 and the header of storage_vectors.dart say the values are produced by gen_vectors.mjs. AC-031 could not be run here. Hand comparison: header, context C, nonce/AAD per block and wrapping in gen_vectors.mjs follow exactly the same construction as StorageCrypto, and StorageCrypto reproduces the vectors (tests green), so a mismatch is unlikely.",
+      "fix": "Run `node test/fixtures/storage/gen_vectors.mjs` outside this session and record the full output in the test report (Q-05); until then list AC-031 as 'nicht getestet'."
+    }
+  ],
+  "summary": "Docs domain in CODE mode: every AC except AC-024 and AC-031 (Q-05) has a test with its AC ID; the docs tests and existing docs tests are green; doc comments are complete and match the code; FS 5.6, E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, test plan and checklist are consistent with requirements and code. Only INFO notes.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Docs domain in CODE mode: every AC except AC-024 and AC-031 (Q-05) has a test with its AC ID; the docs tests and existing docs tests are green; doc comments are complete and match the code; FS 5.6, E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, test plan and checklist are consistent with requirements and code. Only INFO notes.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 291,
+        "title": "Only uncovered line is the FormatException branch; branch coverage not measurable",
+        "detail": "coverage/lcov.info: storage_crypto.dart LH 135/LF 136 (line 291 = `throw const FnxException(FnxFailure.damaged)` after `on FormatException`); all other new lib files 100 % lines. AC-014 explicitly lists this case as 'nicht getestet' (review only). Dart lcov carries no BRDA data, so the 80 % branch threshold cannot be shown numerically.",
+        "fix": "No action needed; list line 291 in the test report as 'nicht getestet (review)' and note that branch coverage is not available from the tooling."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 466,
+        "title": "Claim 'Erzeugt mit Node/OpenSSL (gen_vectors.mjs)' not verified in this session",
+        "detail": "FS 5.6.9 and the header of storage_vectors.dart say the values are produced by gen_vectors.mjs. AC-031 could not be run here. Hand comparison: header, context C, nonce/AAD per block and wrapping in gen_vectors.mjs follow exactly the same construction as StorageCrypto, and StorageCrypto reproduces the vectors (tests green), so a mismatch is unlikely.",
+        "fix": "Run `node test/fixtures/storage/gen_vectors.mjs` outside this session and record the full output in the test report (Q-05); until then list AC-031 as 'nicht getestet'."
+      }
+    ],
+    "evidence": [
+      "flutter test test/docs/storage_format_docs_test.dart test/store/docs_consistency_test.dart test/tool/removed_paths_test.dart -> All tests passed (31)",
+      "flutter test test/domain/storage test/data/storage/storage_crypto_vectors_test.dart test/data/storage/storage_crypto_tamper_test.dart test/architecture_storage_test.dart --reporter failures-only -> +213: All tests passed!",
+      "flutter analyze lib/domain/storage lib/data/storage test/domain/storage test/data/storage test/fixtures/storage test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart -> No issues found",
+      "coverage/lcov.info (existing, 2026-12-14 03:22): storage_area 19/19, storage_crypto 135/136 (line 291), fnx_format 86/86, storage_format_v1 25/25, storage_names 46/46",
+      "git grep for (test|group)('AC-0 in test/ -> AC-001 to AC-023, AC-025 to AC-030, AC-032 to AC-034 present; AC-024 and AC-031 via Q-05",
+      "git grep for skip:/.only/DateTime.now/Random()/ignore/TODO in new files -> only selftest strings and CountingStorageRandom, no .only/.skip, no suppressions",
+      "git diff --cached -U0 -- pubspec.lock -> exactly 7 packages (webcrypto, boring, native_toolchain_cmake, change_case, code_assets, native_toolchain_c, objective_c), sdks unchanged",
+      "git ls-files CHANGELOG.md docs/adr -> none (E-74 addendum instead, as in the requirements)",
+      "Read: storage_crypto.dart, fnx_format.dart, storage_format_v1.dart, storage_names.dart, storage_area.dart (doc comments complete, @throws/ArgumentError/FnxException documented), FS 5.6 diff, E-74 addendum, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan, Checkliste"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-001 (2 tests) green; lock diff shows only the 7 packages"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-002 (4 tests) green; docs_consistency_test 'führt jede direkte Abhängigkeit' green"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-025 (2 tests) green; read-through of 5.6.1 to 5.6.9 complete (4.1 to 4.7, Festlegung 2, iteration 4 Festlegungen, point 9 note, dart2js rules, 32-byte keys, preconditions, vectors)"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-026 green; read-through of points 1 to 11, first sentence and heading unchanged; PR text is the orchestrator's job"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-027 green; existing test #657 green"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-028 green; README docs_consistency tests green"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-029 green; exactly one row '| #715' with test files, Chrome runs, gap and platform step"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-030 green; read-through: due date, per platform, check point, consequence #684, limit, note for enabling the flag"
+      }
+    ]
+  }
+}

@@ -1,0 +1,81 @@
+{
+  "agentId": "ad470d9a0bc8dfbab",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-14T03:03:32.952Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "startStand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-11",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 10,
+      "title": "Kein Sicherheitslogging in der Kryptoschicht (bewusst); Pflicht beim Aufrufer in PR 2",
+      "detail": "StorageCrypto protokolliert nach Entwurf nichts. authFailed, hashMismatch und unknownEpoch sind sicherheitsrelevante Ereignisse, die erst der Aufrufer (ManifestWriter/StorageRemote, PR 2) protokollieren kann.",
+      "fix": "In PR 2 beim Aufrufer nur FnxFailure.name protokollieren, ohne IDs, Bytes oder Schlüssel."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 355,
+      "title": "Kopf für die AAD ist eine Sicht auf den Aufruferpuffer",
+      "detail": "_BlockFrame.fromFile nutzt Uint8List.sublistView(file, 0, headerLength) ohne Kopie. Das ist vertragsgemäß (Dart-Doc: Puffer bis zum Ende des Futures unverändert; FS 5.6.8). Bei Verletzung des Vertrags wären neben der Hashbindung auch die Kopfdaten in der AAD betroffen.",
+      "fix": "Keine Änderung in PR 1 nötig. In PR 2 bei Writer und Uploader keine Puffer während laufender Futures wiederverwenden."
+    }
+  ],
+  "summary": "StorageCrypto und die Kopfprüfung behandeln Dateibytes an der Vertrauensgrenze nach einer Allowlist, fail-closed und ohne Interna in den Ausnahmen. Kontext, Nonces und AAD sind sauber getrennt, und der Zufall ist sicher. Die Lieferkette ist gepinnt und in E-74 belegt. Keine Befunde ab MINOR.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto und die Kopfprüfung behandeln Dateibytes an der Vertrauensgrenze nach einer Allowlist, fail-closed und ohne Interna in den Ausnahmen. Kontext, Nonces und AAD sind sauber getrennt, und der Zufall ist sicher. Die Lieferkette ist gepinnt und in E-74 belegt. Keine Befunde ab MINOR.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-11",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 10,
+        "title": "Kein Sicherheitslogging in der Kryptoschicht (bewusst); Pflicht beim Aufrufer in PR 2",
+        "detail": "StorageCrypto protokolliert nach Entwurf nichts. authFailed, hashMismatch und unknownEpoch sind sicherheitsrelevante Ereignisse, die erst der Aufrufer (ManifestWriter/StorageRemote, PR 2) protokollieren kann.",
+        "fix": "In PR 2 beim Aufrufer nur FnxFailure.name protokollieren, ohne IDs, Bytes oder Schlüssel."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 355,
+        "title": "Kopf für die AAD ist eine Sicht auf den Aufruferpuffer",
+        "detail": "_BlockFrame.fromFile nutzt Uint8List.sublistView(file, 0, headerLength) ohne Kopie. Das ist vertragsgemäß (Dart-Doc: Puffer bis zum Ende des Futures unverändert; FS 5.6.8). Bei Verletzung des Vertrags wären neben der Hashbindung auch die Kopfdaten in der AAD betroffen.",
+        "fix": "Keine Änderung in PR 1 nötig. In PR 2 bei Writer und Uploader keine Puffer während laufender Futures wiederverwenden."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: ~238 KB gescannt, no leaks found",
+      "flutter test für storage_crypto_tamper_test.dart, storage_crypto_preconditions_test.dart und fnx_format_test.dart: +176, All tests passed!",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto 0.6.4 exakt gepinnt; genau 7 Lock-Änderungen (webcrypto, boring, native_toolchain_cmake, change_case, code_assets, native_toolchain_c, objective_c), jeweils mit sha256",
+      "git diff --cached -- docs/ENTSCHEIDUNGEN.md docs/ABHAENGIGKEITEN.md: STD-SEC-09-Nachweis (Pflege, Lizenz, GHSA, Prüfsumme des BoringSSL-Binaries, F16/F17) vorhanden",
+      "semgrep nicht installiert (laut Rahmendaten); npm audit nicht anwendbar (keine npm-Abhängigkeiten geändert)",
+      "Ergebnis von qg checks nicht lesbar: Das Gate sperrt Prüfern den Zugriff auf diesen Stand",
+      "Code-Review lib/data/storage/storage_crypto.dart, lib/domain/storage/fnx_format.dart, storage_area.dart, storage_format_v1.dart, storage_names.dart: Allowlist für den Kopf, Längengrenze vor jeder Reservierung, Hash vor dem Entschlüsseln mit vollständigem Vergleich, try nur um decryptBytes mit typisierten catch, ArgumentError ohne Werte, Random.secure, Kontext C mit getrennter Domäne, AAD mit vollständigem Kopf, Index und Kennzeichen für den letzten Block, Regex nur als Zeichenklasse"
+    ],
+    "ac_results": []
+  }
+}

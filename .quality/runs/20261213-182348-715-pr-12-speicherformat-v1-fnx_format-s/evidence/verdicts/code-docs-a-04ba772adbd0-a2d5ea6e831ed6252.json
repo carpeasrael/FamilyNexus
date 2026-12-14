@@ -1,0 +1,82 @@
+{
+  "agentId": "a2d5ea6e831ed6252",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-14T02:01:30.237Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "startStand": "04ba772adbd0d554633c126de961884846a56dea902015749b7c187e9dbf5722",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "docs/ENTSCHEIDUNGEN.md",
+      "line": 496,
+      "title": "E-74-Nachtrag: benannte Abweichungen ohne Vermerk der offenen Bestätigung (Abweichung vom Entwurf ohne Begründung)",
+      "detail": "Entwurf, Dokumentationsplan Punkt 5, verlangt den Unterpunkt „Benannte Abweichungen (Bestätigung durch den Herausgeber erbeten)“; Abschnitt Fehlerbehandlung: „Aufgeführt im E-74-Nachtrag und im PR-Text, jeweils als ‚Bestätigung durch den Herausgeber erbeten‘“. Gestagt ist nur „- **Benannte Abweichungen:** `FnxException` führt keine Ursache …“; `git grep --cached \"erbeten\"` über docs/lib/test/README/User E2E Test ohne Treffer. Damit stellt die Entscheidungsdoku die Abweichungen von STD-CODE-06 [M] und STD-CODE-04 als erledigt dar, obwohl der Entwurf sie als noch zu bestätigen führt.",
+      "fix": "Zeile beginnen mit „- **Benannte Abweichungen (Bestätigung durch den Herausgeber erbeten):**“; den verbotenen Vermerk zu F13 bis F17 („… bei der Freigabe offen“) weiterhin nicht verwenden. Alternativ die Weglassung im Entwurf begründen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/ABHAENGIGKEITEN.md",
+      "line": 56,
+      "title": "Datum „—“ der drei angehobenen Zeilen nicht gegen den Pub-Cache prüfbar",
+      "detail": "code_assets, native_toolchain_c, objective_c tragen „—“, boring und change_case ein Datum. A-06 erlaubt „—“, wenn der Pub-Cache kein Datum hat; Zugriff auf ~/.pub-cache war in dieser Sitzung gesperrt.",
+      "fix": "Im Testbericht vermerken, dass der Pub-Cache für diese drei Versionen kein Datum liefert (oder Datum nachtragen)."
+    }
+  ],
+  "summary": "Dokumentation, Dart-Doc, Rückverfolgbarkeit und Testqualität sind vollständig und konsistent (264 Storage-Tests grün, 311/312 geänderte lib-Zeilen abgedeckt). Ein MINOR-Befund: Im E-74-Nachtrag fehlt beim Unterpunkt zu den benannten Abweichungen der vom Entwurf verlangte Vermerk „Bestätigung durch den Herausgeber erbeten“.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Dokumentation, Dart-Doc, Rückverfolgbarkeit und Testqualität sind vollständig und konsistent (264 Storage-Tests grün, 311/312 geänderte lib-Zeilen abgedeckt). Ein MINOR-Befund: Im E-74-Nachtrag fehlt beim Unterpunkt zu den benannten Abweichungen der vom Entwurf verlangte Vermerk „Bestätigung durch den Herausgeber erbeten“.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "docs/ENTSCHEIDUNGEN.md",
+        "line": 496,
+        "title": "E-74-Nachtrag: benannte Abweichungen ohne Vermerk der offenen Bestätigung (Abweichung vom Entwurf ohne Begründung)",
+        "detail": "Entwurf, Dokumentationsplan Punkt 5, verlangt den Unterpunkt „Benannte Abweichungen (Bestätigung durch den Herausgeber erbeten)“; Abschnitt Fehlerbehandlung: „Aufgeführt im E-74-Nachtrag und im PR-Text, jeweils als ‚Bestätigung durch den Herausgeber erbeten‘“. Gestagt ist nur „- **Benannte Abweichungen:** `FnxException` führt keine Ursache …“; `git grep --cached \"erbeten\"` über docs/lib/test/README/User E2E Test ohne Treffer. Damit stellt die Entscheidungsdoku die Abweichungen von STD-CODE-06 [M] und STD-CODE-04 als erledigt dar, obwohl der Entwurf sie als noch zu bestätigen führt.",
+        "fix": "Zeile beginnen mit „- **Benannte Abweichungen (Bestätigung durch den Herausgeber erbeten):**“; den verbotenen Vermerk zu F13 bis F17 („… bei der Freigabe offen“) weiterhin nicht verwenden. Alternativ die Weglassung im Entwurf begründen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/ABHAENGIGKEITEN.md",
+        "line": 56,
+        "title": "Datum „—“ der drei angehobenen Zeilen nicht gegen den Pub-Cache prüfbar",
+        "detail": "code_assets, native_toolchain_c, objective_c tragen „—“, boring und change_case ein Datum. A-06 erlaubt „—“, wenn der Pub-Cache kein Datum hat; Zugriff auf ~/.pub-cache war in dieser Sitzung gesperrt.",
+        "fix": "Im Testbericht vermerken, dass der Pub-Cache für diese drei Versionen kein Datum liefert (oder Datum nachtragen)."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 Dateien, 5 neue lib-Dateien, 7 Doku-Dateien, pubspec.*, Tests/Fixtures",
+      "git grep --cached (test|group)( über die neuen Tests: AC-003 bis AC-023, AC-032 bis AC-034 mit AC-ID im Namen; AC-001/AC-002/AC-025 bis AC-030 in test/docs/storage_format_docs_test.dart; AC-024/AC-031 nach Q-05 per Befehl",
+      "git grep --cached nach skip:/solo:/.only/DateTime.now/ignore:/gitleaks: keine Treffer; Stopwatch nur im Benchmark (@TestOn('vm'), ohne Schranke)",
+      "flutter test --coverage test/domain/storage test/data/storage/{vectors,tamper,preconditions}_test.dart test/docs/storage_format_docs_test.dart: +264, All tests passed",
+      "coverage/lcov.info: storage_area 19/19, storage_crypto 135/136 (nur Zeile 291 FormatException→damaged, dokumentiert nicht getestet), fnx_format 86/86, storage_format_v1 25/25, storage_names 46/46",
+      "Durchsicht der Dart-Doc aller öffentlichen Symbole in lib/domain/storage/*.dart und lib/data/storage/storage_crypto.dart gegen Dokumentationsplan Punkt 1: vollständig",
+      "Durchsicht der Diffs von FS 5.6/§5.1, E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan, Checkliste gegen AC-002, AC-025 bis AC-030 und den Entwurf",
+      "git grep --cached \"erbeten\": keine Treffer (Beleg F-1)"
+    ],
+    "ac_results": []
+  }
+}

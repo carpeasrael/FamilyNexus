@@ -1,0 +1,99 @@
+{
+  "agentId": "a49c5dc9cf3e2f72d",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-13T23:39:37.641Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "startStand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "test/fixtures/storage/storage_vectors.dart",
+      "line": 93,
+      "title": "leaksIn erkennt nur kleingeschriebenes Hex und den Anfang eines Werts",
+      "detail": "leaksIn prüft Hex in Kleinbuchstaben der ersten 8 Byte und die Dezimalliste der ersten 4 Byte. Großes Hex, Base64 oder ein Ausschnitt aus der Mitte eines Schlüssels würden nicht erkannt. Für den Wortlaut von AC-014 (ganze Darstellung) genügt das, und FnxException.toString ist zusätzlich auf Gleichheit geprüft.",
+      "fix": "Optional: Hex auch in Großbuchstaben prüfen. Im CODE-Gate per Review sicherstellen, dass ArgumentError-Meldungen keine Werte interpolieren."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "design.md",
+      "line": 22,
+      "title": "Hashvergleich über Hex-String: Form der Umsetzung im CODE-Gate prüfen",
+      "detail": "Leitentscheidung 2 verlangt den vollständigen Vergleich aller 32 Byte ohne vorzeitigen Abbruch. Da expectedSha256 ein String ist, muss die Umsetzung entweder dekodieren oder die Code-Units vergleichen, beides mit akkumulierendem OR statt == bzw. Abbruch beim ersten Unterschied.",
+      "fix": "Im Code den Vergleich als Schleife mit Akkumulator (diff |= a ^ b) über 32 Byte bzw. 64 Code-Units umsetzen, kein String-==."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-09",
+      "file": "test/fixtures/storage/gen_vectors.mjs",
+      "line": 1,
+      "title": "Semgrep in dieser Sitzung nicht verfügbar",
+      "detail": "semgrep ist nicht installiert (command not found, Exit 127). Der Prüfstand enthält nur Tests und Fixtures; gen_vectors.mjs nutzt nur node:crypto, ohne Netz und ohne child_process.",
+      "fix": "Im CODE-Gate semgrep scan --config p/owasp-top-ten --config p/typescript --error --metrics=off über lib/ und gen_vectors.mjs nachholen."
+    }
+  ],
+  "summary": "Der Entwurf benennt alle Vertrauensgrenzen (TB1 bis TB4, Aufrufer) mit Validierung je Eingabe, adressiert STRIDE, wählt etablierte Kryptografie (AES-256-GCM, Random.secure, SHA-256, exakter Pin webcrypto 0.6.4) und legt fail-closed-Fehlerverhalten ohne Interna fest. Die gestagten Tests decken Manipulation, Übergröße, falsche Schlüssel und IDs, Formfälle, Fälschung mit bekanntem DEK und Lecks in Ausnahmetexten ab. Kein Befund oberhalb von INFO.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf benennt alle Vertrauensgrenzen (TB1 bis TB4, Aufrufer) mit Validierung je Eingabe, adressiert STRIDE, wählt etablierte Kryptografie (AES-256-GCM, Random.secure, SHA-256, exakter Pin webcrypto 0.6.4) und legt fail-closed-Fehlerverhalten ohne Interna fest. Die gestagten Tests decken Manipulation, Übergröße, falsche Schlüssel und IDs, Formfälle, Fälschung mit bekanntem DEK und Lecks in Ausnahmetexten ab. Kein Befund oberhalb von INFO.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "test/fixtures/storage/storage_vectors.dart",
+        "line": 93,
+        "title": "leaksIn erkennt nur kleingeschriebenes Hex und den Anfang eines Werts",
+        "detail": "leaksIn prüft Hex in Kleinbuchstaben der ersten 8 Byte und die Dezimalliste der ersten 4 Byte. Großes Hex, Base64 oder ein Ausschnitt aus der Mitte eines Schlüssels würden nicht erkannt. Für den Wortlaut von AC-014 (ganze Darstellung) genügt das, und FnxException.toString ist zusätzlich auf Gleichheit geprüft.",
+        "fix": "Optional: Hex auch in Großbuchstaben prüfen. Im CODE-Gate per Review sicherstellen, dass ArgumentError-Meldungen keine Werte interpolieren."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "design.md",
+        "line": 22,
+        "title": "Hashvergleich über Hex-String: Form der Umsetzung im CODE-Gate prüfen",
+        "detail": "Leitentscheidung 2 verlangt den vollständigen Vergleich aller 32 Byte ohne vorzeitigen Abbruch. Da expectedSha256 ein String ist, muss die Umsetzung entweder dekodieren oder die Code-Units vergleichen, beides mit akkumulierendem OR statt == bzw. Abbruch beim ersten Unterschied.",
+        "fix": "Im Code den Vergleich als Schleife mit Akkumulator (diff |= a ^ b) über 32 Byte bzw. 64 Code-Units umsetzen, kein String-==."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-09",
+        "file": "test/fixtures/storage/gen_vectors.mjs",
+        "line": 1,
+        "title": "Semgrep in dieser Sitzung nicht verfügbar",
+        "detail": "semgrep ist nicht installiert (command not found, Exit 127). Der Prüfstand enthält nur Tests und Fixtures; gen_vectors.mjs nutzt nur node:crypto, ohne Netz und ohne child_process.",
+        "fix": "Im CODE-Gate semgrep scan --config p/owasp-top-ten --config p/typescript --error --metrics=off über lib/ und gen_vectors.mjs nachholen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner --source <worktree>: no leaks found (~149.8 KB)",
+      "semgrep scan ...: Exit 127, command not found (Werkzeug fehlt in der Umgebung)",
+      "git diff --cached --stat: 14 neue Dateien, nur test/ (3414 Zeilen), keine pubspec-Änderung im Prüfstand",
+      "Durchsicht requirements.md (AC-001 bis AC-034, NFR Sicherheit, STRIDE), design.md (Vertrauensgrenzen, Datenfluss, Fehlerbehandlung, Abhängigkeiten, Risiken R1 bis R14)",
+      "Durchsicht storage_crypto_tamper_test.dart (AC-009 bis AC-014, AC-016), storage_crypto_preconditions_test.dart (AC-015 (a)/(b2) bis (b4), AC-033), storage_crypto_vectors_test.dart (AC-006 bis AC-008, AC-016 Standardquelle, AC-017), storage_area_test.dart (AC-015 (b1)), fnx_format_test.dart (Grenzen, checkHeader-Vorbedingung), Fixtures und gen_vectors.mjs"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "agentId": "a8b2a8bc04e274ce6",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-14T07:37:04.369Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "startStand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 256,
+      "title": "Verhaltensprüfung der Standardquelle nutzt echten Zufall (Random.secure)",
+      "detail": "Die AC-016-Tests 'zwei Aufrufe StorageRandom.secure().nextBytes(32) …' und 'zwei sealManifest ohne random …' hängen von ungeseedetem Zufall ab. Falsch-Rot-Wahrscheinlichkeit ≤ 2^-64, im Testkommentar und im freigegebenen Entwurf (Testdetails, Standardquelle) begründet. Praktisch deterministisch, formal eine bewusste Ausnahme.",
+      "fix": "Keine Änderung nötig; die Ausnahme im PR-Text unter 'nicht deterministisch, begründet' kurz nennen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": "test/docs/storage_format_docs_test.dart",
+      "line": 272,
+      "title": "AC-026-Begriffe werden im ganzen E-74-Abschnitt gesucht, nicht nur im Nachtrag",
+      "detail": "_section(decisions, '## E-74 ', '## E-75 ') umfasst auch den Bestandstext von E-74. Ein Begriff aus der Liste, der schon vorher in E-74 stand, würde den Test auch ohne Nachtrag grün machen. Laut AC-026 ist zusätzlich eine Durchsicht vorgesehen, die Wirkung ist also gering.",
+      "fix": "Optional in PR 2: den Abschnitt ab der Zeile '- **Nachtrag 13.12.2026 (#715, S1 PR 1):**' schneiden."
+    }
+  ],
+  "summary": "Dart-Doc der neuen öffentlichen Symbole vollständig, inklusive der Vorbedingungen aus AC-033. FS 5.6, E-74-Nachtrag, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan und Checkliste passen zueinander, zum Code und zum Lock. Tests mit AC-ID prüfen Verhalten, Grenz- und Fehlerfälle; Zeilenabdeckung der geänderten lib-Zeilen 312/313 (einzige Lücke vereinbart als nicht getestet).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Dart-Doc der neuen öffentlichen Symbole vollständig, inklusive der Vorbedingungen aus AC-033. FS 5.6, E-74-Nachtrag, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan und Checkliste passen zueinander, zum Code und zum Lock. Tests mit AC-ID prüfen Verhalten, Grenz- und Fehlerfälle; Zeilenabdeckung der geänderten lib-Zeilen 312/313 (einzige Lücke vereinbart als nicht getestet).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 256,
+        "title": "Verhaltensprüfung der Standardquelle nutzt echten Zufall (Random.secure)",
+        "detail": "Die AC-016-Tests 'zwei Aufrufe StorageRandom.secure().nextBytes(32) …' und 'zwei sealManifest ohne random …' hängen von ungeseedetem Zufall ab. Falsch-Rot-Wahrscheinlichkeit ≤ 2^-64, im Testkommentar und im freigegebenen Entwurf (Testdetails, Standardquelle) begründet. Praktisch deterministisch, formal eine bewusste Ausnahme.",
+        "fix": "Keine Änderung nötig; die Ausnahme im PR-Text unter 'nicht deterministisch, begründet' kurz nennen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": "test/docs/storage_format_docs_test.dart",
+        "line": 272,
+        "title": "AC-026-Begriffe werden im ganzen E-74-Abschnitt gesucht, nicht nur im Nachtrag",
+        "detail": "_section(decisions, '## E-74 ', '## E-75 ') umfasst auch den Bestandstext von E-74. Ein Begriff aus der Liste, der schon vorher in E-74 stand, würde den Test auch ohne Nachtrag grün machen. Laut AC-026 ist zusätzlich eine Durchsicht vorgesehen, die Wirkung ist also gering.",
+        "fix": "Optional in PR 2: den Abschnitt ab der Zeile '- **Nachtrag 13.12.2026 (#715, S1 PR 1):**' schneiden."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 Dateien, unter test/ nur neue Dateien (A), keine Änderung unter lib/app, lib/features, lib/ui, tool/, .github/",
+      "git diff --cached -- pubspec.lock: genau webcrypto 0.6.4 (direct main), boring 0.6.0, native_toolchain_cmake 0.3.4, change_case 2.2.0, code_assets 1.2.1→2.2.0, native_toolchain_c 0.19.2→0.19.6, objective_c 9.5.0→9.6.4; sdks unverändert",
+      "git diff --cached der Doku-Dateien: FS 5.6 (5.6.1–5.6.9) und §5.1 Algorithmen, E-74-Nachtrag Punkte 1–11 und benannte Abweichungen, Überschrift E-74 unverändert, ABHAENGIGKEITEN 7 Zeilen und Stand-Zeile, ARCHITEKTUR Baum und Sicherheitsgrundlagen, README-Zeile Requirements, Codetestplan-Zeile #715 und Stand, Checklistenpunkt #715",
+      "flutter test --coverage test/domain/storage + storage_crypto_{tamper,vectors,preconditions,benchmark}_test.dart: '+253: All tests passed!'; AC-032: versiegeln [5, 8, 4, 4, 6] ms, öffnen mit SHA-256 [59, 57, 63, 55, 54] ms",
+      "coverage/lcov.info: storage_area 19/19, storage_crypto 135/136 (ungedeckt Zeile 291 FormatException → damaged, vereinbart als nicht getestet), fnx_format 86/86, storage_format_v1 25/25, storage_names 46/46",
+      "flutter test test/docs/storage_format_docs_test.dart test/store/docs_consistency_test.dart test/architecture_storage_test.dart test/tool/removed_paths_test.dart: '+45: All tests passed!'",
+      "git grep auf solo:/skip:/.only/.skip/@Skip/print( in den neuen Testdateien: keine Treffer",
+      "Abgleich attachment_policy.dart:26-42 und :48 mit storage_names.dart und storage_names_test.dart: Endungsliste und Zeichenklasse identisch",
+      "Nicht ausgeführt (Prüfer-Shell gesperrt): node test/fixtures/storage/gen_vectors.mjs (AC-031) und Lesen des Pub-Cache (A-06) – Nachweis über Testbericht"
+    ],
+    "ac_results": []
+  }
+}

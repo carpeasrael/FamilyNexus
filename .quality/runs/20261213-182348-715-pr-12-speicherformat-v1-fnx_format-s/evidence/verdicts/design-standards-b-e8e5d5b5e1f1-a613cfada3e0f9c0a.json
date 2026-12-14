@@ -1,0 +1,103 @@
+{
+  "agentId": "a613cfada3e0f9c0a",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-13T22:21:46.941Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "startStand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-CODE-04",
+      "file": "test/architecture_storage_test.dart",
+      "line": 56,
+      "title": "stripComments und shiftFindings überschreiten die kognitive Komplexität 15 deutlich",
+      "detail": "stripComments (Z. 56-135) ist ein einziger Lexer mit while > if(delimiter==null) > if('//') > while bzw. if('/*') > do-while > if/else-if/else > if('\\n'), dazu &&/||-Ketten bei isRaw, eine Ternary, die Klammerbehandlung mit verschachteltem if und drei weiteren ifs im String-Zweig. Grob geschätzt über 50 nach SonarSource. shiftFindings (Z. 142-181) mit while > if/else-if-Kette > if('<<') + Ternary > while > if(n>=2 && open<n) + zwei Ternaries > Ternary: rund 30. Beide liegen im gestagten Testcode und fallen im Code-Gate unter 'Funktionen klein und einzweckig (kognitive Komplexität ≤ 15)'. Der Entwurf (Leitentscheidung 9, Abschnitt Architekturtest) schreibt den Lexer vor, legt aber keine Zerlegung fest.",
+      "fix": "Den Lexer in kleine Schritte zerlegen, z. B. eine private Klasse _CommentStripper mit Feldern src/i/out/stack und Methoden _skipLineComment(), _skipBlockComment(), _tryOpenString(), _stepCode(_Frame), _stepString(_Frame); stripComments ruft nur noch die Schleife auf. shiftFindings ebenso aufteilen: _int64Findings(code), _scanLess(code, i) → (Fund?, Schrittweite, openDelta) und _scanGreater(code, i, open) → (Fund?, Schrittweite, neues open). Verhalten unverändert; die Selbsttests AC-022 (a)/(e) und AC-023 (alle grün) belegen die Gleichheit. Im Entwurf, Abschnitt Architekturtest, einen Satz zur Zerlegung ergänzen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "test/domain/storage/fnx_format_test.dart",
+      "line": 17,
+      "title": "Kleine Testhilfen mehrfach definiert",
+      "detail": "_throwsFailure steht gleichlautend in fnx_format_test.dart:17 und storage_crypto_vectors_test.dart:16; _sealShared ähnlich in storage_crypto_vectors_test.dart:19 und storage_crypto_benchmark_test.dart:25; lokale keyFor-Funktionen in drei Dateien.",
+      "fix": "Optional throwsFailure nach test/fixtures/storage/storage_test_helpers.dart verschieben; diese Datei importiert nur fnx_format.dart und ist damit auch für den Domänentest zulässig."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-10",
+      "file": "design.md",
+      "line": 201,
+      "title": "checkHeader nimmt für Manifeste jeden StorageArea an",
+      "detail": "FnxFormat.checkHeader(file, kind: FnxKind.manifest, area: AttachmentArea(p)) wäre typkorrekt; ein Manifestkopf mit Bereichsart 0x03 bestünde dann die Bereichsprüfung. openManifest übergibt nur ManifestArea, ein späterer direkter Aufrufer in PR 2 aber nicht zwingend.",
+      "fix": "Optional zwei Einstiege checkContentHeader(file, StorageArea) und checkManifestHeader(file, ManifestArea) oder eine Vorbedingung (ArgumentError) für kind == manifest && area is AttachmentArea."
+    }
+  ],
+  "summary": "Entwurf und Tests halten Schichtgrenzen, typsichere minimale Schnittstellen, ein vollständiges Fehlerkonzept und STD-TEST-01 ein; die Tests sind analyzer-sauber, soweit ohne lib/ prüfbar, und test-first rot. Ein MINOR: Der Lexer im Architekturtest (stripComments, shiftFindings) liegt weit über der kognitiven Komplexität 15 (STD-CODE-04) und würde im Code-Gate erneut auffallen.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf und Tests halten Schichtgrenzen, typsichere minimale Schnittstellen, ein vollständiges Fehlerkonzept und STD-TEST-01 ein; die Tests sind analyzer-sauber, soweit ohne lib/ prüfbar, und test-first rot. Ein MINOR: Der Lexer im Architekturtest (stripComments, shiftFindings) liegt weit über der kognitiven Komplexität 15 (STD-CODE-04) und würde im Code-Gate erneut auffallen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-CODE-04",
+        "file": "test/architecture_storage_test.dart",
+        "line": 56,
+        "title": "stripComments und shiftFindings überschreiten die kognitive Komplexität 15 deutlich",
+        "detail": "stripComments (Z. 56-135) ist ein einziger Lexer mit while > if(delimiter==null) > if('//') > while bzw. if('/*') > do-while > if/else-if/else > if('\\n'), dazu &&/||-Ketten bei isRaw, eine Ternary, die Klammerbehandlung mit verschachteltem if und drei weiteren ifs im String-Zweig. Grob geschätzt über 50 nach SonarSource. shiftFindings (Z. 142-181) mit while > if/else-if-Kette > if('<<') + Ternary > while > if(n>=2 && open<n) + zwei Ternaries > Ternary: rund 30. Beide liegen im gestagten Testcode und fallen im Code-Gate unter 'Funktionen klein und einzweckig (kognitive Komplexität ≤ 15)'. Der Entwurf (Leitentscheidung 9, Abschnitt Architekturtest) schreibt den Lexer vor, legt aber keine Zerlegung fest.",
+        "fix": "Den Lexer in kleine Schritte zerlegen, z. B. eine private Klasse _CommentStripper mit Feldern src/i/out/stack und Methoden _skipLineComment(), _skipBlockComment(), _tryOpenString(), _stepCode(_Frame), _stepString(_Frame); stripComments ruft nur noch die Schleife auf. shiftFindings ebenso aufteilen: _int64Findings(code), _scanLess(code, i) → (Fund?, Schrittweite, openDelta) und _scanGreater(code, i, open) → (Fund?, Schrittweite, neues open). Verhalten unverändert; die Selbsttests AC-022 (a)/(e) und AC-023 (alle grün) belegen die Gleichheit. Im Entwurf, Abschnitt Architekturtest, einen Satz zur Zerlegung ergänzen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "test/domain/storage/fnx_format_test.dart",
+        "line": 17,
+        "title": "Kleine Testhilfen mehrfach definiert",
+        "detail": "_throwsFailure steht gleichlautend in fnx_format_test.dart:17 und storage_crypto_vectors_test.dart:16; _sealShared ähnlich in storage_crypto_vectors_test.dart:19 und storage_crypto_benchmark_test.dart:25; lokale keyFor-Funktionen in drei Dateien.",
+        "fix": "Optional throwsFailure nach test/fixtures/storage/storage_test_helpers.dart verschieben; diese Datei importiert nur fnx_format.dart und ist damit auch für den Domänentest zulässig."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-10",
+        "file": "design.md",
+        "line": 201,
+        "title": "checkHeader nimmt für Manifeste jeden StorageArea an",
+        "detail": "FnxFormat.checkHeader(file, kind: FnxKind.manifest, area: AttachmentArea(p)) wäre typkorrekt; ein Manifestkopf mit Bereichsart 0x03 bestünde dann die Bereichsprüfung. openManifest übergibt nur ManifestArea, ein späterer direkter Aufrufer in PR 2 aber nicht zwingend.",
+        "fix": "Optional zwei Einstiege checkContentHeader(file, StorageArea) und checkManifestHeader(file, ManifestArea) oder eine Vorbedingung (ArgumentError) für kind == manifest && area is AttachmentArea."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 14 neue Dateien, nur test/ (3067 Zeilen)",
+      "flutter analyze test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart test/fixtures/storage/storage_vectors.dart: No issues found",
+      "flutter analyze auf Fixtures/Area/Benchmark-Test: nur Folgefehler fehlender lib/-Dateien (uri_does_not_exist u. ä.), keine Lint-Hinweise",
+      "flutter test test/architecture_storage_test.dart: +11 -3; alle Selbsttests (Lexer, Random-Muster, bedingte Importe) grün; rot nur AC-022 (a), AC-022 (g), AC-023 mangels lib/domain|data/storage (erwartetes Test-first-Rot)",
+      "git grep -ln package:crypto/ -- lib: nur lib/domain/cash_receipt_check.dart, AC-022 (c) erfüllbar",
+      "git grep --cached auf Wächterzeichenfolgen von #709 in den neuen Tests: keine Treffer",
+      "pubspec.yaml environment sdk ^3.13.5: Null-aware-Element ?dek zulässig",
+      "Anker des Doku-Tests vorhanden: FS ### 5.1 bis 5.5, ## 6., '- **Algorithmen (Vorschlag)'; Stand:-Zeilen in ABHAENGIGKEITEN.md und Codetestplan; '## Browser (Web)' in der Checkliste; Spaltenfolge in ABHAENGIGKEITEN.md wie im Test",
+      "CI (.github/workflows/dart.yml) ohne dart-format-Schritt; Projektlint ist flutter analyze (analysis_options.yaml)"
+    ],
+    "ac_results": []
+  }
+}
