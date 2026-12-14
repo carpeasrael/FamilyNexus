@@ -1,0 +1,274 @@
+{
+  "agentId": "ae243233da30aa9bb",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-13T23:44:56.090Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "startStand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/design.md",
+      "line": 375,
+      "title": "Kopfprüfung: 'Alle Lesezugriffe über ByteData.sublistView(file, 0, 28)' ist für Dateien unter 28 Byte missverständlich",
+      "detail": "Wörtlich umgesetzt wirft ByteData.sublistView(file, 0, 28) bei 3, 4 oder 5 Byte einen RangeError, bevor notFnx/damaged/unsupportedVersion entstehen. Die Tests (AC-009 '3 Byte FNX', '5 Byte FNX1 01', AC-012 dieselben Zeilen) würden das aufdecken, der Text führt aber in die falsche Richtung.",
+      "fix": "Im Abschnitt 'Kopfprüfung im Einzelnen' ergänzen: Die Schritte 1 bis 3 lesen nur die Indizes 0 bis 4 der Sicht. ByteData.sublistView(file, 0, 28) gilt erst ab Schritt 4, wenn die Länge ≥ 28 belegt ist."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/design.md",
+      "line": 716,
+      "title": "Lücke der Codetestplan-Zeile nennt nicht alle Punkte aus 'Nicht getestet'",
+      "detail": "Die Liste 'Nicht getestet' im Abschnitt Risiken (Zeilen 751 bis 760) nennt zusätzlich den Replay derselben Epoche (R14), AC-031 und den dart2js-Lauf. Dokumentationsplan Punkt 8 übernimmt sie nicht. AC-029 verlangt sie nicht, die beiden Listen laufen aber auseinander.",
+      "fix": "In Dokumentationsplan Punkt 8 unter 'Nicht ausführbar' bzw. 'Lücke' auch 'Replay derselben Epoche (R14, Abwehr in PR 2)' und 'AC-031 und dart2js -O4 außerhalb der Sitzung' nennen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 255,
+      "title": "Prüfung der Standardquelle mit echtem Zufall",
+      "detail": "Die AC-016-Fälle zu StorageRandom.secure() und StorageCrypto() ohne random nutzen bewusst echten Zufall (Fix-Liste Iteration 3, Punkt 2). Die Wahrscheinlichkeit für ein falsches Rot ist dokumentiert, im schlechtesten Fall etwa 2^-64. Es bleibt eine bewusste, begründete Ausnahme von 'kein ungeseedeter Zufall'.",
+      "fix": "Keine Änderung nötig. Im Testbericht als bewusste Ausnahme mit Begründung nennen."
+    }
+  ],
+  "summary": "Design und gestagte Tests sind in der Domäne docs vollständig rückverfolgbar (AC-001 bis AC-034 im Entwurf abgebildet, je ein Test mit AC-ID außer den Q-05-Ausnahmen), die Tests prüfen die AC inhaltlich mit Negativ-, Grenz- und Fehlerpfaden und sind ohne Implementierung rot. Der Dokumentationsplan deckt Dart-Doc, README, FS, E-74, ARCHITEKTUR, ABHAENGIGKEITEN, Codetestplan, Checkliste und PR-Text ab und ist mit den Erwartungen des Doku-Tests und dem Ist-Stand der Dateien konsistent.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Design und gestagte Tests sind in der Domäne docs vollständig rückverfolgbar (AC-001 bis AC-034 im Entwurf abgebildet, je ein Test mit AC-ID außer den Q-05-Ausnahmen), die Tests prüfen die AC inhaltlich mit Negativ-, Grenz- und Fehlerpfaden und sind ohne Implementierung rot. Der Dokumentationsplan deckt Dart-Doc, README, FS, E-74, ARCHITEKTUR, ABHAENGIGKEITEN, Codetestplan, Checkliste und PR-Text ab und ist mit den Erwartungen des Doku-Tests und dem Ist-Stand der Dateien konsistent.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/design.md",
+        "line": 375,
+        "title": "Kopfprüfung: 'Alle Lesezugriffe über ByteData.sublistView(file, 0, 28)' ist für Dateien unter 28 Byte missverständlich",
+        "detail": "Wörtlich umgesetzt wirft ByteData.sublistView(file, 0, 28) bei 3, 4 oder 5 Byte einen RangeError, bevor notFnx/damaged/unsupportedVersion entstehen. Die Tests (AC-009 '3 Byte FNX', '5 Byte FNX1 01', AC-012 dieselben Zeilen) würden das aufdecken, der Text führt aber in die falsche Richtung.",
+        "fix": "Im Abschnitt 'Kopfprüfung im Einzelnen' ergänzen: Die Schritte 1 bis 3 lesen nur die Indizes 0 bis 4 der Sicht. ByteData.sublistView(file, 0, 28) gilt erst ab Schritt 4, wenn die Länge ≥ 28 belegt ist."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/design.md",
+        "line": 716,
+        "title": "Lücke der Codetestplan-Zeile nennt nicht alle Punkte aus 'Nicht getestet'",
+        "detail": "Die Liste 'Nicht getestet' im Abschnitt Risiken (Zeilen 751 bis 760) nennt zusätzlich den Replay derselben Epoche (R14), AC-031 und den dart2js-Lauf. Dokumentationsplan Punkt 8 übernimmt sie nicht. AC-029 verlangt sie nicht, die beiden Listen laufen aber auseinander.",
+        "fix": "In Dokumentationsplan Punkt 8 unter 'Nicht ausführbar' bzw. 'Lücke' auch 'Replay derselben Epoche (R14, Abwehr in PR 2)' und 'AC-031 und dart2js -O4 außerhalb der Sitzung' nennen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 255,
+        "title": "Prüfung der Standardquelle mit echtem Zufall",
+        "detail": "Die AC-016-Fälle zu StorageRandom.secure() und StorageCrypto() ohne random nutzen bewusst echten Zufall (Fix-Liste Iteration 3, Punkt 2). Die Wahrscheinlichkeit für ein falsches Rot ist dokumentiert, im schlechtesten Fall etwa 2^-64. Es bleibt eine bewusste, begründete Ausnahme von 'kein ungeseedeter Zufall'.",
+        "fix": "Keine Änderung nötig. Im Testbericht als bewusste Ausnahme mit Begründung nennen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (833 Zeilen) und design.md (813 Zeilen) vollständig, STANDARDS.md (STD-DOC, STD-TEST)",
+      "git diff --cached --stat: 14 neue Dateien unter test/, 3414 Zeilen; alle 14 Dateien gelesen",
+      "flutter test test/docs/storage_format_docs_test.dart test/architecture_storage_test.dart: rot (AC-001 Pin und Lock, AC-002 bis AC-030 Doku, AC-022 (a)/(g) ohne lib/…/storage)",
+      "flutter analyze für Doku-, Architektur- und Vektor-Fixture-Datei: keine Befunde. storage_names_test.dart: nur uri_does_not_exist/undefined (erwartetes Rot)",
+      "git grep --cached nach skip:/solo/.only/.skip/ignore:/ignore_for_file/gitleaks in den neuen Tests: keine Treffer",
+      "git grep --cached nach Wächter-Zeichenfolgen von #709 in den neuen Tests: keine Treffer",
+      "Ist-Stand geprüft: E-74-Überschrift (ENTSCHEIDUNGEN.md:472) gleich dem Literal im Test; FS §5.1 'Algorithmen (Vorschlag)' FS:111-114; ABHAENGIGKEITEN.md Zeilen code_assets/native_toolchain_c/objective_c mit 'neuer: …' und Stand-Zeile; Codetestplan Stand-Zeile und #744; Checkliste '## Browser (Web)'; README '## Requirements'; ARCHITEKTUR '## Sicherheitsgrundlagen'",
+      "git ls-files CHANGELOG.md docs/adr: nicht vorhanden; E-74-Nachtrag als Entscheidungsdoku plausibel",
+      "test/architecture_test.dart und docs_consistency_test.dart gelesen: keine Kollision mit den geplanten Doku- und Codeänderungen"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test.dart 'AC-001: pubspec.yaml pinnt…' und 'AC-001: pubspec.lock hat die 7 Pakete…'; Diff-Teil per Q-05; derzeit rot (Pin fehlt)"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "vier Tests AC-002 in storage_format_docs_test.dart (webcrypto-Zeile, neue transitive Zeilen, angehobene Zeilen ohne altes Datum und ohne veraltetes 'neuer:', Stand-Zeile und Versionen gleich Lock); rot"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "fnx_format_test.dart Gruppe AC-003: Hex 28/40 Byte, 88-Byte-Kopf über checkHeader, offsetView, kindByte im Kopf"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "fnx_format_test.dart Tabelle L = 0, 1, 65536, 65537 und Gegenprobe 65541→65601, 7→111"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "fnx_format_test.dart Tabelle 2^32−1, 2^32, 2^40 mit Längenfeld-Hex und Rundlauf, 2^40+1 tooLarge, 2^40 damaged, ArgumentError-Verträge mit Gegenproben, browserfähig"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test.dart: vier FNX-Vektoren und Testfall 16 über importRawKey/encryptBytes"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test.dart Gruppe AC-007 (Bit in Block 1, andere Familie, gekipptes Tag); Chrome-Läufe im Testbericht"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Rundlauf in storage_crypto_vectors_test.dart; Bereichskennungen direkt in storage_area_test.dart"
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart: alle Tabellenzeilen und Reihenfolgefälle mit expectFailure"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart: sechs Manipulationen je mit echtem Hash und Hash der Manipulation, falscher DEK/Kontext, Hash nur in Byte 31 abweichend"
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart: Fälschung → hashMismatch, mit eigenem Hash → Klartext"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart: alle Tabellenzeilen, Längen 28 bis 87, Manifest als Inhalt → wrongKind"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart: 2^40/2^40+1 mit falschem DEK und fremdem Hash; 16 MiB/16 MiB+1 mit keyFor-Zählung 0"
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "expectFailure/leaksIn in jedem Fehlerfall; StateError nach oben; toString gleich 'FnxException: <name>'; FormatException und Umgebungsfehler per Review (nicht getestet)"
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test.dart (a), (b2) bis (b4) einschließlich leerer Datei; storage_area_test.dart (b1); Formfälle in storage_format_v1_test.dart"
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test.dart (CountingStorageRandom); vectors_test Standardquelle; Regel (e) im Architekturtest"
+      },
+      {
+        "ac": "AC-017",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test.dart: Puffer vor und nach allen vier Operationen, Future.wait der vier Vektoren, gleichzeitiges Öffnen"
+      },
+      {
+        "ac": "AC-018",
+        "status": "PASS",
+        "evidence": "storage_names_test.dart: Tabelle mit Fixpunkt und JSON/UTF-8; Linearitätsfälle ≥ 10^6"
+      },
+      {
+        "ac": "AC-019",
+        "status": "PASS",
+        "evidence": "storage_names_test.dart: 10 000 Fälle mit Random(715), Alphabet nach AC-019, 0 Verstöße"
+      },
+      {
+        "ac": "AC-020",
+        "status": "PASS",
+        "evidence": "storage_names_test.dart: 15 Paare, A-04-Fälle, WriteRules-Standard"
+      },
+      {
+        "ac": "AC-021",
+        "status": "PASS",
+        "evidence": "storage_format_v1_test.dart: Konstanten, readInt-Fälle und Grenzen ±1, Formen einschließlich \\n und U+0660"
+      },
+      {
+        "ac": "AC-022",
+        "status": "PASS",
+        "evidence": "architecture_storage_test.dart (a) bis (g) mit Selbsttests; derzeit rot bei (a)/(g)"
+      },
+      {
+        "ac": "AC-023",
+        "status": "PASS",
+        "evidence": "architecture_storage_test.dart: Lexer mit Selbsttest (10 Positiv-, 8 Negativbeispiele und weitere, Kommentarfilter)"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "Q-05: Befehl git diff --name-status main...HEAD im Testbericht; neue Tests ohne Wächter-Zeichenfolgen von #709 (git grep)"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test.dart: 5.6 mit Eingaben V und Erwartungswerten aus storage_vectors.dart, Fehlerarten, Punkt 'Algorithmen' in §5.1; rot"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test.dart: Begriffe im E-74-Abschnitt, Überschrift als Literal (gleich ENTSCHEIDUNGEN.md:472); rot"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test.dart: neun Zeichenfolgen in ARCHITEKTUR.md; rot"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test.dart: webcrypto, 2.34, ARM64, dart-lang/tools im Abschnitt Requirements; rot"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test.dart: genau eine Zeile '| #715' mit Chrome-Befehlen, Dateien, Firefox, Safari; Stand-Zeile; rot"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test.dart: genau ein Punkt '- [ ]' mit #715 und bssl_dart samt Pflichtbegriffen; rot"
+      },
+      {
+        "ac": "AC-031",
+        "status": "PASS",
+        "evidence": "Q-05: node test/fixtures/storage/gen_vectors.mjs außerhalb der Sitzung, sonst 'nicht getestet'; der Generator ist gestagt und nutzt nur node:crypto"
+      },
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB…' (Aufwärmlauf, 5 Läufe, Median und Maximum, ohne Schranke)"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test.dart (Epochen, 16 MiB/16 MiB+1, sealContent mit Epoche 0) und fnx_format_test.dart (Grenzen der Kopfbauer)"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run…' (1 MiB, 1 048 860 Byte, sameBytes)"
+      }
+    ]
+  }
+}

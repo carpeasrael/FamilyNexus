@@ -1,0 +1,120 @@
+{
+  "agentId": "ac6d20419e64b2c00",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-13T21:50:36.604Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "startStand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-01",
+      "file": "design.md",
+      "line": 330,
+      "title": "No test with a file view (offsetInBytes != 0) at the TB1 boundary",
+      "detail": "The design requires header reads via ByteData.sublistView(file, 0, 28) so that views work too. No staged test opens a vector as Uint8List.sublistView(...). Scenario: an implementation reading via file.buffer.asByteData() would check bytes other than those hashed and authenticated. The result fails closed (authFailed/damaged) but valid files from views (e.g. HTTP response bytes in PR 2) would be rejected.",
+      "fix": "In storage_crypto_vectors_test.dart, open the FamilyNexus vector and the manifest vector as Uint8List.sublistView(padded, 7) (7 leading bytes) and expect the plaintext; same for checkHeader in fnx_format_test.dart."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-11",
+      "file": "design.md",
+      "line": 433,
+      "title": "Security logging of tamper events deferred to PR 2",
+      "detail": "StorageCrypto logs nothing; callers log only failure.name from PR 2 on. Acceptable in PR 1 because nothing is wired.",
+      "fix": "In PR 2, log hashMismatch/authFailed/wrongArea/unknownEpoch as security events with failure.name only, without IDs or bytes."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-09",
+      "file": "design.md",
+      "line": 439,
+      "title": "Transitive build dependency change_case not actively maintained",
+      "detail": "Accepted by the publisher (F17), build-only via native_toolchain_cmake, not run in fetch mode, pinned by hash in the lock; documented in E-74 and ABHAENGIGKEITEN.md.",
+      "fix": "Keep tracking upstream removal (dart-lang/tools#2980, #2981); do the boring update without native_toolchain_cmake as its own PR."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "design.md",
+      "line": 283,
+      "title": "Usage limit of the random wrap nonce under the area key not documented",
+      "detail": "The MDEK is wrapped under the long-lived area key with a random 96-bit nonce per manifest write. AES-GCM limits random nonces to about 2^32 encryptions per key. No realistic risk at the expected write count, but no stated limit.",
+      "fix": "Add one sentence to FS 5.6, 'Umsetzungsregeln', that a new epoch is due before reaching 2^32 manifest writes per area key."
+    }
+  ],
+  "summary": "Design and pre-written tests cover all trust boundaries (TB1-TB4, seal callers) with allowlist checks, fail-closed error mapping without internals, binding of context C, header, block index and last flag in the AAD, size limits before hash and decryption, and complete abuse-case tests including forgery with a known DEK. Only INFO notes remain.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Design and pre-written tests cover all trust boundaries (TB1-TB4, seal callers) with allowlist checks, fail-closed error mapping without internals, binding of context C, header, block index and last flag in the AAD, size limits before hash and decryption, and complete abuse-case tests including forgery with a known DEK. Only INFO notes remain.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-01",
+        "file": "design.md",
+        "line": 330,
+        "title": "No test with a file view (offsetInBytes != 0) at the TB1 boundary",
+        "detail": "The design requires header reads via ByteData.sublistView(file, 0, 28) so that views work too. No staged test opens a vector as Uint8List.sublistView(...). Scenario: an implementation reading via file.buffer.asByteData() would check bytes other than those hashed and authenticated. The result fails closed (authFailed/damaged) but valid files from views (e.g. HTTP response bytes in PR 2) would be rejected.",
+        "fix": "In storage_crypto_vectors_test.dart, open the FamilyNexus vector and the manifest vector as Uint8List.sublistView(padded, 7) (7 leading bytes) and expect the plaintext; same for checkHeader in fnx_format_test.dart."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-11",
+        "file": "design.md",
+        "line": 433,
+        "title": "Security logging of tamper events deferred to PR 2",
+        "detail": "StorageCrypto logs nothing; callers log only failure.name from PR 2 on. Acceptable in PR 1 because nothing is wired.",
+        "fix": "In PR 2, log hashMismatch/authFailed/wrongArea/unknownEpoch as security events with failure.name only, without IDs or bytes."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-09",
+        "file": "design.md",
+        "line": 439,
+        "title": "Transitive build dependency change_case not actively maintained",
+        "detail": "Accepted by the publisher (F17), build-only via native_toolchain_cmake, not run in fetch mode, pinned by hash in the lock; documented in E-74 and ABHAENGIGKEITEN.md.",
+        "fix": "Keep tracking upstream removal (dart-lang/tools#2980, #2981); do the boring update without native_toolchain_cmake as its own PR."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "design.md",
+        "line": 283,
+        "title": "Usage limit of the random wrap nonce under the area key not documented",
+        "detail": "The MDEK is wrapped under the long-lived area key with a random 96-bit nonce per manifest write. AES-GCM limits random nonces to about 2^32 encryptions per key. No realistic risk at the expected write count, but no stated limit.",
+        "fix": "Add one sentence to FS 5.6, 'Umsetzungsregeln', that a new epoch is due before reaching 2^32 manifest writes per area key."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~122 KB scanned; TC16 key marked gitleaks:allow as a public test vector)",
+      "semgrep scan ...: not runnable (command not found); design mode, no production code in the diff",
+      "npm audit: not applicable (no npm dependency; pubspec.* not in the reviewed diff)",
+      "git diff --cached --stat: 14 new test and fixture files, 2859 lines, no lib/ code",
+      "Read: requirements.md (AC-001 to AC-034, NFR security incl. STRIDE), design.md (trust boundaries, check order, error handling), storage_crypto_tamper_test.dart, storage_crypto_preconditions_test.dart, storage_crypto_vectors_test.dart, storage_area_test.dart, architecture_storage_test.dart (a-g), storage_crypto_benchmark_test.dart, fixtures storage_vectors/storage_randoms/storage_test_helpers, gen_vectors.mjs (AAD = C || header || uint32(i) || last, nonce = prefix || uint32(i), wrap AAD = C || header[0..40) as specified)",
+      "Adversarial checks without a finding: cross-family/area/blob/person swaps (authFailed/wrongArea tested), content/manifest confusion (wrongKind both ways, objectId 'manifest' cannot collide with a 32-hex blob ID), block swap/truncation with adjusted length field (authFailed), appended data (damaged), oversized length claims before hash/key lookup (keyFor call count 0), ArgumentError before header check (empty file -> ArgumentError instead of notFnx), reader draws no randomness (empty QueueStorageRandom), no partial plaintext (expectFailure demands a throw), leak check on hex and decimal forms of keys/plaintext/file"
+    ],
+    "ac_results": []
+  }
+}

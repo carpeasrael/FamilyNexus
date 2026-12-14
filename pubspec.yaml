@@ -47,6 +47,8 @@ dependencies:
   # und `cupertino.dart` als veraltet. Herausgeber Flutter, BSD-3-Clause.
   material_ui: 1.11.1
   cupertino_ui: 1.1.7
+  # AES-256-GCM des Familienspeichers (#715, E-74): nativ BoringSSL (Paket boring, Native Asset), im Browser WebCrypto; Apache-2.0.
+  webcrypto: 0.6.4
 
 dev_dependencies:
   flutter_test:

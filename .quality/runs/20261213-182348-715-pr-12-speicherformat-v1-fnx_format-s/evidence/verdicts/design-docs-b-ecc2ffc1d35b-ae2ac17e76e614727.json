@@ -1,0 +1,85 @@
+{
+  "agentId": "ae2ac17e76e614727",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-14T00:26:36.097Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+  "startStand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 282,
+      "title": "AC-016 attributed to the wrong test file",
+      "detail": "The 'Testdateien (neu)' table (row storage_crypto_vectors_test.dart: 'AC-006, AC-007, AC-008 (Rundlauf), AC-017') and the AC-016 row of the mapping (line 526, 'storage_crypto_tamper_test.dart mit CountingStorageRandom: …; Rundlauf mit StorageCrypto() ohne random …; StorageRandom.secure().nextBytes…') put the default-source tests in the tamper test. They are actually in test/data/storage/storage_crypto_vectors_test.dart:224-297 (Chrome required). The table is the template for the Codetestplan row.",
+      "fix": "Add AC-016 (default source StorageRandom.secure()) to the vectors_test row of the Testdateien table, and in the AC-016 row put storage_crypto_vectors_test.dart before the default-source cases."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 256,
+      "title": "Default-source tests use real randomness",
+      "detail": "The AC-016 checks of StorageRandom.secure() and StorageCrypto() without random are deliberately not seeded. That was requested by Fix-Liste Iteration 3, Punkt 2, and the design justifies it. False-red probability is at most about 2^-64 (8-byte prefix). In practice deterministic, but strictly an exception to 'no unseeded randomness'.",
+      "fix": "No change needed; in the test report, list it as a justified exception (testing the production random source itself, false-red probability given)."
+    }
+  ],
+  "summary": "Design and staged tests are complete in the docs domain: every AC is mapped in the design, and every AC except the approved Q-05 exceptions has a test with its AC ID. The docs test is red for the right reasons, and the doc plan (items 2 to 9) gives exactly the strings the test expects. Only two INFO notes.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Design and staged tests are complete in the docs domain: every AC is mapped in the design, and every AC except the approved Q-05 exceptions has a test with its AC ID. The docs test is red for the right reasons, and the doc plan (items 2 to 9) gives exactly the strings the test expects. Only two INFO notes.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 282,
+        "title": "AC-016 attributed to the wrong test file",
+        "detail": "The 'Testdateien (neu)' table (row storage_crypto_vectors_test.dart: 'AC-006, AC-007, AC-008 (Rundlauf), AC-017') and the AC-016 row of the mapping (line 526, 'storage_crypto_tamper_test.dart mit CountingStorageRandom: …; Rundlauf mit StorageCrypto() ohne random …; StorageRandom.secure().nextBytes…') put the default-source tests in the tamper test. They are actually in test/data/storage/storage_crypto_vectors_test.dart:224-297 (Chrome required). The table is the template for the Codetestplan row.",
+        "fix": "Add AC-016 (default source StorageRandom.secure()) to the vectors_test row of the Testdateien table, and in the AC-016 row put storage_crypto_vectors_test.dart before the default-source cases."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 256,
+        "title": "Default-source tests use real randomness",
+        "detail": "The AC-016 checks of StorageRandom.secure() and StorageCrypto() without random are deliberately not seeded. That was requested by Fix-Liste Iteration 3, Punkt 2, and the design justifies it. False-red probability is at most about 2^-64 (8-byte prefix). In practice deterministic, but strictly an exception to 'no unseeded randomness'.",
+        "fix": "No change needed; in the test report, list it as a justified exception (testing the production random source itself, false-red probability given)."
+      }
+    ],
+    "evidence": [
+      "Read: requirements.md (AC-001 to AC-034, NFR Dokumentation, Teststrategie) and design.md fully (API, data flow, AC mapping, doc plan items 1-11, fix lists for iterations 1-4)",
+      "git diff --cached --stat: 14 new files under test/ (3420 lines), no lib/ or pubspec changes staged",
+      "git grep --cached \"(test|group)\\('AC-0\": test names with AC-001..AC-023, AC-025..AC-030, AC-032..AC-034; AC-024 and AC-031 are command-only per Q-05",
+      "git grep --cached skip:/solo:/.only/DateTime.now: no hits; @TestOn('vm') only in the benchmark test; timeouts only on the 8 MiB, 1 MiB and 16 MiB cases",
+      "flutter test test/docs/storage_format_docs_test.dart: all 13 tests red (AC-001 pin missing, lock without webcrypto, AC-002 rows missing / code_assets 1.2.1 / Stand 2026-11-24, AC-025 no 5.6, AC-027 no domain/storage/, AC-028 no webcrypto, ...)",
+      "git grep docs/ENTSCHEIDUNGEN.md: line 472 matches the literal _e74Heading exactly; E-75 at line 485",
+      "git grep docs/ABHAENGIGKEITEN.md: Stand line starts with 'Stand:'; code_assets/native_toolchain_c/objective_c have 'neuer: 2.1.0/0.19.5/9.6.2' (caught by the version comparison)",
+      "docs/NEXTCLOUD_FAMILIENSPEICHER.md:111-114: Algorithmen point with two-space continuation lines, matches the regex in the AC-025 §5.1 test",
+      "Codetestplan: Stand line starts with 'Stand:', Gruppe A has 4 columns as in design item 8; checklist: '## Browser (Web)' at line 62, '- [ ]' format",
+      "storage_vectors.dart: all AC-006 hex/SHA-256 values and test case 16 compared against requirements.md, identical; docs test imports them (single source)",
+      "git grep --cached #709 guard strings (store/privacy etc.) in the new tests: no hits; git ls-files CHANGELOG.md docs/adr: none present"
+    ],
+    "ac_results": []
+  }
+}

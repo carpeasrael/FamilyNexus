@@ -1,0 +1,82 @@
+{
+  "agentId": "ae74268c39fc6c7d2",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-14T01:06:47.166Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "startStand": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 86,
+      "title": "Nonce-Eindeutigkeit bei Inhalten hängt am frischen DEK je Blob",
+      "detail": "Nonce = 8-Byte-Zufallspräfix ‖ Blockzähler; die Regel 'DEK je Blob frisch' ist nur im Dart-Doc festgehalten, durchsetzen muss sie der Aufrufer (PR 2).",
+      "fix": "In PR 2 im Writer/Uploader den DEK je Blob intern erzeugen und das testen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A06)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 210,
+      "title": "Kein Schutz gegen das Wiedereinspielen älterer Manifeste in openManifest (dokumentiert, PR 2)",
+      "detail": "Ein älteres gültiges Manifest derselben Epoche wird nicht erkannt; die Abwehr über rev/ManifestGuard ist für PR 2 vorgesehen.",
+      "fix": "In PR 2 im ManifestGuard rev und Hash prüfen und das Wiedereinspielen testen."
+    }
+  ],
+  "summary": "StorageCrypto und die Formatdomäne erfüllen STD-SEC: Kopf- und Größenprüfung vor Hash und Entschlüsselung, Hash vor AES-GCM, vollständige AAD-Bindung, fail-closed Fehlerabbildung ohne Interna, nur sicherer Zufall, Lieferkettennachweis vollständig. Keine Befunde ab MINOR.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto und die Formatdomäne erfüllen STD-SEC: Kopf- und Größenprüfung vor Hash und Entschlüsselung, Hash vor AES-GCM, vollständige AAD-Bindung, fail-closed Fehlerabbildung ohne Interna, nur sicherer Zufall, Lieferkettennachweis vollständig. Keine Befunde ab MINOR.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 86,
+        "title": "Nonce-Eindeutigkeit bei Inhalten hängt am frischen DEK je Blob",
+        "detail": "Nonce = 8-Byte-Zufallspräfix ‖ Blockzähler; die Regel 'DEK je Blob frisch' ist nur im Dart-Doc festgehalten, durchsetzen muss sie der Aufrufer (PR 2).",
+        "fix": "In PR 2 im Writer/Uploader den DEK je Blob intern erzeugen und das testen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A06)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 210,
+        "title": "Kein Schutz gegen das Wiedereinspielen älterer Manifeste in openManifest (dokumentiert, PR 2)",
+        "detail": "Ein älteres gültiges Manifest derselben Epoche wird nicht erkannt; die Abwehr über rev/ManifestGuard ist für PR 2 vorgesehen.",
+        "fix": "In PR 2 im ManifestGuard rev und Hash prüfen und das Wiedereinspielen testen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~233.8 KB)",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto 0.6.4 exakt gepinnt; genau 7 Paketänderungen (webcrypto, boring, native_toolchain_cmake, change_case, code_assets, native_toolchain_c, objective_c) mit sha256; sdks-Block unverändert",
+      "flutter test test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart: +145 All tests passed!",
+      "flutter test test/architecture_storage_test.dart test/data/storage/storage_crypto_vectors_test.dart test/domain/storage/storage_area_test.dart test/domain/storage/fnx_format_test.dart: +80 All tests passed!",
+      "git grep fillRandomBytes/Math.random/ArgumentError.value/RangeError/print(/catch in lib/data/storage, lib/domain/storage, test/fixtures/storage: in lib/ keine Treffer; nur typisierte catch-Klauseln in Testhilfen und RangeError im Node-Generator",
+      "semgrep nicht installiert: Kriterien des Katalogs manuell über alle Hunks unter lib/ und gen_vectors.mjs (nur node:crypto, kein child_process/eval) geprüft",
+      "npm audit nicht anwendbar (keine npm-Abhängigkeiten geändert)",
+      "Durchsicht docs/ENTSCHEIDUNGEN.md (E-74-Nachtrag) und docs/ABHAENGIGKEITEN.md: STD-SEC-09-Nachweis für webcrypto und die drei neuen transitiven Pakete vorhanden"
+    ],
+    "ac_results": []
+  }
+}

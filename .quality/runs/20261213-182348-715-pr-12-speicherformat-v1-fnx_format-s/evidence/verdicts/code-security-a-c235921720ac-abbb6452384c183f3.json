@@ -1,0 +1,106 @@
+{
+  "agentId": "abbb6452384c183f3",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-14T01:34:06.010Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "startStand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 76,
+      "title": "Testnaht StorageRandom ist öffentlich und im Produktivcode nicht automatisch gesperrt",
+      "detail": "Der Konstruktor nimmt jede StorageRandom-Implementierung an. Laut Dart-Doc übergeben nur Tests einen eigenen Zufall, aber kein Architekturtest prüft, dass lib/ kein `random:` übergibt. In PR 1 ist nichts verdrahtet, ein Risiko entsteht also erst mit PR 2.",
+      "fix": "In PR 2 eine Regel in test/architecture_storage_test.dart ergänzen: Unter lib/ wird StorageCrypto nie mit `random:` aufgerufen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-01",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "Hashbindung gilt nur, solange der Puffer des Aufrufers unverändert bleibt (TOCTOU, dokumentiert)",
+      "detail": "openContent hasht `file` und entschlüsselt dieselbe Sicht erst nach weiteren `await`. Das steht im Dart-Doc und im Entwurf und ist bewusst so gewählt, um Speicher zu sparen.",
+      "fix": "In PR 2 (BlobUploader/Leser) sicherstellen, dass der Puffer nach dem Download exklusiv ist und während openContent niemand schreibt."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-11",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 1,
+      "title": "Sicherheitsereignisse werden erst ab PR 2 protokolliert",
+      "detail": "hashMismatch, authFailed und unknownEpoch werden in PR 1 nicht protokolliert. Der Entwurf merkt das für PR 2 vor, nur mit failure.name. In PR 1 ist das hinnehmbar, weil nichts verdrahtet ist.",
+      "fix": "Die Vormerkung im PR-Text belassen und in PR 2 umsetzen, ohne IDs, Bytes oder Pfade."
+    }
+  ],
+  "summary": "StorageCrypto und die Domäne setzen AES-256-GCM über webcrypto 0.6.4 regelkonform um. Die Kopfprüfung ist eine Allowlist mit Größengrenzen vor Hash und Entschlüsselung, Fehler enden fail-closed ohne Werte im Text, die Lieferkette ist belegt. Es gibt keine blockierenden Befunde, nur Hinweise für PR 2.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto und die Domäne setzen AES-256-GCM über webcrypto 0.6.4 regelkonform um. Die Kopfprüfung ist eine Allowlist mit Größengrenzen vor Hash und Entschlüsselung, Fehler enden fail-closed ohne Werte im Text, die Lieferkette ist belegt. Es gibt keine blockierenden Befunde, nur Hinweise für PR 2.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 76,
+        "title": "Testnaht StorageRandom ist öffentlich und im Produktivcode nicht automatisch gesperrt",
+        "detail": "Der Konstruktor nimmt jede StorageRandom-Implementierung an. Laut Dart-Doc übergeben nur Tests einen eigenen Zufall, aber kein Architekturtest prüft, dass lib/ kein `random:` übergibt. In PR 1 ist nichts verdrahtet, ein Risiko entsteht also erst mit PR 2.",
+        "fix": "In PR 2 eine Regel in test/architecture_storage_test.dart ergänzen: Unter lib/ wird StorageCrypto nie mit `random:` aufgerufen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-01",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "Hashbindung gilt nur, solange der Puffer des Aufrufers unverändert bleibt (TOCTOU, dokumentiert)",
+        "detail": "openContent hasht `file` und entschlüsselt dieselbe Sicht erst nach weiteren `await`. Das steht im Dart-Doc und im Entwurf und ist bewusst so gewählt, um Speicher zu sparen.",
+        "fix": "In PR 2 (BlobUploader/Leser) sicherstellen, dass der Puffer nach dem Download exklusiv ist und während openContent niemand schreibt."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-11",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 1,
+        "title": "Sicherheitsereignisse werden erst ab PR 2 protokolliert",
+        "detail": "hashMismatch, authFailed und unknownEpoch werden in PR 1 nicht protokolliert. Der Entwurf merkt das für PR 2 vor, nur mit failure.name. In PR 1 ist das hinnehmbar, weil nichts verdrahtet ist.",
+        "fix": "Die Vormerkung im PR-Text belassen und in PR 2 umsetzen, ohne IDs, Bytes oder Pfade."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 Dateien, neue lib/domain/storage/*, lib/data/storage/storage_crypto.dart, pubspec.*",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto: 0.6.4 exakt gepinnt mit Kommentar; im Lock genau die 7 Pakete (boring 0.6.0, change_case 2.2.0, code_assets 2.2.0, native_toolchain_c 0.19.6, native_toolchain_cmake 0.3.4, objective_c 9.6.4, webcrypto 0.6.4), alle mit sha256",
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~237 KB)",
+      "semgrep: in dieser Umgebung nicht installiert, nicht ausgeführt (laut Auftrag)",
+      "npm audit: nicht anwendbar (keine npm-Abhängigkeiten geändert; gen_vectors.mjs nutzt nur node:crypto)",
+      "git grep --cached auf Random(/Random.new/fillRandomBytes/print(/dart:io/child_process/eval( in lib/{data,domain}/storage und test/fixtures/storage: kein Treffer in lib außer dem privaten Konstruktor _SecureStorageRandom()",
+      "flutter test test/architecture_storage_test.dart test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart: +159 All tests passed",
+      "flutter test test/data/storage/storage_crypto_vectors_test.dart test/domain/storage/{fnx_format,storage_area,storage_names,storage_format_v1}_test.dart: +106 All tests passed",
+      "Code-Review storage_crypto.dart: on OperationError/FormatException nur in _decrypt um decryptBytes; ArgumentError(message, name) ohne Wert; keyFor erst nach checkHeader; Klartextpuffer erst nach Längen- und Hashprüfung; Kontext C längenpräfixiert; Nonce = Präfix + uint32(i); AAD = C + Kopf + Index + Letzt-Markierung",
+      "Code-Review fnx_format.dart: Prüfreihenfolge 4.4, readPlainLength begrenzt hi ≤ 256 vor der Multiplikation, sealedLength-Gleichheit vor jeder Reservierung; ArgumentError-Vorbedingung manifest/kein ManifestArea",
+      "Code-Review storage_names.dart: Regex nur Zeichenklasse ohne Quantoren (kein ReDoS), letztes Pfadsegment über lastIndexOf, keine führenden Punkte (kein '.'/'..')",
+      "docs/ENTSCHEIDUNGEN.md E-74-Nachtrag: STD-SEC-09-Nachweis für webcrypto, boring, native_toolchain_cmake, change_case (F17) einschließlich Lieferkette (Prüfsummen in hashes.dart)"
+    ],
+    "ac_results": []
+  }
+}

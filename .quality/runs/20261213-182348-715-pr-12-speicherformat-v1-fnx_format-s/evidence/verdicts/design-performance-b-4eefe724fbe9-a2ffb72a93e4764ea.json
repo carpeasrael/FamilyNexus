@@ -1,0 +1,84 @@
+{
+  "agentId": "a2ffb72a93e4764ea",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-13T21:50:27.612Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "startStand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-04",
+      "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+      "line": 61,
+      "title": "Elementweiser Deep-Matcher-Vergleich von 8-MiB-Puffern (11-mal) ohne Timeout; dazu 16 MiB in storage_crypto_preconditions_test.dart:258",
+      "detail": "AC-032 führt expect(await _openShared(warm, …), plain) (Z. 49), expect(file, warm) (Z. 61) und expect(back, plain) (Z. 68) in 5 Läufen aus, also 11 Vergleiche zu je 8 388 608 Elementen. Nach Kenntnis des Quelltexts von matcher 0.12.20 (Pub-Cache in dieser Sitzung nicht lesbar) vergleicht _DeepMatcher._compareIterables über Iteratoren und baut je Element eine Ortsangabe '$location[$index]'. Bei rund 100 ns je Element sind das etwa 9 s auf dem Entwicklungsrechner, auf langsameren CI-Läufern ein Mehrfaches, nahe an der Standardgrenze von 30 s aus package:test. Eine dart_test.yaml gibt es nicht, und der Test setzt kein Timeout. AC-033 (preconditions_test:258) vergleicht zusätzlich 16 777 216 Elemente. Im Repo bekommen rechenintensive Tests ausdrücklich Timeout(Duration(minutes: 3)) (receipt_photo_processing_test.dart:326, book_gateway_sync_test.dart:3584). Folge: Risiko eines flackernden Timeouts und spürbar längere Suite (heute 13 bis 15 min). Die Messwerte selbst bleiben unverfälscht, weil die Vergleiche außerhalb der Stoppuhr liegen.",
+      "fix": "Große Puffer (mindestens 1 MiB) über eine Hilfsfunktion in test/fixtures/storage vergleichen, z. B. sameBytes(a, b) mit enger Schleife, die Länge und erste abweichende Stelle meldet, dann expect(sameBytes(back, plain), isNull). Alternativ expect(sha256Hex(back), sha256Hex(plain)) plus Längenprüfung. Oder AC-032, AC-034 und den 16-MiB-Fall von AC-033 mit timeout: const Timeout(Duration(minutes: 3)) versehen, wie im Repo üblich. Im Entwurf unter „Testdetails, die die Umsetzung binden“ festhalten."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "design.md",
+      "line": 388,
+      "title": "normalizeV1: Art des Zusammenbaus der Zeichenkette nicht festgelegt",
+      "detail": "Der Entwurf verspricht O(m) für eine unbegrenzte Eingabe vom Dateiwähler. Die Schleife über die Code-Units (Ersatz einzelner Surrogate) nennt aber keinen StringBuffer. Mit 'out += …' je Zeichen wäre sie quadratisch.",
+      "fix": "Im Entwurf StringBuffer bzw. String.fromCharCodes über eine List<int> für den Zusammenbau vorschreiben."
+    }
+  ],
+  "summary": "Der Entwurf ist in der Performance-Domäne tragfähig: Budget mit Datenmengen, O(L)-Hot-Paths, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge, Benchmark mit Aufwärmlauf und 5 Messläufen. Ein MINOR-Befund in den vorab geschriebenen Tests: 8- bzw. 16-MiB-Puffer werden über den tiefen Matcher verglichen (rund 92 Mio. Elementvergleiche in AC-032), ohne explizites Timeout. Das birgt das Risiko eines flackernden 30-s-Timeouts in der CI.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Der Entwurf ist in der Performance-Domäne tragfähig: Budget mit Datenmengen, O(L)-Hot-Paths, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge, Benchmark mit Aufwärmlauf und 5 Messläufen. Ein MINOR-Befund in den vorab geschriebenen Tests: 8- bzw. 16-MiB-Puffer werden über den tiefen Matcher verglichen (rund 92 Mio. Elementvergleiche in AC-032), ohne explizites Timeout. Das birgt das Risiko eines flackernden 30-s-Timeouts in der CI.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-04",
+        "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+        "line": 61,
+        "title": "Elementweiser Deep-Matcher-Vergleich von 8-MiB-Puffern (11-mal) ohne Timeout; dazu 16 MiB in storage_crypto_preconditions_test.dart:258",
+        "detail": "AC-032 führt expect(await _openShared(warm, …), plain) (Z. 49), expect(file, warm) (Z. 61) und expect(back, plain) (Z. 68) in 5 Läufen aus, also 11 Vergleiche zu je 8 388 608 Elementen. Nach Kenntnis des Quelltexts von matcher 0.12.20 (Pub-Cache in dieser Sitzung nicht lesbar) vergleicht _DeepMatcher._compareIterables über Iteratoren und baut je Element eine Ortsangabe '$location[$index]'. Bei rund 100 ns je Element sind das etwa 9 s auf dem Entwicklungsrechner, auf langsameren CI-Läufern ein Mehrfaches, nahe an der Standardgrenze von 30 s aus package:test. Eine dart_test.yaml gibt es nicht, und der Test setzt kein Timeout. AC-033 (preconditions_test:258) vergleicht zusätzlich 16 777 216 Elemente. Im Repo bekommen rechenintensive Tests ausdrücklich Timeout(Duration(minutes: 3)) (receipt_photo_processing_test.dart:326, book_gateway_sync_test.dart:3584). Folge: Risiko eines flackernden Timeouts und spürbar längere Suite (heute 13 bis 15 min). Die Messwerte selbst bleiben unverfälscht, weil die Vergleiche außerhalb der Stoppuhr liegen.",
+        "fix": "Große Puffer (mindestens 1 MiB) über eine Hilfsfunktion in test/fixtures/storage vergleichen, z. B. sameBytes(a, b) mit enger Schleife, die Länge und erste abweichende Stelle meldet, dann expect(sameBytes(back, plain), isNull). Alternativ expect(sha256Hex(back), sha256Hex(plain)) plus Längenprüfung. Oder AC-032, AC-034 und den 16-MiB-Fall von AC-033 mit timeout: const Timeout(Duration(minutes: 3)) versehen, wie im Repo üblich. Im Entwurf unter „Testdetails, die die Umsetzung binden“ festhalten."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "design.md",
+        "line": 388,
+        "title": "normalizeV1: Art des Zusammenbaus der Zeichenkette nicht festgelegt",
+        "detail": "Der Entwurf verspricht O(m) für eine unbegrenzte Eingabe vom Dateiwähler. Die Schleife über die Code-Units (Ersatz einzelner Surrogate) nennt aber keinen StringBuffer. Mit 'out += …' je Zeichen wäre sie quadratisch.",
+        "fix": "Im Entwurf StringBuffer bzw. String.fromCharCodes über eine List<int> für den Zusammenbau vorschreiben."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (vollständig) und design.md (vollständig): Budget 8 MiB ≤ 500/1 000 ms, Datenmengen, Komplexitätstabelle, AC-013 (Puffer erst nach Schritt 9 bzw. 7), ein Import je Datei, Blöcke nacheinander",
+      "git diff --cached --stat: 14 Testdateien, 2 859 Zeilen, nur test/",
+      "Read storage_crypto_benchmark_test.dart: Aufwärmlauf, 5 Läufe, Stopwatch nur um seal/open, 11 Vergleiche zu je 8 MiB über expect, kein Timeout",
+      "Read storage_crypto_preconditions_test.dart: 16-MiB-Rundlauf mit expect(opened.plain, plain), kein Timeout; 16 777 217-Fall mit leaksIn (billig, nur die ersten 8 bzw. 4 Byte)",
+      "Read storage_vectors.dart, storage_test_helpers.dart, storage_randoms.dart: leaksIn prüft nur den Anfang (O(1)), mod251 linear",
+      "Read storage_crypto_tamper_test.dart (Z. 1-200): Manipulationen höchstens 131 KB je Fall, unkritisch",
+      "git grep 'timeout(' -- test: das Repo setzt bei schweren Tests Timeout(Duration(minutes: 3)); keine dart_test.yaml",
+      "Read pubspec.lock: matcher 0.12.20; Lesen von ~/.pub-cache sowie grep/ls durch die Rechte gesperrt, Matcher-Interna nach Kenntnis des Quelltexts",
+      "git grep STD-PERF/STD-TEST in STANDARDS.md: Regelbezug geprüft",
+      "Kein Testlauf möglich (lib/ fehlt, webcrypto nicht im Prüfstand)"
+    ],
+    "ac_results": []
+  }
+}

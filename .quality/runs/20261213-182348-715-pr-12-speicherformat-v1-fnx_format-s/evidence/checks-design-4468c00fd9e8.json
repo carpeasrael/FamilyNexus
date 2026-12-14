@@ -1,0 +1,197 @@
+{
+  "phase": "design",
+  "key": "4468c00fd9e8e828a731eedf84e63b46a50e795655be56cf6882718ac2c1b7d0",
+  "at": "2026-12-13T22:15:23.046Z",
+  "pass": true,
+  "results": [
+    {
+      "id": "secrets",
+      "cmd": "gitleaks protect --staged --redact --no-banner",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 79,
+      "output": "\u001b[90m11:02PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m0 commits scanned.\u001b[0m\n\u001b[90m11:02PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~132305 bytes (132.30 KB) in 39.4ms\u001b[0m\n\u001b[90m11:02PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m\n"
+    },
+    {
+      "id": "tests-red",
+      "cmd": "flutter test",
+      "required": true,
+      "expect": "fail",
+      "pass": true,
+      "exit": 1,
+      "ms": 771444,
+      "output": "^^\ntest/domain/storage/storage_format_v1_test.dart:144:14: Error: Undefined name 'StorageFormatV1'.\n      expect(StorageFormatV1.isMime(''), isFalse);\n             ^^^^^^^^^^^^^^^\ntest/domain/storage/storage_format_v1_test.dart:145:14: Error: Undefined name 'StorageFormatV1'.\n      expect(StorageFormatV1.isMime('Text/Plain'), isFalse);\n             ^^^^^^^^^^^^^^^\ntest/domain/storage/storage_format_v1_test.dart:146:14: Error: Undefined name 'StorageFormatV1'.\n      expect(StorageFormatV1.isMime('a b'), isFalse);\n             ^^^^^^^^^^^^^^^\ntest/domain/storage/storage_format_v1_test.dart:147:14: Error: Undefined name 'StorageFormatV1'.\n      expect(StorageFormatV1.isMime('text/plain;charset=utf-8'), isFalse);\n             ^^^^^^^^^^^^^^^\ntest/domain/storage/storage_format_v1_test.dart:152:14: Error: Undefined name 'StorageFormatV1'.\n      expect(StorageFormatV1.isSha256Hex(sha), isTrue);\n             ^^^^^^^^^^^^^^^\ntest/domain/storage/storage_format_v1_test.dart:153:14: Error: Undefined name 'StorageFormatV1'.\n      expect(StorageFormatV1.isSha256Hex('0' * 64), isTrue);\n             ^^^^^^^^^^^^^^^\ntest/domain/storage/storage_format_v1_test.dart:163:16: Error: Undefined name 'StorageFormatV1'.\n        expect(StorageFormatV1.isSha256Hex(bad), isFalse, reason: jsonEncode(bad));\n               ^^^^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:4:8: Error: Error when reading 'lib/domain/storage/storage_names.dart': No such file or directory\nimport 'package:family_nexus/domain/storage/storage_names.dart';\n       ^\ntest/domain/storage/storage_names_test.dart:36:11: Error: Undefined name 'StorageNames'.\n      if (StorageNames.normalizeV1(r) != r) 'kein Fixpunkt',\n          ^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:65:19: Error: Undefined name 'StorageNames'.\n        final r = StorageNames.normalizeV1(input);\n                  ^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:111:19: Error: Undefined name 'StorageNames'.\n        final r = StorageNames.normalizeV1(input);\n                  ^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:141:14: Error: Undefined name 'StorageTypesV1'.\n      expect(StorageTypesV1.byExtension, frozen);\n             ^^^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:142:14: Error: Undefined name 'StorageTypesV1'.\n      expect(StorageTypesV1.byExtension, hasLength(15));\n             ^^^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:160:16: Error: Undefined name 'StorageTypesV1'.\n        expect(StorageTypesV1.mimeForName(name), mime, reason: jsonEncode(name));\n               ^^^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:166:16: Error: Undefined name 'StorageTypesV1'.\n        expect(StorageTypesV1.mimeForName('a.$ext'), mime, reason: ext);\n               ^^^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:167:16: Error: Undefined name 'StorageTypesV1'.\n        expect(StorageTypesV1.mimeForName('a.${ext.toUpperCase()}'), mime, reason: ext.toUpperCase());\n               ^^^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:172:21: Error: Method not found: 'WriteRules'.\n      const rules = WriteRules();\n                    ^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:173:26: Error: Undefined name 'StorageNames'.\n      expect(rules.name, StorageNames.normalizeV1);\n                         ^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:174:26: Error: Undefined name 'StorageTypesV1'.\n      expect(rules.type, StorageTypesV1.mimeForName);\n                         ^^^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:176:33: Error: Undefined name 'StorageNames'.\n        expect(rules.name(raw), StorageNames.normalizeV1(raw), reason: jsonEncode(raw));\n                                ^^^^^^^^^^^^\ntest/domain/storage/storage_names_test.dart:179:34: Error: Undefined name 'StorageTypesV1'.\n        expect(rules.type(name), StorageTypesV1.mimeForName(name), reason: name);\n                                 ^^^^^^^^^^^^^^\n"
+    },
+    {
+      "id": "traceability",
+      "required": true,
+      "pass": true,
+      "ms": 88,
+      "output": "Alle 34 AC mit Tests verknüpft",
+      "map": {
+        "AC-001": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-002": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-003": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-004": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-005": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-006": [
+          "test/data/storage/storage_crypto_vectors_test.dart",
+          "test/docs/storage_format_docs_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/fixtures/storage/storage_vectors.dart",
+          "test/l10n/notifications_claim_test.dart"
+        ],
+        "AC-007": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/data/storage/storage_crypto_vectors_test.dart",
+          "test/l10n/wording_test.dart"
+        ],
+        "AC-008": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/data/storage/storage_crypto_vectors_test.dart",
+          "test/domain/storage/storage_area_test.dart",
+          "test/l10n/privacy_summary_claims_test.dart"
+        ],
+        "AC-009": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/l10n/terminology_test.dart"
+        ],
+        "AC-010": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/store/play_screenshots_test.dart"
+        ],
+        "AC-011": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-012": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-013": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-014": [
+          "test/data/storage/storage_crypto_preconditions_test.dart",
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/fixtures/storage/storage_test_helpers.dart",
+          "test/fixtures/storage/storage_vectors.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-015": [
+          "test/data/storage/storage_crypto_preconditions_test.dart",
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/domain/storage/storage_area_test.dart",
+          "test/domain/storage/storage_format_v1_test.dart",
+          "test/fixtures/storage/storage_test_helpers.dart",
+          "test/fixtures/storage/storage_vectors.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-016": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-017": [
+          "test/data/storage/storage_crypto_vectors_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-018": [
+          "test/domain/storage/storage_names_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-019": [
+          "test/domain/storage/storage_names_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-020": [
+          "test/domain/storage/storage_names_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-021": [
+          "test/data/storage/storage_crypto_preconditions_test.dart",
+          "test/domain/storage/storage_area_test.dart",
+          "test/domain/storage/storage_format_v1_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-022": [
+          "test/architecture_storage_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-023": [
+          "test/architecture_storage_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-024": [
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-025": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-026": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-027": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-028": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-029": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-030": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-031": [
+          "test/fixtures/storage/gen_vectors.mjs",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-032": [
+          "test/data/storage/storage_crypto_benchmark_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-033": [
+          "test/data/storage/storage_crypto_preconditions_test.dart",
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/docs/storage_format_docs_test.dart",
+          "test/fixtures/storage/storage_test_helpers.dart",
+          "test/fixtures/storage/storage_vectors.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-034": [
+          "test/data/storage/storage_crypto_benchmark_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ]
+      }
+    }
+  ]
+}

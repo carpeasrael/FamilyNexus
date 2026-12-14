@@ -1,0 +1,172 @@
+{
+  "agentId": "aabf64bc3aa821b80",
+  "agentType": "qg-reqcheck-high",
+  "recordedAt": "2026-12-13T19:51:36.634Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "high",
+  "stand": "8f4a28bbdaeda30e3ca38b6e713c0cacdf3915e04b619fa973535a29245344bc",
+  "startStand": "8f4a28bbdaeda30e3ca38b6e713c0cacdf3915e04b619fa973535a29245344bc",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "REQ-COMPLETE",
+      "file": "requirements.md",
+      "title": "Falsch geformter bzw. gekürzter expectedSha256 ohne AC (A-05, 4.4 Schritt 10 'vollständig verglichen')",
+      "detail": "A-05 legt fest, dass ein falsch geformter expectedSha256 ArgumentError ergibt. Fassung 4, 4.4 Schritt 10 verlangt einen vollständigen Vergleich. Alle Hashfälle in AC-010, AC-011 und AC-013 nutzen aber volle, gültige 32-Byte-Hashes. Eine Umsetzung, die nur über die Länge des erwarteten Werts vergleicht (leerer oder gekürzter Hash besteht), erfüllt alle AC. Sie würde aber die Hashprüfung umgehen, den einzigen Schutz gegen Fälschung mit bekanntem DEK (SA-9, AC-011). Das Verhalten steht nur als Annahme da, ohne Test (STD-TEST-03, STD-TEST-01).",
+      "fix": "In AC-015 einen Fall (b4) aufnehmen: openContent mit gültigem Vektor und expectedSha256 der Länge 0, 31 und 33 Byte (bzw., falls als Hex-Text vorgesehen: falsche Länge, Großbuchstabe, Nicht-Hex) endet mit ArgumentError, ohne Klartext. In AC-010 zusätzlich: ein expectedSha256, der nur im letzten Byte vom echten abweicht, ergibt hashMismatch. A-05 verweist auf das neue AC."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-013: 'keine Reservierung nach behaupteter Länge' beim Manifest nicht per Test belegbar",
+      "detail": "Beim Inhalt mit 2^40 belegt der Test das indirekt: Eine Reservierung von 1 TiB würde scheitern. Beim Manifest mit 16 MiB kann ein Test eine Reservierung nicht erkennen. Als Nachweis ist nur der Tamper-Test genannt.",
+      "fix": "Im Nachweis von AC-013 für den Manifestfall 'Code-Review' ergänzen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-014/AC-033: Leckprüfung nur auf Hex-Darstellung",
+      "detail": "Uint8List.toString() liefert eine Dezimalliste ('[0, 1, 2, …]'). Eine Prüfung nur auf Hex würde dieses Leck nicht finden. Außerdem schließt AC-014 (Gegeben: AC-009 bis AC-013) die ArgumentError-Fälle aus AC-015 nicht ein, etwa einen 31-Byte-Schlüssel.",
+      "fix": "Prüfung auf Hex- und Dezimallistenform erweitern und die Fälle aus AC-015 (a) einbeziehen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "AC-022 (e) 'fillRandomBytes' vs. erklärende Kommentare",
+      "detail": "Die NFR Dokumentation verlangt Kommentare zum Warum. Ein Kommentar 'fillRandomBytes wird nicht verwendet' in storage_crypto.dart macht AC-022 (e) rot. Für AC-023 ist die Frage nach Kommentaren an den Entwurf gegeben, für AC-022 (e) nicht.",
+      "fix": "Dieselbe Kommentarregel wie in AC-023 auch für AC-022 (e) festlegen."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-009: Längenfeld −1 nur beim Zwei-Block-Vektor sinnvoll",
+      "detail": "'Zwei-Block-Vektor bzw. leerer Vektor': Beim leeren Vektor ergäbe −1 einen Überlauf und damit tooLarge statt damaged. 'innerhalb der Grenze' schließt das aus, aber der Vektor je Zeile ist nicht genannt.",
+      "fix": "Für die Längenfeld-Zeile den Zwei-Block-Vektor ausdrücklich nennen."
+    },
+    {
+      "id": "F-6",
+      "severity": "INFO",
+      "rule": "REQ-NFR",
+      "file": "requirements.md",
+      "title": "Budget ohne p95/Wiederholungen (STD-PERF-01)",
+      "detail": "Budget 8 MiB ≤ 500 ms bzw. ≤ 1 000 ms ist bewertbar. STD-PERF-01 nennt Latenz p95; Zahl der Läufe und Kennwert (Median/p95) sind offen.",
+      "fix": "Optional: z. B. 5 Läufe, Median und Maximum berichten."
+    },
+    {
+      "id": "F-7",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-006: Reihenfolge der Zufallsbezüge aus StorageRandom",
+      "detail": "Die Vektoren hängen davon ab, in welcher Reihenfolge Präfix, Umhüllungs-Nonce und MDEK gezogen werden. Das legt der Entwurf fest. Die feste Folge im Test muss dazu passen.",
+      "fix": "Reihenfolge im Entwurf festschreiben (z. B. MDEK, Umhüllungs-Nonce, Präfix) und im Test benennen."
+    }
+  ],
+  "summary": "Die Anforderung deckt PR 1 von #715 vollständig ab (Abschnitt 15 plus D-1 bis D-4, Festlegungen 1 bis 7, Q-01 bis Q-07, F13 bis F17, K-1/K-2) und ist weitgehend eindeutig und messbar. Nachgerechnet: alle Längenwerte (AC-004, AC-005, AC-033, AC-034); die Vektor-Hexwerte sind zeichengleich mit F5-6; Testfall 16 stimmt mit dem Standardwert überein. Gelesen und bestätigt: Ist-Stand (attachment_policy:26-42, ABHAENGIGKEITEN-Zeilen, E-74:472, README:81, FS:111-114); keine Importe von package:crypto oder data/storage in lib/features, lib/ui, lib/app. Blockierend ist eine Lücke: Kein AC prüft den Fall, dass expectedSha256 falsch geformt ist (A-05). Damit ist die sicherheitskritische Hashprüfung falsch umsetzbar.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Die Anforderung deckt PR 1 von #715 vollständig ab (Abschnitt 15 plus D-1 bis D-4, Festlegungen 1 bis 7, Q-01 bis Q-07, F13 bis F17, K-1/K-2) und ist weitgehend eindeutig und messbar. Nachgerechnet: alle Längenwerte (AC-004, AC-005, AC-033, AC-034); die Vektor-Hexwerte sind zeichengleich mit F5-6; Testfall 16 stimmt mit dem Standardwert überein. Gelesen und bestätigt: Ist-Stand (attachment_policy:26-42, ABHAENGIGKEITEN-Zeilen, E-74:472, README:81, FS:111-114); keine Importe von package:crypto oder data/storage in lib/features, lib/ui, lib/app. Blockierend ist eine Lücke: Kein AC prüft den Fall, dass expectedSha256 falsch geformt ist (A-05). Damit ist die sicherheitskritische Hashprüfung falsch umsetzbar.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "REQ-COMPLETE",
+        "file": "requirements.md",
+        "title": "Falsch geformter bzw. gekürzter expectedSha256 ohne AC (A-05, 4.4 Schritt 10 'vollständig verglichen')",
+        "detail": "A-05 legt fest, dass ein falsch geformter expectedSha256 ArgumentError ergibt. Fassung 4, 4.4 Schritt 10 verlangt einen vollständigen Vergleich. Alle Hashfälle in AC-010, AC-011 und AC-013 nutzen aber volle, gültige 32-Byte-Hashes. Eine Umsetzung, die nur über die Länge des erwarteten Werts vergleicht (leerer oder gekürzter Hash besteht), erfüllt alle AC. Sie würde aber die Hashprüfung umgehen, den einzigen Schutz gegen Fälschung mit bekanntem DEK (SA-9, AC-011). Das Verhalten steht nur als Annahme da, ohne Test (STD-TEST-03, STD-TEST-01).",
+        "fix": "In AC-015 einen Fall (b4) aufnehmen: openContent mit gültigem Vektor und expectedSha256 der Länge 0, 31 und 33 Byte (bzw., falls als Hex-Text vorgesehen: falsche Länge, Großbuchstabe, Nicht-Hex) endet mit ArgumentError, ohne Klartext. In AC-010 zusätzlich: ein expectedSha256, der nur im letzten Byte vom echten abweicht, ergibt hashMismatch. A-05 verweist auf das neue AC."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-013: 'keine Reservierung nach behaupteter Länge' beim Manifest nicht per Test belegbar",
+        "detail": "Beim Inhalt mit 2^40 belegt der Test das indirekt: Eine Reservierung von 1 TiB würde scheitern. Beim Manifest mit 16 MiB kann ein Test eine Reservierung nicht erkennen. Als Nachweis ist nur der Tamper-Test genannt.",
+        "fix": "Im Nachweis von AC-013 für den Manifestfall 'Code-Review' ergänzen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-014/AC-033: Leckprüfung nur auf Hex-Darstellung",
+        "detail": "Uint8List.toString() liefert eine Dezimalliste ('[0, 1, 2, …]'). Eine Prüfung nur auf Hex würde dieses Leck nicht finden. Außerdem schließt AC-014 (Gegeben: AC-009 bis AC-013) die ArgumentError-Fälle aus AC-015 nicht ein, etwa einen 31-Byte-Schlüssel.",
+        "fix": "Prüfung auf Hex- und Dezimallistenform erweitern und die Fälle aus AC-015 (a) einbeziehen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "AC-022 (e) 'fillRandomBytes' vs. erklärende Kommentare",
+        "detail": "Die NFR Dokumentation verlangt Kommentare zum Warum. Ein Kommentar 'fillRandomBytes wird nicht verwendet' in storage_crypto.dart macht AC-022 (e) rot. Für AC-023 ist die Frage nach Kommentaren an den Entwurf gegeben, für AC-022 (e) nicht.",
+        "fix": "Dieselbe Kommentarregel wie in AC-023 auch für AC-022 (e) festlegen."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-009: Längenfeld −1 nur beim Zwei-Block-Vektor sinnvoll",
+        "detail": "'Zwei-Block-Vektor bzw. leerer Vektor': Beim leeren Vektor ergäbe −1 einen Überlauf und damit tooLarge statt damaged. 'innerhalb der Grenze' schließt das aus, aber der Vektor je Zeile ist nicht genannt.",
+        "fix": "Für die Längenfeld-Zeile den Zwei-Block-Vektor ausdrücklich nennen."
+      },
+      {
+        "id": "F-6",
+        "severity": "INFO",
+        "rule": "REQ-NFR",
+        "file": "requirements.md",
+        "title": "Budget ohne p95/Wiederholungen (STD-PERF-01)",
+        "detail": "Budget 8 MiB ≤ 500 ms bzw. ≤ 1 000 ms ist bewertbar. STD-PERF-01 nennt Latenz p95; Zahl der Läufe und Kennwert (Median/p95) sind offen.",
+        "fix": "Optional: z. B. 5 Läufe, Median und Maximum berichten."
+      },
+      {
+        "id": "F-7",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-006: Reihenfolge der Zufallsbezüge aus StorageRandom",
+        "detail": "Die Vektoren hängen davon ab, in welcher Reihenfolge Präfix, Umhüllungs-Nonce und MDEK gezogen werden. Das legt der Entwurf fest. Die feste Folge im Test muss dazu passen.",
+        "fix": "Reihenfolge im Entwurf festschreiben (z. B. MDEK, Umhüllungs-Nonce, Präfix) und im Test benennen."
+      }
+    ],
+    "evidence": [
+      ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/requirements.md (vollständig)",
+      "build/qg-input/issue715_loesung.md (Fassung 4 Teile 1 bis 4, Nachtrag, Fassung 5, Hinweise der Prüfer Iteration 4 und 5)",
+      "build/qg-input/entscheidungen_herausgeber_20261213.md",
+      "lib/domain/attachment_policy.dart",
+      "test/store/docs_consistency_test.dart:40-119",
+      "docs/ABHAENGIGKEITEN.md (Zeilen 3, 7, 9, 53, 105, 106)",
+      "docs/ENTSCHEIDUNGEN.md:472, 485",
+      "docs/NEXTCLOUD_FAMILIENSPEICHER.md:95-119",
+      "README.md (Überschriften, Requirements an Zeile 81)",
+      "User E2E Test/Codetestplan_Offene_Issues.md:3",
+      "test/tool/removed_paths_test.dart",
+      "git grep: keine Importe von package:crypto bzw. data/storage in lib/features, lib/ui, lib/app",
+      ".quality/standards/STANDARDS.md (Schweregrade, STD-SEC-06/09, STD-PERF-01, STD-TEST-01/03)"
+    ]
+  }
+}

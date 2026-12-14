@@ -1,0 +1,139 @@
+{
+  "agentId": "a1f383061074a38e5",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-13T21:50:13.387Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "startStand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-SEC-10",
+      "file": "test/data/storage/storage_crypto_tamper_test.dart",
+      "line": 206,
+      "title": "AC-014-Leckprüfung deckt den tatsächlich übergebenen DEK in den Fällen mit falschem DEK nicht ab",
+      "detail": "contentSecrets (Zeile 77) enthält nur vDek() (00..1f). Zeile 206 übergibt dek: byteRange(0x01, 32), die Zeilen 367 und 374 übergeben failingDek = byteRange(0x11, 32). Weder deren Hex-Anfang (0102030405060708 / 1112131415161718) noch die Dezimalliste ([1, 2, 3, 4 / [17, 18, 19, 20) wird geprüft. Ein Leck des verwendeten Schlüssels in toString() bliebe unbemerkt. AC-014 verlangt die Prüfung jedes nicht leeren Werts (DEK) für alle Fehlerfälle aus AC-009 bis AC-013.",
+      "fix": "contentSecrets um einen optionalen Parameter erweitern, z. B. Map<String, List<int>> contentSecrets(Uint8List file, {Uint8List? dek}) => {'DEK': vDek(), if (dek != null) 'übergebener DEK': dek, ...}. In den Zeilen 206, 367 und 374 den verwendeten DEK übergeben."
+    },
+    {
+      "id": "I-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 31,
+      "title": "Ortsregel (a) erkennt mehrzeilige bedingte Importe nicht",
+      "detail": "_directives prüft nur Zeilen, die mit import/export/part beginnen. Eine Fortsetzungszeile `if (dart.library.js_interop) 'package:webcrypto/…'` würde (a) umgehen.",
+      "fix": "Für (a) zusätzlich den Text ohne Kommentare der ganzen Datei auf 'package:webcrypto/' prüfen, wie (b) für package:boring."
+    },
+    {
+      "id": "I-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 235,
+      "title": "Kein automatischer Schutz gegen nicht sicheren Zufall in lib/data/storage",
+      "detail": "AC-016 lässt Random.secure() im Review prüfen. Ein Muster \\bRandom\\((?!\\)\\.secure) bzw. `Random(` ohne `.secure` würde das automatisch absichern.",
+      "fix": "In Regel (e) RegExp(r'\\bRandom\\(') auf den Text ohne Kommentare melden; Random.secure() ist davon nicht betroffen."
+    },
+    {
+      "id": "I-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "test/data/storage/storage_crypto_tamper_test.dart",
+      "line": 465,
+      "title": "toString von FnxException nur auf contains geprüft",
+      "detail": "Der Entwurf legt toString() => 'FnxException: ${failure.name}' fest. contains lässt zusätzliche Interna zu.",
+      "fix": "expect(e.toString(), 'FnxException: ${failure.name}')."
+    },
+    {
+      "id": "I-4",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "design.md",
+      "line": 541,
+      "title": "Dart-Doc von sealContent sollte frischen DEK je Blob als Vorbedingung nennen",
+      "detail": "Die Nonce ist Präfix (8 Byte zufällig) ‖ Blockindex. Bei Wiederverwendung eines DEK über viele Versiegelungen steigt das Kollisionsrisiko (Geburtstagsgrenze 2^32). Der Entwurf nennt die Vorbedingung nicht.",
+      "fix": "Im Dokumentationsplan, Punkt 1, für sealContent ergänzen: DEK je Blob frisch erzeugen, nicht für mehrere Inhalte wiederverwenden."
+    }
+  ],
+  "summary": "Design und Tests sind sicherheitlich tragfähig: Allowlist-Kopfprüfung vor Hash und Krypto, fail-closed mit enger Fehlerabbildung, AAD-Bindung, nur 32-Byte-Schlüssel, Zufall nur über StorageRandom, Größenlimits vorn. Eine Lücke in der AC-014-Leckprüfung: In den Fällen mit falschem DEK wird der tatsächlich übergebene DEK nicht geprüft.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Design und Tests sind sicherheitlich tragfähig: Allowlist-Kopfprüfung vor Hash und Krypto, fail-closed mit enger Fehlerabbildung, AAD-Bindung, nur 32-Byte-Schlüssel, Zufall nur über StorageRandom, Größenlimits vorn. Eine Lücke in der AC-014-Leckprüfung: In den Fällen mit falschem DEK wird der tatsächlich übergebene DEK nicht geprüft.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-SEC-10",
+        "file": "test/data/storage/storage_crypto_tamper_test.dart",
+        "line": 206,
+        "title": "AC-014-Leckprüfung deckt den tatsächlich übergebenen DEK in den Fällen mit falschem DEK nicht ab",
+        "detail": "contentSecrets (Zeile 77) enthält nur vDek() (00..1f). Zeile 206 übergibt dek: byteRange(0x01, 32), die Zeilen 367 und 374 übergeben failingDek = byteRange(0x11, 32). Weder deren Hex-Anfang (0102030405060708 / 1112131415161718) noch die Dezimalliste ([1, 2, 3, 4 / [17, 18, 19, 20) wird geprüft. Ein Leck des verwendeten Schlüssels in toString() bliebe unbemerkt. AC-014 verlangt die Prüfung jedes nicht leeren Werts (DEK) für alle Fehlerfälle aus AC-009 bis AC-013.",
+        "fix": "contentSecrets um einen optionalen Parameter erweitern, z. B. Map<String, List<int>> contentSecrets(Uint8List file, {Uint8List? dek}) => {'DEK': vDek(), if (dek != null) 'übergebener DEK': dek, ...}. In den Zeilen 206, 367 und 374 den verwendeten DEK übergeben."
+      },
+      {
+        "id": "I-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 31,
+        "title": "Ortsregel (a) erkennt mehrzeilige bedingte Importe nicht",
+        "detail": "_directives prüft nur Zeilen, die mit import/export/part beginnen. Eine Fortsetzungszeile `if (dart.library.js_interop) 'package:webcrypto/…'` würde (a) umgehen.",
+        "fix": "Für (a) zusätzlich den Text ohne Kommentare der ganzen Datei auf 'package:webcrypto/' prüfen, wie (b) für package:boring."
+      },
+      {
+        "id": "I-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 235,
+        "title": "Kein automatischer Schutz gegen nicht sicheren Zufall in lib/data/storage",
+        "detail": "AC-016 lässt Random.secure() im Review prüfen. Ein Muster \\bRandom\\((?!\\)\\.secure) bzw. `Random(` ohne `.secure` würde das automatisch absichern.",
+        "fix": "In Regel (e) RegExp(r'\\bRandom\\(') auf den Text ohne Kommentare melden; Random.secure() ist davon nicht betroffen."
+      },
+      {
+        "id": "I-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "test/data/storage/storage_crypto_tamper_test.dart",
+        "line": 465,
+        "title": "toString von FnxException nur auf contains geprüft",
+        "detail": "Der Entwurf legt toString() => 'FnxException: ${failure.name}' fest. contains lässt zusätzliche Interna zu.",
+        "fix": "expect(e.toString(), 'FnxException: ${failure.name}')."
+      },
+      {
+        "id": "I-4",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "design.md",
+        "line": 541,
+        "title": "Dart-Doc von sealContent sollte frischen DEK je Blob als Vorbedingung nennen",
+        "detail": "Die Nonce ist Präfix (8 Byte zufällig) ‖ Blockindex. Bei Wiederverwendung eines DEK über viele Versiegelungen steigt das Kollisionsrisiko (Geburtstagsgrenze 2^32). Der Entwurf nennt die Vorbedingung nicht.",
+        "fix": "Im Dokumentationsplan, Punkt 1, für sealContent ergänzen: DEK je Blob frisch erzeugen, nicht für mehrere Inhalte wiederverwenden."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~122 KB gescannt)",
+      "semgrep: nicht installiert (command not found), nicht ausgeführt",
+      "npm audit: nicht anwendbar (keine npm-Abhängigkeiten geändert; pubspec.* nicht im Prüfstand)",
+      "Gelesen: requirements.md, design.md (vollständig), storage_crypto_tamper_test.dart, storage_crypto_preconditions_test.dart, storage_crypto_vectors_test.dart, storage_crypto_benchmark_test.dart, fnx_format_test.dart, storage_area_test.dart, architecture_storage_test.dart, fixtures (storage_vectors.dart, storage_randoms.dart, storage_test_helpers.dart, gen_vectors.mjs)",
+      "Vertrauensgrenzen TB1 bis TB4 mit Validierung und Ausgabe im Entwurf benannt; STRIDE je Grenze in den Anforderungen; fail-closed nach Festlegung 2; Missbrauchsfälle (Manipulation, falscher Kontext, Übergrößen, Fälschung mit bekanntem DEK, ungültige IDs und Hash-Form) durch Tests abgedeckt"
+    ],
+    "ac_results": []
+  }
+}

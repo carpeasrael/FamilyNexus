@@ -1,0 +1,277 @@
+{
+  "agentId": "a739d0320d90c4bb5",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-14T01:36:27.098Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "startStand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/fixtures/storage/storage_vectors.dart",
+      "line": 79,
+      "title": "Dart-Doc von offsetView ist ungenau",
+      "detail": "„Mit `after == 0` gleich `Uint8List.sublistView(padded, 7)`“ stimmt nur mit dem Standardwert before = 7. Allgemein ist es `sublistView(padded, before)`.",
+      "fix": "Den Satz ändern in „Mit `after == 0` gleich `Uint8List.sublistView(padded, before)` (Standard 7)“."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/fixtures/storage/storage_test_helpers.dart",
+      "line": 56,
+      "title": "sameBytes begründet die Laufzeit mit STD-TEST-04",
+      "detail": "STD-TEST-04 regelt den Determinismus. Laut Entwurf dient sameBytes der Laufzeit und dem Standard-Timeout (R8), nicht dem Determinismus.",
+      "fix": "Den Verweis „(STD-TEST-04, Laufzeit)“ ersetzen durch „(Laufzeit, Entwurf R8)“ oder streichen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-02",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 280,
+      "title": "In FS 5.6.5 sind die PR-2-Typen nicht ausdrücklich als „kommt mit PR 2“ markiert",
+      "detail": "5.6.5 nennt `ManifestView`, `StorageTree.depthOf` und `ManifestGuard.accept`. Der Hinweis „kommen mit dem zweiten Teil von S1“ steht erst am Ende von 5.6.6. Über die Liste „Umgesetzt in …“ in der Einleitung von 5.6 ist es zu erschließen, und E-74 Punkt 5 sagt es ausdrücklich. Ein Widerspruch besteht also nicht.",
+      "fix": "Optional in 5.6.5 einen Halbsatz ergänzen: „(`ManifestView`, `StorageTree`, `ManifestGuard` kommen mit dem zweiten Teil von S1)“."
+    }
+  ],
+  "summary": "Ich habe den Katalog „docs“ im Modus CODE über alle gestagten Hunks geprüft und keinen Verstoß gegen STD-DOC oder STD-TEST gefunden. Die Doku hält sich an den Dokumentationsplan, jedes AC ist rückverfolgbar (außer den Q-05-Ausnahmen), die Tests sind aussagekräftig und die Zeilenabdeckung der neuen lib-Dateien liegt über 90 %. Übrig bleiben drei INFO-Hinweise ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Ich habe den Katalog „docs“ im Modus CODE über alle gestagten Hunks geprüft und keinen Verstoß gegen STD-DOC oder STD-TEST gefunden. Die Doku hält sich an den Dokumentationsplan, jedes AC ist rückverfolgbar (außer den Q-05-Ausnahmen), die Tests sind aussagekräftig und die Zeilenabdeckung der neuen lib-Dateien liegt über 90 %. Übrig bleiben drei INFO-Hinweise ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/fixtures/storage/storage_vectors.dart",
+        "line": 79,
+        "title": "Dart-Doc von offsetView ist ungenau",
+        "detail": "„Mit `after == 0` gleich `Uint8List.sublistView(padded, 7)`“ stimmt nur mit dem Standardwert before = 7. Allgemein ist es `sublistView(padded, before)`.",
+        "fix": "Den Satz ändern in „Mit `after == 0` gleich `Uint8List.sublistView(padded, before)` (Standard 7)“."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/fixtures/storage/storage_test_helpers.dart",
+        "line": 56,
+        "title": "sameBytes begründet die Laufzeit mit STD-TEST-04",
+        "detail": "STD-TEST-04 regelt den Determinismus. Laut Entwurf dient sameBytes der Laufzeit und dem Standard-Timeout (R8), nicht dem Determinismus.",
+        "fix": "Den Verweis „(STD-TEST-04, Laufzeit)“ ersetzen durch „(Laufzeit, Entwurf R8)“ oder streichen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-02",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 280,
+        "title": "In FS 5.6.5 sind die PR-2-Typen nicht ausdrücklich als „kommt mit PR 2“ markiert",
+        "detail": "5.6.5 nennt `ManifestView`, `StorageTree.depthOf` und `ManifestGuard.accept`. Der Hinweis „kommen mit dem zweiten Teil von S1“ steht erst am Ende von 5.6.6. Über die Liste „Umgesetzt in …“ in der Einleitung von 5.6 ist es zu erschließen, und E-74 Punkt 5 sagt es ausdrücklich. Ein Widerspruch besteht also nicht.",
+        "fix": "Optional in 5.6.5 einen Halbsatz ergänzen: „(`ManifestView`, `StorageTree`, `ManifestGuard` kommen mit dem zweiten Teil von S1)“."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 Dateien, davon 5 neu unter lib/, 14 neue Testdateien bzw. Fixtures, 7 Doku-Dateien sowie pubspec.yaml und pubspec.lock",
+      "Gelesen: requirements.md (AC-001 bis AC-034), design.md (API, Datenfluss, Abbildung AC → Umsetzung, Dokumentationsplan Punkte 1 bis 11), STANDARDS.md",
+      "Dart-Doc der fünf lib-Dateien vollständig durchgesehen: Jedes öffentliche Symbol hat Zweck, Parameter, Rückgabe und Fehler. Die Vorbedingungen nach AC-033 stehen in sealContent (2^40) und sealManifest (Epoche 1 bis 2 147 483 647, 16 777 216 Byte). Die Punkte des Doku-Plans sind umgesetzt: DEK frisch je Blob, neue Epoche vor 2^32, SA-9-Hinweis, Replay-Hinweis, Doku zu StorageRandom und zum Konstruktor, Vorbedingung von checkHeader.",
+      "git diff --cached der Doku-Dateien: FS 5.6 (5.6.1 bis 5.6.9) und §5.1 „Algorithmen“, E-74-Nachtrag (Punkte 1 bis 11, benannte Abweichungen, Überschrift unverändert), ABHAENGIGKEITEN.md (7 Zeilen, Stand-Zeile), ARCHITEKTUR.md (Baum und Sicherheitsgrundlagen), README „Requirements“, Zeile #715 im Codetestplan, Punkt #715 in der Checkliste. Gegen AC-002 und AC-025 bis AC-030 sowie den Doku-Plan geprüft, kein Widerspruch.",
+      "git grep auf Testnamen: Jedes AC außer AC-024 und AC-031 (Q-05) hat mindestens einen Test mit AC-ID im Namen. AC-001 hat zusätzlich den Diff-Teil per Befehl (Q-05).",
+      "git grep nach skip:, solo:, .only(, DateTime.now, // ignore, gitleaks, TODO: keine Treffer in Tests oder lib. Echter Zufall nur in den drei AC-016-Fällen zur Standardquelle, vom Entwurf so vorgesehen (falsch rot mit p ≤ 2^-64).",
+      "flutter test test/docs/storage_format_docs_test.dart test/domain/storage/storage_area_test.dart: +25, All tests passed",
+      "flutter test --coverage test/domain/storage test/data/storage/storage_crypto_vectors_test.dart test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart: +251, All tests passed",
+      "coverage/lcov.info: storage_area 19/19, fnx_format 84/84, storage_format_v1 25/25, storage_names 46/46, storage_crypto 140/143. Gesamt 314/317 = 99,1 % der Zeilen. Ungedeckt sind nur unerreichbare Abwehrzweige: Zeile 195 (Länge der Umhüllung), Zeile 272 (Blocklänge beim Versiegeln) und Zeile 310 (FormatException, im Bericht als „nicht getestet“ geführt). Dart-lcov liefert keine Branch-Daten. Durchsicht der Zweige: Ungedeckt sind nur die StateError-Abwehr, die Längenungleichheit in _sameHex und FormatException; geschätzt über 80 %.",
+      "flutter test test/store/docs_consistency_test.dart test/tool/removed_paths_test.dart: +18, All tests passed (Bestandstests AC-002, AC-027, AC-028, AC-024)",
+      "flutter test test/architecture_storage_test.dart test/architecture_test.dart: All tests passed (AC-022, AC-023)",
+      "Nicht prüfbar: Daten im Pub-Cache für die Spalte „Veröffentlicht“ der drei angehobenen Zeilen (Lesezugriff verweigert, „—“ ist nach A-06 zulässig) und die Datei checks-code-*.json (Zugriff gesperrt). Stattdessen habe ich eine eigene, gezielte Coverage-Messung gemacht."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test „AC-001: pubspec.yaml pinnt …“ und „AC-001: pubspec.lock hat die 7 Pakete …“ grün; Diff-Teil per Befehl nach Q-05 (Orchestrator)"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "vier AC-002-Tests in storage_format_docs_test grün; docs_consistency_test grün"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "fnx_format_test, Gruppe AC-003 (7 Tests), grün im Coverage-Lauf"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "fnx_format_test, Gruppe AC-004, grün"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "fnx_format_test, Gruppen AC-005 und ArgumentError-Verträge, grün (VM; Chrome-Läufe belegt der Tester)"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test, Gruppe AC-006 (5 Tests), grün"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test, Gruppe AC-007 (3 Fälle), grün auf der VM; Chrome-Ausgabe belegt der Tester"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Rundlauf in storage_crypto_vectors_test und Bereichskennungen in storage_area_test grün"
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test, Gruppe AC-009, grün"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test, Gruppe AC-010, grün"
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test „AC-011 S1-AC1: gültig neu versiegelt …“ grün"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test, Gruppe AC-012, grün"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test, Gruppe AC-013 (5 Tests, keyFor-Zählung), grün"
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test, Gruppe AC-014, und Leckprüfung mit expectFailure/leaksIn grün; FormatException und Umgebungsfehler laut Anforderung nur im Review"
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test (a), (b2) bis (b4) und storage_area_test (b1) grün"
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "AC-016-Tests in storage_crypto_tamper_test und storage_crypto_vectors_test grün; Regel (e) im Architekturtest grün"
+      },
+      {
+        "ac": "AC-017",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test, Gruppe AC-017 (4 Tests), grün"
+      },
+      {
+        "ac": "AC-018",
+        "status": "PASS",
+        "evidence": "storage_names_test, Gruppe AC-018, mit Linearitätsfällen grün"
+      },
+      {
+        "ac": "AC-019",
+        "status": "PASS",
+        "evidence": "storage_names_test, AC-019 (10 000 Fälle, Random(715)), grün"
+      },
+      {
+        "ac": "AC-020",
+        "status": "PASS",
+        "evidence": "storage_names_test, Gruppe AC-020, grün"
+      },
+      {
+        "ac": "AC-021",
+        "status": "PASS",
+        "evidence": "storage_format_v1_test, Gruppen AC-021, grün (VM)"
+      },
+      {
+        "ac": "AC-022",
+        "status": "PASS",
+        "evidence": "architecture_storage_test (a) bis (g) und Selbsttests grün"
+      },
+      {
+        "ac": "AC-023",
+        "status": "PASS",
+        "evidence": "architecture_storage_test, Gruppe AC-023 (5 Tests), grün"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "Q-05: Befehlsnachweis durch den Tester; removed_paths_test grün"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test, beide AC-025-Tests grün; Durchsicht von FS 5.6.1 bis 5.6.9 gegen 4.1 bis 4.7 und die Ergänzungen ohne Befund"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-026 grün; Durchsicht des E-74-Nachtrags: erster Satz, Punkte 1 bis 11 und Überschrift vollständig; PR-Text prüft der Orchestrator"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-027 grün; Bestandstest #657 Teil der Suite"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-028 grün; README-Zeile mit allen vier Punkten"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-029 grün"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-030 grün; Durchsicht des Checklistenpunkts: Fälligkeit, Plattformen, Prüfpunkt, Folge, Grenze und Vormerkung vorhanden"
+      },
+      {
+        "ac": "AC-031",
+        "status": "PASS",
+        "evidence": "Q-05: Node in dieser Sitzung nicht ausführbar, laut Anforderung als „nicht getestet“ zu führen; der Generator nutzt nur node:crypto und die Eingaben V (Durchsicht)"
+      },
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test AC-032 vorhanden (Messung ohne Schranke, stdout); Werte aus dem Einzellauf liefert der Tester"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test, Gruppe AC-033, und fnx_format_test mit den AC-033-Verträgen grün; die 2^40-Vorbedingung steht im Dart-Doc von sealContent"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test AC-034 (Isolate.run, 1 048 860 Byte, sameBytes) vorhanden; Lauf in der Suite belegt"
+      }
+    ]
+  }
+}

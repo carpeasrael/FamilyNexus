@@ -1,0 +1,229 @@
+{
+  "phase": "code",
+  "key": "d05a2d87fed61eae5739aed27dd47aa2422878c9895401cef5167f9e47467387",
+  "at": "2026-12-14T01:03:41.851Z",
+  "pass": true,
+  "results": [
+    {
+      "id": "analyze",
+      "cmd": "flutter analyze",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 6392,
+      "output": "Analyzing wt715...                                              \nNo issues found! (ran in 4.9s)\n"
+    },
+    {
+      "id": "test",
+      "cmd": "flutter test",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 955302,
+      "output": "(K4-2a) N34: der Familienwechsel behält „verlassen“ (left überlebt clearRooms)\n15:36 +5271 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Gruppen (#119, K4-2a) Testlücken aus dem Testbericht (K4-2a) L-F / N44: in Gruppen nie eine öffentliche Lesebestätigung (nur privat und fully_read), auch bei eingeschalteter Einstellung\n15:37 +5272 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed nach 5000 und mehr anderen Signalen erhält ein neuer Zuhörer die Sperre noch (kein fail-open durch Verdrängung)\n15:38 +5273 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed je (Raum, Absender, Ziel) nur die neueste Fassung; eine ältere ersetzt nichts\n15:39 +5274 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed ein älteres Signal desselben (Absender, Ziel) überschreibt das neuere nie, weder nach ver noch nach Zeit\n15:41 +5275 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy prüft canSet im Gateway: Ziel Moderator und Ziel ich ⇒ notAllowed, nichts gesendet; ein Mitglied als Ziel wird nicht abgewiesen\n15:41 +5276 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed R1: ein Moderator mit 30 gesperrten Mitgliedern verliert keine Sperre; die Absender-Grenze lässt fremde Einträge unberührt\n15:42 +5277 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Raumgrenze: es fällt nur beim Absender mit den meisten Einträgen, nie bei einem mit wenigen\n15:43 +5278 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Leerung beim Familienwechsel und beim Abmelden\n15:44 +5279 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed noFamilyConfirmed = keine Familie gebaut und „keine Familie“ gesichert\n15:45 +5280 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy: ohne Verschlüsselung nie senden\n15:46 +5281 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: (tearDownAll)\n15:46 +5281 ~130: All tests passed!\n"
+    },
+    {
+      "id": "lib-size",
+      "cmd": "dart tool/check_lib_size.dart",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 366,
+      "output": "lib/: Dateigröße und build-Länge innerhalb der Grenzen (Dateien 1000, build 150 Zeilen).\n"
+    },
+    {
+      "id": "secrets",
+      "cmd": "gitleaks protect --staged --redact --no-banner",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 118,
+      "output": "\u001b[90m2:03AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m0 commits scanned.\u001b[0m\n\u001b[90m2:03AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~233819 bytes (233.82 KB) in 70.1ms\u001b[0m\n\u001b[90m2:03AM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m\n"
+    },
+    {
+      "id": "sast",
+      "cmd": "semgrep scan --config p/owasp-top-ten --config p/secrets --error --metrics=off --quiet",
+      "required": false,
+      "expect": "pass",
+      "pass": false,
+      "exit": 127,
+      "ms": 4,
+      "output": "/bin/sh: semgrep: command not found\n"
+    },
+    {
+      "id": "traceability",
+      "required": true,
+      "pass": true,
+      "ms": 91,
+      "output": "Alle 34 AC mit Tests verknüpft",
+      "map": {
+        "AC-001": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-002": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-003": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-004": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-005": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-006": [
+          "test/data/storage/storage_crypto_vectors_test.dart",
+          "test/docs/storage_format_docs_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/fixtures/storage/storage_vectors.dart",
+          "test/l10n/notifications_claim_test.dart"
+        ],
+        "AC-007": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/data/storage/storage_crypto_vectors_test.dart",
+          "test/l10n/wording_test.dart"
+        ],
+        "AC-008": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/data/storage/storage_crypto_vectors_test.dart",
+          "test/domain/storage/storage_area_test.dart",
+          "test/l10n/privacy_summary_claims_test.dart"
+        ],
+        "AC-009": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/l10n/terminology_test.dart"
+        ],
+        "AC-010": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/store/play_screenshots_test.dart"
+        ],
+        "AC-011": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-012": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-013": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-014": [
+          "test/data/storage/storage_crypto_preconditions_test.dart",
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/fixtures/storage/storage_test_helpers.dart",
+          "test/fixtures/storage/storage_vectors.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-015": [
+          "test/data/storage/storage_crypto_preconditions_test.dart",
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/domain/storage/storage_area_test.dart",
+          "test/domain/storage/storage_format_v1_test.dart",
+          "test/fixtures/storage/storage_test_helpers.dart",
+          "test/fixtures/storage/storage_vectors.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-016": [
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/data/storage/storage_crypto_vectors_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-017": [
+          "test/data/storage/storage_crypto_vectors_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-018": [
+          "test/domain/storage/storage_names_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-019": [
+          "test/domain/storage/storage_names_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-020": [
+          "test/domain/storage/storage_names_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-021": [
+          "test/data/storage/storage_crypto_preconditions_test.dart",
+          "test/domain/storage/storage_area_test.dart",
+          "test/domain/storage/storage_format_v1_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-022": [
+          "test/architecture_storage_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-023": [
+          "test/architecture_storage_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-024": [
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-025": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-026": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-027": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-028": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_state_test.dart"
+        ],
+        "AC-029": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-030": [
+          "test/docs/storage_format_docs_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-031": [
+          "test/fixtures/storage/gen_vectors.mjs",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-032": [
+          "test/data/storage/storage_crypto_benchmark_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-033": [
+          "test/data/storage/storage_crypto_preconditions_test.dart",
+          "test/data/storage/storage_crypto_tamper_test.dart",
+          "test/docs/storage_format_docs_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/fixtures/storage/storage_test_helpers.dart",
+          "test/fixtures/storage/storage_vectors.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-034": [
+          "test/data/storage/storage_crypto_benchmark_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ]
+      }
+    }
+  ]
+}

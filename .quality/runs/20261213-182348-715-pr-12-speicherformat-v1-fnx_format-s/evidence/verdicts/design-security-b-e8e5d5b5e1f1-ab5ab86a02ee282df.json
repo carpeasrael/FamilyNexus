@@ -1,0 +1,120 @@
+{
+  "agentId": "ab5ab86a02ee282df",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-13T22:18:55.850Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "startStand": "e8e5d5b5e1f1e71957ed5fd06a88dbf14d6cea175e5eca3a76b9e47391125f8b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-01",
+      "file": "design.md",
+      "line": 363,
+      "title": "Replay eines älteren gültigen Manifests nicht als Restrisiko von PR 1 benannt",
+      "detail": "Szenario: Ein Mitglied mit Schreibzugriff auf Nextcloud legt eine ältere, gültig versiegelte Manifestdatei derselben Epoche zurück. openManifest öffnet sie korrekt (AES-GCM und Kontext passen); erkennbar ist das erst über rev/ManifestGuard in PR 2. Die Tabelle 'Vertrauensgrenzen' (TB1) und die Risiken R1 bis R13 nennen das nicht ausdrücklich; nur E-74 Punkt 5 erwähnt ManifestGuard.",
+      "fix": "Optional in TB1 bzw. als R14 vermerken: 'Rollback/Replay eines älteren Manifests derselben Epoche wird in PR 1 nicht erkannt; Abwehr über ManifestGuard (rev, Epoche) in PR 2.'"
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "test/data/storage/storage_crypto_tamper_test.dart",
+      "line": 446,
+      "title": "Umgebungsfehler auf dem Öffnungspfad nur per Review belegt",
+      "detail": "Ein umschließendes 'on Object catch -> authFailed' nur um Import und Entschlüsselung würde UnsupportedError oder Ladefehler still zu authFailed umdeuten. Ohne zweite Testnaht ist das nicht auslösbar; die Anforderungen (AC-014) und der Entwurf (R5, Fehlertabelle) führen es richtig als 'nicht getestet'.",
+      "fix": "Keine Pflicht. Im Code-Gate gezielt prüfen, dass die einzigen on-Klauseln in _decrypt direkt um decryptBytes stehen und importRawKey/encryptBytes nicht umschlossen sind."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-01",
+      "file": "test/data/storage/storage_crypto_preconditions_test.dart",
+      "line": 17,
+      "title": "Formfälle der IDs und des Hashs ohne Zeilenumbruch und Nicht-ASCII",
+      "detail": "Die Fälle (31/33 Zeichen, Großbuchstabe, g, leer) decken die AC ab. Eine Umsetzung mit einem anderen Mechanismus als ^[0-9a-f]{32}$ (z. B. trim vor der Prüfung) würde '<32 hex>\\n' oder Unicode-Ziffern womöglich annehmen. Das ist kein Mehrdeutigkeitsrisiko für Kontext C, weil die Felder längenpräfixiert sind.",
+      "fix": "Optional je einen Fall '<gültige ID>\\n' und eine ID mit U+0660 in storage_format_v1_test.dart (isId, isSha256Hex) ergänzen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-SEC-03",
+      "file": "test/fixtures/storage/gen_vectors.mjs",
+      "line": 1,
+      "title": "Semgrep in dieser Umgebung nicht verfügbar",
+      "detail": "'semgrep scan' endete mit 'command not found'. Die Durchsicht von gen_vectors.mjs ergab: nur node:crypto, keine Netz-, Datei- oder child_process-Aufrufe, keine Eingaben von außen.",
+      "fix": "Im Code-Gate Semgrep laufen lassen, wenn verfügbar."
+    }
+  ],
+  "summary": "Design und vorab geschriebene Tests decken die Sicherheitsanforderungen vollständig und prüfbar ab: Vertrauensgrenzen TB1 bis TB4 mit Allowlist-Kopfprüfung, Hash vor AES-GCM, Kontext C aus der Erwartung des Lesers, fail-closed Fehlerabbildung ohne breites catch, Größengrenzen vor jeder Reservierung, nur 32-Byte-Schlüssel, Zufall nur über StorageRandom. Die Tests würden fehlende Längen-, Hash-, Bereichs- und Kontextbindungen sowie Lecks in Fehlermeldungen aufdecken; nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Design und vorab geschriebene Tests decken die Sicherheitsanforderungen vollständig und prüfbar ab: Vertrauensgrenzen TB1 bis TB4 mit Allowlist-Kopfprüfung, Hash vor AES-GCM, Kontext C aus der Erwartung des Lesers, fail-closed Fehlerabbildung ohne breites catch, Größengrenzen vor jeder Reservierung, nur 32-Byte-Schlüssel, Zufall nur über StorageRandom. Die Tests würden fehlende Längen-, Hash-, Bereichs- und Kontextbindungen sowie Lecks in Fehlermeldungen aufdecken; nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-01",
+        "file": "design.md",
+        "line": 363,
+        "title": "Replay eines älteren gültigen Manifests nicht als Restrisiko von PR 1 benannt",
+        "detail": "Szenario: Ein Mitglied mit Schreibzugriff auf Nextcloud legt eine ältere, gültig versiegelte Manifestdatei derselben Epoche zurück. openManifest öffnet sie korrekt (AES-GCM und Kontext passen); erkennbar ist das erst über rev/ManifestGuard in PR 2. Die Tabelle 'Vertrauensgrenzen' (TB1) und die Risiken R1 bis R13 nennen das nicht ausdrücklich; nur E-74 Punkt 5 erwähnt ManifestGuard.",
+        "fix": "Optional in TB1 bzw. als R14 vermerken: 'Rollback/Replay eines älteren Manifests derselben Epoche wird in PR 1 nicht erkannt; Abwehr über ManifestGuard (rev, Epoche) in PR 2.'"
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "test/data/storage/storage_crypto_tamper_test.dart",
+        "line": 446,
+        "title": "Umgebungsfehler auf dem Öffnungspfad nur per Review belegt",
+        "detail": "Ein umschließendes 'on Object catch -> authFailed' nur um Import und Entschlüsselung würde UnsupportedError oder Ladefehler still zu authFailed umdeuten. Ohne zweite Testnaht ist das nicht auslösbar; die Anforderungen (AC-014) und der Entwurf (R5, Fehlertabelle) führen es richtig als 'nicht getestet'.",
+        "fix": "Keine Pflicht. Im Code-Gate gezielt prüfen, dass die einzigen on-Klauseln in _decrypt direkt um decryptBytes stehen und importRawKey/encryptBytes nicht umschlossen sind."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-01",
+        "file": "test/data/storage/storage_crypto_preconditions_test.dart",
+        "line": 17,
+        "title": "Formfälle der IDs und des Hashs ohne Zeilenumbruch und Nicht-ASCII",
+        "detail": "Die Fälle (31/33 Zeichen, Großbuchstabe, g, leer) decken die AC ab. Eine Umsetzung mit einem anderen Mechanismus als ^[0-9a-f]{32}$ (z. B. trim vor der Prüfung) würde '<32 hex>\\n' oder Unicode-Ziffern womöglich annehmen. Das ist kein Mehrdeutigkeitsrisiko für Kontext C, weil die Felder längenpräfixiert sind.",
+        "fix": "Optional je einen Fall '<gültige ID>\\n' und eine ID mit U+0660 in storage_format_v1_test.dart (isId, isSha256Hex) ergänzen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-SEC-03",
+        "file": "test/fixtures/storage/gen_vectors.mjs",
+        "line": 1,
+        "title": "Semgrep in dieser Umgebung nicht verfügbar",
+        "detail": "'semgrep scan' endete mit 'command not found'. Die Durchsicht von gen_vectors.mjs ergab: nur node:crypto, keine Netz-, Datei- oder child_process-Aufrufe, keine Eingaben von außen.",
+        "fix": "Im Code-Gate Semgrep laufen lassen, wenn verfügbar."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (vollständig) und design.md (vollständig, 736 Zeilen): Vertrauensgrenzen TB1-TB4, Prüfreihenfolge, Fehlertabelle, Architekturtest, Dokumentationsplan",
+      "git diff --cached --stat: 14 neue Testdateien bzw. Fixtures, 3067 Zeilen, kein Produktcode",
+      "Gelesen: storage_test_helpers.dart, storage_vectors.dart, storage_randoms.dart, storage_crypto_tamper_test.dart, storage_crypto_preconditions_test.dart, storage_area_test.dart, gen_vectors.mjs, Teile von storage_crypto_vectors_test.dart, fnx_format_test.dart, architecture_storage_test.dart",
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~132 KB); der Testfall-16-Schlüssel ist als öffentlicher Vektor mit gitleaks:allow markiert",
+      "semgrep scan ...: command not found, nicht ausgeführt",
+      "Gegenproben gedanklich: fehlende eigene Schlüssellängenprüfung -> der 16-Byte-Fall endet mit Ergebnis bzw. authFailed statt ArgumentError (Test rot); Hash über file.buffer statt Sicht -> offsetView-Test rot; Kopf nicht in der AAD -> AC-006-Vektoren rot; hi*2^32 ohne Grenze (VM-Überlauf) -> ff-Längenfeld-Test rot; keyFor vor der Längenprüfung -> Zähltest AC-013 rot"
+    ],
+    "ac_results": []
+  }
+}

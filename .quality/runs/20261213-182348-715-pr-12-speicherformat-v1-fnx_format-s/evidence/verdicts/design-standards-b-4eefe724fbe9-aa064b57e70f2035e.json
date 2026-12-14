@@ -1,0 +1,161 @@
+{
+  "agentId": "aa064b57e70f2035e",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-13T21:54:02.237Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "startStand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-CODE-03",
+      "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+      "line": 70,
+      "title": "Neue Unterdrückung // ignore: avoid_print ohne genehmigte Ausnahme",
+      "detail": "Die Datei führt `// ignore: avoid_print` neu ein, und design.md:498 plant das ausdrücklich. In docs/ und CLAUDE.md gibt es dafür keine genehmigte Ausnahme (git grep avoid_print ohne Treffer); vier ältere Test- bzw. Tool-Dateien sind nur Bestand. Die Unterdrückung ist vermeidbar.",
+      "fix": "Die Messwerte mit `debugPrint` aus `package:flutter/foundation.dart` ausgeben (avoid_print meldet das nicht, flutter_test leitet es in die Ausgabe) oder, da die Datei `@TestOn('vm')` ist, mit `stdout.writeln` aus `dart:io`. Den Kommentar `// ignore: avoid_print` entfernen und design.md:498 entsprechend anpassen."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-CODE-08",
+      "file": "test/data/storage/storage_crypto_tamper_test.dart",
+      "line": 146,
+      "title": "Doppelter Testfall in AC-009",
+      "detail": "Der Fall 'Version 0x02 mit nur 5 Byte vor der Länge 28' mit `asciiBytes('FNX1', <int>[2])` und `unsupportedVersion` ist identisch mit Zeile 128 ('Version 0x02 (5 Byte)', `asciiBytes('FNX1', <int>[0x02])`). Er erzeugt einen zweiten Test ohne zusätzliche Aussage.",
+      "fix": "Zeile 146 löschen oder durch einen bisher fehlenden Fall ersetzen, z. B. Version 0x02 bei 27 Byte (`withByte(two.sublist(0, 27), 4, 0x02)`), der weiterhin `unsupportedVersion` vor `damaged` ergeben muss."
+    },
+    {
+      "id": "F-3",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 489,
+      "title": "Als bindend bezeichnete Testdetails im Entwurf widersprechen den gestagten Tests",
+      "detail": "(1) design.md:241 und 489-493: `QueueStorageRandom`, `CountingStorageRandom` und `expectNoLeak` sollen in `storage_vectors.dart` liegen. Tatsächlich liegen sie in `storage_randoms.dart` und `storage_test_helpers.dart` und heißen `leaksIn`, `expectFailure` und `expectArgumentError`; beide Dateien fehlen in der Tabelle. Statt des vollständigen Vergleichs gibt es eine Präfixprüfung (Hex der ersten 8 Byte, Dezimalliste der ersten 4). (2) design.md:502-527: Der Entwurf beschreibt Regex-Verbotsmuster und sagt, `x>>(y)` werde bewusst nicht gemeldet und Anführungszeichen in `${…}` würden nicht verfolgt, mit einer Review-Regel dazu. Der Test arbeitet mit einem Scanner, der die Tiefe der Typargumente zählt. Er meldet `x>>(y)` (Selbsttest Zeile 306), behandelt Interpolationen und prüft auch `part`-Anweisungen. Code-Review und Implementierer würden sich auf veraltete Aussagen stützen.",
+      "fix": "In design.md die Testdateitabelle um `storage_randoms.dart` und `storage_test_helpers.dart` ergänzen. Die Abschnitte 'Testdetails' und 'Architekturtest' an die gestagten Tests angleichen: Präfixprüfung in `leaksIn`, Tiefenzähler statt Regex, `x>>(y)` wird gemeldet, Interpolation wird verfolgt, `part` zählt mit. Die überholte Review-Regel zu Zeichenkettenliteralen in Interpolationen streichen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/architecture_storage_test.dart",
+      "line": 157,
+      "title": "Falscher Treffer bei Record-Typen in Typargumenten möglich",
+      "detail": "`shiftFindings` zählt `<` nur als offenes Typargument, wenn ein Bezeichner folgt. Bei `Future<List<(int, String)>>` bleibt der Zähler bei 1, und `>>` wird fälschlich als Verschiebung gemeldet.",
+      "fix": "`<(` ebenfalls als offenes Typargument zählen und `Future<List<(int, String)>> f()` als Negativfall in den Selbsttest aufnehmen. Alternativ die Grenze im Entwurf benennen."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/data/storage/storage_crypto_tamper_test.dart",
+      "line": 465,
+      "title": "AC-014-Test belegt 'nur der Name' nicht",
+      "detail": "Der Test prüft nur `contains(failure.name)`. Eine Textdarstellung mit zusätzlichen Interna würde ihn trotzdem bestehen.",
+      "fix": "Auf Gleichheit prüfen: `expect(e.toString(), 'FnxException: ${failure.name}')`, wie im Entwurf festgelegt."
+    },
+    {
+      "id": "F-6",
+      "severity": "INFO",
+      "rule": "STD-CODE-06",
+      "file": "design.md",
+      "line": 35,
+      "title": "Abweichung 'kein cause' nur im Entwurf festgehalten",
+      "detail": "Der Entwurf verzichtet bewusst darauf, `OperationError` als Ursache mitzuführen, und begründet das mit STD-SEC-10. Es gibt kein ADR-Verzeichnis, das als genehmigte Ausnahme dienen könnte.",
+      "fix": "Die Abweichung im E-74-Nachtrag bzw. im PR-Text als benannte Ausnahme mit Begründung aufführen."
+    }
+  ],
+  "summary": "Der Entwurf passt zu Architektur, Schichtgrenzen und Fehlerkonzept, und die gestagten Tests decken alle AC mit AC-ID ab. Es bleiben eine neue Lint-Unterdrückung im Benchmarktest, ein doppelter Testfall und veraltete, als bindend bezeichnete Testabschnitte im Entwurf.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Der Entwurf passt zu Architektur, Schichtgrenzen und Fehlerkonzept, und die gestagten Tests decken alle AC mit AC-ID ab. Es bleiben eine neue Lint-Unterdrückung im Benchmarktest, ein doppelter Testfall und veraltete, als bindend bezeichnete Testabschnitte im Entwurf.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-CODE-03",
+        "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+        "line": 70,
+        "title": "Neue Unterdrückung // ignore: avoid_print ohne genehmigte Ausnahme",
+        "detail": "Die Datei führt `// ignore: avoid_print` neu ein, und design.md:498 plant das ausdrücklich. In docs/ und CLAUDE.md gibt es dafür keine genehmigte Ausnahme (git grep avoid_print ohne Treffer); vier ältere Test- bzw. Tool-Dateien sind nur Bestand. Die Unterdrückung ist vermeidbar.",
+        "fix": "Die Messwerte mit `debugPrint` aus `package:flutter/foundation.dart` ausgeben (avoid_print meldet das nicht, flutter_test leitet es in die Ausgabe) oder, da die Datei `@TestOn('vm')` ist, mit `stdout.writeln` aus `dart:io`. Den Kommentar `// ignore: avoid_print` entfernen und design.md:498 entsprechend anpassen."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-CODE-08",
+        "file": "test/data/storage/storage_crypto_tamper_test.dart",
+        "line": 146,
+        "title": "Doppelter Testfall in AC-009",
+        "detail": "Der Fall 'Version 0x02 mit nur 5 Byte vor der Länge 28' mit `asciiBytes('FNX1', <int>[2])` und `unsupportedVersion` ist identisch mit Zeile 128 ('Version 0x02 (5 Byte)', `asciiBytes('FNX1', <int>[0x02])`). Er erzeugt einen zweiten Test ohne zusätzliche Aussage.",
+        "fix": "Zeile 146 löschen oder durch einen bisher fehlenden Fall ersetzen, z. B. Version 0x02 bei 27 Byte (`withByte(two.sublist(0, 27), 4, 0x02)`), der weiterhin `unsupportedVersion` vor `damaged` ergeben muss."
+      },
+      {
+        "id": "F-3",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 489,
+        "title": "Als bindend bezeichnete Testdetails im Entwurf widersprechen den gestagten Tests",
+        "detail": "(1) design.md:241 und 489-493: `QueueStorageRandom`, `CountingStorageRandom` und `expectNoLeak` sollen in `storage_vectors.dart` liegen. Tatsächlich liegen sie in `storage_randoms.dart` und `storage_test_helpers.dart` und heißen `leaksIn`, `expectFailure` und `expectArgumentError`; beide Dateien fehlen in der Tabelle. Statt des vollständigen Vergleichs gibt es eine Präfixprüfung (Hex der ersten 8 Byte, Dezimalliste der ersten 4). (2) design.md:502-527: Der Entwurf beschreibt Regex-Verbotsmuster und sagt, `x>>(y)` werde bewusst nicht gemeldet und Anführungszeichen in `${…}` würden nicht verfolgt, mit einer Review-Regel dazu. Der Test arbeitet mit einem Scanner, der die Tiefe der Typargumente zählt. Er meldet `x>>(y)` (Selbsttest Zeile 306), behandelt Interpolationen und prüft auch `part`-Anweisungen. Code-Review und Implementierer würden sich auf veraltete Aussagen stützen.",
+        "fix": "In design.md die Testdateitabelle um `storage_randoms.dart` und `storage_test_helpers.dart` ergänzen. Die Abschnitte 'Testdetails' und 'Architekturtest' an die gestagten Tests angleichen: Präfixprüfung in `leaksIn`, Tiefenzähler statt Regex, `x>>(y)` wird gemeldet, Interpolation wird verfolgt, `part` zählt mit. Die überholte Review-Regel zu Zeichenkettenliteralen in Interpolationen streichen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/architecture_storage_test.dart",
+        "line": 157,
+        "title": "Falscher Treffer bei Record-Typen in Typargumenten möglich",
+        "detail": "`shiftFindings` zählt `<` nur als offenes Typargument, wenn ein Bezeichner folgt. Bei `Future<List<(int, String)>>` bleibt der Zähler bei 1, und `>>` wird fälschlich als Verschiebung gemeldet.",
+        "fix": "`<(` ebenfalls als offenes Typargument zählen und `Future<List<(int, String)>> f()` als Negativfall in den Selbsttest aufnehmen. Alternativ die Grenze im Entwurf benennen."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/data/storage/storage_crypto_tamper_test.dart",
+        "line": 465,
+        "title": "AC-014-Test belegt 'nur der Name' nicht",
+        "detail": "Der Test prüft nur `contains(failure.name)`. Eine Textdarstellung mit zusätzlichen Interna würde ihn trotzdem bestehen.",
+        "fix": "Auf Gleichheit prüfen: `expect(e.toString(), 'FnxException: ${failure.name}')`, wie im Entwurf festgelegt."
+      },
+      {
+        "id": "F-6",
+        "severity": "INFO",
+        "rule": "STD-CODE-06",
+        "file": "design.md",
+        "line": 35,
+        "title": "Abweichung 'kein cause' nur im Entwurf festgehalten",
+        "detail": "Der Entwurf verzichtet bewusst darauf, `OperationError` als Ursache mitzuführen, und begründet das mit STD-SEC-10. Es gibt kein ADR-Verzeichnis, das als genehmigte Ausnahme dienen könnte.",
+        "fix": "Die Abweichung im E-74-Nachtrag bzw. im PR-Text als benannte Ausnahme mit Begründung aufführen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 14 neue Dateien (nur Tests und Fixtures), 2859 Zeilen",
+      "flutter analyze test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart test/fixtures/storage/storage_vectors.dart: No issues found",
+      "flutter analyze test/domain/storage test/data/storage test/fixtures/storage ...: nur uri_does_not_exist/undefined_* (lib/ fehlt, erwartetes Rot nach STD-TEST-02)",
+      "git grep -c 'ignore: avoid_print' -- test lib tool: Bestand in 4 Dateien, neu in storage_crypto_benchmark_test.dart",
+      "git grep -n -i avoid_print -- docs CLAUDE.md: keine dokumentierte Ausnahme",
+      "Durchsicht: requirements.md (AC-001 bis AC-034), design.md vollständig, STANDARDS.md, test/architecture_test.dart, attachment_policy.dart:26-64, docs/ABHAENGIGKEITEN.md:1-30, FS:100-124, .github/workflows/dart.yml (kein dart-format-Schritt)",
+      "Nicht ausführbar wegen Shell-Beschränkung: dart format --set-exit-if-changed, gezielte flutter-test-Läufe (lib/ fehlt ohnehin)"
+    ],
+    "ac_results": []
+  }
+}

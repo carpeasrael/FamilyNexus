@@ -1,0 +1,225 @@
+{
+  "agentId": "a6bd130af5b87bd6c",
+  "agentType": "qg-reqcheck-high",
+  "recordedAt": "2026-12-13T18:49:17.054Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "high",
+  "stand": "9d6b6b3bde770964d38dbbb11945c3d3acb1bb07c9d52035b5ab755d0596594f",
+  "startStand": "9d6b6b3bde770964d38dbbb11945c3d3acb1bb07c9d52035b5ab755d0596594f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "REQ-COMPLETE",
+      "file": "requirements.md",
+      "title": "openManifest: Schritte 1–3 aus 4.4 ohne Abnahmekriterium",
+      "detail": "Fassung 4, 4.4 verlangt für openManifest zuerst 'Schritte 1 bis 3 wie oben' (Magic → notFnx, Länge < 5 bzw. < 28 → damaged, Version ≠ 1 → unsupportedVersion). AC-009 prüft diese Fälle nur für openContent, AC-012 beginnt erst bei der Art (wrongKind) bzw. bei 28 bis 87 Byte. Eine Umsetzung ohne Magic- oder Versionsprüfung in openManifest würde alle AC bestehen, aber z. B. für eine PNG- oder v2-Datei authFailed statt notFnx/unsupportedVersion liefern. Das wäre eine falsche Fehlerart mit Folgen für die Meldung 'Datei beschädigt' ab S2 (Kriterium 8). AC-014 ('alle Fehlerfälle aus AC-009 bis AC-013') erfasst das nicht.",
+      "fix": "AC-012 um diese Zeilen ergänzen: leer, 3 Byte 'FNX', Magic gekippt, PNG-Signatur → notFnx; genau 4 Byte, 5 Byte, 27 Byte → damaged; Version 0x00/0x02 → unsupportedVersion; jeweils mit openManifest."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "REQ-COMPLETE",
+      "file": "requirements.md",
+      "title": "Versiegeln: Vorbedingungen und Fehlerfälle für Epoche und Manifestgröße fehlen",
+      "detail": "Für sealManifest und sealContent regelt nur AC-015 die Schlüssellänge. Offen ist, was bei Eingaben passiert, die 4.2 verletzen: Epoche 0 (Manifest ≥ 1), Epoche ≥ 2^32 (uint32; ByteData.setUint32 schneidet ohne Fehler ab, wie im Prototyp u32(epoch)), negative Epoche, Manifest-Klartext > 16 777 216 Byte. In allen Fällen entstünde ohne Fehlermeldung eine .fnx, die openManifest mit damaged oder tooLarge ablehnt. Das widerspricht L1 auf der Ebene des eingefrorenen Formats. Der Writer (PR 2) fängt das zwar ab, die öffentliche API von PR 1 hat aber keine festgelegte, fail-closed Grenze.",
+      "fix": "Als Q-06 (Scope-Regel) oder als AC festlegen, z. B.: sealManifest mit Epoche 0, −1 und 2^32 (bzw. > 2^31−1 passend zu StorageKeyRing) sowie Klartext 16 777 217 Byte → ArgumentError, keine Ausgabe; 16 777 216 Byte → gültig und öffnbar. Für Inhalte die Grenze 2^40 als dokumentierte Vorbedingung (nicht testbar wegen Speicher)."
+    },
+    {
+      "id": "I-1",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-002: Spalten Veröffentlicht/Pub-Punkte der drei angehobenen Zeilen",
+      "detail": "code_assets, native_toolchain_c und objective_c tragen heute Datum und Punkte der alten Versionen (z. B. 2026-06-01/160, ABHAENGIGKEITEN.md:53,105,106). AC-002 verlangt nur Version und Hinweis. A-06 lässt offen, ob es auch für diese Zeilen gilt.",
+      "fix": "In AC-002 oder A-06 festhalten: Datum aus dem Pub-Cache bzw. '—', Punkte '—' (nicht geprüft) auch für die drei angehobenen Zeilen."
+    },
+    {
+      "id": "I-2",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-001: Abschnitt sdks: im Lock",
+      "detail": "'alle übrigen Einträge bleiben byte-gleich': Es ist nicht eindeutig, ob der Block sdks: (pubspec.lock:1148-1150) dazugehört. F5-3 hat nur Paketversionen gemessen.",
+      "fix": "Klarstellen, dass sdks: unverändert bleiben muss, oder ihn ausdrücklich ausnehmen."
+    },
+    {
+      "id": "I-3",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-013: Beleg 'kein SHA-256 vor der Längenprüfung' schärfen",
+      "detail": "Der Beleg über einen falschen DEK zeigt nur, dass nicht entschlüsselt wird. Ein Hash vor der Längenprüfung fällt nur auf, wenn der expectedSha256 nicht passt (dann käme hashMismatch statt damaged).",
+      "fix": "Im Test zusätzlich einen nicht passenden expectedSha256 übergeben."
+    },
+    {
+      "id": "I-4",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-023: Negativfälle des Selbsttests",
+      "detail": "Vergleiche und Pfeile ('a >= b', 'a > b', '=>') fehlen in der Liste der Zeichenketten, die nicht gemeldet werden dürfen.",
+      "fix": "Optional ergänzen."
+    },
+    {
+      "id": "I-5",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "fillRandomBytes per Architekturtest statt Review",
+      "detail": "AC-016 belegt 'fillRandomBytes wird nicht verwendet' nur per Review. Das ließe sich wie AesCbcSecretKey in AC-022 (e) als verbotener Bezeichner automatisch prüfen.",
+      "fix": "Optional in AC-022 (e) aufnehmen."
+    },
+    {
+      "id": "I-6",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "AC-026 Punkt 9 und Q-03",
+      "detail": "Mit dem Vorschlag zu Q-03 (Schalter erst in PR 2) beschreibt der E-74-Nachtrag einen Schalter, den es in PR 1 noch nicht gibt. Die Überschrift von E-74 lautet weiter '(geplant, nicht umgesetzt)'.",
+      "fix": "Punkt 9 sinngemäß als 'kommt mit PR 2' fassen. Entscheiden, ob die Statusangabe der Überschrift angepasst wird."
+    },
+    {
+      "id": "I-7",
+      "severity": "INFO",
+      "rule": "REQ-SCOPE",
+      "file": "requirements.md",
+      "title": "Q-03: Auftrag nennt S1-AC7 nach F5-6 ohne Einschränkung",
+      "detail": "Der Auftrag für PR 1 nennt 'S1-AC7 (F5-6 mit Festlegungen 3, 6)'. Die Liste in F5-6 enthält 'StorageFlags.enabled == false'. Der Vorschlag zu Q-03 weicht davon ab. Als offene Frage ist das korrekt, der Herausgeber sollte es aber bewusst entscheiden.",
+      "fix": "In Q-03 den Wortlaut des Auftrags ausdrücklich gegenüberstellen."
+    },
+    {
+      "id": "I-8",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-019: 'Leerraum' definieren",
+      "detail": "Gemeint sind wohl die Zeichen, die Dart String.trim entfernt (Schritt 3).",
+      "fix": "So benennen."
+    }
+  ],
+  "summary": "Anforderung zu #715 PR 1 ist weitgehend vollständig, widerspruchsfrei und prüfbar; alle Erwartungswerte (Kopf, sealedLength, 2^32/2^40, Vektoren, Testfall 16, normalizeV1, StorageTypesV1) gegen Lösung und Code nachgerechnet. Zwei Lücken blockieren: openManifest-Prüfschritte 1–3 (notFnx/damaged/unsupportedVersion) sind in keinem AC verlangt, und für die Versiegelungsseite fehlen Vorbedingungen/Fehlerfälle (Epoche, Manifestgröße), sodass StorageCrypto still Dateien erzeugen kann, die der eigene Leser ablehnt.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Anforderung zu #715 PR 1 ist weitgehend vollständig, widerspruchsfrei und prüfbar; alle Erwartungswerte (Kopf, sealedLength, 2^32/2^40, Vektoren, Testfall 16, normalizeV1, StorageTypesV1) gegen Lösung und Code nachgerechnet. Zwei Lücken blockieren: openManifest-Prüfschritte 1–3 (notFnx/damaged/unsupportedVersion) sind in keinem AC verlangt, und für die Versiegelungsseite fehlen Vorbedingungen/Fehlerfälle (Epoche, Manifestgröße), sodass StorageCrypto still Dateien erzeugen kann, die der eigene Leser ablehnt.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "REQ-COMPLETE",
+        "file": "requirements.md",
+        "title": "openManifest: Schritte 1–3 aus 4.4 ohne Abnahmekriterium",
+        "detail": "Fassung 4, 4.4 verlangt für openManifest zuerst 'Schritte 1 bis 3 wie oben' (Magic → notFnx, Länge < 5 bzw. < 28 → damaged, Version ≠ 1 → unsupportedVersion). AC-009 prüft diese Fälle nur für openContent, AC-012 beginnt erst bei der Art (wrongKind) bzw. bei 28 bis 87 Byte. Eine Umsetzung ohne Magic- oder Versionsprüfung in openManifest würde alle AC bestehen, aber z. B. für eine PNG- oder v2-Datei authFailed statt notFnx/unsupportedVersion liefern. Das wäre eine falsche Fehlerart mit Folgen für die Meldung 'Datei beschädigt' ab S2 (Kriterium 8). AC-014 ('alle Fehlerfälle aus AC-009 bis AC-013') erfasst das nicht.",
+        "fix": "AC-012 um diese Zeilen ergänzen: leer, 3 Byte 'FNX', Magic gekippt, PNG-Signatur → notFnx; genau 4 Byte, 5 Byte, 27 Byte → damaged; Version 0x00/0x02 → unsupportedVersion; jeweils mit openManifest."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "REQ-COMPLETE",
+        "file": "requirements.md",
+        "title": "Versiegeln: Vorbedingungen und Fehlerfälle für Epoche und Manifestgröße fehlen",
+        "detail": "Für sealManifest und sealContent regelt nur AC-015 die Schlüssellänge. Offen ist, was bei Eingaben passiert, die 4.2 verletzen: Epoche 0 (Manifest ≥ 1), Epoche ≥ 2^32 (uint32; ByteData.setUint32 schneidet ohne Fehler ab, wie im Prototyp u32(epoch)), negative Epoche, Manifest-Klartext > 16 777 216 Byte. In allen Fällen entstünde ohne Fehlermeldung eine .fnx, die openManifest mit damaged oder tooLarge ablehnt. Das widerspricht L1 auf der Ebene des eingefrorenen Formats. Der Writer (PR 2) fängt das zwar ab, die öffentliche API von PR 1 hat aber keine festgelegte, fail-closed Grenze.",
+        "fix": "Als Q-06 (Scope-Regel) oder als AC festlegen, z. B.: sealManifest mit Epoche 0, −1 und 2^32 (bzw. > 2^31−1 passend zu StorageKeyRing) sowie Klartext 16 777 217 Byte → ArgumentError, keine Ausgabe; 16 777 216 Byte → gültig und öffnbar. Für Inhalte die Grenze 2^40 als dokumentierte Vorbedingung (nicht testbar wegen Speicher)."
+      },
+      {
+        "id": "I-1",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-002: Spalten Veröffentlicht/Pub-Punkte der drei angehobenen Zeilen",
+        "detail": "code_assets, native_toolchain_c und objective_c tragen heute Datum und Punkte der alten Versionen (z. B. 2026-06-01/160, ABHAENGIGKEITEN.md:53,105,106). AC-002 verlangt nur Version und Hinweis. A-06 lässt offen, ob es auch für diese Zeilen gilt.",
+        "fix": "In AC-002 oder A-06 festhalten: Datum aus dem Pub-Cache bzw. '—', Punkte '—' (nicht geprüft) auch für die drei angehobenen Zeilen."
+      },
+      {
+        "id": "I-2",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-001: Abschnitt sdks: im Lock",
+        "detail": "'alle übrigen Einträge bleiben byte-gleich': Es ist nicht eindeutig, ob der Block sdks: (pubspec.lock:1148-1150) dazugehört. F5-3 hat nur Paketversionen gemessen.",
+        "fix": "Klarstellen, dass sdks: unverändert bleiben muss, oder ihn ausdrücklich ausnehmen."
+      },
+      {
+        "id": "I-3",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-013: Beleg 'kein SHA-256 vor der Längenprüfung' schärfen",
+        "detail": "Der Beleg über einen falschen DEK zeigt nur, dass nicht entschlüsselt wird. Ein Hash vor der Längenprüfung fällt nur auf, wenn der expectedSha256 nicht passt (dann käme hashMismatch statt damaged).",
+        "fix": "Im Test zusätzlich einen nicht passenden expectedSha256 übergeben."
+      },
+      {
+        "id": "I-4",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-023: Negativfälle des Selbsttests",
+        "detail": "Vergleiche und Pfeile ('a >= b', 'a > b', '=>') fehlen in der Liste der Zeichenketten, die nicht gemeldet werden dürfen.",
+        "fix": "Optional ergänzen."
+      },
+      {
+        "id": "I-5",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "fillRandomBytes per Architekturtest statt Review",
+        "detail": "AC-016 belegt 'fillRandomBytes wird nicht verwendet' nur per Review. Das ließe sich wie AesCbcSecretKey in AC-022 (e) als verbotener Bezeichner automatisch prüfen.",
+        "fix": "Optional in AC-022 (e) aufnehmen."
+      },
+      {
+        "id": "I-6",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "AC-026 Punkt 9 und Q-03",
+        "detail": "Mit dem Vorschlag zu Q-03 (Schalter erst in PR 2) beschreibt der E-74-Nachtrag einen Schalter, den es in PR 1 noch nicht gibt. Die Überschrift von E-74 lautet weiter '(geplant, nicht umgesetzt)'.",
+        "fix": "Punkt 9 sinngemäß als 'kommt mit PR 2' fassen. Entscheiden, ob die Statusangabe der Überschrift angepasst wird."
+      },
+      {
+        "id": "I-7",
+        "severity": "INFO",
+        "rule": "REQ-SCOPE",
+        "file": "requirements.md",
+        "title": "Q-03: Auftrag nennt S1-AC7 nach F5-6 ohne Einschränkung",
+        "detail": "Der Auftrag für PR 1 nennt 'S1-AC7 (F5-6 mit Festlegungen 3, 6)'. Die Liste in F5-6 enthält 'StorageFlags.enabled == false'. Der Vorschlag zu Q-03 weicht davon ab. Als offene Frage ist das korrekt, der Herausgeber sollte es aber bewusst entscheiden.",
+        "fix": "In Q-03 den Wortlaut des Auftrags ausdrücklich gegenüberstellen."
+      },
+      {
+        "id": "I-8",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-019: 'Leerraum' definieren",
+        "detail": "Gemeint sind wohl die Zeichen, die Dart String.trim entfernt (Schritt 3).",
+        "fix": "So benennen."
+      }
+    ],
+    "evidence": [
+      ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/requirements.md",
+      ".quality/standards/STANDARDS.md",
+      "build/qg-input/issue715_loesung.md (Fassung 4 Teile 1-4, Nachtrag 11.12., Fassung 5 F5-0 bis F5-10, Hinweise der Prüfer Iteration 4 und 5)",
+      "build/qg-input/issue715.md",
+      "build/qg-input/prototyp/fnx_webcrypto.dart.txt",
+      "lib/domain/attachment_policy.dart",
+      "test/architecture_test.dart",
+      "test/store/docs_consistency_test.dart",
+      "pubspec.yaml, pubspec.lock (sdks:)",
+      "docs/ABHAENGIGKEITEN.md, docs/ENTSCHEIDUNGEN.md (E-74/E-75), docs/NEXTCLOUD_FAMILIENSPEICHER.md (Gliederung), docs/ARCHITEKTUR.md, README.md:81-92",
+      "User E2E Test/Codetestplan_Offene_Issues.md, User E2E Test/Checkliste_Geraetenachtests.md, CLAUDE.md:45-46",
+      "git grep package:crypto in lib/ (nur lib/domain/cash_receipt_check.dart)"
+    ]
+  }
+}

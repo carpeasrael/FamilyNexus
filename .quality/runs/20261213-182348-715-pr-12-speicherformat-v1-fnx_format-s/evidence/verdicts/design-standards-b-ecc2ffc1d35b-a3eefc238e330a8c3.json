@@ -1,0 +1,145 @@
+{
+  "agentId": "a3eefc238e330a8c3",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-14T00:27:28.236Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+  "startStand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+      "line": 25,
+      "title": "Test helpers repeated across several test files",
+      "detail": "`_sealShared` exists almost identically in storage_crypto_vectors_test.dart:18 and storage_crypto_benchmark_test.dart:25. `_badIds` exists in storage_area_test.dart:13 and storage_crypto_preconditions_test.dart:20, and a `keyFor` lookup for epoch 3 in three files. The lists differ in content and the helpers are short, so this is not a clear duplicate.",
+      "fix": "Optional: move a top-level `sealSharedV(plain, random)` and the bad-ID cases into test/fixtures/storage/ (storage_randoms.dart or storage_vectors.dart) and import them."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "test/data/storage/storage_crypto_tamper_test.dart",
+      "line": 74,
+      "title": "Short names at main scope (fn, m, two, openM)",
+      "detail": "`fn` (FamilyNexus vector file), `m` (manifest vector), `two` and `openM` are used across many tests in tamper and preconditions; `fn` usually reads as 'function'. Common in tests and covered by comments, so not a clear violation.",
+      "fix": "Optional: rename to `familyNexusFile`, `manifestFile`, `twoBlockFile`, `openManifestPlain`."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 574,
+      "title": "Design text on the AC-019 generator differs from the test",
+      "detail": "The design says building blocks are drawn 'until the target is reached or exceeded'. storage_names_test.dart:128 skips any block that would exceed the target, which is what keeps the 'length 0 to 130' rule of AC-019. The design text would allow 131 units (emoji at 129).",
+      "fix": "Change the design text to 'blocks that would exceed the target length are skipped'."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 282,
+      "title": "AC-016 tests for the default random source are in the vectors test, not where the design says",
+      "detail": "The tests for `StorageCrypto()` without `random`, `StorageRandom.secure().nextBytes` and two `sealManifest` calls are in storage_crypto_vectors_test.dart:224-297. The AC-016 row in the AC table names storage_crypto_tamper_test.dart, and the test-files table lists only AC-006/007/008/017 for the vectors test. That table is the template for the code test plan row.",
+      "fix": "Add AC-016 (default random source) to the vectors test row in 'Testdateien (neu)' and name the file in the AC-016 row."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "test/data/storage/storage_crypto_tamper_test.dart",
+      "line": 1,
+      "title": "Lints can only be fully checked after implementation",
+      "detail": "With lib/domain/storage and lib/data/storage missing, the analyzer only reports missing imports and their follow-on errors for the crypto and domain tests. Lints are reliably confirmed only by `flutter analyze` (step P4). `dart format` was blocked for reviewers by the hook and is not a project standard (no CI check, no page width set).",
+      "fix": "Run `flutter analyze` with 0 findings in step P4 and include the output in the test report."
+    }
+  ],
+  "summary": "The design follows the architecture and existing patterns: pure domain, webcrypto only in storage_crypto.dart, typed minimal API, clear error concept, named deviations with reasons. The staged tests follow project conventions, contain no suppressions, are deterministic and fail red as test-first requires. Only INFO notes remain.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The design follows the architecture and existing patterns: pure domain, webcrypto only in storage_crypto.dart, typed minimal API, clear error concept, named deviations with reasons. The staged tests follow project conventions, contain no suppressions, are deterministic and fail red as test-first requires. Only INFO notes remain.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+        "line": 25,
+        "title": "Test helpers repeated across several test files",
+        "detail": "`_sealShared` exists almost identically in storage_crypto_vectors_test.dart:18 and storage_crypto_benchmark_test.dart:25. `_badIds` exists in storage_area_test.dart:13 and storage_crypto_preconditions_test.dart:20, and a `keyFor` lookup for epoch 3 in three files. The lists differ in content and the helpers are short, so this is not a clear duplicate.",
+        "fix": "Optional: move a top-level `sealSharedV(plain, random)` and the bad-ID cases into test/fixtures/storage/ (storage_randoms.dart or storage_vectors.dart) and import them."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "test/data/storage/storage_crypto_tamper_test.dart",
+        "line": 74,
+        "title": "Short names at main scope (fn, m, two, openM)",
+        "detail": "`fn` (FamilyNexus vector file), `m` (manifest vector), `two` and `openM` are used across many tests in tamper and preconditions; `fn` usually reads as 'function'. Common in tests and covered by comments, so not a clear violation.",
+        "fix": "Optional: rename to `familyNexusFile`, `manifestFile`, `twoBlockFile`, `openManifestPlain`."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 574,
+        "title": "Design text on the AC-019 generator differs from the test",
+        "detail": "The design says building blocks are drawn 'until the target is reached or exceeded'. storage_names_test.dart:128 skips any block that would exceed the target, which is what keeps the 'length 0 to 130' rule of AC-019. The design text would allow 131 units (emoji at 129).",
+        "fix": "Change the design text to 'blocks that would exceed the target length are skipped'."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 282,
+        "title": "AC-016 tests for the default random source are in the vectors test, not where the design says",
+        "detail": "The tests for `StorageCrypto()` without `random`, `StorageRandom.secure().nextBytes` and two `sealManifest` calls are in storage_crypto_vectors_test.dart:224-297. The AC-016 row in the AC table names storage_crypto_tamper_test.dart, and the test-files table lists only AC-006/007/008/017 for the vectors test. That table is the template for the code test plan row.",
+        "fix": "Add AC-016 (default random source) to the vectors test row in 'Testdateien (neu)' and name the file in the AC-016 row."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "test/data/storage/storage_crypto_tamper_test.dart",
+        "line": 1,
+        "title": "Lints can only be fully checked after implementation",
+        "detail": "With lib/domain/storage and lib/data/storage missing, the analyzer only reports missing imports and their follow-on errors for the crypto and domain tests. Lints are reliably confirmed only by `flutter analyze` (step P4). `dart format` was blocked for reviewers by the hook and is not a project standard (no CI check, no page width set).",
+        "fix": "Run `flutter analyze` with 0 findings in step P4 and include the output in the test report."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (833 lines), design.md (832 lines), STANDARDS.md and analysis_options.yaml (flutter_lints plus require_trailing_commas, directives_ordering, prefer_final_locals, unawaited_futures, avoid_print)",
+      "git diff --cached --stat: 14 new files under test/, 3420 lines, only tests and fixtures",
+      "dart analyze test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart test/fixtures/storage/storage_vectors.dart: No issues found",
+      "dart analyze on benchmark, storage_area, storage_format_v1, storage_randoms, storage_test_helpers: only uri_does_not_exist / undefined_* errors plus override_on_non_overriding_member warnings caused by the missing lib/ files; no lint findings",
+      "flutter test test/architecture_storage_test.dart: +11 -3; red only on AC-022 (a), (g) and AC-023 file check (lib folders missing, expected test-first red); all lexer and pattern self-tests green",
+      "git grep --cached for ignore/gitleaks/skip/solo/print(/TestOn/DateTime/Random( in the new tests: no suppressions, no .skip/.only, Random only with seed 715, @TestOn('vm') only in the benchmark file",
+      "git grep for #709 guard strings in the new tests: no hits",
+      "git grep lib for package:crypto/webcrypto/boring/storage: only lib/domain/cash_receipt_check.dart (domain, outside the rules of AC-022 (c)/(f))",
+      "Checked FS headings (### 5.1, 5.5, ## 6.), E-74 heading at docs/ENTSCHEIDUNGEN.md:472, sdks block in pubspec.lock:1148-1150 and column order of ABHAENGIGKEITEN.md against the docs test: matching",
+      "dart analyze test/tool/check_release_e2e_test.dart (same pattern of a multi-line string argument without trailing comma): No issues, so benchmark line 73-74 is not a require_trailing_commas lint",
+      "Not run: dart format (blocked by QG guard, not a project standard), grep with pipes (blocked), mcp__ide__getDiagnostics (not available), eslint/prettier/tsc (not applicable to Dart; no JS config in the repo)"
+    ],
+    "ac_results": []
+  }
+}

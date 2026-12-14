@@ -1,0 +1,71 @@
+{
+  "agentId": "a546d2d516d216a52",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-14T02:19:54.772Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "startStand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "SHA-256 und native AES-GCM laufen synchron auf dem aufrufenden Isolat",
+      "detail": "hash.sha256.convert(file) und BoringSSL rechnen synchron; bei 25 MB rund 150 bis 200 ms auf dem Haupt-Isolat. In PR 1 ist nichts verdrahtet; die Anforderung (NFR Event-Loop) verschiebt die Nutzung von Isolate.run/compute ausdrücklich nach S2. AC-034 belegt die Isolat-Fähigkeit.",
+      "fix": "Keine Änderung in PR 1. In S2 große Inhalte über Isolate.run/compute an StorageCrypto übergeben (Vormerkung besteht bereits)."
+    }
+  ],
+  "summary": "Budget aus AC-032 deutlich unterschritten (8 MiB versiegeln max. 7 ms von 500 ms, öffnen mit SHA-256 max. 59 ms von 1000 ms). Alle Hot Paths sind linear, Blöcke laufen nacheinander über Sichten, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge, normalizeV1 linear und ohne ReDoS.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Budget aus AC-032 deutlich unterschritten (8 MiB versiegeln max. 7 ms von 500 ms, öffnen mit SHA-256 max. 59 ms von 1000 ms). Alle Hot Paths sind linear, Blöcke laufen nacheinander über Sichten, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge, normalizeV1 linear und ohne ReDoS.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "SHA-256 und native AES-GCM laufen synchron auf dem aufrufenden Isolat",
+        "detail": "hash.sha256.convert(file) und BoringSSL rechnen synchron; bei 25 MB rund 150 bis 200 ms auf dem Haupt-Isolat. In PR 1 ist nichts verdrahtet; die Anforderung (NFR Event-Loop) verschiebt die Nutzung von Isolate.run/compute ausdrücklich nach S2. AC-034 belegt die Isolat-Fähigkeit.",
+        "fix": "Keine Änderung in PR 1. In S2 große Inhalte über Isolate.run/compute an StorageCrypto übergeben (Vormerkung besteht bereits)."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart -> All tests passed (2); AC-032 8 MiB: versiegeln [4, 7, 4, 3, 6] ms (Median 4, Max 7, Budget 500); öffnen mit SHA-256 [55, 54, 59, 54, 56] ms (Median 55, Max 59, Budget 1000); AC-034 Isolate.run 1 MiB byte-gleich, 1048860 Byte",
+      "flutter test test/domain/storage/storage_names_test.dart test/data/storage/storage_crypto_preconditions_test.dart test/data/storage/storage_crypto_tamper_test.dart -> +162 All tests passed in rund 1 s (darin 16-MiB-Manifestfall AC-033 und Linearitätsfälle normalizeV1 mit >= 10^6 Einheiten)",
+      "Review lib/data/storage/storage_crypto.dart: _sealBlocks/_openBlocks sequenziell, Uint8List.sublistView für Klartext- und Dateiblöcke, ein importRawKey je Schlüssel und Datei, Klartextpuffer erst nach checkHeader und Hashvergleich, Nonce/AAD unter 300 Byte je Block",
+      "Review lib/domain/storage/fnx_format.dart: checkHeader liest nur Bytes 0..27, O(1); Längenprüfung vor jeder Reservierung",
+      "Review lib/domain/storage/storage_names.dart: normalizeV1 O(m) (lastIndexOf, ein replaceAll mit quantorenfreier Zeichenklasse, StringBuffer, Rand-Trim per Indizes, ein substring)",
+      "Review test/fixtures/storage/storage_test_helpers.dart und storage_vectors.dart: sameBytes als enge Schleife, leaksIn prüft nur den Anfang (16-MiB-Fall bleibt billig)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB …' grün; Max. versiegeln 7 ms ≤ 500 ms, Max. öffnen 59 ms ≤ 1000 ms"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run …' grün, 1048860 Byte, byte-gleich"
+      }
+    ]
+  }
+}

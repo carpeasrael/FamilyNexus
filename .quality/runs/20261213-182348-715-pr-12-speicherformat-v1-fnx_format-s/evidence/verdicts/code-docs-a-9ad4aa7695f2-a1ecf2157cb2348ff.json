@@ -1,0 +1,123 @@
+{
+  "agentId": "a1ecf2157cb2348ff",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-14T02:23:46.427Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "startStand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 221,
+      "title": "FS 5.6.4: precondition for the keyFor key wrongly placed before the file checks",
+      "detail": "Lines 221-223: 'Der Schlüssel hat 32 Byte (bei `openManifest` der Schlüssel aus `keyFor`) ... Sonst folgt `ArgumentError` vor jeder Datei-, Hash- und Kryptoprüfung'. lib/data/storage/storage_crypto.dart:216-220 first calls FnxFormat.checkHeader, then keyFor(header.epoch), then _checkKey(areaKey, 'keyFor'). The Dart-doc of openManifest (line 199-200: 'keyFor wird erst nach der Kopfprüfung ... aufgerufen') and design step 8 agree with the code. A damaged manifest with a 16-byte key from keyFor therefore ends as `damaged`, not `ArgumentError`. Step 8 of the FS openManifest list names only unknownEpoch.",
+      "fix": "Limit the sentence on lines 221-223 to familyId, blobId, dek and expectedSha256. Extend step 8 of the openManifest list: 'Schlüssel der Epoche bekannt (`unknownEpoch`); liefert `keyFor` einen Schlüssel ≠ 32 Byte, folgt `ArgumentError` (nach der Kopfprüfung, keine Fehlerart der Datei)'."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 0,
+      "title": "FS 5.6.6, last sentence ambiguous about the PR 1 scope",
+      "detail": "'Die Typen und Abläufe außer `StorageArea` und `StorageCrypto` kommen mit dem zweiten Teil von S1.' The same section uses StorageNames.normalizeV1/StorageTypesV1 as WriteContext defaults; these, along with WriteRules and FnxFormat, are already in PR 1.",
+      "fix": "Optional: 'Die Typen und Abläufe dieses Abschnitts außer `StorageArea`, `WriteRules` und `StorageCrypto` kommen mit dem zweiten Teil von S1.'"
+    }
+  ],
+  "summary": "Dart-doc, docs (FS 5.6, E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, test plan, checklist) and the AC-to-test mapping are complete; the targeted runs are green. One MINOR consistency finding: FS 5.6.4 says the key-length check for the key from keyFor comes before every file check, while the code checks it only after checkHeader.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Dart-doc, docs (FS 5.6, E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, test plan, checklist) and the AC-to-test mapping are complete; the targeted runs are green. One MINOR consistency finding: FS 5.6.4 says the key-length check for the key from keyFor comes before every file check, while the code checks it only after checkHeader.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 221,
+        "title": "FS 5.6.4: precondition for the keyFor key wrongly placed before the file checks",
+        "detail": "Lines 221-223: 'Der Schlüssel hat 32 Byte (bei `openManifest` der Schlüssel aus `keyFor`) ... Sonst folgt `ArgumentError` vor jeder Datei-, Hash- und Kryptoprüfung'. lib/data/storage/storage_crypto.dart:216-220 first calls FnxFormat.checkHeader, then keyFor(header.epoch), then _checkKey(areaKey, 'keyFor'). The Dart-doc of openManifest (line 199-200: 'keyFor wird erst nach der Kopfprüfung ... aufgerufen') and design step 8 agree with the code. A damaged manifest with a 16-byte key from keyFor therefore ends as `damaged`, not `ArgumentError`. Step 8 of the FS openManifest list names only unknownEpoch.",
+        "fix": "Limit the sentence on lines 221-223 to familyId, blobId, dek and expectedSha256. Extend step 8 of the openManifest list: 'Schlüssel der Epoche bekannt (`unknownEpoch`); liefert `keyFor` einen Schlüssel ≠ 32 Byte, folgt `ArgumentError` (nach der Kopfprüfung, keine Fehlerart der Datei)'."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 0,
+        "title": "FS 5.6.6, last sentence ambiguous about the PR 1 scope",
+        "detail": "'Die Typen und Abläufe außer `StorageArea` und `StorageCrypto` kommen mit dem zweiten Teil von S1.' The same section uses StorageNames.normalizeV1/StorageTypesV1 as WriteContext defaults; these, along with WriteRules and FnxFormat, are already in PR 1.",
+        "fix": "Optional: 'Die Typen und Abläufe dieses Abschnitts außer `StorageArea`, `WriteRules` und `StorageCrypto` kommen mit dem zweiten Teil von S1.'"
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 files, 4906+/14-",
+      "git diff --cached -- README.md docs/ABHAENGIGKEITEN.md docs/ARCHITEKTUR.md docs/ENTSCHEIDUNGEN.md pubspec.yaml; git diff --cached -- docs/NEXTCLOUD_FAMILIENSPEICHER.md; git diff --cached -- the two User E2E Test files: read and compared against AC-001/002/025-030 and documentation plan points 2-9",
+      "Read in full: lib/data/storage/storage_crypto.dart, lib/domain/storage/{fnx_format,storage_area,storage_format_v1,storage_names}.dart: Dart-doc present for all exported symbols, including @throws/precondition notes",
+      "Read in full: all new test files and fixtures: every AC except AC-001 (diff part)/AC-024/AC-031 (Q-05) has a test with AC ID; no .only/.skip; seeded Random(715), StorageRandom injected",
+      "flutter test --coverage test/domain/storage test/data/storage/storage_crypto_{vectors,tamper,preconditions}_test.dart: 251 tests, All tests passed",
+      "flutter test test/docs/storage_format_docs_test.dart test/store/docs_consistency_test.dart test/architecture_storage_test.dart: 41 tests, All tests passed",
+      "ls docs/adr CHANGELOG.md: both absent, E-74 addendum as ADR substitute per NFR documentation is consistent",
+      "Coverage report (lcov) and checks JSON not readable (access denied/guard); code review: only on FormatException in _decrypt untested, already classified as review-only in the requirements"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-001: pubspec.yaml pinnt ...' and 'AC-001: pubspec.lock hat die 7 Pakete ...' green; diff part per Q-05 not part of this check"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "four AC-002 tests in storage_format_docs_test green; docs_consistency_test green; diff checked by reading"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "two AC-025 tests green; review of 5.6.1-5.6.9 complete against 4.1-4.7; consistency defect F-1 (MINOR) in 5.6.4"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "AC-026 test green; review of points 1-11, first sentence, heading unchanged, named deviations"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "AC-027 test green; tree lines and security bullet present"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "AC-028 test green; README row in English with dart-lang/tools, glibc 2.34, C toolchain, ARM64"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "AC-029 test green; row #715 with test files, Chrome runs, gaps, not runnable, platform step"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "AC-030 test green; review: due date, per platform, check point, consequence #684, limit, note"
+      }
+    ]
+  }
+}

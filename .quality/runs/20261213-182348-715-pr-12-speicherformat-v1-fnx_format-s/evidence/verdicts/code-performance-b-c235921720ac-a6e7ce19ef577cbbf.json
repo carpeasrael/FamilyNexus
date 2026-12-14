@@ -1,0 +1,76 @@
+{
+  "agentId": "a6e7ce19ef577cbbf",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-14T01:33:28.613Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "startStand": "c235921720ac742093931f86c0a1ad3cfd54b7a13170eb85043bf2bed03a83c4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "SHA-256 über die ganze Datei läuft synchron im aufrufenden Isolat; im Web gibt es kein Ausweichen auf ein Isolat",
+      "detail": "hash.sha256.convert(file) aus package:crypto rechnet synchron, gemessen auf der VM etwa 60 ms für 8 MiB, also etwa 190 ms für 25 MB. Unter dart2js ist reines Dart-SHA-256 deutlich langsamer, und Isolate.run/compute verlagern im Web nicht vom Haupt-Thread. Für PR 1 ist das zulässig: Die NFR verschiebt die Verdrahtung nach S2, die API ist noch nicht genutzt.",
+      "fix": "In S2 bei der Verdrahtung beachten: große Inhalte nativ über Isolate.run; im Web das Blockieren des UI-Threads messen und bei Bedarf stückweise hashen (chunked convert mit Zwischen-await) oder ein eigenes Web-Budget festlegen."
+    }
+  ],
+  "summary": "Budget mit großem Abstand eingehalten (8 MiB versiegeln max. 12 ms von 500, öffnen mit SHA-256 max. 97 ms von 1 000). Die Hot Paths laufen linear in der Blockzahl, mit einem Schlüsselimport je Datei, Blöcken als Sichten nacheinander und ohne Reservierung nach behaupteter Länge, wie im Entwurf. Nur ein INFO-Hinweis für PR 2.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Budget mit großem Abstand eingehalten (8 MiB versiegeln max. 12 ms von 500, öffnen mit SHA-256 max. 97 ms von 1 000). Die Hot Paths laufen linear in der Blockzahl, mit einem Schlüsselimport je Datei, Blöcken als Sichten nacheinander und ohne Reservierung nach behaupteter Länge, wie im Entwurf. Nur ein INFO-Hinweis für PR 2.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "SHA-256 über die ganze Datei läuft synchron im aufrufenden Isolat; im Web gibt es kein Ausweichen auf ein Isolat",
+        "detail": "hash.sha256.convert(file) aus package:crypto rechnet synchron, gemessen auf der VM etwa 60 ms für 8 MiB, also etwa 190 ms für 25 MB. Unter dart2js ist reines Dart-SHA-256 deutlich langsamer, und Isolate.run/compute verlagern im Web nicht vom Haupt-Thread. Für PR 1 ist das zulässig: Die NFR verschiebt die Verdrahtung nach S2, die API ist noch nicht genutzt.",
+        "fix": "In S2 bei der Verdrahtung beachten: große Inhalte nativ über Isolate.run; im Web das Blockieren des UI-Threads messen und bei Bedarf stückweise hashen (chunked convert mit Zwischen-await) oder ein eigenes Web-Budget festlegen."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart --reporter expanded: 'AC-032 #715 8 MiB: versiegeln [4, 8, 4, 4, 12] ms (Median 4, Maximum 12, Budget 500); öffnen mit SHA-256 [59, 61, 70, 78, 97] ms (Median 70, Maximum 97, Budget 1000)'; AC-034 grün; All tests passed (2)",
+      "flutter test test/domain/storage/storage_names_test.dart test/data/storage/storage_crypto_preconditions_test.dart: All tests passed (69), darunter der Linearitätsfall mit 10^6 Einheiten",
+      "Review lib/data/storage/storage_crypto.dart: checkHeader vor SHA-256 vor importRawKey; Uint8List(header.plainLength) erst nach Längen- und Hashprüfung bzw. nach der Umhüllung; ein Import je Schlüssel und Datei; Blöcke als sublistView nacheinander; Nonce und AAD je Block klein",
+      "Review lib/domain/storage/fnx_format.dart: checkHeader und readPlainLength mit festem Aufwand, liest höchstens 28 Byte; hoher Teil auf 256 begrenzt, Ergebnis unter 2^53",
+      "Review lib/domain/storage/storage_names.dart: normalizeV1 linear (lastIndexOf, replaceAll ohne Quantoren, ein StringBuffer, Trim mit Indizes, Kürzen mit festem Aufwand)",
+      "Die Ergebnisdatei von qg checks war für Prüfer gesperrt (QG-GUARD); Messwerte aus eigenem gezieltem Lauf"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB …' grün; versiegeln max. 12 ms ≤ 500, öffnen mit SHA-256 max. 97 ms ≤ 1 000"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run …' grün, 1 048 860 Byte byte-gleich"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "Code-Review: keine Reservierung nach behaupteter Länge; Grenzfälle enden in checkHeader mit festem Aufwand vor Hash und Entschlüsselung"
+      }
+    ]
+  }
+}

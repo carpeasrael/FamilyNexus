@@ -1,0 +1,62 @@
+{
+  "agentId": "ae99f71fc6fdaf273",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-13T22:57:24.398Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "startStand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "test/domain/storage/storage_names_test.dart",
+      "line": 74,
+      "title": "Linearity test for normalizeV1 only catches O(m²) through the default timeout",
+      "detail": "'. ' * 50000 + 'x' with a quadratic implementation (about 5*10^4 iterations x O(m) substring) might still finish within the default 30 s timeout on fast machines, so the regression guard is weak. The design (Testdetails, R11) accepts this deliberately to stay within STD-TEST-04.",
+      "fix": "Optional: raise the input to about 10^6 characters or record the measured time in the test report; no hard time limit needed."
+    }
+  ],
+  "summary": "Design and staged tests meet the performance catalogue: budget with data sizes exists, complexity and memory for every hot path are stated and workable, there is no allocation based on the claimed length, and the 8 MiB benchmark plus the isolate test match the design. Only one INFO note.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Design and staged tests meet the performance catalogue: budget with data sizes exists, complexity and memory for every hot path are stated and workable, there is no allocation based on the claimed length, and the 8 MiB benchmark plus the isolate test match the design. Only one INFO note.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "test/domain/storage/storage_names_test.dart",
+        "line": 74,
+        "title": "Linearity test for normalizeV1 only catches O(m²) through the default timeout",
+        "detail": "'. ' * 50000 + 'x' with a quadratic implementation (about 5*10^4 iterations x O(m) substring) might still finish within the default 30 s timeout on fast machines, so the regression guard is weak. The design (Testdetails, R11) accepts this deliberately to stay within STD-TEST-04.",
+        "fix": "Optional: raise the input to about 10^6 characters or record the measured time in the test report; no hard time limit needed."
+      }
+    ],
+    "evidence": [
+      "Bash commands were blocked by the review hook (QG-GUARD: git diff --cached, grep, git -C not allowed); staged files were therefore read directly with Read",
+      "requirements.md NFR Performance: budget of 8 MiB seal <= 500 ms / open <= 1000 ms, data sizes (content up to 2^40, manifest 16 MiB, typically 10 KB to 25 MB), memory 'file + plaintext + one block' are present",
+      "design.md section 'Algorithmen, Datenmengen und Ressourcen': O(1)/O(L) per hot path, one key import per file, blocks one after another, plaintext buffer only after step 9/7, normalizeV1 O(m) with StringBuffer and index pass",
+      "test/data/storage/storage_crypto_benchmark_test.dart: @TestOn('vm'), mod251(8388608), warm-up + 5 runs, Stopwatch only around seal/open, sameBytes outside the measurement, median/max printed with stdout.writeln, Timeout 3 min; AC-034 with Isolate.run, 1 MiB, own QueueStorageRandom in the isolate",
+      "test/data/storage/storage_crypto_tamper_test.dart AC-013: 2^40 / 2^40+1 in 28 bytes and 16777216 / 16777217 in 88 bytes end in damaged/tooLarge, keyFor call counter = 0",
+      "test/data/storage/storage_crypto_preconditions_test.dart AC-033: 16 MiB round trip with sameBytes and Timeout 3 min, 16777217 -> ArgumentError",
+      "test/fixtures/storage/storage_vectors.dart leaksIn: checks only the first 8 bytes as hex / first 4 bytes as a decimal list, cheap even for 16 MiB",
+      "test/domain/storage/storage_names_test.dart: linearity test with about 10^5 characters present"
+    ],
+    "ac_results": []
+  }
+}

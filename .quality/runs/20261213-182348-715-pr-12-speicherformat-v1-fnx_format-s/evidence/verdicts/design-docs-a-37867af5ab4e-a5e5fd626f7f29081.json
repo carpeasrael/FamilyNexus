@@ -1,0 +1,103 @@
+{
+  "agentId": "a5e5fd626f7f29081",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-13T23:44:52.910Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "startStand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 407,
+      "title": "Record `.wait` without `import 'dart:async'`: the vector test most likely does not compile",
+      "detail": "`final (opened, plains) = await (manifest, contents).wait;` uses the extension FutureRecord2 from dart:async. The file imports only dart:typed_data, the storage libraries, flutter_test, webcrypto and the fixtures. dart:core exports only Future and Stream from dart:async, and flutter_test as far as known only Future. Supporting evidence: every existing test that uses APIs found only in dart:async (FutureOr, unawaited, Completer) imports dart:async explicitly (git grep -L over 20 files: none without the import), and there is no other record `.wait` in the repo. flutter analyze does not show the error yet because the lib types do not exist. This file carries AC-006, AC-007, AC-008 (round trip) and AC-017, including the Chrome DDC/Wasm runs.",
+      "fix": "Add `import 'dart:async';` to storage_crypto_vectors_test.dart (safe even if it turned out unnecessary, since existing tests import dart:async alongside flutter_test and analyze stays clean), or replace the line with `final opened = await manifest; final plains = await contents;` after starting both futures, or use Future.wait."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC",
+      "file": "design.md",
+      "line": 570,
+      "title": "AC-009 wording 'instead of the double case' vs. test keeps both",
+      "detail": "The design says the case 'Version 0x02 bei 27 Byte' replaces 'Version 0x02 mit 5 Byte'; storage_crypto_tamper_test.dart:146 and :164 contain both. A superset with no effect on the result.",
+      "fix": "Align the design wording ('additionally' instead of 'instead of') when it is next edited."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 13,
+      "title": "File header as `///` attaches to the first declaration",
+      "detail": "The header comments (also in tamper, preconditions, fnx_format, storage_area, storage_format_v1, docs and architecture tests) are doc comments directly before the first declaration and become its documentation (for example `_sealShared`).",
+      "fix": "Write file headers as `//` or as a library doc comment before `library;`."
+    }
+  ],
+  "summary": "Design and doc plan are consistent and traceable: every AC is mapped, every test-backed AC has a test with its AC-ID, and the docs test is red before implementation. One test defect: storage_crypto_vectors_test.dart uses the record extension `.wait` from dart:async without importing it, so the main vector file would most likely not compile with a correct implementation.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Design and doc plan are consistent and traceable: every AC is mapped, every test-backed AC has a test with its AC-ID, and the docs test is red before implementation. One test defect: storage_crypto_vectors_test.dart uses the record extension `.wait` from dart:async without importing it, so the main vector file would most likely not compile with a correct implementation.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 407,
+        "title": "Record `.wait` without `import 'dart:async'`: the vector test most likely does not compile",
+        "detail": "`final (opened, plains) = await (manifest, contents).wait;` uses the extension FutureRecord2 from dart:async. The file imports only dart:typed_data, the storage libraries, flutter_test, webcrypto and the fixtures. dart:core exports only Future and Stream from dart:async, and flutter_test as far as known only Future. Supporting evidence: every existing test that uses APIs found only in dart:async (FutureOr, unawaited, Completer) imports dart:async explicitly (git grep -L over 20 files: none without the import), and there is no other record `.wait` in the repo. flutter analyze does not show the error yet because the lib types do not exist. This file carries AC-006, AC-007, AC-008 (round trip) and AC-017, including the Chrome DDC/Wasm runs.",
+        "fix": "Add `import 'dart:async';` to storage_crypto_vectors_test.dart (safe even if it turned out unnecessary, since existing tests import dart:async alongside flutter_test and analyze stays clean), or replace the line with `final opened = await manifest; final plains = await contents;` after starting both futures, or use Future.wait."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC",
+        "file": "design.md",
+        "line": 570,
+        "title": "AC-009 wording 'instead of the double case' vs. test keeps both",
+        "detail": "The design says the case 'Version 0x02 bei 27 Byte' replaces 'Version 0x02 mit 5 Byte'; storage_crypto_tamper_test.dart:146 and :164 contain both. A superset with no effect on the result.",
+        "fix": "Align the design wording ('additionally' instead of 'instead of') when it is next edited."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 13,
+        "title": "File header as `///` attaches to the first declaration",
+        "detail": "The header comments (also in tamper, preconditions, fnx_format, storage_area, storage_format_v1, docs and architecture tests) are doc comments directly before the first declaration and become its documentation (for example `_sealShared`).",
+        "fix": "Write file headers as `//` or as a library doc comment before `library;`."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (AC-001..AC-034, Q-05 exceptions) and design.md in full (API, AC table, test details, documentation plan points 1 to 11, fix lists for iterations 1 to 3)",
+      "Read all 14 staged files completely (fixtures, 8 domain/data tests, architecture and docs test, gen_vectors.mjs)",
+      "flutter test test/docs/storage_format_docs_test.dart: every case red (AC-001, AC-002, AC-025..AC-030), confirms red before implementation",
+      "flutter analyze --no-pub on the staged test files: only expected errors from missing lib/ files (uri_does_not_exist); the `.wait` error is hidden by the invalid types",
+      "git grep -l for FutureOr/unawaited/Completer/Timer/StreamController in test/ plus git grep -L \"import 'dart:async'\" on the sample: every file imports dart:async; record `.wait` appears only in storage_crypto_vectors_test.dart:407",
+      "git grep package:crypto -- lib: only lib/domain/cash_receipt_check.dart (rule AC-022 (c) satisfiable)",
+      "Checked the E-74 heading in docs/ENTSCHEIDUNGEN.md:472 against the test literal: identical",
+      "pubspec.lock:1148-1151 sdks block with trailing newline matches the endsWith check",
+      "Doc anchors present: FS ### 5.5 before ## 6., Codetestplan row #744 and Stand: line, Checkliste ## Browser (Web); no CHANGELOG.md and no docs/adr/ (git ls-files)"
+    ],
+    "ac_results": []
+  }
+}

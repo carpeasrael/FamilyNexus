@@ -1,0 +1,80 @@
+{
+  "agentId": "aa2d53a77b2645798",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-13T22:59:28.490Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "startStand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-06",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 223,
+      "title": "Standard-Zufallsquelle (StorageRandom.secure / StorageCrypto()) nicht verhaltensgeprüft",
+      "detail": "Die einzigen Tests der Standardquelle (Zeilen 223-243 und 245-250, Entwurf 'Testdetails' Punkt 'Standardquelle') prüfen nur Längen und den Rundlauf. Gegenbeispiel: '_SecureStorageRandom.nextBytes(n) => Uint8List(n)' besteht alle gestagten Tests. AC-016 nutzt nur CountingStorageRandom, AC-022 (e) verbietet nur 'Random('. Folge im Produktivbetrieb: MDEK = 32 Nullbytes und konstantes Präfix bzw. konstante Umhüllungs-Nonce. Jeder mit Dateizugriff entschlüsselt alle Manifeste ohne Bereichsschlüssel, unter dem Bereichsschlüssel wird die Nonce wiederverwendet (Bezug STD-SEC-05 'sichere Zufallszahlen'). Damit sind die Tests in diesem Punkt gegen einen Stub nicht rot (STD-TEST-02).",
+      "fix": "In storage_crypto_vectors_test.dart ergänzen: (1) zwei Aufrufe StorageRandom.secure().nextBytes(32) sind verschieden und nicht alle null; (2) zwei StorageCrypto().sealManifest(...) mit gleichen Eingaben unterscheiden sich in Bytes 12..20, 28..40 und 40..88. Falsch-Rot-Wahrscheinlichkeit etwa 2^-256, also praktisch deterministisch. Testdetail-Punkt 'Standardquelle' im Entwurf nachziehen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "design.md",
+      "line": 25,
+      "title": "Testnaht 'random:' im Produktivcode nur per Dart-Doc ausgeschlossen",
+      "detail": "Leitentscheidung 4: 'Produktivcode übergibt kein random' wird nicht durchgesetzt. Ab PR 2 könnte Code unter lib/domain oder lib/data einen deterministischen StorageRandom übergeben (Nonce- und MDEK-Wiederholung), ohne dass ein Test anschlägt.",
+      "fix": "Optional: Regel im Architekturtest, nach der unter lib/ außerhalb von storage_crypto.dart weder 'implements StorageRandom' noch ein Argument 'random:' an StorageCrypto vorkommt."
+    }
+  ],
+  "summary": "Entwurf und Tests sind sicherheitlich tragfähig: feste Prüfreihenfolge nach 4.4, Größenlimits vor Reservierung und Krypto, Kontext C vom Leser gebildet, fail-closed ohne Interna, Missbrauchsfälle breit getestet, Restrisiken benannt. Einzige Lücke: Die Standard-Zufallsquelle wird nur auf Längen geprüft; eine Umsetzung mit Nullbytes (konstanter MDEK, Präfix und Umhüllungs-Nonce) bestünde alle Tests.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf und Tests sind sicherheitlich tragfähig: feste Prüfreihenfolge nach 4.4, Größenlimits vor Reservierung und Krypto, Kontext C vom Leser gebildet, fail-closed ohne Interna, Missbrauchsfälle breit getestet, Restrisiken benannt. Einzige Lücke: Die Standard-Zufallsquelle wird nur auf Längen geprüft; eine Umsetzung mit Nullbytes (konstanter MDEK, Präfix und Umhüllungs-Nonce) bestünde alle Tests.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-06",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 223,
+        "title": "Standard-Zufallsquelle (StorageRandom.secure / StorageCrypto()) nicht verhaltensgeprüft",
+        "detail": "Die einzigen Tests der Standardquelle (Zeilen 223-243 und 245-250, Entwurf 'Testdetails' Punkt 'Standardquelle') prüfen nur Längen und den Rundlauf. Gegenbeispiel: '_SecureStorageRandom.nextBytes(n) => Uint8List(n)' besteht alle gestagten Tests. AC-016 nutzt nur CountingStorageRandom, AC-022 (e) verbietet nur 'Random('. Folge im Produktivbetrieb: MDEK = 32 Nullbytes und konstantes Präfix bzw. konstante Umhüllungs-Nonce. Jeder mit Dateizugriff entschlüsselt alle Manifeste ohne Bereichsschlüssel, unter dem Bereichsschlüssel wird die Nonce wiederverwendet (Bezug STD-SEC-05 'sichere Zufallszahlen'). Damit sind die Tests in diesem Punkt gegen einen Stub nicht rot (STD-TEST-02).",
+        "fix": "In storage_crypto_vectors_test.dart ergänzen: (1) zwei Aufrufe StorageRandom.secure().nextBytes(32) sind verschieden und nicht alle null; (2) zwei StorageCrypto().sealManifest(...) mit gleichen Eingaben unterscheiden sich in Bytes 12..20, 28..40 und 40..88. Falsch-Rot-Wahrscheinlichkeit etwa 2^-256, also praktisch deterministisch. Testdetail-Punkt 'Standardquelle' im Entwurf nachziehen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "design.md",
+        "line": 25,
+        "title": "Testnaht 'random:' im Produktivcode nur per Dart-Doc ausgeschlossen",
+        "detail": "Leitentscheidung 4: 'Produktivcode übergibt kein random' wird nicht durchgesetzt. Ab PR 2 könnte Code unter lib/domain oder lib/data einen deterministischen StorageRandom übergeben (Nonce- und MDEK-Wiederholung), ohne dass ein Test anschlägt.",
+        "fix": "Optional: Regel im Architekturtest, nach der unter lib/ außerhalb von storage_crypto.dart weder 'implements StorageRandom' noch ein Argument 'random:' an StorageCrypto vorkommt."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~144 KB gescannt)",
+      "git diff --cached --stat: 14 neue Testdateien bzw. Fixtures, 3332 Zeilen, nur unter test/",
+      "git grep 'StorageCrypto()' / 'StorageRandom.secure' in den neuen Storage-Tests: nur storage_crypto_vectors_test.dart:223-250, ausschließlich Längen- und Rundlaufprüfung",
+      "git grep 'Random' im Architekturtest: Regel (e) prüft nur 'Random(' bzw. 'Random.new', keine Positivprobe für Zufälligkeit",
+      "Durchsicht: storage_crypto_tamper_test.dart, storage_crypto_preconditions_test.dart, storage_crypto_vectors_test.dart, storage_area_test.dart, storage_test_helpers.dart, storage_vectors.dart, storage_randoms.dart, gen_vectors.mjs; design.md (vollständig), requirements.md (vollständig)",
+      "Keine Testläufe (Vorgabe: nur gezielte Läufe; flutter pub get in dieser Sitzung nicht ausführbar)"
+    ],
+    "ac_results": []
+  }
+}

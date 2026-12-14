@@ -1,0 +1,58 @@
+{
+  "agentId": "a3a93db2082177bf9",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-14T07:33:10.222Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "startStand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 134,
+      "title": "SHA-256 und native Verschlüsselung laufen synchron auf dem aufrufenden Isolat",
+      "detail": "hash.sha256.convert(file) über die ganze Datei und BoringSSL rechnen synchron. Für PR 1 ist das nach NFR Event-Loop hingenommen (nichts verdrahtet); AC-034 belegt die Isolat-Fähigkeit.",
+      "fix": "Ab S2 große Inhalte über Isolate.run/compute versiegeln und öffnen, wie in der Anforderung vorgemerkt; in PR 1 nichts zu tun."
+    }
+  ],
+  "summary": "Hot Paths sind linear (Blöcke als Sicht, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge), normalizeV1 ist linear und ohne ReDoS, und das Budget aus AC-032 wird weit unterschritten (8 MiB versiegeln max 19 ms bei 500 ms Budget, öffnen mit SHA-256 max 81 ms bei 1000 ms Budget). Die Umsetzung entspricht dem Entwurf.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Hot Paths sind linear (Blöcke als Sicht, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge), normalizeV1 ist linear und ohne ReDoS, und das Budget aus AC-032 wird weit unterschritten (8 MiB versiegeln max 19 ms bei 500 ms Budget, öffnen mit SHA-256 max 81 ms bei 1000 ms Budget). Die Umsetzung entspricht dem Entwurf.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 134,
+        "title": "SHA-256 und native Verschlüsselung laufen synchron auf dem aufrufenden Isolat",
+        "detail": "hash.sha256.convert(file) über die ganze Datei und BoringSSL rechnen synchron. Für PR 1 ist das nach NFR Event-Loop hingenommen (nichts verdrahtet); AC-034 belegt die Isolat-Fähigkeit.",
+        "fix": "Ab S2 große Inhalte über Isolate.run/compute versiegeln und öffnen, wie in der Anforderung vorgemerkt; in PR 1 nichts zu tun."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart -> All tests passed (2); AC-032 8 MiB versiegeln [6, 19, 9, 5, 12] ms (Median 9, Max 19, Budget 500); öffnen mit SHA-256 [67, 73, 81, 71, 67] ms (Median 71, Max 81, Budget 1000); AC-034 Isolate.run byte-gleich, 1 048 860 Byte",
+      "flutter test test/domain/storage/storage_names_test.dart test/data/storage/storage_crypto_preconditions_test.dart -> All tests passed (69), darin die Linearitätsfälle normalizeV1 mit mindestens 10^6 Einheiten, 10 000 Zufallsfälle und der 16-MiB-Manifest-Rundlauf (AC-033)",
+      "git diff --cached --stat: 28 Dateien; Review von storage_crypto.dart (_sealBlocks/_openBlocks: Ausgabe- bzw. Klartextpuffer einmal angelegt, Blöcke über sublistView, ein importRawKey je Schlüssel), fnx_format.dart (checkHeader konstante Zeit, Gesamtlänge vor jeder Reservierung geprüft), storage_names.dart (linear, StringBuffer, Index-Trim)",
+      "Abgleich mit design.md, Abschnitt 'Algorithmen, Datenmengen und Ressourcen' und Leitentscheidungen 6 und 7: keine Abweichung"
+    ],
+    "ac_results": []
+  }
+}

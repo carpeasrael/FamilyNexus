@@ -1,0 +1,99 @@
+{
+  "agentId": "a361f6eca40f1efc1",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-14T00:22:35.077Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+  "startStand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "test/fixtures/storage/storage_test_helpers.dart",
+      "line": 92,
+      "title": "expectArgumentError prüft nur toString(), nicht invalidValue",
+      "detail": "Der Entwurf schreibt ArgumentError(<Meldung ohne Wert>) vor; ein ArgumentError.value mit einem Nicht-Byte-Wert (z. B. String-ID) würde nicht auffallen. Schlüssel-/Klartextbytes erfasst leaksIn über List<int>.toString bereits.",
+      "fix": "In expectArgumentError zusätzlich expect(e.invalidValue, isNull) prüfen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "test/fixtures/storage/storage_vectors.dart",
+      "line": 93,
+      "title": "leaksIn erkennt nur Kleinbuchstaben-Hex und Dezimalliste",
+      "detail": "Großbuchstaben-Hex oder Base64 eines Schlüssels in einer Meldung würden nicht erkannt; der Entwurf schließt Textausgaben aus, die Prüfung ist für die AC ausreichend.",
+      "fix": "Optional die Formen um Hex in Großbuchstaben und base64Encode der ersten Bytes erweitern."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "design.md",
+      "line": 765,
+      "title": "semgrep lokal nicht verfügbar",
+      "detail": "semgrep scan ergab 'command not found'; der Entwurf führt das bereits als 'nicht ausgeführt (Werkzeug fehlt)' mit Durchsicht von Hand.",
+      "fix": "Im Code-Gate semgrep (p/owasp-top-ten) über lib/domain/storage, lib/data/storage und gen_vectors.mjs nachholen, sobald verfügbar; sonst Handdurchsicht im Testbericht."
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests decken die Sicherheitsanforderungen vollständig ab: Vertrauensgrenzen TB1–TB4 mit Validierung, fail-closed Fehlerabbildung ohne Interna, AES-256-GCM mit AAD-Bindung (Kontext C, Kopf, Blockzähler, Letzter-Block), Größengrenzen vor Hash/Krypto, Zufall nur über Random.secure, Missbrauchstests für alle Manipulations-, Übergrößen- und Vorbedingungsfälle. Nur INFO-Anregungen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und gestagte Tests decken die Sicherheitsanforderungen vollständig ab: Vertrauensgrenzen TB1–TB4 mit Validierung, fail-closed Fehlerabbildung ohne Interna, AES-256-GCM mit AAD-Bindung (Kontext C, Kopf, Blockzähler, Letzter-Block), Größengrenzen vor Hash/Krypto, Zufall nur über Random.secure, Missbrauchstests für alle Manipulations-, Übergrößen- und Vorbedingungsfälle. Nur INFO-Anregungen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "test/fixtures/storage/storage_test_helpers.dart",
+        "line": 92,
+        "title": "expectArgumentError prüft nur toString(), nicht invalidValue",
+        "detail": "Der Entwurf schreibt ArgumentError(<Meldung ohne Wert>) vor; ein ArgumentError.value mit einem Nicht-Byte-Wert (z. B. String-ID) würde nicht auffallen. Schlüssel-/Klartextbytes erfasst leaksIn über List<int>.toString bereits.",
+        "fix": "In expectArgumentError zusätzlich expect(e.invalidValue, isNull) prüfen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "test/fixtures/storage/storage_vectors.dart",
+        "line": 93,
+        "title": "leaksIn erkennt nur Kleinbuchstaben-Hex und Dezimalliste",
+        "detail": "Großbuchstaben-Hex oder Base64 eines Schlüssels in einer Meldung würden nicht erkannt; der Entwurf schließt Textausgaben aus, die Prüfung ist für die AC ausreichend.",
+        "fix": "Optional die Formen um Hex in Großbuchstaben und base64Encode der ersten Bytes erweitern."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "design.md",
+        "line": 765,
+        "title": "semgrep lokal nicht verfügbar",
+        "detail": "semgrep scan ergab 'command not found'; der Entwurf führt das bereits als 'nicht ausgeführt (Werkzeug fehlt)' mit Durchsicht von Hand.",
+        "fix": "Im Code-Gate semgrep (p/owasp-top-ten) über lib/domain/storage, lib/data/storage und gen_vectors.mjs nachholen, sobald verfügbar; sonst Handdurchsicht im Testbericht."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner --source <worktree>: 'no leaks found' (~150 KB gescannt)",
+      "semgrep scan --config p/owasp-top-ten --config p/typescript --error --metrics=off test/fixtures/storage/gen_vectors.mjs: exit 127, command not found",
+      "npm audit: nicht anwendbar (keine npm-Abhängigkeiten geändert; pubspec.* nicht im Prüfstand)",
+      "Durchsicht requirements.md (AC-001..AC-034, NFR Sicherheit, STRIDE TB1–TB4) und design.md (Vertrauensgrenzen, Datenfluss seal/open, Fehlerbehandlung, Risiken R1–R14)",
+      "Durchsicht der gestagten Tests: storage_crypto_tamper_test.dart, storage_crypto_preconditions_test.dart, storage_crypto_vectors_test.dart, storage_crypto_benchmark_test.dart, fnx_format_test.dart, storage_area_test.dart, architecture_storage_test.dart, Fixtures storage_vectors/randoms/test_helpers, gen_vectors.mjs (nur node:crypto, kein child_process/eval)"
+    ],
+    "ac_results": []
+  }
+}

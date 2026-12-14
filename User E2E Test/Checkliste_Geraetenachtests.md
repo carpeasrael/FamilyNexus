@@ -59,6 +59,19 @@ Quelle: letzte Kommentare der offenen Issues. Jeder Punkt schließt nur dann ein
 - [ ] **#647 (Kontakt: Neustart, dann Wiederhinzufügen; Plattform-Pflichtschritt, `docs/TESTPLAN_KONTAKTE.md` Abschnitt 6):** Zwei Konten A und B. A fügt B hinzu, B lehnt die Anfrage ab oder verlässt den Raum (bei A: „nicht gesendet“). A beendet die App und startet neu, tippt dann „Erneut senden“ bzw. entfernt B und fügt B wieder hinzu. Der Mitgliedszustand von B ist nach dem Neustart zunächst unbekannt: Der erste Tipp kann noch wirkungslos bleiben; „Erneut senden“ (bei Bedarf nach einer Minute) legt den neuen Raum an, sobald das `leave` bekannt ist. Erwartet: B erhält eine neue Anfrage, der Kontakt wechselt bei A von „nicht gesendet“ auf „wartet“, kein Dauerhänger. *Code-Tests und E2E (ohne Neustart) grün; der Neustart-Fall ist nicht per Code-Test belegt.*
 - [x] **#150 (H-20):** entfällt. Issue am 07.11.2026 mit dem jetzigen Stand geschlossen (E-85); bei später auffallender Last neues Issue mit Messung.
 
+## Release-Build je Plattform (Native Asset BoringSSL)
+- [ ] **#715 Familienspeicher S1, PR 1 (`webcrypto` 0.6.4, Native Asset `boring`; Plattform-Pflichtschritt, Release-Gate, E-74):**
+  **Fällig** mit dem ersten Release-Build nach PR 1, also schon für 1.3.0 (nicht erst mit der Freigabe des Schalters).
+  **Je Plattform** Release-Build und Start der App: Android, iOS, macOS, Linux, Windows; Web ohne Native Asset, aber
+  `flutter build web --release` mit den Hooks. **Prüfpunkt:** Liegt `bssl_dart` im Paket? Orte:
+  `lib/<abi>/libbssl_dart.so` in APK und AAB, `Frameworks/` bei iOS und macOS, die DLL unter Windows, das Bundle unter
+  Linux. Erwartet: kein `bssl_dart` (macOS am 13.12.2026 gemessen: keines, der Link-Hook überspringt das Linken).
+  **Folge:** Der Befund steuert den Exportvermerk für #684; liegt `bssl_dart` im Paket, gehört BoringSSL schon für 1.3.0
+  in die Unterlagen. **Grenze:** Der Schritt belegt nur Build, Paketierung und Signatur, nicht das Laden; geladen wird
+  erst beim ersten FFI-Aufruf nach der Freigabe des Schalters. **Vormerkung für die Freigabe des Schalters:** Vektoren
+  im Chrome-Release-Build (dart2js `-O4`), in Firefox, in Safari und auf Geräten (Chrome mit DDC und Wasm ist schon
+  Code-Test, `test/data/storage/storage_crypto_vectors_test.dart`).
+
 ## Browser (Web)
 - [ ] **#266:** *(Lauf 24, Windows-Laufzeit bestanden: Release-Build mit `sqlite3` 3.8.0 und `sqlcipher.dll` aus v1.2.2 läuft, übersteht den Neustart, Datei verschlüsselt; 13 SQLCipher-Testdateien grün.)* `tool/web_smoke.py` auf `main` (erwartet 5/5), iOS-/macOS-Build mit 3.8.0 (Build-Hook; CI-`apple` ist grün; iOS-Simulator Lauf 22 bestanden, macOS-Laufzeit nicht belegt).
 

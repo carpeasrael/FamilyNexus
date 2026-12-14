@@ -1,0 +1,145 @@
+{
+  "agentId": "aede8fd0a0b3ba58b",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-14T02:42:38.131Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "startStand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 162,
+      "title": "Error message literal repeated",
+      "detail": "'0 bis 1099511627776 erwartet' appears in blocksFor (line 162) and _checkPlainLength (line 313). 'genau 32 Zeichen [0-9a-f] erwartet' appears in storage_area.dart:80 and storage_crypto.dart:341.",
+      "fix": "Optional: one private constant per message."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-10",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 225,
+      "title": "readPlainLength is public but only tests call it in PR 1",
+      "detail": "The design specifies it as API (Entwurf, Oeffentliche API). No production caller exists in PR 1; checkHeader uses the private _readLength.",
+      "fix": "Keep as designed. If the PR 2 codec does not need it, make it private there."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/storage_names.dart",
+      "line": 23,
+      "title": "_maxLength = 100 duplicates StorageFormatV1.maxNameLength",
+      "detail": "The duplication is deliberate and documented (the name rule is frozen on its own). The storage_names_test tests would catch any drift.",
+      "fix": "No action needed. Optionally add a test asserting both values are equal."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "test/fixtures/storage/gen_vectors.mjs",
+      "line": 1,
+      "title": "Prettier default config flags the generator",
+      "detail": "`npx prettier --check` reports style issues. The repo has no package.json or Prettier/ESLint config and no JS tooling, so no project convention applies. The file is consistent within itself (single quotes, width about 120).",
+      "fix": "None required. If JS tooling is added later, add a .prettierrc with printWidth 120 and singleQuote."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "test/fixtures/storage/storage_vectors.dart",
+      "line": 38,
+      "title": "Missing blank line between declarations",
+      "detail": "`}` of mod251 is directly followed by `Uint8List vTwoBlockPlain()`.",
+      "fix": "Insert a blank line."
+    }
+  ],
+  "summary": "The staged code follows STD-CODE in every changed hunk: the analyzer is clean, there are no suppressions, catch clauses are typed with no cause passed on (a named deviation), switches over enums and sealed types are exhaustive, layer boundaries hold (domain has no data import, webcrypto only in storage_crypto.dart) and Dart docs are complete. Only INFO notes remain.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The staged code follows STD-CODE in every changed hunk: the analyzer is clean, there are no suppressions, catch clauses are typed with no cause passed on (a named deviation), switches over enums and sealed types are exhaustive, layer boundaries hold (domain has no data import, webcrypto only in storage_crypto.dart) and Dart docs are complete. Only INFO notes remain.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 162,
+        "title": "Error message literal repeated",
+        "detail": "'0 bis 1099511627776 erwartet' appears in blocksFor (line 162) and _checkPlainLength (line 313). 'genau 32 Zeichen [0-9a-f] erwartet' appears in storage_area.dart:80 and storage_crypto.dart:341.",
+        "fix": "Optional: one private constant per message."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-10",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 225,
+        "title": "readPlainLength is public but only tests call it in PR 1",
+        "detail": "The design specifies it as API (Entwurf, Oeffentliche API). No production caller exists in PR 1; checkHeader uses the private _readLength.",
+        "fix": "Keep as designed. If the PR 2 codec does not need it, make it private there."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/storage_names.dart",
+        "line": 23,
+        "title": "_maxLength = 100 duplicates StorageFormatV1.maxNameLength",
+        "detail": "The duplication is deliberate and documented (the name rule is frozen on its own). The storage_names_test tests would catch any drift.",
+        "fix": "No action needed. Optionally add a test asserting both values are equal."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "test/fixtures/storage/gen_vectors.mjs",
+        "line": 1,
+        "title": "Prettier default config flags the generator",
+        "detail": "`npx prettier --check` reports style issues. The repo has no package.json or Prettier/ESLint config and no JS tooling, so no project convention applies. The file is consistent within itself (single quotes, width about 120).",
+        "fix": "None required. If JS tooling is added later, add a .prettierrc with printWidth 120 and singleQuote."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "test/fixtures/storage/storage_vectors.dart",
+        "line": 38,
+        "title": "Missing blank line between declarations",
+        "detail": "`}` of mod251 is directly followed by `Uint8List vTwoBlockPlain()`.",
+        "fix": "Insert a blank line."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 files, only new storage files plus agreed docs and pubspec changes; no change to tool/, .github/workflows/, test/architecture_test.dart or attachment_policy.dart",
+      "flutter analyze lib/data/storage lib/domain/storage test/architecture_storage_test.dart test/data/storage test/docs/storage_format_docs_test.dart test/domain/storage test/fixtures/storage -> No issues found!",
+      "flutter test test/architecture_storage_test.dart test/domain/storage/fnx_format_test.dart test/domain/storage/storage_area_test.dart -> All tests passed (57)",
+      "git grep for skip/solo/ignore/print(/debugger/dynamic/' as <Type>' in all new lib and test paths -> no hits (only method names _skipLineComment/_skipBlockComment)",
+      "npx prettier --check test/fixtures/storage/gen_vectors.mjs -> style warnings (default config, no project config; INFO)",
+      "Review: catch clauses only `on OperationError` / `on FormatException` in _decrypt around decryptBytes; no untyped catch; `unawaited_futures` lint active and clean",
+      "Review: switch over FnxKind (headerLength, maxPlainLength, epochValid, _checkPlainLength) exhaustive; sealed StorageArea/ManifestArea, exhaustiveness covered by test in storage_area_test",
+      "Review: relative imports in lib/data match the existing convention (lib/data/db, lib/data/platform); domain imports only dart:typed_data and storage files",
+      "Review: Dart docs on all exported symbols in the 5 lib files, including throws conditions and preconditions",
+      "Review: pubspec.yaml adds only `webcrypto: 0.6.4` with a comment; pubspec.lock changes exactly the 7 packages, sdks block untouched",
+      "Not run: dart format (blocked by the guard; not enforced in CI); checks-code-*.json not readable (guard: reviewer independence)"
+    ],
+    "ac_results": []
+  }
+}

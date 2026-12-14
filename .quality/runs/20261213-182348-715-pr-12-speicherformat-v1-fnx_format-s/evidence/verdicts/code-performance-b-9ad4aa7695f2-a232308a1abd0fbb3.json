@@ -1,0 +1,112 @@
+{
+  "agentId": "a232308a1abd0fbb3",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-14T02:21:23.276Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "startStand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "SHA-256 der ganzen Datei und natives AES laufen synchron auf dem aufrufenden Isolat",
+      "detail": "openContent berechnet hash.sha256.convert(file) in einem Stück. Gemessen 8 MiB öffnen ≈ 56 ms, überwiegend Hash. Hochgerechnet blockiert eine Datei von 25 MB (obere übliche Größe) den UI-Isolat etwa 150 bis 200 ms, größere Dateien entsprechend länger. Für PR 1 ausdrücklich Out of Scope (NFR Event-Loop, S2); AC-034 belegt nur die Fähigkeit.",
+      "fix": "In S2/PR 2 Inhalte ab einer Schwelle (z. B. 1 MiB) über Isolate.run/compute öffnen und versiegeln; Schwelle im Entwurf von S2 festlegen und messen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 72,
+      "title": "Keine Begrenzung gleichzeitiger Aufrufe; Speicher je Aufruf ≈ 2 × Dateigröße",
+      "detail": "Jeder laufende sealContent/openContent hält Eingabe plus Ausgabepuffer (plus einen Block). Werden z. B. 10 Uploads mit je 25 MB per Future.wait gestartet, liegen rund 500 MB gleichzeitig im Speicher. StorageCrypto selbst ist zustandslos und muss das nicht begrenzen.",
+      "fix": "Im BlobUploader/ManifestWriter (PR 2) die Parallelität begrenzen (Pool, z. B. 2 bis 3 gleichzeitige Dateien) und das im Entwurf von PR 2 als Budget festhalten."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-PERF-01",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 247,
+      "title": "Browserpfad nicht gemessen: ein SubtleCrypto-Aufruf je 64-KiB-Block, nacheinander",
+      "detail": "Für 25 MB sind das rund 400 hintereinander ausgeführte Promise-Aufrufe je Richtung. Das Budget gilt nur für VM/JIT; im Browser gibt es keinen Messwert. Die Abfolge ist im Entwurf begründet (Leitentscheidung 6, Speichergrenze).",
+      "fix": "Bei der Freigabe des Schalters (Vormerkung in AC-030) die Laufzeit 8 MiB auch im Chrome-Release-Build (dart2js -O4) messen und gegen ein Browser-Budget bewerten."
+    }
+  ],
+  "summary": "Performance-Budget aus AC-032 deutlich eingehalten (8 MiB versiegeln max. 7 ms von 500 ms, öffnen mit SHA-256 max. 62 ms von 1 000 ms). Hot Paths linear in der Blockzahl, Blöcke als Sicht, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge; nur INFO-Hinweise für PR 2.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Budget aus AC-032 deutlich eingehalten (8 MiB versiegeln max. 7 ms von 500 ms, öffnen mit SHA-256 max. 62 ms von 1 000 ms). Hot Paths linear in der Blockzahl, Blöcke als Sicht, ein Schlüsselimport je Datei, keine Reservierung nach behaupteter Länge; nur INFO-Hinweise für PR 2.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "SHA-256 der ganzen Datei und natives AES laufen synchron auf dem aufrufenden Isolat",
+        "detail": "openContent berechnet hash.sha256.convert(file) in einem Stück. Gemessen 8 MiB öffnen ≈ 56 ms, überwiegend Hash. Hochgerechnet blockiert eine Datei von 25 MB (obere übliche Größe) den UI-Isolat etwa 150 bis 200 ms, größere Dateien entsprechend länger. Für PR 1 ausdrücklich Out of Scope (NFR Event-Loop, S2); AC-034 belegt nur die Fähigkeit.",
+        "fix": "In S2/PR 2 Inhalte ab einer Schwelle (z. B. 1 MiB) über Isolate.run/compute öffnen und versiegeln; Schwelle im Entwurf von S2 festlegen und messen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 72,
+        "title": "Keine Begrenzung gleichzeitiger Aufrufe; Speicher je Aufruf ≈ 2 × Dateigröße",
+        "detail": "Jeder laufende sealContent/openContent hält Eingabe plus Ausgabepuffer (plus einen Block). Werden z. B. 10 Uploads mit je 25 MB per Future.wait gestartet, liegen rund 500 MB gleichzeitig im Speicher. StorageCrypto selbst ist zustandslos und muss das nicht begrenzen.",
+        "fix": "Im BlobUploader/ManifestWriter (PR 2) die Parallelität begrenzen (Pool, z. B. 2 bis 3 gleichzeitige Dateien) und das im Entwurf von PR 2 als Budget festhalten."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-PERF-01",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 247,
+        "title": "Browserpfad nicht gemessen: ein SubtleCrypto-Aufruf je 64-KiB-Block, nacheinander",
+        "detail": "Für 25 MB sind das rund 400 hintereinander ausgeführte Promise-Aufrufe je Richtung. Das Budget gilt nur für VM/JIT; im Browser gibt es keinen Messwert. Die Abfolge ist im Entwurf begründet (Leitentscheidung 6, Speichergrenze).",
+        "fix": "Bei der Freigabe des Schalters (Vormerkung in AC-030) die Laufzeit 8 MiB auch im Chrome-Release-Build (dart2js -O4) messen und gegen ein Browser-Budget bewerten."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart: All tests passed (2); Ausgabe 'AC-032 #715 8 MiB: versiegeln [4, 7, 5, 4, 6] ms (Median 5, Maximum 7, Budget 500); öffnen mit SHA-256 [56, 57, 62, 56, 55] ms (Median 56, Maximum 62, Budget 1000)'; AC-034 byte-gleich, 1 048 860 Byte",
+      "flutter test storage_crypto_preconditions_test.dart storage_crypto_tamper_test.dart storage_names_test.dart --reporter=compact: All tests passed (162), Dauer ca. 1 s, einschließlich 16-MiB-Manifest-Rundlauf (AC-033) und normalizeV1 mit >= 10^6 Einheiten",
+      "flutter test storage_crypto_vectors_test.dart fnx_format_test.dart --reporter=expanded: All tests passed (54), einschließlich gleichzeitiger Aufrufe (AC-017)",
+      "Review storage_crypto.dart: _sealBlocks/_openBlocks O(Blöcke), Uint8List.sublistView je Block, ein importRawKey je Schlüssel und Datei, Klartextpuffer erst nach checkHeader (Länge == sealedLength der realen Datei) und Hashprüfung",
+      "Review fnx_format.dart: checkHeader liest nur Bytes 0 bis 27, tooLarge/damaged vor Hash und Entschlüsselung, reine Zahlvergleiche",
+      "Review storage_names.dart: normalizeV1 linear (replaceAll mit einer Zeichenklasse, ein Durchlauf für Surrogate und Rand), kein ReDoS",
+      "Review test/fixtures/storage/storage_vectors.dart: leaksIn prüft nur den Anfang (8 Byte Hex, 4 Byte Dezimalliste), O(1) je Wert auch bei 16 MiB"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB …' grün; Maximum versiegeln 7 ms (Budget 500), öffnen 62 ms (Budget 1000)"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run …' grün; beide 1 048 860 Byte, byte-gleich"
+      }
+    ]
+  }
+}

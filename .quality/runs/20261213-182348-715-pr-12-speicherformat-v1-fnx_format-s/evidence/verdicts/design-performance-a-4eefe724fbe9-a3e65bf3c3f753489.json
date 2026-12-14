@@ -1,0 +1,82 @@
+{
+  "agentId": "a3e65bf3c3f753489",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-13T21:50:22.589Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "startStand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-04",
+      "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+      "line": 61,
+      "title": "Deep-Matcher-Vergleiche über 8 MiB in der Messschleife: Laufzeit nahe der 30-s-Grenze, Ergebnis maschinenabhängig",
+      "detail": "Zeile 49 (expect(await _openShared(...), plain)), Zeile 61 (expect(file, warm)) und Zeile 68 (expect(back, plain)) vergleichen 1 + 5 + 5 = 11-mal je 8 388 608 Byte. Für Uint8List ist == die Identität, darum läuft der Vergleich über den Iterable-Weg von package:matcher 0.12.20 (_DeepMatcher._compareIterables mit einer Ortszeichenkette '$location[$index]' und einem rekursiven Aufruf je Element; Angabe nach Kenntnis des Quelltexts, hier nicht lesbar). Bei geschätzt 50 bis 150 ns pro Element ergeben rund 92 Mio. Elemente 5 bis 14 s lokal, auf CI oder mit --coverage mehr. Es gibt weder dart_test.yaml noch flutter_test_config.dart und keine timeout: am Test, also gilt die Standardgrenze von 30 s pro Test. Das Ergebnis hängt damit von der Geschwindigkeit des Läufers ab, und die Suite (13 bis 15 min, R8) wird ohne Not länger. Die gemessenen Zeiten bleiben richtig, weil die Vergleiche außerhalb der Stoppuhr liegen.",
+      "fix": "In der Schleife über SHA-256 vergleichen: expect(sha256Hex(file), sha256Hex(warm)) (der Hash wird ohnehin für das Öffnen berechnet) und expect(sha256Hex(back), plainSha) mit einem einmal berechneten plainSha. Den vollen Bytevergleich höchstens einmal machen, z. B. über eine einfache Schleife bytesEqual(a, b) mit expect(..., isTrue). Zusätzlich timeout: const Timeout(Duration(minutes: 2)) am Test AC-032."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "design.md",
+      "line": 384,
+      "title": "Synchrones SHA-256 und BoringSSL auf dem aufrufenden Isolat",
+      "detail": "Schritt 10 von openContent (package:crypto, synchron) und die native Verschlüsselung blockieren bei 25 MB den Event-Loop. In PR 1 ist das als R12 benannt und nicht verdrahtet; AC-034 belegt die Isolat-Fähigkeit.",
+      "fix": "Keine Änderung in PR 1. Ab S2 Isolate.run/compute für Inhalte über einem festgelegten Schwellwert, wie geplant."
+    }
+  ],
+  "summary": "Der Entwurf ist in der Domäne performance tragfähig: Budget mit Datenmengen und Latenz, Komplexität je Hot Path, keine Reservierung nach behaupteter Länge, linearer normalizeV1, Benchmark mit realistischem Generator. Der vorab geschriebene Benchmarktest vergleicht aber 11-mal 8 MiB mit dem Deep-Matcher (rund 92 Mio. Elementvergleiche) ohne eigene Zeitgrenze und kann je nach Maschine an die Standardgrenze von 30 s kommen.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Der Entwurf ist in der Domäne performance tragfähig: Budget mit Datenmengen und Latenz, Komplexität je Hot Path, keine Reservierung nach behaupteter Länge, linearer normalizeV1, Benchmark mit realistischem Generator. Der vorab geschriebene Benchmarktest vergleicht aber 11-mal 8 MiB mit dem Deep-Matcher (rund 92 Mio. Elementvergleiche) ohne eigene Zeitgrenze und kann je nach Maschine an die Standardgrenze von 30 s kommen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-04",
+        "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+        "line": 61,
+        "title": "Deep-Matcher-Vergleiche über 8 MiB in der Messschleife: Laufzeit nahe der 30-s-Grenze, Ergebnis maschinenabhängig",
+        "detail": "Zeile 49 (expect(await _openShared(...), plain)), Zeile 61 (expect(file, warm)) und Zeile 68 (expect(back, plain)) vergleichen 1 + 5 + 5 = 11-mal je 8 388 608 Byte. Für Uint8List ist == die Identität, darum läuft der Vergleich über den Iterable-Weg von package:matcher 0.12.20 (_DeepMatcher._compareIterables mit einer Ortszeichenkette '$location[$index]' und einem rekursiven Aufruf je Element; Angabe nach Kenntnis des Quelltexts, hier nicht lesbar). Bei geschätzt 50 bis 150 ns pro Element ergeben rund 92 Mio. Elemente 5 bis 14 s lokal, auf CI oder mit --coverage mehr. Es gibt weder dart_test.yaml noch flutter_test_config.dart und keine timeout: am Test, also gilt die Standardgrenze von 30 s pro Test. Das Ergebnis hängt damit von der Geschwindigkeit des Läufers ab, und die Suite (13 bis 15 min, R8) wird ohne Not länger. Die gemessenen Zeiten bleiben richtig, weil die Vergleiche außerhalb der Stoppuhr liegen.",
+        "fix": "In der Schleife über SHA-256 vergleichen: expect(sha256Hex(file), sha256Hex(warm)) (der Hash wird ohnehin für das Öffnen berechnet) und expect(sha256Hex(back), plainSha) mit einem einmal berechneten plainSha. Den vollen Bytevergleich höchstens einmal machen, z. B. über eine einfache Schleife bytesEqual(a, b) mit expect(..., isTrue). Zusätzlich timeout: const Timeout(Duration(minutes: 2)) am Test AC-032."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "design.md",
+        "line": 384,
+        "title": "Synchrones SHA-256 und BoringSSL auf dem aufrufenden Isolat",
+        "detail": "Schritt 10 von openContent (package:crypto, synchron) und die native Verschlüsselung blockieren bei 25 MB den Event-Loop. In PR 1 ist das als R12 benannt und nicht verdrahtet; AC-034 belegt die Isolat-Fähigkeit.",
+        "fix": "Keine Änderung in PR 1. Ab S2 Isolate.run/compute für Inhalte über einem festgelegten Schwellwert, wie geplant."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (NFR Performance: 8 MiB versiegeln ≤ 500 ms, öffnen mit SHA-256 ≤ 1 000 ms, Speicher Datei + Klartext + ein Block, AC-032, AC-034, AC-033 16 MiB) und design.md (Abschnitt 'Algorithmen, Datenmengen und Ressourcen', Leitentscheidungen 6 bis 8, Testdetails AC-032 F-1, R8, R12)",
+      "git diff --cached --stat: 14 neue Testdateien und Fixtures, 2 859 Zeilen",
+      "Read test/data/storage/storage_crypto_benchmark_test.dart: Aufwärmlauf plus 5 Läufe, Stoppuhr nur um sealContent/openContent, 11 Deep-Vergleiche über 8 MiB, keine timeout:",
+      "Read test/data/storage/storage_crypto_preconditions_test.dart: 16-MiB-Fall mit einem Deep-Vergleich (unkritisch), leaksIn prüft nur den Anfang (take(4)/take(8)), also billig",
+      "Read test/fixtures/storage/storage_vectors.dart, storage_randoms.dart, storage_test_helpers.dart und den Anfang von storage_crypto_tamper_test.dart: keine quadratischen Pfade, Datenmengen höchstens 131 192 Byte",
+      "git ls-files dart_test.yaml test/flutter_test_config.dart: keine Ausgabe, also keine projektweite Zeitgrenze, Standard 30 s",
+      ".dart_tool/package_config.json: matcher 0.12.20 (Quelltext im Pub-Cache nicht lesbar, Zugriff verweigert)",
+      "Nicht ausführbar: flutter test der neuen Dateien (pubspec ohne webcrypto, lib/ fehlt noch); npm run bench gibt es nicht"
+    ],
+    "ac_results": []
+  }
+}

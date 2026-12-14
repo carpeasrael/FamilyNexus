@@ -1,0 +1,103 @@
+{
+  "agentId": "ace858d68596fd120",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-13T23:47:54.338Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "startStand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-CODE-02",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 407,
+      "title": "Record-`.wait` ohne Import von dart:async: Testdatei kompiliert nicht (VM, DDC, Wasm)",
+      "detail": "`final (opened, plains) = await (manifest, contents).wait;` braucht die Extension FutureRecord2 aus dart:async. dart:core gibt aus dart:async nur Future und Stream weiter. Die Datei importiert nur dart:typed_data, storage_crypto, fnx_format, storage_area, flutter_test, webcrypto und Fixtures, keiner davon gibt dart:async weiter. Beleg, dass flutter_test dart:async nicht vollständig weitergibt: test/features/avatar_ui_test.dart nutzt aus dart:async nur `unawaited`, importiert dart:async selbst, und `dart analyze` meldet keinen unnötigen Import. `git grep` findet keine weitere Nutzung von `.wait` auf Records. Heute verdeckt, weil `manifest` mangels lib/ einen ungültigen Typ hat. Nach der Implementierung meldet der Analyzer, dass der Getter `wait` für den Record-Typ fehlt. Damit sind AC-006, AC-007, AC-008 und AC-017 in allen drei Läufen (VM, Chrome DDC, Chrome Wasm) blockiert, und `flutter analyze` ist nicht befundfrei (Pflichtnachweis 1).",
+      "fix": "`import 'dart:async';` als ersten Import vor `import 'dart:typed_data';` ergänzen (directives_ordering). Alternativ: `final opened = await manifest; final plains = await contents;`, beide Futures sind schon gestartet."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-09",
+      "file": "test/fixtures/storage/storage_randoms.dart",
+      "line": 14,
+      "title": "Helfer und Fakes im neuen Ordner test/fixtures/ statt test/support/",
+      "detail": "Im Repository liegen alle Testhelfer und Fakes (rund 40 Dateien, z. B. fake_*.dart, *_fixtures.dart) unter test/support/. Die Anforderung nennt test/fixtures/storage/ für Generator und Vektoren, darum ist die Abweichung gedeckt.",
+      "fix": "Optional: QueueStorageRandom, CountingStorageRandom und storage_test_helpers.dart nach test/support/ verschieben, Vektoren und Generator in test/fixtures/storage/ lassen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 254,
+      "title": "Kommentar verweist auf ein nicht vorhandenes „(b)“",
+      "detail": "„in (b) mindestens 2^-64 für das kürzeste Feld“: Kein Test trägt die Kennung (b); gemeint ist der folgende sealManifest-Vergleich.",
+      "fix": "„(b)“ durch „im folgenden Test (zwei sealManifest)“ ersetzen."
+    }
+  ],
+  "summary": "Entwurf hält Schichtgrenzen, typsichere Schnittstellen und ein beschriebenes Fehlerkonzept ein; die Tests decken alle AC mit AC-ID ab. Die browserpflichtige Vektordatei kompiliert aber auch mit korrekter Implementierung nicht: `(manifest, contents).wait` nutzt die Extension FutureRecord2 aus dart:async ohne `import 'dart:async'`.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf hält Schichtgrenzen, typsichere Schnittstellen und ein beschriebenes Fehlerkonzept ein; die Tests decken alle AC mit AC-ID ab. Die browserpflichtige Vektordatei kompiliert aber auch mit korrekter Implementierung nicht: `(manifest, contents).wait` nutzt die Extension FutureRecord2 aus dart:async ohne `import 'dart:async'`.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-CODE-02",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 407,
+        "title": "Record-`.wait` ohne Import von dart:async: Testdatei kompiliert nicht (VM, DDC, Wasm)",
+        "detail": "`final (opened, plains) = await (manifest, contents).wait;` braucht die Extension FutureRecord2 aus dart:async. dart:core gibt aus dart:async nur Future und Stream weiter. Die Datei importiert nur dart:typed_data, storage_crypto, fnx_format, storage_area, flutter_test, webcrypto und Fixtures, keiner davon gibt dart:async weiter. Beleg, dass flutter_test dart:async nicht vollständig weitergibt: test/features/avatar_ui_test.dart nutzt aus dart:async nur `unawaited`, importiert dart:async selbst, und `dart analyze` meldet keinen unnötigen Import. `git grep` findet keine weitere Nutzung von `.wait` auf Records. Heute verdeckt, weil `manifest` mangels lib/ einen ungültigen Typ hat. Nach der Implementierung meldet der Analyzer, dass der Getter `wait` für den Record-Typ fehlt. Damit sind AC-006, AC-007, AC-008 und AC-017 in allen drei Läufen (VM, Chrome DDC, Chrome Wasm) blockiert, und `flutter analyze` ist nicht befundfrei (Pflichtnachweis 1).",
+        "fix": "`import 'dart:async';` als ersten Import vor `import 'dart:typed_data';` ergänzen (directives_ordering). Alternativ: `final opened = await manifest; final plains = await contents;`, beide Futures sind schon gestartet."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-09",
+        "file": "test/fixtures/storage/storage_randoms.dart",
+        "line": 14,
+        "title": "Helfer und Fakes im neuen Ordner test/fixtures/ statt test/support/",
+        "detail": "Im Repository liegen alle Testhelfer und Fakes (rund 40 Dateien, z. B. fake_*.dart, *_fixtures.dart) unter test/support/. Die Anforderung nennt test/fixtures/storage/ für Generator und Vektoren, darum ist die Abweichung gedeckt.",
+        "fix": "Optional: QueueStorageRandom, CountingStorageRandom und storage_test_helpers.dart nach test/support/ verschieben, Vektoren und Generator in test/fixtures/storage/ lassen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 254,
+        "title": "Kommentar verweist auf ein nicht vorhandenes „(b)“",
+        "detail": "„in (b) mindestens 2^-64 für das kürzeste Feld“: Kein Test trägt die Kennung (b); gemeint ist der folgende sealManifest-Vergleich.",
+        "fix": "„(b)“ durch „im folgenden Test (zwei sealManifest)“ ersetzen."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md, design.md (vollständig), STANDARDS.md, alle 14 gestagten Dateien, test/architecture_test.dart, test/support/text_norm.dart, lib/domain/attachment_policy.dart, analysis_options.yaml, pubspec.yaml",
+      "git diff --cached --stat: 14 neue Dateien, 3414 Zeilen, nur test/",
+      "dart analyze test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart test/fixtures/storage/storage_vectors.dart: No issues found",
+      "dart analyze der übrigen Testdateien: nur Folgefehler der fehlenden lib-Dateien (uri_does_not_exist usw., test-first rot erwartet), keine eigenständigen Lint-Befunde",
+      "flutter test test/architecture_storage_test.dart: alle Selbsttests grün (AC-022 (a)/(e), AC-023 Positiv/Negativ/Filter); (a), (g) und AC-023-Produktion rot wie erwartet (lib/ fehlt)",
+      "git grep '\\.wait\\b': record-.wait nur in storage_crypto_vectors_test.dart:407",
+      "dart analyze test/features/avatar_ui_test.dart (nur unawaited aus dart:async, eigener Import): No issues found, also liefert flutter_test dart:async nicht mit",
+      "git grep 'package:crypto/|data/storage/|domain/storage/' -- lib: nur lib/domain/cash_receipt_check.dart (domain, nicht von Regel (c) betroffen)",
+      "E-74-Überschrift docs/ENTSCHEIDUNGEN.md:472 zeichengleich zum Literal im Doku-Test"
+    ],
+    "ac_results": []
+  }
+}

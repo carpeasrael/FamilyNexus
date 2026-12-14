@@ -1,0 +1,120 @@
+{
+  "agentId": "aaa033340a57ebb48",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-14T00:23:44.660Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+  "startStand": "ecc2ffc1d35b6627b50b63021d4dd0067f127b51e1ac15d405ad9f41ffc8096d",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "test/fixtures/storage/storage_test_helpers.dart",
+      "line": 96,
+      "title": "expectArgumentError nimmt auch RangeError an",
+      "detail": "`on ArgumentError` fängt auch `RangeError`, weil `RangeError` eine Unterklasse von `ArgumentError` ist. Ein unbeabsichtigter RangeError, etwa von einem `ByteData.sublistView` vor der eigenen Prüfung, würde bei den Fällen mit leerer Datei (AC-015 (b2) bis (b4)) als erwartete Vorbedingung durchgehen. Die Fälle mit vollem Vektor fangen eine fehlende ID- oder Hash-Prüfung trotzdem ab (Ergebnis wäre authFailed oder hashMismatch), darum gibt es keine Lücke im Ergebnis.",
+      "fix": "Optional in expectArgumentError zusätzlich `expect(e, isNot(isA<RangeError>()))` prüfen. Das passt zur Entwurfsregel, dass `ArgumentError(<Meldung ohne Wert>)` geworfen wird und nicht `RangeError.range`."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 352,
+      "title": "Zufallsregel (e) gilt nur für lib/data/storage",
+      "detail": "Das Muster `\\bRandom\\s*(\\(|\\.\\s*new\\b)` wird nur auf lib/data/storage angewendet. Szenario: Eine Hilfsdatei unter lib/domain/storage mit `Random()` liefert Präfix oder Nonce an StorageCrypto, und der Test bleibt grün. Der Umfang entspricht AC-022 (e), und die Domäne braucht laut Entwurf keinen Zufall.",
+      "fix": "Optional die Regel auf lib/domain/storage ausweiten oder `dart:math` in Regel (d) für lib/domain/storage verbieten."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "test/data/storage/storage_crypto_vectors_test.dart",
+      "line": 316,
+      "title": "AC-017 prüft unveränderte Eingabepuffer nur auf dem Erfolgspfad",
+      "detail": "Dass `file`, `dek` und `areaKey` unverändert bleiben, ist nur nach erfolgreichem Öffnen belegt. Ein Entschlüsseln an Ort und Stelle, das bei authFailed abbricht, würde den Puffer des Aufrufers teilweise überschreiben, ohne dass ein Test das bemerkt. Mit webcrypto ist das unwahrscheinlich; das Code-Review deckt es laut Entwurf ab.",
+      "fix": "Optional in einem Tamper-Fall (z. B. Bit in Block 1, Hash der Manipulation) die Datei und den DEK vorher kopieren und nach dem Fehler byte-gleich vergleichen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "test/fixtures/storage/storage_vectors.dart",
+      "line": 93,
+      "title": "leaksIn prüft nur den Anfang der Werte",
+      "detail": "Die Leckprüfung erkennt Hex der ersten 8 Byte und die Dezimalliste der ersten 4 Byte. Eine Meldung, die nur einen Ausschnitt aus der Mitte (z. B. Tag oder Chiffrat von Block 1) ausgibt, fiele nicht auf. Ausgeglichen wird das dadurch, dass `FnxException.toString()` für alle neun Fehlerarten auf Gleichheit mit 'FnxException: <name>' geprüft ist und die Klasse final ist.",
+      "fix": "Keine Änderung nötig; optional in expectFailure zusätzlich `expect(e.toString(), 'FnxException: ${failure.name}')` prüfen."
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests decken die Vertrauensgrenzen TB1 bis TB4 mit Schema-Validierung, fail-closed-Fehlerabbildung, Größengrenzen vor Hash und Entschlüsselung, Kontextbindung aus der Erwartung des Lesers und sicherem Zufall ab; adversarial konstruierte Fehlimplementierungen werden von den Tests erkannt. Nur INFO-Hinweise ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und gestagte Tests decken die Vertrauensgrenzen TB1 bis TB4 mit Schema-Validierung, fail-closed-Fehlerabbildung, Größengrenzen vor Hash und Entschlüsselung, Kontextbindung aus der Erwartung des Lesers und sicherem Zufall ab; adversarial konstruierte Fehlimplementierungen werden von den Tests erkannt. Nur INFO-Hinweise ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "test/fixtures/storage/storage_test_helpers.dart",
+        "line": 96,
+        "title": "expectArgumentError nimmt auch RangeError an",
+        "detail": "`on ArgumentError` fängt auch `RangeError`, weil `RangeError` eine Unterklasse von `ArgumentError` ist. Ein unbeabsichtigter RangeError, etwa von einem `ByteData.sublistView` vor der eigenen Prüfung, würde bei den Fällen mit leerer Datei (AC-015 (b2) bis (b4)) als erwartete Vorbedingung durchgehen. Die Fälle mit vollem Vektor fangen eine fehlende ID- oder Hash-Prüfung trotzdem ab (Ergebnis wäre authFailed oder hashMismatch), darum gibt es keine Lücke im Ergebnis.",
+        "fix": "Optional in expectArgumentError zusätzlich `expect(e, isNot(isA<RangeError>()))` prüfen. Das passt zur Entwurfsregel, dass `ArgumentError(<Meldung ohne Wert>)` geworfen wird und nicht `RangeError.range`."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 352,
+        "title": "Zufallsregel (e) gilt nur für lib/data/storage",
+        "detail": "Das Muster `\\bRandom\\s*(\\(|\\.\\s*new\\b)` wird nur auf lib/data/storage angewendet. Szenario: Eine Hilfsdatei unter lib/domain/storage mit `Random()` liefert Präfix oder Nonce an StorageCrypto, und der Test bleibt grün. Der Umfang entspricht AC-022 (e), und die Domäne braucht laut Entwurf keinen Zufall.",
+        "fix": "Optional die Regel auf lib/domain/storage ausweiten oder `dart:math` in Regel (d) für lib/domain/storage verbieten."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "test/data/storage/storage_crypto_vectors_test.dart",
+        "line": 316,
+        "title": "AC-017 prüft unveränderte Eingabepuffer nur auf dem Erfolgspfad",
+        "detail": "Dass `file`, `dek` und `areaKey` unverändert bleiben, ist nur nach erfolgreichem Öffnen belegt. Ein Entschlüsseln an Ort und Stelle, das bei authFailed abbricht, würde den Puffer des Aufrufers teilweise überschreiben, ohne dass ein Test das bemerkt. Mit webcrypto ist das unwahrscheinlich; das Code-Review deckt es laut Entwurf ab.",
+        "fix": "Optional in einem Tamper-Fall (z. B. Bit in Block 1, Hash der Manipulation) die Datei und den DEK vorher kopieren und nach dem Fehler byte-gleich vergleichen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "test/fixtures/storage/storage_vectors.dart",
+        "line": 93,
+        "title": "leaksIn prüft nur den Anfang der Werte",
+        "detail": "Die Leckprüfung erkennt Hex der ersten 8 Byte und die Dezimalliste der ersten 4 Byte. Eine Meldung, die nur einen Ausschnitt aus der Mitte (z. B. Tag oder Chiffrat von Block 1) ausgibt, fiele nicht auf. Ausgeglichen wird das dadurch, dass `FnxException.toString()` für alle neun Fehlerarten auf Gleichheit mit 'FnxException: <name>' geprüft ist und die Klasse final ist.",
+        "fix": "Keine Änderung nötig; optional in expectFailure zusätzlich `expect(e.toString(), 'FnxException: ${failure.name}')` prüfen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~150 KB gescannt)",
+      "git diff --cached --stat: 14 neue Testdateien und Fixtures, 3420 Zeilen, keine Produktivdateien",
+      "Gelesen: requirements.md (NFR Sicherheit, STRIDE TB1 bis TB4, AC-009 bis AC-017, AC-022, AC-033) und design.md vollständig (Vertrauensgrenzen, Prüfreihenfolge openContent/openManifest, Fehlerbehandlung, Kontext C, Risiken R1 bis R14)",
+      "Durchgesehen: storage_crypto_tamper_test.dart, storage_crypto_preconditions_test.dart, storage_crypto_vectors_test.dart, storage_area_test.dart, fnx_format_test.dart (Verträge und Vorbedingung von checkHeader), architecture_storage_test.dart (Regeln a bis g, Zufallsmuster, Lexer), storage_test_helpers.dart, storage_randoms.dart, storage_vectors.dart, gen_vectors.mjs (nur node:crypto, keine Eingaben von außen)",
+      "Adversarial gegengeprüft, jeweils durch mindestens einen Test erkannt: fehlende Familie, Person oder Blob-ID im Kontext; fehlende oder nur teilweise Hashprüfung (Byte 31); AES-128; pauschaler catch; Epoche als int32 gelesen (ffffffff); Lesen über file.buffer statt über die Sicht (offsetView mit after = 5); Teil-Klartext bei Fehler; Block-Tausch und Abschneiden; Hash vor der Längenprüfung",
+      "semgrep: im Modus DESIGN nicht ausgeführt, laut Entwurf lokal nicht installiert; npm audit: nicht anwendbar (Dart, pubspec.* nicht im Prüfstand)"
+    ],
+    "ac_results": []
+  }
+}

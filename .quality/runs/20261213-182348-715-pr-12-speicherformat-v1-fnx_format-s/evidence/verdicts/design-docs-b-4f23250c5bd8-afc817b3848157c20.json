@@ -1,0 +1,82 @@
+{
+  "agentId": "afc817b3848157c20",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-13T23:00:52.804Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "startStand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 11,
+      "title": "Dokumentierte Grenze des Verschiebungs-Scanners fehlt im Testkopf",
+      "detail": "design.md Zeile 613 (‚Grenze (bewusst, im Testkopf kommentiert)‘) und R4 (‚dokumentierte Grenze … unformatierte Vergleiche a<b vor >> in derselben Anweisung‘) binden einen Kommentar zu zwei Grenzen. Der Testkopf (Zeilen 11–14) nennt nur ‚Zur Laufzeit zusammengesetzte Bezeichner fallen nicht auf‘. git grep findet in der Datei keine Erwähnung von ‚dart format‘ oder ‚a<b‘. Szenario: `f(a<b, c<d>>e)` erhöht `_open` zweimal (Zeile 215), `_scanGreater` schließt dann zwei (Zeile 233) und meldet das `>>` nicht. Ein Leser der Testdatei sieht diese blinde Stelle nicht, der Ausgleich über ‚Formatierung und Review‘ wäre unbegründet.",
+      "fix": "Im Kopfkommentar (Zeilen 11–14) einen Satz ergänzen, z. B.: ‚Unformatierte Vergleiche mit `<` direkt vor einem Bezeichner vor einem `>>` in derselben Anweisung (z. B. `f(a<b, c<d>>e)`) heben die Meldung auf; `dart format` setzt Leerraum um binäre Operatoren, Ausgleich: Formatierung und Review (Entwurf, R4).‘"
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "test/fixtures/storage/gen_vectors.mjs",
+      "line": 131,
+      "title": "TC16-Schlüssel im Generator als 64-stelliges Literal, anders als die Begründung im Entwurf",
+      "detail": "Der Entwurf (Testdetails, Fix-Liste Iteration 2 Punkt 1) setzt `tc16Key` in storage_vectors.dart aus zwei Hälften zusammen, damit Geheimnisscanner nicht anschlagen. Der Generator enthält denselben Wert als ein Literal. In den Repo-Workflows läuft kein Scanner; ob das Gate einen nutzt, ist hier nicht prüfbar.",
+      "fix": "Optional auch im Generator aus zwei Hälften zusammensetzen (const half = 'feffe9928665731c6d6a8f9467308308'; Buffer.from(half + half, 'hex'))."
+    }
+  ],
+  "summary": "Entwurf und Teststand sind in der Domäne docs weitgehend vollständig und rückverfolgbar; der Doku-Test ist nachweislich rot und prüft die AC inhaltlich. Ein kleiner Widerspruch: Die zweite bewusste Lexer-Grenze, die laut Entwurf im Kopf des Architekturtests kommentiert ist, fehlt dort.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf und Teststand sind in der Domäne docs weitgehend vollständig und rückverfolgbar; der Doku-Test ist nachweislich rot und prüft die AC inhaltlich. Ein kleiner Widerspruch: Die zweite bewusste Lexer-Grenze, die laut Entwurf im Kopf des Architekturtests kommentiert ist, fehlt dort.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 11,
+        "title": "Dokumentierte Grenze des Verschiebungs-Scanners fehlt im Testkopf",
+        "detail": "design.md Zeile 613 (‚Grenze (bewusst, im Testkopf kommentiert)‘) und R4 (‚dokumentierte Grenze … unformatierte Vergleiche a<b vor >> in derselben Anweisung‘) binden einen Kommentar zu zwei Grenzen. Der Testkopf (Zeilen 11–14) nennt nur ‚Zur Laufzeit zusammengesetzte Bezeichner fallen nicht auf‘. git grep findet in der Datei keine Erwähnung von ‚dart format‘ oder ‚a<b‘. Szenario: `f(a<b, c<d>>e)` erhöht `_open` zweimal (Zeile 215), `_scanGreater` schließt dann zwei (Zeile 233) und meldet das `>>` nicht. Ein Leser der Testdatei sieht diese blinde Stelle nicht, der Ausgleich über ‚Formatierung und Review‘ wäre unbegründet.",
+        "fix": "Im Kopfkommentar (Zeilen 11–14) einen Satz ergänzen, z. B.: ‚Unformatierte Vergleiche mit `<` direkt vor einem Bezeichner vor einem `>>` in derselben Anweisung (z. B. `f(a<b, c<d>>e)`) heben die Meldung auf; `dart format` setzt Leerraum um binäre Operatoren, Ausgleich: Formatierung und Review (Entwurf, R4).‘"
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "test/fixtures/storage/gen_vectors.mjs",
+        "line": 131,
+        "title": "TC16-Schlüssel im Generator als 64-stelliges Literal, anders als die Begründung im Entwurf",
+        "detail": "Der Entwurf (Testdetails, Fix-Liste Iteration 2 Punkt 1) setzt `tc16Key` in storage_vectors.dart aus zwei Hälften zusammen, damit Geheimnisscanner nicht anschlagen. Der Generator enthält denselben Wert als ein Literal. In den Repo-Workflows läuft kein Scanner; ob das Gate einen nutzt, ist hier nicht prüfbar.",
+        "fix": "Optional auch im Generator aus zwei Hälften zusammensetzen (const half = 'feffe9928665731c6d6a8f9467308308'; Buffer.from(half + half, 'hex'))."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 14 neue Dateien unter test/ (alle Status A), 3332 Zeilen",
+      "git grep --cached 'AC-0xx' in den Testdateien: jedes AC außer AC-001-Diff, AC-024 und AC-031 (Q-05) hat Testnamen mit AC-ID; AC-001, AC-002, AC-025 bis AC-030 in test/docs/storage_format_docs_test.dart",
+      "flutter test test/docs/storage_format_docs_test.dart: alle Tests rot (webcrypto fehlt in pubspec, keine ABHAENGIGKEITEN-Zeilen, kein FS 5.6, ARCHITEKTUR/README ohne Begriffe), wie erwartet vor P5",
+      "git grep in docs/ENTSCHEIDUNGEN.md: keiner der geprüften E-74-Begriffe (13.12.2026 nur in E-117, #715, F13, F17, webcrypto) steht bereits im Abschnitt, der Test ist also aussagekräftig",
+      "pubspec.lock endet mit 'sdks:\\n  dart: \">=3.13.5 <4.0.0\"\\n  flutter: \">=3.47.0\"\\n'; ABHAENGIGKEITEN.md hat das Format 'neuer: x.y.z', passend zur Prüfung",
+      "git grep --cached: kein solo/skip/.only, kein ignore/gitleaks, keine Zeichenfolgen aus dem Wächter von #709 in den neuen Tests",
+      "git ls-files CHANGELOG.md docs/adr: leer, kein CHANGELOG/ADR im Repository, Entwurf begründet E-74-Nachtrag",
+      "git grep --cached 'dart format|a<b|Leerraum' test/architecture_storage_test.dart: nur Zeile 456 (Selbsttest-Kommentar), die Grenze aus design.md:613 ist nicht kommentiert"
+    ],
+    "ac_results": []
+  }
+}

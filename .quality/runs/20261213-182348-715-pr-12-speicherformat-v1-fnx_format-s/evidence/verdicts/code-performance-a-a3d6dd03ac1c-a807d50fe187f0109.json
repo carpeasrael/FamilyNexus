@@ -1,0 +1,71 @@
+{
+  "agentId": "a807d50fe187f0109",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-14T03:03:15.690Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "startStand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "SHA-256 and AES-GCM run synchronously on the calling isolate",
+      "detail": "openContent hashes the whole file synchronously with package:crypto (about 55 ms for 8 MiB, extrapolated about 170 ms for 25 MB) and BoringSSL also computes synchronously. The requirements explicitly accept this for PR 1 (nothing wired up, NFR Event-Loop) and AC-034 shows the isolate route works.",
+      "fix": "No change in PR 1. From S2, route content above a size threshold through Isolate.run/compute as planned."
+    }
+  ],
+  "summary": "Performance budget met by a wide margin (8 MiB seal max 7 ms of 500 ms, open with SHA-256 max 59 ms of 1000 ms). All hot paths are O(L) or O(1), one key import per file, blocks as sublistView, no allocation by claimed length, normalizeV1 linear.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance budget met by a wide margin (8 MiB seal max 7 ms of 500 ms, open with SHA-256 max 59 ms of 1000 ms). All hot paths are O(L) or O(1), one key import per file, blocks as sublistView, no allocation by claimed length, normalizeV1 linear.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "SHA-256 and AES-GCM run synchronously on the calling isolate",
+        "detail": "openContent hashes the whole file synchronously with package:crypto (about 55 ms for 8 MiB, extrapolated about 170 ms for 25 MB) and BoringSSL also computes synchronously. The requirements explicitly accept this for PR 1 (nothing wired up, NFR Event-Loop) and AC-034 shows the isolate route works.",
+        "fix": "No change in PR 1. From S2, route content above a size threshold through Isolate.run/compute as planned."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart: 'AC-032 #715 8 MiB: versiegeln [4, 7, 5, 3, 6] ms (Median 5, Maximum 7, Budget 500); öffnen mit SHA-256 [55, 55, 59, 54, 54] ms (Median 55, Maximum 59, Budget 1000)'; AC-034 green; All tests passed (2)",
+      "flutter test test/domain/storage/storage_names_test.dart test/data/storage/storage_crypto_preconditions_test.dart: +69 All tests passed, including the linearity cases >= 10^6 units and the 16-MiB manifest case, total runtime about 1 s",
+      "Review storage_crypto.dart: _sealBlocks/_openBlocks sequential, one importRawKey per file (manifest: area key + MDEK once each), sublistView for blocks, plaintext buffer Uint8List(header.plainLength) only after checkHeader (file.length == sealedLength)",
+      "Review fnx_format.dart: checkHeader/readPlainLength/blocksFor/sealedLength O(1), reads at most 28 bytes, high part of the length field capped before multiplying",
+      "Review storage_names.dart: lastIndexOf instead of split, one replaceAll with a quantifier-free character class, StringBuffer.writeCharCode, _trimEdges single index pass with one substring -> O(m)",
+      "No streams, timers, listeners, caches, queues or network access in the changed lib files; no frontend affected"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB …': round trip byte-identical, seal max 7 ms <= 500 ms, open max 59 ms <= 1000 ms"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run …': both results 1 048 860 bytes and byte-identical"
+      }
+    ]
+  }
+}

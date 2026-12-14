@@ -1,0 +1,83 @@
+{
+  "agentId": "a14e5ccaf1c53f4aa",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-13T23:40:15.999Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "startStand": "37867af5ab4ebb9b78a09a746e9a166d99b2e7694dcb3ac473211490519a356b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "test/domain/storage/storage_names_test.dart",
+      "line": 79,
+      "title": "Linearitätsfall normalizeV1 erkennt eine quadratische Umsetzung nicht sicher",
+      "detail": "design.md (Abschnitt normalizeV1, R11) nennt das Standard-Timeout für eine quadratische Umsetzung 'sicher'. Szenario: Schritt 3 wörtlich als Schleife aus trim/substring(1) auf der VM. Bei m = 10^6 sind das rund 5·10^11 kopierte Einheiten in Strings von etwa 0,5 MB, die im L2-Cache liegen. Auf einem schnellen arm64-Rechner kann das in einigen Sekunden bis knapp 30 s fertig werden. Unter V8 sind String-Verkettung und substring als Rope bzw. Slice O(1); dort fällt eine quadratische Umsetzung nie auf. Der Test ist also eine Heuristik, kein Beweis. Die Linearität ist durch die verbindlichen Bauregeln des Entwurfs (StringBuffer, ein Durchlauf mit Indizes) und das Code-Review gesichert.",
+      "fix": "Im Entwurf 'sicher' durch 'mit hoher Wahrscheinlichkeit, auf der VM' ersetzen und das Code-Review als maßgeblichen Nachweis nennen. Wer den Abstand vergrößern will, nimmt m = 4·10^6: der lineare Lauf bleibt bei Millisekunden, der quadratische Aufwand wächst um das 16-Fache."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-01",
+      "file": "design.md",
+      "line": 413,
+      "title": "Kein Budget für SHA-256 im Browser (Vormerkung für S2)",
+      "detail": "openContent hasht nach der NFR mit package:crypto, also reinem Dart. Kompiliert nach JS (DDC/dart2js) ist das deutlich langsamer als nativ. Das Budget gilt nur für die VM unter macOS arm64. Für PR 1 genügt das, weil nichts verdrahtet ist und die Chrome-Läufe nur Vektoren prüfen. Für die Verdrahtung im Web (S2, Dateien bis 25 MB) fehlt ein Messwert.",
+      "fix": "Im PR-Text oder in der E-74-Vormerkung für S2 ein Browser-Budget mit Messung vormerken (z. B. 25 MB öffnen im Chrome-Release-Build mit -O4). Die Wahl von package:crypto bleibt wie in der NFR festgelegt."
+    }
+  ],
+  "summary": "Budget (8 MiB seal ≤ 500 ms, open inkl. SHA-256 ≤ 1 000 ms, Speicherregel, Datenmengen) liegt vor, alle Hot Paths sind O(1) bzw. O(L)/O(m) mit belegter Begründung, keine Reservierung nach behaupteter Länge, ein Schlüsselimport je Datei, Blöcke als Sicht; AC-032/AC-034 und der 16-MiB-Fall sind deterministisch, ohne Zeitschranke und mit Timeout 3 min. Nur Anregungen (INFO) ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Budget (8 MiB seal ≤ 500 ms, open inkl. SHA-256 ≤ 1 000 ms, Speicherregel, Datenmengen) liegt vor, alle Hot Paths sind O(1) bzw. O(L)/O(m) mit belegter Begründung, keine Reservierung nach behaupteter Länge, ein Schlüsselimport je Datei, Blöcke als Sicht; AC-032/AC-034 und der 16-MiB-Fall sind deterministisch, ohne Zeitschranke und mit Timeout 3 min. Nur Anregungen (INFO) ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "test/domain/storage/storage_names_test.dart",
+        "line": 79,
+        "title": "Linearitätsfall normalizeV1 erkennt eine quadratische Umsetzung nicht sicher",
+        "detail": "design.md (Abschnitt normalizeV1, R11) nennt das Standard-Timeout für eine quadratische Umsetzung 'sicher'. Szenario: Schritt 3 wörtlich als Schleife aus trim/substring(1) auf der VM. Bei m = 10^6 sind das rund 5·10^11 kopierte Einheiten in Strings von etwa 0,5 MB, die im L2-Cache liegen. Auf einem schnellen arm64-Rechner kann das in einigen Sekunden bis knapp 30 s fertig werden. Unter V8 sind String-Verkettung und substring als Rope bzw. Slice O(1); dort fällt eine quadratische Umsetzung nie auf. Der Test ist also eine Heuristik, kein Beweis. Die Linearität ist durch die verbindlichen Bauregeln des Entwurfs (StringBuffer, ein Durchlauf mit Indizes) und das Code-Review gesichert.",
+        "fix": "Im Entwurf 'sicher' durch 'mit hoher Wahrscheinlichkeit, auf der VM' ersetzen und das Code-Review als maßgeblichen Nachweis nennen. Wer den Abstand vergrößern will, nimmt m = 4·10^6: der lineare Lauf bleibt bei Millisekunden, der quadratische Aufwand wächst um das 16-Fache."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-01",
+        "file": "design.md",
+        "line": 413,
+        "title": "Kein Budget für SHA-256 im Browser (Vormerkung für S2)",
+        "detail": "openContent hasht nach der NFR mit package:crypto, also reinem Dart. Kompiliert nach JS (DDC/dart2js) ist das deutlich langsamer als nativ. Das Budget gilt nur für die VM unter macOS arm64. Für PR 1 genügt das, weil nichts verdrahtet ist und die Chrome-Läufe nur Vektoren prüfen. Für die Verdrahtung im Web (S2, Dateien bis 25 MB) fehlt ein Messwert.",
+        "fix": "Im PR-Text oder in der E-74-Vormerkung für S2 ein Browser-Budget mit Messung vormerken (z. B. 25 MB öffnen im Chrome-Release-Build mit -O4). Die Wahl von package:crypto bleibt wie in der NFR festgelegt."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (833 Zeilen, vollständig): NFR Performance mit Datenmengen, Budget, Laufzeitverhalten, Speicher, Event-Loop; AC-013, AC-032, AC-033, AC-034",
+      "Read design.md (813 Zeilen, vollständig): Hot-Path-Tabelle, Datenfluss seal/open, Reservierung erst nach Schritt 9 bzw. 7, normalizeV1 linear, Testdetails AC-032, R8 und R12",
+      "Read .quality/standards/STANDARDS.md, Abschnitt STD-PERF-01 bis -08",
+      "Read test/data/storage/storage_crypto_benchmark_test.dart: @TestOn('vm'), 1 Aufwärmlauf + 5 Messläufe, Stoppuhr nur um seal/open, Median und Maximum mit stdout.writeln, Timeout 3 min; AC-034 Isolate.run 1 MiB byte-gleich, Länge 1 048 860",
+      "Read test/data/storage/storage_crypto_preconditions_test.dart: 16-MiB-Rundlauf mit sameBytes und Timeout 3 min; 16 777 217 Byte ergibt ArgumentError",
+      "Read test/domain/storage/storage_names_test.dart: fünf Linearitätsfälle mit je ≥ 10^6 Einheiten, 10 000 Zufallsfälle mit Random(715)",
+      "Read test/fixtures/storage/storage_test_helpers.dart und storage_vectors.dart: sameBytes als enge Schleife, leaksIn nur über den Anfang jedes Werts (8 bzw. 4 Byte), mod251 ohne Zwischenliste",
+      "Read test/data/storage/storage_crypto_vectors_test.dart und den Anfang von storage_crypto_tamper_test.dart: größte Puffer 65 601 bzw. 131 192 Byte, Future.wait mit 4 Aufrufen",
+      "Bash (git diff --cached, grep) von QG-GUARD gesperrt; keine Testläufe, flutter pub get in dieser Sitzung ohnehin nicht ausführbar"
+    ],
+    "ac_results": []
+  }
+}

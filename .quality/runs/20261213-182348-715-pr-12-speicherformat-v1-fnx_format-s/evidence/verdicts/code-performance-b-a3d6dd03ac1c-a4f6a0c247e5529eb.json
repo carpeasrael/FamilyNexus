@@ -1,0 +1,96 @@
+{
+  "agentId": "a4f6a0c247e5529eb",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-14T03:03:48.291Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "startStand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "Synchrones SHA-256 über die ganze Datei auf dem aufrufenden Isolat",
+      "detail": "hash.sha256.convert(file) ist reines Dart und rechnet synchron. Gemessen sind rund 50 ms bei 8 MiB, also grob 150 ms bei 25 MB (übliche Obergrenze). Die native AES-GCM-Umsetzung rechnet ebenfalls synchron. In PR 1 ist nichts verdrahtet. Die Anforderung (NFR Event-Loop) verschiebt die Nutzung von Isolate.run/compute ausdrücklich auf S2, und AC-034 belegt die Fähigkeit. Daher kein Verstoß in diesem PR.",
+      "fix": "In S2 openContent/sealContent für große Inhalte (z. B. ab 1 MiB) über Isolate.run/compute aufrufen, wie in F5-4 vorgesehen. Optional den Hash dort mit sha256.startChunkedConversion blockweise rechnen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 72,
+      "title": "Keine Begrenzung der Parallelität bei gleichzeitigen Aufrufen (Sache der Aufrufer ab S2)",
+      "detail": "Jeder laufende Aufruf hält Datei, Klartext und einen Blockpuffer. Bei N gleichzeitigen openContent-Aufrufen über 25 MB wächst der Spitzenbedarf auf etwa N × 50 MB. StorageCrypto selbst hat keinen Zustand und keine Queue, die Grenze gehört also zu Uploader/Writer in PR 2/S2.",
+      "fix": "In PR 2/S2 (BlobUploader/Writer) eine feste Obergrenze gleichzeitiger Ver- und Entschlüsselungen vorsehen (Pool, z. B. 2 bis 4)."
+    }
+  ],
+  "summary": "Performance-Budget aus AC-032 deutlich eingehalten (versiegeln max. 7 ms von 500 ms, öffnen mit SHA-256 max. 60 ms von 1 000 ms bei 8 MiB). Alle Hot Paths sind linear, Blöcke werden als Sicht verarbeitet, der Schlüssel wird einmal je Datei importiert, und vor jeder Reservierung, jedem Hash und jeder Entschlüsselung wird die Länge geprüft. AC-034 (Isolate.run, 1 MiB) ist grün.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Budget aus AC-032 deutlich eingehalten (versiegeln max. 7 ms von 500 ms, öffnen mit SHA-256 max. 60 ms von 1 000 ms bei 8 MiB). Alle Hot Paths sind linear, Blöcke werden als Sicht verarbeitet, der Schlüssel wird einmal je Datei importiert, und vor jeder Reservierung, jedem Hash und jeder Entschlüsselung wird die Länge geprüft. AC-034 (Isolate.run, 1 MiB) ist grün.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "Synchrones SHA-256 über die ganze Datei auf dem aufrufenden Isolat",
+        "detail": "hash.sha256.convert(file) ist reines Dart und rechnet synchron. Gemessen sind rund 50 ms bei 8 MiB, also grob 150 ms bei 25 MB (übliche Obergrenze). Die native AES-GCM-Umsetzung rechnet ebenfalls synchron. In PR 1 ist nichts verdrahtet. Die Anforderung (NFR Event-Loop) verschiebt die Nutzung von Isolate.run/compute ausdrücklich auf S2, und AC-034 belegt die Fähigkeit. Daher kein Verstoß in diesem PR.",
+        "fix": "In S2 openContent/sealContent für große Inhalte (z. B. ab 1 MiB) über Isolate.run/compute aufrufen, wie in F5-4 vorgesehen. Optional den Hash dort mit sha256.startChunkedConversion blockweise rechnen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 72,
+        "title": "Keine Begrenzung der Parallelität bei gleichzeitigen Aufrufen (Sache der Aufrufer ab S2)",
+        "detail": "Jeder laufende Aufruf hält Datei, Klartext und einen Blockpuffer. Bei N gleichzeitigen openContent-Aufrufen über 25 MB wächst der Spitzenbedarf auf etwa N × 50 MB. StorageCrypto selbst hat keinen Zustand und keine Queue, die Grenze gehört also zu Uploader/Writer in PR 2/S2.",
+        "fix": "In PR 2/S2 (BlobUploader/Writer) eine feste Obergrenze gleichzeitiger Ver- und Entschlüsselungen vorsehen (Pool, z. B. 2 bis 4)."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/storage_crypto_benchmark_test.dart --reporter expanded: 'AC-032 #715 8 MiB: versiegeln [4, 7, 4, 3, 6] ms (Median 4, Maximum 7, Budget 500); öffnen mit SHA-256 [55, 57, 60, 54, 55] ms (Median 55, Maximum 60, Budget 1000)'; AC-034 grün; All tests passed (2)",
+      "flutter test test/data/storage/storage_crypto_preconditions_test.dart test/data/storage/storage_crypto_tamper_test.dart test/domain/storage/storage_names_test.dart: +162 All tests passed (darin AC-033 16-MiB-Manifest und AC-019 mit 10 000 Zufallsfällen)",
+      "Code-Review storage_crypto.dart: _sealBlocks/_openBlocks arbeiten Block für Block mit Uint8List.sublistView. Die Ausgabe wird einmal mit der genauen Länge reserviert. importRawKey wird je Datei einmal aufgerufen (Manifest: Bereichsschlüssel und MDEK je einmal). keyFor wird höchstens einmal und erst nach der Kopfprüfung aufgerufen.",
+      "Code-Review fnx_format.dart checkHeader: Magic, Version, Art, Bereich, Epoche, Grenze (tooLarge) und Gesamtlänge werden in O(1) geprüft, bevor Uint8List(header.plainLength) reserviert wird. Das Ergebnis ist durch file.length begrenzt, die Anforderung AC-013 ist erfüllt.",
+      "Code-Review storage_names.dart: normalizeV1 linear (lastIndexOf, eine replaceAll mit Zeichenklasse ohne Quantor, ein Surrogat-Durchlauf mit lazy StringBuffer, Trim mit Indizes). mimeForName ist ein Map-Lookup, storage_format_v1-Formprüfungen sind lineare Code-Unit-Schleifen über begrenzte Längen.",
+      "Benchmark-Methodik: Aufwärmlauf, dann 5 gemessene Läufe je Richtung. Vergleich großer Puffer mit sameBytes außerhalb der Stoppuhr. Keine harte Zeitschranke (STD-TEST-04), Bewertung über das Maximum gegen das Budget."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-032: 8 MiB versiegeln und mit Hashprüfung öffnen …' grün; seal max 7 ms ≤ 500 ms, open max 60 ms ≤ 1 000 ms"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test.dart 'AC-034: StorageCrypto in Isolate.run liefert dieselben Bytes …' grün; 1 048 860 Byte, byte-gleich"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "Review: Längen- und Grenzprüfung in checkHeader vor sha256.convert, importRawKey und Uint8List(plainLength); tamper_test grün"
+      }
+    ]
+  }
+}

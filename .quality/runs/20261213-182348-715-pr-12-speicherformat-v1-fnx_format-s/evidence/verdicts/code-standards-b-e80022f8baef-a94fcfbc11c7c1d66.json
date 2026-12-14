@@ -1,0 +1,122 @@
+{
+  "agentId": "a94fcfbc11c7c1d66",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-14T07:35:05.171Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "startStand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 130,
+      "title": "FnxFormat.wrappedKeyLength wird nirgends verwendet",
+      "detail": "git grep findet wrappedKeyLength nur in der Definition, weder in lib/ noch in test/. storage_crypto.dart:190 und :227 nutzen stattdessen StorageFormatV1.manifestHeaderLength als Ende des umhüllten MDEK. Die Konstante steht in der freigegebenen API des Entwurfs, darum nur INFO.",
+      "fix": "In storage_crypto.dart das Ende als FnxFormat.wrappedKeyOffset + FnxFormat.wrappedKeyLength schreiben oder die Konstante in fnx_format_test.dart (AC-003, 48 Byte) prüfen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 161,
+      "title": "Grenzprüfung von blocksFor doppelt zu _checkPlainLength",
+      "detail": "blocksFor wiederholt Bedingung und Meldung von _checkPlainLength(FnxKind.content, …) (Zeilen 311–318). sealedLength ruft beide auf, prüft also zweimal.",
+      "fix": "In blocksFor _checkPlainLength(FnxKind.content, plainLength) aufrufen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 307,
+      "title": "Einbuchstabige Namen in privaten Hilfen",
+      "detail": "for (final f in fields), _join(Uint8List a, Uint8List b), dazu s/c in storage_names.dart (_withoutLoneSurrogates, _trimEdges, _isSpace). Sie stehen nur in kurzen privaten Hilfen, ein Missverständnis ist nicht belegbar.",
+      "fix": "Optional sprechende Namen wie field, first/second, text, codeUnit verwenden."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "test/fixtures/storage/storage_vectors.dart",
+      "line": 39,
+      "title": "Fehlende Leerzeile zwischen mod251 und vTwoBlockPlain",
+      "detail": "Zeile 38 schließt mod251, Zeile 39 beginnt direkt die nächste Funktion. Rein optisch, der Analyzer meldet nichts.",
+      "fix": "Leerzeile einfügen."
+    }
+  ],
+  "summary": "Der gestagte Code zu #715 PR 1 (lib/domain/storage, lib/data/storage/storage_crypto.dart, Tests, Fixtures) hält STD-CODE ein: Analyse ohne Befund, keine Unterdrückungen, typisierte Fehlerbehandlung nur um decryptBytes, Schichtgrenzen eingehalten, API wie im freigegebenen Entwurf. Es bleiben nur INFO-Hinweise ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Code zu #715 PR 1 (lib/domain/storage, lib/data/storage/storage_crypto.dart, Tests, Fixtures) hält STD-CODE ein: Analyse ohne Befund, keine Unterdrückungen, typisierte Fehlerbehandlung nur um decryptBytes, Schichtgrenzen eingehalten, API wie im freigegebenen Entwurf. Es bleiben nur INFO-Hinweise ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 130,
+        "title": "FnxFormat.wrappedKeyLength wird nirgends verwendet",
+        "detail": "git grep findet wrappedKeyLength nur in der Definition, weder in lib/ noch in test/. storage_crypto.dart:190 und :227 nutzen stattdessen StorageFormatV1.manifestHeaderLength als Ende des umhüllten MDEK. Die Konstante steht in der freigegebenen API des Entwurfs, darum nur INFO.",
+        "fix": "In storage_crypto.dart das Ende als FnxFormat.wrappedKeyOffset + FnxFormat.wrappedKeyLength schreiben oder die Konstante in fnx_format_test.dart (AC-003, 48 Byte) prüfen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 161,
+        "title": "Grenzprüfung von blocksFor doppelt zu _checkPlainLength",
+        "detail": "blocksFor wiederholt Bedingung und Meldung von _checkPlainLength(FnxKind.content, …) (Zeilen 311–318). sealedLength ruft beide auf, prüft also zweimal.",
+        "fix": "In blocksFor _checkPlainLength(FnxKind.content, plainLength) aufrufen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 307,
+        "title": "Einbuchstabige Namen in privaten Hilfen",
+        "detail": "for (final f in fields), _join(Uint8List a, Uint8List b), dazu s/c in storage_names.dart (_withoutLoneSurrogates, _trimEdges, _isSpace). Sie stehen nur in kurzen privaten Hilfen, ein Missverständnis ist nicht belegbar.",
+        "fix": "Optional sprechende Namen wie field, first/second, text, codeUnit verwenden."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "test/fixtures/storage/storage_vectors.dart",
+        "line": 39,
+        "title": "Fehlende Leerzeile zwischen mod251 und vTwoBlockPlain",
+        "detail": "Zeile 38 schließt mod251, Zeile 39 beginnt direkt die nächste Funktion. Rein optisch, der Analyzer meldet nichts.",
+        "fix": "Leerzeile einfügen."
+      }
+    ],
+    "evidence": [
+      "flutter analyze lib/domain/storage lib/data/storage test/architecture_storage_test.dart test/data/storage test/docs/storage_format_docs_test.dart test/domain/storage test/fixtures/storage -> No issues found!",
+      "flutter test test/architecture_storage_test.dart test/domain/storage test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_vectors_test.dart -> 213 Tests, All tests passed!",
+      "git grep --cached nach ignore_for_file, // ignore:, skip:, solo:, print(, debugger, TODO, dynamic, ' as ', catch ( -> nur typisierte on FnxException/ArgumentError catch in test/fixtures/storage/storage_test_helpers.dart:82/96 und stdout.writeln im Benchmark (@TestOn('vm'), laut Entwurf vorgesehen)",
+      "analysis_options.yaml: strict-casts, strict-raw-types, strict-inference, unawaited_futures, avoid_dynamic_calls, directives_ordering aktiv; Analyse grün",
+      "pubspec.yaml: crypto 3.0.7 bereits direkt, webcrypto: 0.6.4 exakt gepinnt; git diff --cached pubspec.lock zeigt genau boring, change_case, code_assets, native_toolchain_c, native_toolchain_cmake, objective_c, webcrypto",
+      "Importstil lib/data -> ../../domain/… wie in lib/data/db und lib/data/sync",
+      "Benannte Abweichungen STD-CODE-04 (Parameter > 4) und STD-CODE-06 (kein cause) stehen im E-74-Nachtrag (docs/ENTSCHEIDUNGEN.md) als 'Bestätigung durch den Herausgeber erbeten'",
+      "Nicht ausgeführt: npx eslint/tsc/prettier (Dart-Projekt ohne package.json oder ESLint-/Prettier-Konfiguration); dart format durch den Gate-Wächter gesperrt, die CI prüft das Format nicht und lange Zeilen sind im Bestand üblich; mcp__ide__getDiagnostics in dieser Sitzung nicht verfügbar"
+    ],
+    "ac_results": []
+  }
+}

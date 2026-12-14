@@ -1,0 +1,84 @@
+{
+  "agentId": "afce6115708a0e730",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-14T02:41:52.546Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "startStand": "b75d3eeb5757e69e083b7d9c58c1df8e504129fdbf789ff934003a9df0ce21cf",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A04 Kryptografie)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 76,
+      "title": "The test seam StorageRandom can be injected into production code without any guard",
+      "detail": "The rule 'only tests pass random' is only stated in Dart-Doc. Example: code in lib/ (from PR 2 on) calls StorageCrypto(random: SomeDeterministicRandom()). The result is a predictable nonce prefix and MDEK, and test/architecture_storage_test.dart (rule e) would not report it, because it only looks for Random()/Random.new.",
+      "fix": "Optional for PR 2: extend the architecture test so that 'StorageCrypto(random:' and 'implements StorageRandom' outside lib/data/storage/storage_crypto.dart are reported in lib/."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A08 Integrität)",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "Hash binding (SA-9) only holds while the caller does not change the buffer",
+      "detail": "openContent hashes file synchronously and then decrypts views of the same buffer after several awaits (_BlockFrame.fromFile also keeps the header as a view). If a caller in PR 2 changes or reuses the buffer in the meantime, the bytes decrypted are not the ones that were hashed. This is a deliberate design decision (memory NFR), it is documented in Dart-Doc, and it is not a trust boundary (same process).",
+      "fix": "In PR 2 (StorageRemote/reader) make sure, and if possible test, that the download buffer is not shared or changed until the Future completes."
+    }
+  ],
+  "summary": "Opening in the order of 4.4 is fail-closed: header and length check in FnxFormat.checkHeader, SHA-256 over the whole file compared in full, then AES-256-GCM with AAD built from the reader's own expectation, and plaintext only after the last block. Errors carry no values. Randomness comes only from Random.secure, webcrypto is used in exactly one file, and the pin and lock hashes are consistent. Attempts at swapping, truncation, cross-area or cross-person use, downgrade, inflated lengths and kind confusion all end with the right failure kind and no plaintext.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Opening in the order of 4.4 is fail-closed: header and length check in FnxFormat.checkHeader, SHA-256 over the whole file compared in full, then AES-256-GCM with AAD built from the reader's own expectation, and plaintext only after the last block. Errors carry no values. Randomness comes only from Random.secure, webcrypto is used in exactly one file, and the pin and lock hashes are consistent. Attempts at swapping, truncation, cross-area or cross-person use, downgrade, inflated lengths and kind confusion all end with the right failure kind and no plaintext.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A04 Kryptografie)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 76,
+        "title": "The test seam StorageRandom can be injected into production code without any guard",
+        "detail": "The rule 'only tests pass random' is only stated in Dart-Doc. Example: code in lib/ (from PR 2 on) calls StorageCrypto(random: SomeDeterministicRandom()). The result is a predictable nonce prefix and MDEK, and test/architecture_storage_test.dart (rule e) would not report it, because it only looks for Random()/Random.new.",
+        "fix": "Optional for PR 2: extend the architecture test so that 'StorageCrypto(random:' and 'implements StorageRandom' outside lib/data/storage/storage_crypto.dart are reported in lib/."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A08 Integrität)",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "Hash binding (SA-9) only holds while the caller does not change the buffer",
+        "detail": "openContent hashes file synchronously and then decrypts views of the same buffer after several awaits (_BlockFrame.fromFile also keeps the header as a view). If a caller in PR 2 changes or reuses the buffer in the meantime, the bytes decrypted are not the ones that were hashed. This is a deliberate design decision (memory NFR), it is documented in Dart-Doc, and it is not a trust boundary (same process).",
+        "fix": "In PR 2 (StorageRemote/reader) make sure, and if possible test, that the download buffer is not shared or changed until the Future completes."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~238 KB scanned)",
+      "semgrep: not installed in this session (stated in the brief), replaced by a manual review against OWASP A01-A10",
+      "npm audit: not applicable (no npm dependencies changed; gen_vectors.mjs imports only node:crypto)",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto 0.6.4 pinned exactly with a purpose/license comment; lock contains exactly boring 0.6.0, change_case 2.2.0, native_toolchain_cmake 0.3.4 (new), code_assets 2.2.0, native_toolchain_c 0.19.6, objective_c 9.6.4 (raised), each with sha256; sdks block unchanged",
+      "flutter test test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_preconditions_test.dart: +145, All tests passed!",
+      "git grep --cached fillRandomBytes|Random(|print(|log( in lib/domain/storage and lib/data/storage: only Random.secure via _SecureStorageRandom, no logging, webcrypto only in storage_crypto.dart",
+      "Code review storage_crypto.dart: _decrypt catches only OperationError->authFailed and FormatException->damaged, no untyped catch; ArgumentError/StateError messages without values; FnxException.toString only gives the failure kind; nonce and AAD rebuilt per block; one key import per file; all random draws before the first await",
+      "Code review fnx_format.dart: checkHeader reads only indices already length-checked, builds ByteData only once length >= 28, rejects hi > 256 in the length field before multiplying (exact under dart2js), compares total length before any allocation; plaintext buffer only after the hash/length check",
+      "Code review storage_names.dart: the regex is a single character class (no ReDoS); last segment cut before replacing, so '..' and leading dots become empty; linear runtime",
+      "docs/ENTSCHEIDUNGEN.md E-74 addendum: STD-SEC-09 evidence for webcrypto, boring, native_toolchain_cmake, change_case (not actively maintained, F17 justified) and the BoringSSL supply chain with a fixed checksum"
+    ],
+    "ac_results": []
+  }
+}

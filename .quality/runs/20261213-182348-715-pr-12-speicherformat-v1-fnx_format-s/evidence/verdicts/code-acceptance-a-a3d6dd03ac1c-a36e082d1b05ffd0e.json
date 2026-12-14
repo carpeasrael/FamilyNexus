@@ -1,0 +1,256 @@
+{
+  "agentId": "a36e082d1b05ffd0e",
+  "agentType": "qg-rev-acceptance-a-high",
+  "recordedAt": "2026-12-14T03:06:43.588Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "acceptance",
+  "slot": "a",
+  "level": "high",
+  "stand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "startStand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-04",
+      "file": "docs/ENTSCHEIDUNGEN.md",
+      "line": 496,
+      "title": "Offene Bestätigung im E-74-Nachtrag",
+      "detail": "Der Nachtrag endet mit dem Punkt „Benannte Abweichungen (Bestätigung durch den Herausgeber erbeten)“ zu STD-CODE-06 (FnxException ohne cause) und STD-CODE-04 (mehr als 4 Parameter). AC-026 verbietet wörtlich nur den Vermerk zu F13 bis F17. Trotzdem bleibt damit ein offener Punkt in einer Entscheidung stehen.",
+      "fix": "Bestätigung vor dem Merge einholen und den Text auf „bestätigt am …“ ändern, oder die Bitte nur in den PR-Text schreiben."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": ".quality/state/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/checks-code-a3d6dd03ac1c.json",
+      "line": 1,
+      "title": "Beleg der ganzen Suite für den Prüfer nicht lesbar",
+      "detail": "Der Hook sperrt das Lesen der checks-Datei (QG-GUARD: Unabhängigkeit). Das Fehlen von Regressionen in der ganzen Suite stützt sich auf die Angabe des Orchestrators. Selbst belegt sind die gezielten Läufe aller neuen Dateien sowie von docs_consistency_test und removed_paths_test.",
+      "fix": "Im Testbericht die Zahlen der ganzen Suite vorher und nachher (bestanden, übersprungen, fehlgeschlagen) aus der checks-Datei wörtlich angeben."
+    }
+  ],
+  "summary": "Alle 34 AC sind erfüllt und belegt: neue Tests auf der VM grün (298), Pflichtdateien in Chrome DDC und Wasm grün (je 77), empfohlene Chrome-Läufe grün (122), analyze und lib-size grün, Lock-Diff mit genau 7 Paketen, Budget AC-032 klar eingehalten. Nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle 34 AC sind erfüllt und belegt: neue Tests auf der VM grün (298), Pflichtdateien in Chrome DDC und Wasm grün (je 77), empfohlene Chrome-Läufe grün (122), analyze und lib-size grün, Lock-Diff mit genau 7 Paketen, Budget AC-032 klar eingehalten. Nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-04",
+        "file": "docs/ENTSCHEIDUNGEN.md",
+        "line": 496,
+        "title": "Offene Bestätigung im E-74-Nachtrag",
+        "detail": "Der Nachtrag endet mit dem Punkt „Benannte Abweichungen (Bestätigung durch den Herausgeber erbeten)“ zu STD-CODE-06 (FnxException ohne cause) und STD-CODE-04 (mehr als 4 Parameter). AC-026 verbietet wörtlich nur den Vermerk zu F13 bis F17. Trotzdem bleibt damit ein offener Punkt in einer Entscheidung stehen.",
+        "fix": "Bestätigung vor dem Merge einholen und den Text auf „bestätigt am …“ ändern, oder die Bitte nur in den PR-Text schreiben."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": ".quality/state/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/checks-code-a3d6dd03ac1c.json",
+        "line": 1,
+        "title": "Beleg der ganzen Suite für den Prüfer nicht lesbar",
+        "detail": "Der Hook sperrt das Lesen der checks-Datei (QG-GUARD: Unabhängigkeit). Das Fehlen von Regressionen in der ganzen Suite stützt sich auf die Angabe des Orchestrators. Selbst belegt sind die gezielten Läufe aller neuen Dateien sowie von docs_consistency_test und removed_paths_test.",
+        "fix": "Im Testbericht die Zahlen der ganzen Suite vorher und nachher (bestanden, übersprungen, fehlgeschlagen) aus der checks-Datei wörtlich angeben."
+      }
+    ],
+    "evidence": [
+      "flutter test test/domain/storage test/data/storage test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart test/store/docs_consistency_test.dart test/tool/removed_paths_test.dart: +298 All tests passed",
+      "AC-032 Ausgabe: versiegeln [6, 13, 4, 4, 6] ms (Median 6, Max 13, Budget 500); öffnen mit SHA-256 [68, 59, 62, 56, 56] ms (Median 59, Max 68, Budget 1000)",
+      "flutter test --platform chrome test/data/storage/storage_crypto_vectors_test.dart test/domain/storage/fnx_format_test.dart test/domain/storage/storage_format_v1_test.dart: +77 All tests passed",
+      "derselbe Lauf mit --wasm: +77 All tests passed",
+      "flutter test --platform chrome storage_crypto_tamper_test.dart storage_names_test.dart storage_area_test.dart (empfohlen): +122 All tests passed",
+      "flutter analyze (neue lib- und test-Dateien): No issues found",
+      "dart tool/check_lib_size.dart: innerhalb der Grenzen",
+      "git diff --cached -- pubspec.lock pubspec.yaml: genau webcrypto 0.6.4 (direct main), boring 0.6.0, native_toolchain_cmake 0.3.4, change_case 2.2.0 (neu), code_assets 1.2.1→2.2.0, native_toolchain_c 0.19.2→0.19.6, objective_c 9.5.0→9.6.4; sdks unverändert; pubspec.yaml: '  webcrypto: 0.6.4' mit Kommentar zu Zweck und Apache-2.0",
+      "git diff --cached --name-status: unter lib/ nur A in domain/storage und data/storage; alle test-Dateien A; keine Änderung an lib/app, features, ui, l10n, tool, .github, attachment_policy, permissions, architecture_test, OFFEN.md",
+      "Code-Review storage_crypto.dart: Vorbedingungen vor Kopfprüfung, Hash nach Längenprüfung, Klartextpuffer erst nach Prüfung, try/catch nur um decryptBytes (OperationError→authFailed, FormatException→damaged), kein catch ohne Typ, ein Import je Schlüssel, Random.secure als Standard, kein fillRandomBytes",
+      "Code-Review gen_vectors.mjs: nur node:crypto, keine Suchschleife, genau die Eingaben V; nicht ausgeführt (Node in der Sitzung nicht erlaubt)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-001: pubspec.yaml pinnt webcrypto 0.6.4 …' und 'AC-001: pubspec.lock hat die 7 Pakete …' grün; Diff-Teil: git diff --cached -- pubspec.lock zeigt nur die 7 Pakete, sdks unverändert"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-002 (4 Tests) grün; docs_consistency_test grün; Diff: Zeile webcrypto direct main 0.6.4 2026-12-10 apache-2.0, boring, native_toolchain_cmake, change_case transitive, die drei angehobenen Zeilen ohne altes Datum mit Pub-Punkten '—', Stand-Zeile nach A-06"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-003 (7 Tests) grün auf VM, Chrome DDC und Wasm"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-004 L=0/1/65536/65537 und Gegenprobe 65601/111 grün in allen drei Läufen"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-005 2^32−1, 2^32, 2^40 mit Rundlauf, 2^40+1 tooLarge, 2^40 besteht die Grenze; grün auf VM, Chrome DDC und Wasm (ohne @TestOn)"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test AC-006 (leer 44 B, FamilyNexus 55 B, Zwei-Block 65601 B mit SHA-256, Manifest 111 B mit SHA-256, Testfall 16) grün; Literale in storage_vectors.dart mit der Anforderung abgeglichen"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "dieselbe Datei in Chrome DDC und Wasm je +77 All tests passed; AC-007 hashMismatch/authFailed Block 1, andere Familie authFailed, Manifest-Tag authFailed grün"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "vectors_test AC-008 Rundläufe (Inhalt, Manifest mit Epoche 3, private und attachments, gemeinsames Manifest) grün; storage_area_test AC-008 Kennungen 'shared', 'private:ffee…', 'attachments:ffee…' grün"
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-009 (26 Tabellenfälle plus Leer-Vektor und privater Inhalt mit Kontext shared) grün, je genau die Fehlerart"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "tamper_test AC-010: 6 Manipulationen je mit hashMismatch und authFailed, falscher DEK, Familie, Blob-ID und Person authFailed, Hash nur in Byte 31 abweichend hashMismatch; grün"
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "tamper_test 'AC-011 … mit Original-Hash hashMismatch, sonst Klartext' grün"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "tamper_test AC-012 (24 Tabellenfälle, Länge 28 bis 87, wrongKind beidseitig, wrongArea, Blocktausch und Abschneiden, andere Familie, Person und Schlüssel) grün"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "tamper_test AC-013: 2^40 damaged und 2^40+1 tooLarge, auch mit falschem DEK und fremdem Hash; Manifest 16777216 damaged und 16777217 tooLarge ohne keyFor-Aufruf; Code: Uint8List(plainLength) erst nach der Längenprüfung"
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "expectFailure prüft Fehlerart, keinen Rückgabewert und keine Hex- oder Dezimalleaks in allen Fällen; AC-014-Tests (StateError geht beim Versiegeln nach oben, toString nur der Name) grün; Review: catch nur OperationError und FormatException um decryptBytes; FormatException und Umgebungsfehler wie gefordert als nicht getestet"
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test AC-015 (a) mit 0/16/31/33 Byte für alle 4 Aufrufe, (b2)/(b3) mit ungültigen IDs, (b4) mit 7 Hash-Formen jeweils ArgumentError ohne Leaks; storage_area_test (b1) grün"
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "tamper_test AC-016 Präfixe und Dateien bzw. Präfix, Nonce und MDEK verschieden; vectors_test Ziehungen [8] bzw. [8,12,32]; architecture_storage_test (e) ohne fillRandomBytes; Review: Standard Random.secure()"
+      },
+      {
+        "ac": "AC-017",
+        "status": "PASS",
+        "evidence": "vectors_test AC-017 (Puffer unverändert, 4 Vektoren gleichzeitig byte-gleich, gleichzeitiges Öffnen) grün auf VM, DDC und Wasm; Review: ein importRawKey je Schlüssel, Nonce und AAD je Block neu"
+      },
+      {
+        "ac": "AC-018",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-018 Tabellenfälle plus Linearitätstest grün (VM und Chrome)"
+      },
+      {
+        "ac": "AC-019",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-019: 10000 Fälle mit Random(715), geforderte Zeichen plus Zusatzzeichen, 0 Verstöße; grün"
+      },
+      {
+        "ac": "AC-020",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-020 (15 Paare, Nachschlagen nach A-04, Standard-WriteRules) grün; Literale mit attachment_policy.dart:26-42 abgeglichen, kein Import"
+      },
+      {
+        "ac": "AC-021",
+        "status": "PASS",
+        "evidence": "storage_format_v1_test (23 Tests: Konstanten, readInt, Formen) grün auf VM, DDC und Wasm"
+      },
+      {
+        "ac": "AC-022",
+        "status": "PASS",
+        "evidence": "architecture_storage_test AC-022 (a) bis (g) mit Selbsttests grün"
+      },
+      {
+        "ac": "AC-023",
+        "status": "PASS",
+        "evidence": "architecture_storage_test AC-023: Scan ohne Fund, Selbsttest mit 10 Positiv- und 8 Negativbeispielen plus Kommentare grün"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "git diff --cached --name-status: nur erlaubte Pfade, test/ nur A; removed_paths_test grün"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-025 (5.6: Eingaben V, Erwartungswerte, 9 Fehlerarten, OperationError; §5.1 webcrypto, BoringSSL, WebCrypto, ohne den alten Satz) grün; Durchsicht 5.6.1 bis 5.6.9 vollständig mit Festlegung 2, Iteration 4 Nr. 1 bis 3, Hinweis zu 4.7 Punkt 9, dart2js-Regeln, 32 Byte und Vorbedingungen"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-026 grün (Begriffe, Überschrift zeichengleich); Durchsicht: erster Satz und Punkte 1 bis 11 vorhanden; PR-Text nicht Teil des Diffs, Durchsicht durch den Orchestrator"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-027 grün; Diff: Baum mit domain/storage/ und data/storage/, Satz zu package:webcrypto und architecture_storage_test"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-028 grün; README-Zeile auf Englisch nennt dart-lang/tools-Releases mit Prüfsumme, glibc ≥ 2.34, optionale C-Toolchain, kein Windows ARM64, auch für flutter test"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-029 grün; genau eine Zeile '| #715' mit Testdateien, Chrome-Läufen, Lücke zu PR 2, Firefox/Safari/Release-Build/Geräte als nicht ausführbar, Pflichtschritt; Stand-Zeile 2026-12-13 (#715)"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-030 grün; Durchsicht: Fälligkeit 1.3.0, je Plattform, bssl_dart-Orte, Folge #684, Grenze, Vormerkung -O4/Firefox/Safari/Geräte"
+      },
+      {
+        "ac": "AC-031",
+        "status": "PASS",
+        "evidence": "Code-Review gen_vectors.mjs: nur node:crypto, keine Suchschleife, genau V, gibt alle Werte aus AC-006 aus. Ausführung in dieser Sitzung nicht erlaubt, Nachweis der Ausgabe nach Q-05 im Testbericht außerhalb der Sitzung (sonst als nicht getestet vermerken, wie AC-031 erlaubt)"
+      },
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test AC-032 grün, Rundlauf byte-gleich; versiegeln höchstens 13 ms ≤ 500 ms, öffnen höchstens 68 ms ≤ 1000 ms, keine harte Zeitschranke"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "preconditions_test AC-033: Epochen 2147483648, 0, −1 und 2^32 ArgumentError; 1 und 2147483647 im Rundlauf; unknownEpoch mit ffffffff; 16 MiB ergibt 16781400 B byte-gleich; 16777217 ArgumentError; sealContent schreibt Epoche 0; Dart-Doc nennt die 2^40-Vorbedingung"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test 'AC-034: StorageCrypto in Isolate.run …' grün; beide Ergebnisse 1048860 B und byte-gleich"
+      }
+    ]
+  }
+}

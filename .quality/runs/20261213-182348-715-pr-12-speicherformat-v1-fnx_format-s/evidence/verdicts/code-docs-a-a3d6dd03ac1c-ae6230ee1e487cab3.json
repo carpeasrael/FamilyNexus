@@ -1,0 +1,275 @@
+{
+  "agentId": "ae6230ee1e487cab3",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-14T03:06:01.653Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "startStand": "a3d6dd03ac1c9c08216447f34ff9f694241412542231b0cedc9cbf7f76be3b34",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "README.md",
+      "line": 166,
+      "title": "Sicherheitsgrundsatz nennt als Kryptoquelle nur Matrix SDK und vodozemac",
+      "detail": "„no custom cryptography (Matrix SDK + vodozemac)“ bleibt für das ausgelieferte Verhalten richtig, weil S1 nicht verdrahtet ist. Mit `webcrypto` im Code ist die Klammer aber unvollständig. Kein AC verlangt eine Änderung in PR 1.",
+      "fix": "Spätestens in PR 2 (Verdrahtung) die Klammer ergänzen, z. B. „(Matrix SDK + vodozemac; family storage: AES-256-GCM via webcrypto/BoringSSL)“."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/fixtures/storage/storage_vectors.dart",
+      "line": 79,
+      "title": "Doc-Kommentar von offsetView gilt nur für den Standardwert before = 7",
+      "detail": "„Mit `after == 0` gleich `Uint8List.sublistView(padded, 7)`“ stimmt nur, wenn `before` beim Standardwert 7 bleibt.",
+      "fix": "Text ändern in „Mit `after == 0` gleich `Uint8List.sublistView(padded, before)`“."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 425,
+      "title": "Abgrenzung PR 1/PR 2 nur am Ende von 5.6.6",
+      "detail": "Der Satz „Die Typen und Abläufe außer StorageArea, StorageNames, StorageTypesV1, WriteRules und StorageCrypto kommen mit dem zweiten Teil von S1“ steht am Ende von 5.6.6. In 5.6.5 fehlt ein solcher Hinweis bei ManifestGuard, ManifestView und StorageTree (alle PR 2). FnxFormat und StorageFormatV1 nennt der Satz nicht, obwohl sie in PR 1 umgesetzt sind. Die Einleitung von 5.6 nennt die umgesetzten Typen richtig, ein Widerspruch entsteht also nicht.",
+      "fix": "Optional in PR 2 zusammen mit der Statuszeile glätten, oder den Satz um FnxFormat und StorageFormatV1 ergänzen."
+    }
+  ],
+  "summary": "Dokumentation und Tests der Domäne docs erfüllen STD-DOC und STD-TEST: Alle AC sind rückverfolgbar (AC-024/AC-031 per Q-05 als Befehl), jedes öffentliche Symbol in lib/domain/storage und lib/data/storage hat Dart-Doc mit Zweck, Parametern, Rückgabe und Fehlern, und FS 5.6, E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan und Checkliste stimmen mit Entwurf und Code überein. Nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Dokumentation und Tests der Domäne docs erfüllen STD-DOC und STD-TEST: Alle AC sind rückverfolgbar (AC-024/AC-031 per Q-05 als Befehl), jedes öffentliche Symbol in lib/domain/storage und lib/data/storage hat Dart-Doc mit Zweck, Parametern, Rückgabe und Fehlern, und FS 5.6, E-74, ABHAENGIGKEITEN, ARCHITEKTUR, README, Codetestplan und Checkliste stimmen mit Entwurf und Code überein. Nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "README.md",
+        "line": 166,
+        "title": "Sicherheitsgrundsatz nennt als Kryptoquelle nur Matrix SDK und vodozemac",
+        "detail": "„no custom cryptography (Matrix SDK + vodozemac)“ bleibt für das ausgelieferte Verhalten richtig, weil S1 nicht verdrahtet ist. Mit `webcrypto` im Code ist die Klammer aber unvollständig. Kein AC verlangt eine Änderung in PR 1.",
+        "fix": "Spätestens in PR 2 (Verdrahtung) die Klammer ergänzen, z. B. „(Matrix SDK + vodozemac; family storage: AES-256-GCM via webcrypto/BoringSSL)“."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/fixtures/storage/storage_vectors.dart",
+        "line": 79,
+        "title": "Doc-Kommentar von offsetView gilt nur für den Standardwert before = 7",
+        "detail": "„Mit `after == 0` gleich `Uint8List.sublistView(padded, 7)`“ stimmt nur, wenn `before` beim Standardwert 7 bleibt.",
+        "fix": "Text ändern in „Mit `after == 0` gleich `Uint8List.sublistView(padded, before)`“."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 425,
+        "title": "Abgrenzung PR 1/PR 2 nur am Ende von 5.6.6",
+        "detail": "Der Satz „Die Typen und Abläufe außer StorageArea, StorageNames, StorageTypesV1, WriteRules und StorageCrypto kommen mit dem zweiten Teil von S1“ steht am Ende von 5.6.6. In 5.6.5 fehlt ein solcher Hinweis bei ManifestGuard, ManifestView und StorageTree (alle PR 2). FnxFormat und StorageFormatV1 nennt der Satz nicht, obwohl sie in PR 1 umgesetzt sind. Die Einleitung von 5.6 nennt die umgesetzten Typen richtig, ein Widerspruch entsteht also nicht.",
+        "fix": "Optional in PR 2 zusammen mit der Statuszeile glätten, oder den Satz um FnxFormat und StorageFormatV1 ergänzen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 28 Dateien; unter test/ nur neue Dateien (A); lib/ nur neue Dateien unter domain/storage und data/storage",
+      "git grep --cached (test( / group( 'AC-0..'): Tests mit AC-ID für AC-001 bis AC-023, AC-025 bis AC-030, AC-032 bis AC-034; AC-024 und AC-031 nach Q-05 per Befehl",
+      "git grep --cached skip:/.only/solo:/// ignore/DateTime.now: keine Treffer in den neuen Tests (Random()-Treffer nur als Selbsttest-Literale im Architekturtest)",
+      "flutter test --coverage test/docs/storage_format_docs_test.dart test/domain/storage test/data/storage/{vectors,tamper,preconditions} test/architecture_storage_test.dart test/store/docs_consistency_test.dart: +292, All tests passed",
+      "flutter test test/tool/removed_paths_test.dart test/data/storage/storage_crypto_benchmark_test.dart: +6, All tests passed; AC-032: versiegeln Maximum 22 ms (Budget 500), öffnen Maximum 182 ms (Budget 1000)",
+      "flutter analyze lib/domain/storage lib/data/storage test/domain/storage test/data/storage test/fixtures/storage test/docs/storage_format_docs_test.dart test/architecture_storage_test.dart: No issues found",
+      "Coverage-Datei und das Ergebnis von qg checks durfte ich nicht lesen (Zugriff gesperrt). Zweige von Hand durchgesehen: ungetestet bleiben nur `on FormatException` in _decrypt (nach AC-014 nicht testbar, vermerkt) und die defensive Längenprüfung in _sameHex (nach der Formprüfung nie erreicht); alle Zweige von checkHeader, Kopfbauern und Vorbedingungen haben Tests",
+      "git ls-files CHANGELOG*/docs/adr: keine im Repository; die Entscheidung steht als E-74-Nachtrag (nach NFR Dokumentation zulässig)",
+      "Durchsicht: Dart-Doc aller öffentlichen Symbole in fnx_format.dart, storage_format_v1.dart, storage_names.dart, storage_area.dart, storage_crypto.dart; Abschnittsverweise 5.6.1 bis 5.6.7 im Code passen zu den FS-Überschriften",
+      "Durchsicht: E-74-Nachtrag Punkte 1 bis 11, erster Satz, benannte Abweichungen; Überschrift unverändert (Test AC-026 grün); Daten in ABHAENGIGKEITEN.md und E-74 gleich (webcrypto 2026-12-10, boring 2026-12-08, change_case 2025-01-08)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-001 (2 Tests) grün; Diff-Teil per Befehl durch den Orchestrator (Q-05)"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-002 (4 Tests) und docs_consistency_test grün"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-003 grün"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-004 grün"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "fnx_format_test AC-005 auf der VM grün; Chrome-Läufe nicht Teil dieser Prüfung"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test AC-006 grün (VM)"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Fälle AC-007 in storage_crypto_vectors_test auf der VM grün; Chrome-Ausgabe gehört in den Testbericht"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test und storage_area_test AC-008 grün"
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-009 grün"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-010 grün"
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-011 grün"
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-012 grün"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-013 grün"
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test AC-014 grün; FormatException und Umgebungsfehler nur im Review (nicht getestet, vermerkt)"
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test und storage_area_test AC-015 grün"
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "storage_crypto_tamper_test und storage_crypto_vectors_test AC-016 grün"
+      },
+      {
+        "ac": "AC-017",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test AC-017 grün"
+      },
+      {
+        "ac": "AC-018",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-018 grün"
+      },
+      {
+        "ac": "AC-019",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-019 grün"
+      },
+      {
+        "ac": "AC-020",
+        "status": "PASS",
+        "evidence": "storage_names_test AC-020 grün"
+      },
+      {
+        "ac": "AC-021",
+        "status": "PASS",
+        "evidence": "storage_format_v1_test AC-021 auf der VM grün"
+      },
+      {
+        "ac": "AC-022",
+        "status": "PASS",
+        "evidence": "architecture_storage_test AC-022 grün"
+      },
+      {
+        "ac": "AC-023",
+        "status": "PASS",
+        "evidence": "architecture_storage_test AC-023 grün"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "Stand im Index: unter test/ nur A, unter lib/ nur neue Dateien in storage; removed_paths_test grün; Befehl für den Bericht nach Q-05 durch den Orchestrator"
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-025 (2 Tests) grün; Durchsicht 5.6.1 bis 5.6.9 vollständig"
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-026 grün; Durchsicht der Punkte 1 bis 11; PR-Text prüft der Orchestrator"
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-027 und Bestandstest #657 grün"
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-028 grün"
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-029 grün"
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test AC-030 grün; Durchsicht des Checklistenpunkts"
+      },
+      {
+        "ac": "AC-031",
+        "status": "PASS",
+        "evidence": "Generator vorhanden, Kopf dokumentiert; Lauf hier nicht ausführbar, im Bericht als nicht getestet zu führen (Q-05)"
+      },
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test AC-032 grün; Maximum 22 ms bzw. 182 ms"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "storage_crypto_preconditions_test und fnx_format_test AC-033 grün"
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test AC-034 grün"
+      }
+    ]
+  }
+}

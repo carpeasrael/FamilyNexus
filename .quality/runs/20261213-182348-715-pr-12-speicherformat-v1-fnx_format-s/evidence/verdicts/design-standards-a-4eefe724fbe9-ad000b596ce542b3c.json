@@ -1,0 +1,181 @@
+{
+  "agentId": "ad000b596ce542b3c",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-13T21:53:20.478Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "startStand": "4eefe724fbe94fb0b21a5598bcc86376fb2891508e16ab471cabd3288808ba46",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-CODE-03",
+      "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+      "line": 70,
+      "title": "Neue Unterdrückung `// ignore: avoid_print` ohne genehmigte Ausnahme",
+      "detail": "analysis_options.yaml aktiviert avoid_print auch für test/. Der Entwurf (Testdetails AC-032, Zeile 498) plant die Unterdrückung bewusst und verweist auf gateway_security_test.dart:78. Diese Vorbilder sind keine genehmigte Ausnahme; in docs/ENTSCHEIDUNGEN.md gibt es keine Freigabe für avoid_print.",
+      "fix": "Ausgabe über `stdout.writeln(...)` aus dart:io (die Datei ist bereits @TestOn('vm')) und den ignore-Kommentar entfernen; im Entwurf 'Tests: dart:io' um den Benchmarktest ergänzen. Alternativ die Ausnahme im E-74-Nachtrag ausdrücklich festhalten."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 500,
+      "title": "Entwurf beschreibt Fixtures und Architekturtest anders als die gestagten Tests",
+      "detail": "Testdateien-Tabelle (Z. 241) und Testdetails (Z. 489-495): QueueStorageRandom, CountingStorageRandom und expectNoLeak stehen dort in storage_vectors.dart. Gestagt sind sie in storage_randoms.dart bzw. storage_test_helpers.dart (expectFailure, expectArgumentError, leaksIn mit Anfangsprüfung statt Vollprüfung); beide Dateien fehlen in der Tabelle. Abschnitt Architekturtest (Z. 500-527): Dort stehen Regex-Muster, nur import/export, nicht verfolgte Anführungszeichen in ${…} mit der Review-Regel 'keine Literale in Interpolationen' und die Grenze 'x>>(y) wird nicht gemeldet'. Der Test nutzt einen Scanner mit Typargument-Zählung und Interpolations-Stack, liest auch part und meldet x>>(y) (Selbsttest Z. 306). R4 und die Review-Regel sind damit veraltet.",
+      "fix": "Testdateien-Tabelle, Testdetails und den Abschnitt Architekturtest an die gestagten Tests angleichen: Fixture-Aufteilung samt Begründung, Helfernamen und Semantik von leaksIn, Scanner-Verfahren, part-Direktiven, x>>(y) gemeldet; die überholte Review-Regel und die Grenze streichen."
+    },
+    {
+      "id": "F-3",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 11,
+      "title": "Kopfkommentar widerspricht dem Verhalten (String-Inhalte werden geprüft)",
+      "detail": "Z. 11-12 sagen 'der Quelltext ohne Kommentare und ohne String-Inhalte'. stripComments lässt Zeichenketten aber stehen (Doc Z. 51: 'werden mitgeprüft'), der Selbsttest meldet `const s = 'a >> b'`, und Regel (b) liest die ganze Datei einschließlich Kommentaren.",
+      "fix": "Den Kommentar korrigieren, z. B.: 'Geprüft werden Import-, Export- und Part-Anweisungen bzw. der Quelltext ohne Kommentare; Zeichenketten werden konservativ mitgeprüft, (b) prüft die ganze Datei.'"
+    },
+    {
+      "id": "F-4",
+      "severity": "MINOR",
+      "rule": "STD-CODE-08",
+      "file": "test/data/storage/storage_crypto_tamper_test.dart",
+      "line": 146,
+      "title": "Doppelter Testfall in AC-009",
+      "detail": "Der Fall 'Version 0x02 mit nur 5 Byte vor der Länge 28' (asciiBytes('FNX1', <int>[2])) hat dieselbe Eingabe und Erwartung wie Z. 128 'Version 0x02 (5 Byte)' (asciiBytes('FNX1', <int>[0x02])).",
+      "fix": "Zeile 146 entfernen."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-CODE-06",
+      "file": "design.md",
+      "line": 35,
+      "title": "Abweichung 'kein cause in FnxException' nur im Entwurf begründet",
+      "detail": "Die Begründung ist sachlich (STD-SEC-10, OperationError trägt keine Information). Als bewusste Abweichung von einer [M]-Regel gehört sie aber auch in den Entscheidungsnachweis.",
+      "fix": "Im E-74-Nachtrag (Format v1 bzw. Fehlerabbildung) einen Satz zur bewussten Abweichung ergänzen."
+    },
+    {
+      "id": "F-6",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/architecture_storage_test.dart",
+      "line": 157,
+      "title": "Scanner: Record-Typ in verschachteltem Generic ergäbe Fehlalarm",
+      "detail": "Ein '<' vor '(' zählt nicht als offenes Typargument. `List<List<(int, int)>>` würde deshalb als '>>' gemeldet (Fehlalarm, keine Lücke).",
+      "fix": "Optional '(' in die Zeichenklasse der Öffner aufnehmen (`[A-Za-z_$(]`) und einen Negativfall mit Record-Typ im Selbsttest ergänzen."
+    },
+    {
+      "id": "F-7",
+      "severity": "INFO",
+      "rule": "STD-CODE-06",
+      "file": "design.md",
+      "line": 263,
+      "title": "Fehlerzustellung über das Future nicht ausdrücklich festgelegt",
+      "detail": "expectArgumentError/expectFailure und expectLater(throwsArgumentError) setzen voraus, dass seal*/open* ihre Fehler als Future-Fehler liefern (async). Ein synchrones throw vor dem Future ließe die Tests mit unbehandelter Ausnahme scheitern.",
+      "fix": "Im Entwurf ergänzen: Die vier Methoden sind `async`; alle Vorbedingungsfehler kommen über das zurückgegebene Future."
+    }
+  ],
+  "summary": "Der Entwurf ist architektonisch und typseitig tragfähig (Schichten, sealed-Typen, Fehlerkonzept), und die Tests decken alle AC ab. Offen sind eine neue Lint-Unterdrückung ohne genehmigte Ausnahme, ein Entwurf, der in Fixtures und Architekturtest nicht mehr zu den gestagten Tests passt, ein falscher Kopfkommentar und ein doppelter Testfall.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Der Entwurf ist architektonisch und typseitig tragfähig (Schichten, sealed-Typen, Fehlerkonzept), und die Tests decken alle AC ab. Offen sind eine neue Lint-Unterdrückung ohne genehmigte Ausnahme, ein Entwurf, der in Fixtures und Architekturtest nicht mehr zu den gestagten Tests passt, ein falscher Kopfkommentar und ein doppelter Testfall.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-CODE-03",
+        "file": "test/data/storage/storage_crypto_benchmark_test.dart",
+        "line": 70,
+        "title": "Neue Unterdrückung `// ignore: avoid_print` ohne genehmigte Ausnahme",
+        "detail": "analysis_options.yaml aktiviert avoid_print auch für test/. Der Entwurf (Testdetails AC-032, Zeile 498) plant die Unterdrückung bewusst und verweist auf gateway_security_test.dart:78. Diese Vorbilder sind keine genehmigte Ausnahme; in docs/ENTSCHEIDUNGEN.md gibt es keine Freigabe für avoid_print.",
+        "fix": "Ausgabe über `stdout.writeln(...)` aus dart:io (die Datei ist bereits @TestOn('vm')) und den ignore-Kommentar entfernen; im Entwurf 'Tests: dart:io' um den Benchmarktest ergänzen. Alternativ die Ausnahme im E-74-Nachtrag ausdrücklich festhalten."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 500,
+        "title": "Entwurf beschreibt Fixtures und Architekturtest anders als die gestagten Tests",
+        "detail": "Testdateien-Tabelle (Z. 241) und Testdetails (Z. 489-495): QueueStorageRandom, CountingStorageRandom und expectNoLeak stehen dort in storage_vectors.dart. Gestagt sind sie in storage_randoms.dart bzw. storage_test_helpers.dart (expectFailure, expectArgumentError, leaksIn mit Anfangsprüfung statt Vollprüfung); beide Dateien fehlen in der Tabelle. Abschnitt Architekturtest (Z. 500-527): Dort stehen Regex-Muster, nur import/export, nicht verfolgte Anführungszeichen in ${…} mit der Review-Regel 'keine Literale in Interpolationen' und die Grenze 'x>>(y) wird nicht gemeldet'. Der Test nutzt einen Scanner mit Typargument-Zählung und Interpolations-Stack, liest auch part und meldet x>>(y) (Selbsttest Z. 306). R4 und die Review-Regel sind damit veraltet.",
+        "fix": "Testdateien-Tabelle, Testdetails und den Abschnitt Architekturtest an die gestagten Tests angleichen: Fixture-Aufteilung samt Begründung, Helfernamen und Semantik von leaksIn, Scanner-Verfahren, part-Direktiven, x>>(y) gemeldet; die überholte Review-Regel und die Grenze streichen."
+      },
+      {
+        "id": "F-3",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 11,
+        "title": "Kopfkommentar widerspricht dem Verhalten (String-Inhalte werden geprüft)",
+        "detail": "Z. 11-12 sagen 'der Quelltext ohne Kommentare und ohne String-Inhalte'. stripComments lässt Zeichenketten aber stehen (Doc Z. 51: 'werden mitgeprüft'), der Selbsttest meldet `const s = 'a >> b'`, und Regel (b) liest die ganze Datei einschließlich Kommentaren.",
+        "fix": "Den Kommentar korrigieren, z. B.: 'Geprüft werden Import-, Export- und Part-Anweisungen bzw. der Quelltext ohne Kommentare; Zeichenketten werden konservativ mitgeprüft, (b) prüft die ganze Datei.'"
+      },
+      {
+        "id": "F-4",
+        "severity": "MINOR",
+        "rule": "STD-CODE-08",
+        "file": "test/data/storage/storage_crypto_tamper_test.dart",
+        "line": 146,
+        "title": "Doppelter Testfall in AC-009",
+        "detail": "Der Fall 'Version 0x02 mit nur 5 Byte vor der Länge 28' (asciiBytes('FNX1', <int>[2])) hat dieselbe Eingabe und Erwartung wie Z. 128 'Version 0x02 (5 Byte)' (asciiBytes('FNX1', <int>[0x02])).",
+        "fix": "Zeile 146 entfernen."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-CODE-06",
+        "file": "design.md",
+        "line": 35,
+        "title": "Abweichung 'kein cause in FnxException' nur im Entwurf begründet",
+        "detail": "Die Begründung ist sachlich (STD-SEC-10, OperationError trägt keine Information). Als bewusste Abweichung von einer [M]-Regel gehört sie aber auch in den Entscheidungsnachweis.",
+        "fix": "Im E-74-Nachtrag (Format v1 bzw. Fehlerabbildung) einen Satz zur bewussten Abweichung ergänzen."
+      },
+      {
+        "id": "F-6",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/architecture_storage_test.dart",
+        "line": 157,
+        "title": "Scanner: Record-Typ in verschachteltem Generic ergäbe Fehlalarm",
+        "detail": "Ein '<' vor '(' zählt nicht als offenes Typargument. `List<List<(int, int)>>` würde deshalb als '>>' gemeldet (Fehlalarm, keine Lücke).",
+        "fix": "Optional '(' in die Zeichenklasse der Öffner aufnehmen (`[A-Za-z_$(]`) und einen Negativfall mit Record-Typ im Selbsttest ergänzen."
+      },
+      {
+        "id": "F-7",
+        "severity": "INFO",
+        "rule": "STD-CODE-06",
+        "file": "design.md",
+        "line": 263,
+        "title": "Fehlerzustellung über das Future nicht ausdrücklich festgelegt",
+        "detail": "expectArgumentError/expectFailure und expectLater(throwsArgumentError) setzen voraus, dass seal*/open* ihre Fehler als Future-Fehler liefern (async). Ein synchrones throw vor dem Future ließe die Tests mit unbehandelter Ausnahme scheitern.",
+        "fix": "Im Entwurf ergänzen: Die vier Methoden sind `async`; alle Vorbedingungsfehler kommen über das zurückgegebene Future."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 14 neue Dateien unter test/ (2859 Zeilen), keine Änderung an lib/ oder am Bestand",
+      "flutter analyze test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart test/fixtures/storage/storage_vectors.dart: No issues found",
+      "flutter analyze für die übrigen Testdateien: nur uri_does_not_exist/undefined_* (erwartetes Rot vor der Implementierung, Lint dort erst danach prüfbar)",
+      "flutter test test/architecture_storage_test.dart: 9 bestanden (4 Selbsttests, Regeln b bis f), 3 rot wie erwartet (a, g, AC-023-Scan ohne lib/-Ordner)",
+      "git grep 'ignore: avoid_print': Vorbilder in 4 Bestandsdateien, keine Freigabe in docs/ENTSCHEIDUNGEN.md",
+      "docs/ENTSCHEIDUNGEN.md:472 zeichengleich zum Literal _e74Heading im Doku-Test; FS-Überschriften 5.1 bis 5.5 und '## 6.' passen zum Schnitt in _section",
+      "ESLint/Prettier nicht anwendbar (Dart-Projekt, keine JS-Werkzeugkonfiguration; gen_vectors.mjs ist ein CLI-Skript); lange Zeilen entsprechen dem Repo-Stil"
+    ],
+    "ac_results": []
+  }
+}

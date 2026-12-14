@@ -1,0 +1,159 @@
+{
+  "agentId": "acfb26112472d09e8",
+  "agentType": "qg-reqcheck-high",
+  "recordedAt": "2026-12-13T19:29:38.042Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "high",
+  "stand": "220eb12639e7d26094d126638eebe03f0b8222e806912c789e9addc72227d6ec",
+  "startStand": "220eb12639e7d26094d126638eebe03f0b8222e806912c789e9addc72227d6ec",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-023: Der Selbsttest hat keine Verschiebung mit Bezeichner als Operand",
+      "detail": "Alle Positivfälle haben eine Zahl oder ein '=' rechts vom Operator. Ein Muster, das nur Ziffern als Operand erkennt, besteht den Selbsttest, übersieht aber 'len >> shift' oder 'a<<b'. Gleichzeitig muss es 'Future<List<Uint8List>> f()' durchlassen. Die Regel verbietet jedes Vorkommen des Operators.",
+      "fix": "Im Entwurf Positivfälle wie 'len >> shift' und 'a<<b' ergänzen, oder die Erkennung über die Klammerbilanz der Typargumente festlegen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "AC-022 (e) und AC-016: Umgang mit Kommentaren bei fillRandomBytes",
+      "detail": "AC-023 regelt, dass Kommentare den Test nicht fälschlich rot machen dürfen. Für die Bezeichnerprüfung in AC-022 (e) fehlt diese Regel. Ein Dart-Doc wie 'fillRandomBytes wird nicht genutzt' in storage_crypto.dart machte den Test rot.",
+      "fix": "Im Entwurf festlegen, ob AC-022 (e) Kommentare ausnimmt, wie bei AC-023."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-ASSUMPTION",
+      "file": "requirements.md",
+      "title": "A-05 ist Verhalten ohne AC; Typ und Form von expectedSha256 offen",
+      "detail": "A-05 legt ArgumentError für einen falsch geformten expectedSha256 fest. Kein AC prüft das, und Typ (Bytes oder Hex) und Länge sind nicht genannt. AC-013 setzt eine Formprüfung voraus ('wohlgeformt').",
+      "fix": "Im Entwurf Typ und Länge festlegen (z. B. 32 Byte) und einen Negativfall in AC-015 oder im Tamper-Test vorsehen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "REQ-NFR",
+      "file": "requirements.md",
+      "title": "Budget ohne Kennzahl der Verteilung",
+      "detail": "STD-PERF-01 nennt p95. Das Budget (8 MiB: 500 ms bzw. 1 000 ms) ist ein Einzelwert aus AC-032 ohne Zahl der Wiederholungen. Bei rund 11 ms bzw. 63 ms Messwert ist der Abstand groß, deshalb keine Blockierung.",
+      "fix": "Im Testbericht Zahl der Läufe und Median bzw. Maximum angeben."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-025 §5.1: Zusatz '(Vorschlag)' am Punkt 'Algorithmen'",
+      "detail": "FS:111 lautet 'Algorithmen (Vorschlag)'. Mit der festen Bibliothek ist offen, ob der Zusatz bleibt. Der Doku-Test sucht den Punkt; der Anker muss mit beiden Fassungen funktionieren.",
+      "fix": "Im Entwurf den Wortlaut des Punkts und den Testanker festlegen."
+    },
+    {
+      "id": "F-6",
+      "severity": "INFO",
+      "rule": "REQ-COMPLETE",
+      "file": "requirements.md",
+      "title": "Reihenfolge der Zufallswerte aus StorageRandom",
+      "detail": "Für AC-006, AC-016 und AC-034 hängt die feste Folge davon ab, in welcher Reihenfolge Präfix, Umhüllungs-Nonce und MDEK gezogen werden. Das ist eine Entwurfsentscheidung und keine Formatfrage; 5.6 nennt die Werte einzeln.",
+      "fix": "Reihenfolge im Entwurf und im Dart-Doc von StorageRandom bzw. sealManifest festhalten."
+    }
+  ],
+  "summary": "Die Anforderung deckt PR 1 von #715 vollständig ab. Q-01 bis Q-07, F13 bis F17, D-1 bis D-3, K-1 und K-2 sind ohne zusätzliche inhaltliche Änderungen abgebildet. Alle Erwartungswerte sind nachgerechnet und stimmen: Kopfbytes, sealedLength und blocksFor einschließlich der Fälle ab 2^32, Vektoren gleich F5-6, Testfall 16 McGrew/Viega, normalizeV1, MIME-Paare. Die Fehlertabellen folgen der Reihenfolge in 4.4 und Festlegung 2. Die Stellenangaben im Repository treffen zu. Es gibt nur Hinweise ohne Blockierung.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Anforderung deckt PR 1 von #715 vollständig ab. Q-01 bis Q-07, F13 bis F17, D-1 bis D-3, K-1 und K-2 sind ohne zusätzliche inhaltliche Änderungen abgebildet. Alle Erwartungswerte sind nachgerechnet und stimmen: Kopfbytes, sealedLength und blocksFor einschließlich der Fälle ab 2^32, Vektoren gleich F5-6, Testfall 16 McGrew/Viega, normalizeV1, MIME-Paare. Die Fehlertabellen folgen der Reihenfolge in 4.4 und Festlegung 2. Die Stellenangaben im Repository treffen zu. Es gibt nur Hinweise ohne Blockierung.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-023: Der Selbsttest hat keine Verschiebung mit Bezeichner als Operand",
+        "detail": "Alle Positivfälle haben eine Zahl oder ein '=' rechts vom Operator. Ein Muster, das nur Ziffern als Operand erkennt, besteht den Selbsttest, übersieht aber 'len >> shift' oder 'a<<b'. Gleichzeitig muss es 'Future<List<Uint8List>> f()' durchlassen. Die Regel verbietet jedes Vorkommen des Operators.",
+        "fix": "Im Entwurf Positivfälle wie 'len >> shift' und 'a<<b' ergänzen, oder die Erkennung über die Klammerbilanz der Typargumente festlegen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "AC-022 (e) und AC-016: Umgang mit Kommentaren bei fillRandomBytes",
+        "detail": "AC-023 regelt, dass Kommentare den Test nicht fälschlich rot machen dürfen. Für die Bezeichnerprüfung in AC-022 (e) fehlt diese Regel. Ein Dart-Doc wie 'fillRandomBytes wird nicht genutzt' in storage_crypto.dart machte den Test rot.",
+        "fix": "Im Entwurf festlegen, ob AC-022 (e) Kommentare ausnimmt, wie bei AC-023."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-ASSUMPTION",
+        "file": "requirements.md",
+        "title": "A-05 ist Verhalten ohne AC; Typ und Form von expectedSha256 offen",
+        "detail": "A-05 legt ArgumentError für einen falsch geformten expectedSha256 fest. Kein AC prüft das, und Typ (Bytes oder Hex) und Länge sind nicht genannt. AC-013 setzt eine Formprüfung voraus ('wohlgeformt').",
+        "fix": "Im Entwurf Typ und Länge festlegen (z. B. 32 Byte) und einen Negativfall in AC-015 oder im Tamper-Test vorsehen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "REQ-NFR",
+        "file": "requirements.md",
+        "title": "Budget ohne Kennzahl der Verteilung",
+        "detail": "STD-PERF-01 nennt p95. Das Budget (8 MiB: 500 ms bzw. 1 000 ms) ist ein Einzelwert aus AC-032 ohne Zahl der Wiederholungen. Bei rund 11 ms bzw. 63 ms Messwert ist der Abstand groß, deshalb keine Blockierung.",
+        "fix": "Im Testbericht Zahl der Läufe und Median bzw. Maximum angeben."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-025 §5.1: Zusatz '(Vorschlag)' am Punkt 'Algorithmen'",
+        "detail": "FS:111 lautet 'Algorithmen (Vorschlag)'. Mit der festen Bibliothek ist offen, ob der Zusatz bleibt. Der Doku-Test sucht den Punkt; der Anker muss mit beiden Fassungen funktionieren.",
+        "fix": "Im Entwurf den Wortlaut des Punkts und den Testanker festlegen."
+      },
+      {
+        "id": "F-6",
+        "severity": "INFO",
+        "rule": "REQ-COMPLETE",
+        "file": "requirements.md",
+        "title": "Reihenfolge der Zufallswerte aus StorageRandom",
+        "detail": "Für AC-006, AC-016 und AC-034 hängt die feste Folge davon ab, in welcher Reihenfolge Präfix, Umhüllungs-Nonce und MDEK gezogen werden. Das ist eine Entwurfsentscheidung und keine Formatfrage; 5.6 nennt die Werte einzeln.",
+        "fix": "Reihenfolge im Entwurf und im Dart-Doc von StorageRandom bzw. sealManifest festhalten."
+      }
+    ],
+    "evidence": [
+      ".quality/runs/20261213-182348-715-pr-12-speicherformat-v1-fnx_format-s/requirements.md (vollständig)",
+      "build/qg-input/entscheidungen_herausgeber_20261213.md",
+      "build/qg-input/issue715.md",
+      "build/qg-input/issue715_loesung.md (Fassung 4 Teile 1 bis 4, Nachtrag, Fassung 5 F5-0 bis F5-10, Hinweise der Prüfer Iteration 4 und 5)",
+      "build/qg-input/prototyp/ (Dateiliste)",
+      "docs/ABHAENGIGKEITEN.md:1-14, :53, :105, :106",
+      "docs/ENTSCHEIDUNGEN.md:472, :485",
+      "docs/NEXTCLOUD_FAMILIENSPEICHER.md:95-164",
+      "docs/ARCHITEKTUR.md (Überschriften, Baum)",
+      "README.md:81-93",
+      "pubspec.yaml:1-45",
+      "lib/domain/attachment_policy.dart:1-75",
+      "test/architecture_test.dart:1-70",
+      "test/store/docs_consistency_test.dart (vollständig)",
+      "test/tool/removed_paths_test.dart (vollständig)",
+      "User E2E Test/Codetestplan_Offene_Issues.md:3, :75-76",
+      "git grep: keine Importe von package:crypto oder data/storage in lib/features und lib/ui",
+      ".quality/standards/STANDARDS.md"
+    ]
+  }
+}

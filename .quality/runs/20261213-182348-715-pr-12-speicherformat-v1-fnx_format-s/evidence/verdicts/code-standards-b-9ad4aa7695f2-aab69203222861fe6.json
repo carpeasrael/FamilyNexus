@@ -1,0 +1,131 @@
+{
+  "agentId": "aab69203222861fe6",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-14T02:21:35.549Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "startStand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 244,
+      "title": "Ausgabelänge in _sealBlocks dupliziert FnxFormat.sealedLength",
+      "detail": "Der Entwurf (Datenfluss sealContent, Schritt 6) sieht `Uint8List(FnxFormat.sealedLength(content, L))` vor. Der Code rechnet `frame.head.length + plain.length + StorageFormatV1.tagLength * blocks` selbst. Das Ergebnis ist für Inhalt (28) und Manifest (88) gleich, und die Vektortests legen die Längen fest; die Formel steht aber an zwei Stellen.",
+      "fix": "Die Art (FnxKind) an _sealBlocks übergeben und `FnxFormat.sealedLength(kind, plain.length)` nutzen, oder die Abweichung im Entwurf begründen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-07",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 350,
+      "title": "_BlockFrame.fromFile kopiert das Präfix, nicht aber den Kopf",
+      "detail": "`prefix` wird über `Uint8List.fromList` kopiert, `head` bleibt eine Sicht auf `file`. Das ist durch den dokumentierten Vertrag (Puffer bis zum Ende des Futures unverändert) gedeckt, aber uneinheitlich.",
+      "fix": "Einheitlich verfahren: entweder beide als Sicht mit Verweis auf den Vertrag oder beide kopieren (Kopf höchstens 88 Byte)."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/fnx_format.dart",
+      "line": 162,
+      "title": "Meldungstext doppelt",
+      "detail": "'0 bis 1099511627776 erwartet' steht in blocksFor (Z. 162) und in _checkPlainLength (Z. 313).",
+      "fix": "Den Text in eine private Konstante ziehen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 307,
+      "title": "Kurze Bezeichner f, a, b",
+      "detail": "`for (final f in fields)` sowie `_join(Uint8List a, Uint8List b)`. Kein Regelverstoß von Gewicht.",
+      "fix": "Optional `field`, `first` und `second`."
+    }
+  ],
+  "summary": "Der gestagte Code von PR 1 (#715) hält STD-CODE ein: Analyzer ohne Befund, 265 gezielte Tests grün, keine Unterdrückungen oder Debug-Reste, getypte Fehlerbehandlung nach Festlegung 2, Schichtgrenzen eingehalten. Die Abweichungen von STD-CODE-04 und STD-CODE-06 sind benannt und dokumentiert. Es bleiben nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Code von PR 1 (#715) hält STD-CODE ein: Analyzer ohne Befund, 265 gezielte Tests grün, keine Unterdrückungen oder Debug-Reste, getypte Fehlerbehandlung nach Festlegung 2, Schichtgrenzen eingehalten. Die Abweichungen von STD-CODE-04 und STD-CODE-06 sind benannt und dokumentiert. Es bleiben nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 244,
+        "title": "Ausgabelänge in _sealBlocks dupliziert FnxFormat.sealedLength",
+        "detail": "Der Entwurf (Datenfluss sealContent, Schritt 6) sieht `Uint8List(FnxFormat.sealedLength(content, L))` vor. Der Code rechnet `frame.head.length + plain.length + StorageFormatV1.tagLength * blocks` selbst. Das Ergebnis ist für Inhalt (28) und Manifest (88) gleich, und die Vektortests legen die Längen fest; die Formel steht aber an zwei Stellen.",
+        "fix": "Die Art (FnxKind) an _sealBlocks übergeben und `FnxFormat.sealedLength(kind, plain.length)` nutzen, oder die Abweichung im Entwurf begründen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-07",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 350,
+        "title": "_BlockFrame.fromFile kopiert das Präfix, nicht aber den Kopf",
+        "detail": "`prefix` wird über `Uint8List.fromList` kopiert, `head` bleibt eine Sicht auf `file`. Das ist durch den dokumentierten Vertrag (Puffer bis zum Ende des Futures unverändert) gedeckt, aber uneinheitlich.",
+        "fix": "Einheitlich verfahren: entweder beide als Sicht mit Verweis auf den Vertrag oder beide kopieren (Kopf höchstens 88 Byte)."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/fnx_format.dart",
+        "line": 162,
+        "title": "Meldungstext doppelt",
+        "detail": "'0 bis 1099511627776 erwartet' steht in blocksFor (Z. 162) und in _checkPlainLength (Z. 313).",
+        "fix": "Den Text in eine private Konstante ziehen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 307,
+        "title": "Kurze Bezeichner f, a, b",
+        "detail": "`for (final f in fields)` sowie `_join(Uint8List a, Uint8List b)`. Kein Regelverstoß von Gewicht.",
+        "fix": "Optional `field`, `first` und `second`."
+      }
+    ],
+    "evidence": [
+      "dart analyze lib/domain/storage lib/data/storage test/domain/storage test/data/storage test/fixtures/storage test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart -> No issues found!",
+      "flutter test test/domain/storage test/architecture_storage_test.dart test/data/storage/storage_crypto_tamper_test.dart test/data/storage/storage_crypto_vectors_test.dart test/data/storage/storage_crypto_preconditions_test.dart -> +265: All tests passed!",
+      "git grep --cached nach ignore:/ignore_for_file/skip:/.only/solo:/print(/debugger/TODO/gitleaks/catch ( in den neuen Dateien -> nur zwei getypte catch-Stellen in storage_test_helpers.dart (on FnxException, on ArgumentError)",
+      "git diff --cached -- pubspec.yaml -> nur `webcrypto: 0.6.4` mit Kommentar zu Zweck und Lizenz",
+      "git grep STD-CODE-06|STD-CODE-04 in docs/ENTSCHEIDUNGEN.md -> benannte Abweichungen in Z. 496 dokumentiert",
+      "dart format und mcp__ide__getDiagnostics: nicht ausführbar (dart format vom Hook gesperrt, keine IDE-Diagnosen in dieser Sitzung); .github/workflows/dart.yml prüft die Formatierung nicht; Stil durch Lesen gegen lib/domain/task_rule.dart und lib/domain/contact_service.dart verglichen"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-022",
+        "status": "PASS",
+        "evidence": "test/architecture_storage_test.dart, Tests 'AC-022 S1-AC7 (a) bis (g)' und Selbsttests, grün im gezielten Lauf"
+      },
+      {
+        "ac": "AC-023",
+        "status": "PASS",
+        "evidence": "test/architecture_storage_test.dart, 'AC-023 S1-AC7: kein <<, >>, >>> …' und drei Selbsttests, grün"
+      }
+    ]
+  }
+}

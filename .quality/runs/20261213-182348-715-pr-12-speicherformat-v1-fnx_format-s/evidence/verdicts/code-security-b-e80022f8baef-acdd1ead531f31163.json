@@ -1,0 +1,83 @@
+{
+  "agentId": "acdd1ead531f31163",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-14T07:33:58.733Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "startStand": "e80022f8baefc39842384c057e32ddc20caecd6e13bfb06b7d36899139a6b346",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 76,
+      "title": "Testnaht `random:` ist öffentlich und nicht gegen Produktivnutzung abgesichert",
+      "detail": "StorageCrypto({StorageRandom? random}) erlaubt jedem Aufrufer in lib/, eine schwache oder feste Zufallsquelle einzuschleusen (Szenario: ein Writer in PR 2 übergibt versehentlich eine feste Folge, dann wiederholen sich Präfix, Umhüllungs-Nonce und MDEK, und GCM-Nonces werden wiederverwendet). In PR 1 ruft noch kein Code in lib/ StorageCrypto auf, also gibt es kein aktuelles Risiko; die Regel 'nur Tests' steht nur im Dart-Doc.",
+      "fix": "In PR 2 im Architekturtest prüfen, dass unter lib/ kein Aufruf `StorageCrypto(random:` vorkommt und keine Klasse StorageRandom implementiert."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "lib/data/storage/storage_crypto.dart",
+      "line": 142,
+      "title": "Hashbindung gilt nur bei unverändertem Eingabepuffer (TOCTOU, dokumentiert)",
+      "detail": "openContent hasht `file` synchron und entschlüsselt die Blöcke erst nach mehreren awaits aus Sichten auf denselben Puffer. Ändert ein Aufrufer den Puffer in der Zwischenzeit, wäre der Klartext nicht mehr an expectedSha256 gebunden. Das ist im Dart-Doc und in FS 5.6.8 ausdrücklich als Vorbedingung genannt; der Server kann den Puffer nach dem Download nicht mehr erreichen.",
+      "fix": "Keine Änderung nötig. In PR 2 (Uploader/Leser) den heruntergeladenen Puffer nicht teilen bzw. für openContent eine eigene Kopie halten."
+    }
+  ],
+  "summary": "StorageCrypto und FnxFormat setzen die Vertrauensgrenze TB1 fail-closed um: Kopf- und Längenprüfung vor Hash und Entschlüsselung, Kontext C aus der Erwartung, Index und Letzter-Block-Kennzeichen in der AAD, nur 32-Byte-Schlüssel, Zufall nur aus Random.secure, Ausnahmen ohne Bytes. Lieferkette exakt gepinnt und belegt. Kein Befund der Schwere MINOR oder höher; semgrep ist hier nicht installiert.",
+  "raw": {
+    "result": "PASS",
+    "summary": "StorageCrypto und FnxFormat setzen die Vertrauensgrenze TB1 fail-closed um: Kopf- und Längenprüfung vor Hash und Entschlüsselung, Kontext C aus der Erwartung, Index und Letzter-Block-Kennzeichen in der AAD, nur 32-Byte-Schlüssel, Zufall nur aus Random.secure, Ausnahmen ohne Bytes. Lieferkette exakt gepinnt und belegt. Kein Befund der Schwere MINOR oder höher; semgrep ist hier nicht installiert.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 76,
+        "title": "Testnaht `random:` ist öffentlich und nicht gegen Produktivnutzung abgesichert",
+        "detail": "StorageCrypto({StorageRandom? random}) erlaubt jedem Aufrufer in lib/, eine schwache oder feste Zufallsquelle einzuschleusen (Szenario: ein Writer in PR 2 übergibt versehentlich eine feste Folge, dann wiederholen sich Präfix, Umhüllungs-Nonce und MDEK, und GCM-Nonces werden wiederverwendet). In PR 1 ruft noch kein Code in lib/ StorageCrypto auf, also gibt es kein aktuelles Risiko; die Regel 'nur Tests' steht nur im Dart-Doc.",
+        "fix": "In PR 2 im Architekturtest prüfen, dass unter lib/ kein Aufruf `StorageCrypto(random:` vorkommt und keine Klasse StorageRandom implementiert."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "lib/data/storage/storage_crypto.dart",
+        "line": 142,
+        "title": "Hashbindung gilt nur bei unverändertem Eingabepuffer (TOCTOU, dokumentiert)",
+        "detail": "openContent hasht `file` synchron und entschlüsselt die Blöcke erst nach mehreren awaits aus Sichten auf denselben Puffer. Ändert ein Aufrufer den Puffer in der Zwischenzeit, wäre der Klartext nicht mehr an expectedSha256 gebunden. Das ist im Dart-Doc und in FS 5.6.8 ausdrücklich als Vorbedingung genannt; der Server kann den Puffer nach dem Download nicht mehr erreichen.",
+        "fix": "Keine Änderung nötig. In PR 2 (Uploader/Leser) den heruntergeladenen Puffer nicht teilen bzw. für openContent eine eigene Kopie halten."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md (AC-001 bis AC-034, NFR Sicherheit, STRIDE TB1 bis TB4), design.md (Leitentscheidungen 1 bis 11)",
+      "Gelesen: lib/data/storage/storage_crypto.dart, lib/domain/storage/{fnx_format,storage_area,storage_format_v1,storage_names}.dart, test/fixtures/storage/{gen_vectors.mjs,storage_test_helpers.dart}, test/data/storage/storage_crypto_preconditions_test.dart (Ausschnitt)",
+      "git diff --cached --stat: 28 Dateien, nur neue Dateien unter test/ und lib/*/storage",
+      "git diff --cached -- pubspec.yaml pubspec.lock: webcrypto 0.6.4 exakt gepinnt; Lock genau 7 Pakete (webcrypto, boring, native_toolchain_cmake, change_case neu; code_assets, native_toolchain_c, objective_c angehoben), alle mit sha256; sdks-Block unverändert",
+      "git diff --cached -- docs/ENTSCHEIDUNGEN.md docs/ABHAENGIGKEITEN.md README.md docs/NEXTCLOUD_FAMILIENSPEICHER.md: STD-SEC-09-Nachweis, Fehlerabbildung, Vorbedingungen, Nonce-Grenzen dokumentiert",
+      "gitleaks protect --staged --redact --no-banner: no leaks found",
+      "semgrep scan ...: nicht ausführbar (command not found: semgrep), daher nicht gelaufen",
+      "npm audit: nicht anwendbar (keine npm-Abhängigkeiten geändert, gen_vectors.mjs nutzt nur node:crypto)",
+      "Review: _decrypt fängt nur OperationError/FormatException um decryptBytes; kein catch ohne Typ; FnxException.toString nur Fehlerart; ArgumentError ohne Wert; checkHeader vor sha256 vor importRawKey; Uint8List(plainLength) erst nach Gesamtlängenprüfung; sealed StorageArea/ManifestArea, privater FnxHeader-Konstruktor"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "agentId": "ad85f2ecfa509da82",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-13T22:57:56.566Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "startStand": "4f23250c5bd887b0874b5bcc691c0797367e269a954f43707cb6276662d9d15c",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "test/fixtures/storage/gen_vectors.mjs",
+      "line": 131,
+      "title": "TC16-Schlüssel im Generator als 64-stelliges Hex-Literal",
+      "detail": "Der Entwurf setzt den TC16-Schlüssel in storage_vectors.dart bewusst aus zwei Hälften zusammen, damit Geheimnisscanner nicht anschlagen. Im Node-Generator steht er als ganzes Literal. gitleaks meldet nichts; es ist ein öffentlicher Testvektor.",
+      "fix": "Optional wie in der Dart-Fixture zusammensetzen: const half = 'feffe9928665731c6d6a8f9467308308'; Buffer.from(half + half, 'hex')."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-11",
+      "file": "design.md",
+      "line": 485,
+      "title": "Sicherheitsprotokollierung erst in PR 2",
+      "detail": "PR 1 protokolliert nichts. Die Vormerkung (hashMismatch, authFailed und unknownEpoch nur als Fehlerart protokollieren) steht im Entwurf und im PR-Text. Das ist vertretbar, weil PR 1 nichts verdrahtet.",
+      "fix": "Die Vormerkung in PR 2 umsetzen und als Freigabebedingung des Schalters StorageFlags führen."
+    }
+  ],
+  "summary": "Entwurf und vorab geschriebene Tests decken die Sicherheitsanforderungen vollständig ab: Vertrauensgrenzen TB1 bis TB4 mit Allowlist-Kopfprüfung, Kontextbindung per AAD, Hash vor AES-GCM, fail-closed-Fehlerabbildung ohne Interna, Größengrenzen vor jeder Reservierung, nur Random.secure() und eine begründete Lieferkette. Missbrauchsfälle sind umfassend getestet; es gibt nur zwei INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und vorab geschriebene Tests decken die Sicherheitsanforderungen vollständig ab: Vertrauensgrenzen TB1 bis TB4 mit Allowlist-Kopfprüfung, Kontextbindung per AAD, Hash vor AES-GCM, fail-closed-Fehlerabbildung ohne Interna, Größengrenzen vor jeder Reservierung, nur Random.secure() und eine begründete Lieferkette. Missbrauchsfälle sind umfassend getestet; es gibt nur zwei INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "test/fixtures/storage/gen_vectors.mjs",
+        "line": 131,
+        "title": "TC16-Schlüssel im Generator als 64-stelliges Hex-Literal",
+        "detail": "Der Entwurf setzt den TC16-Schlüssel in storage_vectors.dart bewusst aus zwei Hälften zusammen, damit Geheimnisscanner nicht anschlagen. Im Node-Generator steht er als ganzes Literal. gitleaks meldet nichts; es ist ein öffentlicher Testvektor.",
+        "fix": "Optional wie in der Dart-Fixture zusammensetzen: const half = 'feffe9928665731c6d6a8f9467308308'; Buffer.from(half + half, 'hex')."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-11",
+        "file": "design.md",
+        "line": 485,
+        "title": "Sicherheitsprotokollierung erst in PR 2",
+        "detail": "PR 1 protokolliert nichts. Die Vormerkung (hashMismatch, authFailed und unknownEpoch nur als Fehlerart protokollieren) steht im Entwurf und im PR-Text. Das ist vertretbar, weil PR 1 nichts verdrahtet.",
+        "fix": "Die Vormerkung in PR 2 umsetzen und als Freigabebedingung des Schalters StorageFlags führen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: ~144 KB gescannt, no leaks found",
+      "semgrep scan ...: nicht ausführbar (command not found); Prüfung nach OWASP-Katalog A01 bis A10 manuell über design.md und alle 14 gestagten Testdateien",
+      "npm audit: nicht anwendbar (keine npm-Abhängigkeiten, pubspec.* nicht im Prüfstand; gen_vectors.mjs nutzt nur node:crypto, ohne child_process/eval/Netz)",
+      "git diff --cached --stat: 14 neue Dateien unter test/, 3332 Zeilen, keine Änderung am Bestand",
+      "git grep --cached: StorageRandom.secure()/StorageCrypto() in storage_crypto_vectors_test.dart:223-246 (AC-016 Standardquelle); Regel (e) usesPlainRandom mit Selbsttest in architecture_storage_test.dart:252-373; fillRandomBytes/AesCbc/AesCtr/package:boring verboten (:293, :334-346)",
+      "Gelesen: storage_crypto_tamper_test.dart (AC-009 bis AC-014, AC-016, je Fall expectFailure mit leaksIn), storage_crypto_preconditions_test.dart (AC-015 a/b2-b4, AC-033), storage_area_test.dart (AC-015 b1), storage_test_helpers.dart, storage_vectors.dart, storage_randoms.dart, gen_vectors.mjs, Kopf von storage_crypto_vectors_test.dart"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,215 @@
+{
+  "agentId": "ab5ee6aae86dd5078",
+  "agentType": "qg-rev-acceptance-a-high",
+  "recordedAt": "2026-12-14T02:22:10.341Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "acceptance",
+  "slot": "a",
+  "level": "high",
+  "stand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "startStand": "9ad4aa7695f28a61084166c72815c2afc927ca1935bd7d60c65dd1cfdecb76ce",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "All 34 acceptance criteria are met by the staged code, tests and docs. The new test files pass on the VM (280 tests) and the three browser-capable files pass in Chrome DDC and Chrome Wasm (77 each). The guard tests, flutter analyze and the 8 MiB performance budget are all green. I found no regression and no finding.",
+  "raw": {
+    "result": "PASS",
+    "summary": "All 34 acceptance criteria are met by the staged code, tests and docs. The new test files pass on the VM (280 tests) and the three browser-capable files pass in Chrome DDC and Chrome Wasm (77 each). The guard tests, flutter analyze and the 8 MiB performance budget are all green. I found no regression and no finding.",
+    "findings": [],
+    "evidence": [
+      "flutter test test/data/storage test/domain/storage test/architecture_storage_test.dart test/docs/storage_format_docs_test.dart -> 00:01 +280: All tests passed!",
+      "flutter test --platform chrome test/data/storage/storage_crypto_vectors_test.dart test/domain/storage/fnx_format_test.dart test/domain/storage/storage_format_v1_test.dart -> +77: All tests passed!",
+      "flutter test --platform chrome --wasm (same three files) -> +77: All tests passed!",
+      "flutter test test/store/docs_consistency_test.dart test/architecture_test.dart test/tool/removed_paths_test.dart -> +23: All tests passed! (docs_consistency --reporter expanded: 14 tests, including 'ABHAENGIGKEITEN.md führt jede direkte Abhängigkeit …' and 'ARCHITEKTUR.md folgt dem Code (#657)')",
+      "flutter analyze -> No issues found!",
+      "AC-032 output: seal 8 MiB [11, 6, 7, 10, 4] ms (median 7, max 11, budget 500); open with SHA-256 [66, 81, 72, 58, 58] ms (median 66, max 81, budget 1000), within budget",
+      "git diff --cached --stat: 28 files; lib/ only new files under domain/storage and data/storage (largest 380 lines < 1000); no change under lib/app, lib/features, lib/ui, lib/l10n, tool/, .github/, nor to attachment_policy.dart, permissions.dart, test/architecture_test.dart or docs/OFFEN.md; under test/ only status A (gitStatus)",
+      "git diff --cached -- pubspec.yaml pubspec.lock (HEAD = acbf8d42 = main): pubspec adds exactly '  webcrypto: 0.6.4' with a comment (purpose, Apache-2.0). Lock changes exactly webcrypto 0.6.4 (direct main), boring 0.6.0, native_toolchain_cmake 0.3.4, change_case 2.2.0 (new) and code_assets 1.2.1->2.2.0, native_toolchain_c 0.19.2->0.19.6, objective_c 9.5.0->9.6.4. sdks block unchanged.",
+      "Code review storage_crypto.dart: _decrypt catches only OperationError->authFailed and FormatException->damaged, and only around decryptBytes. No untyped catch. ArgumentError/StateError/UnsupportedError propagate. Key, ID and SHA form are checked before checkHeader, hash and import. One importRawKey per key per file. Random.secure() is the default. No fillRandomBytes and no shift operators.",
+      "Code review fnx_format.dart: check order follows 4.4. Length read as two uint32 with a high-part bound of 256. The plain buffer is allocated only after the total length is confirmed, never at the claimed length.",
+      "Reviewed doc diffs: FS 5.6 (5.6.1 to 5.6.9) and §5.1 'Algorithmen', E-74 addendum points 1 to 11 with the E-74 heading unchanged, ABHAENGIGKEITEN, ARCHITEKTUR, README, test plan row, checklist step",
+      "Not run in this session: node gen_vectors.mjs (AC-031), dart compile js -O4; checks-code-9ad4aa7695f2.json was blocked by the gate guard"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-001: pubspec.yaml pinnt webcrypto 0.6.4 …' and 'AC-001: pubspec.lock hat die 7 Pakete …' green. git diff --cached -- pubspec.lock shows only the 7 packages, sdks block unchanged."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Five AC-002 tests in storage_format_docs_test green (webcrypto row, boring/native_toolchain_cmake/change_case, three raised rows with Pub-Punkte '—' and no old date, Stand line 2026-12-13, versions equal to the lock). Existing test 'ABHAENGIGKEITEN.md führt jede direkte Abhängigkeit …' green."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "fnx_format_test 'AC-003 S1-AC8: …' (7 tests: content header 28 byte, manifest header 0..39, 88 byte, view with offset, area bytes 0x01/0x02/0x03) green on VM, DDC and Wasm"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "fnx_format_test 'AC-004 S1-AC8: L = 0/1/65536/65537 …' and cross-check 65 541 -> 65 601, 7 -> 111 green on all three platforms"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "fnx_format_test 'AC-005 S1-AC8: L = 4294967295/4294967296/1099511627776 …', 'Längenfeld 2^40 + 1 … tooLarge', 'genau 2^40 besteht die Grenzprüfung' green on VM, Chrome DDC and Chrome Wasm. File has no dart:io and no @TestOn."
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "storage_crypto_vectors_test 'AC-006 S1-AC5: …' (empty 44 byte, FamilyNexus 55 byte, two-block SHA c9fc3f19…, manifest 111 byte/SHA 34b72e00…, TC16 via importRawKey/encryptBytes tag 128) green on VM"
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Same file with --platform chrome and --wasm: All tests passed (+77 each run, 23 of them from the vectors test), including the three AC-007 cases (hashMismatch/authFailed, other family authFailed, flipped tag authFailed)"
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "vectors_test 'AC-008 S1-AC5: …' (round trip of content and manifest, private/attachments, shared manifest) green on VM/DDC/Wasm. storage_area_test 'AC-008 S1-AC5: SharedArea ist genau shared / PrivateArea(p) … / AttachmentArea(p) …' green."
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "tamper_test group 'AC-009 S1-AC1' (26 table cases plus empty vector length +1 and private content in shared context -> wrongArea) green on VM"
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "tamper_test 'AC-010 S1-AC1: <Fall>, mit echtem Hash hashMismatch' / '… authFailed' for prefix, block 0, block 1, tag, swap (131 072 byte), cut. Wrong DEK, family, blob ID and person -> authFailed. Hash differing only in byte 31 -> hashMismatch. All green."
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "tamper_test 'AC-011 S1-AC1: gültig neu versiegelt unter derselben Blob-ID …': original hash -> hashMismatch, hash of the forgery -> its plaintext. Green."
+      },
+      {
+        "ac": "AC-012",
+        "status": "PASS",
+        "evidence": "tamper_test group 'AC-012 S1-AC1' (24 table cases, total length 28..87 -> damaged, content as manifest -> wrongKind, 0x03 in both contexts -> wrongArea, swap/cut of two full blocks -> authFailed, other family/person/key -> authFailed, manifest via openContent -> wrongKind) green"
+      },
+      {
+        "ac": "AC-013",
+        "status": "PASS",
+        "evidence": "tamper_test 'AC-013 S1-AC1: …' green: 2^40/28 byte -> damaged and 2^40+1 -> tooLarge, also with failing DEK and a foreign hash; manifest 16 777 216/88 byte -> damaged and 16 777 217 -> tooLarge with keyFor calls = 0. Code review: plain buffer allocated only after file.length == sealedLength."
+      },
+      {
+        "ac": "AC-014",
+        "status": "PASS",
+        "evidence": "tamper_test 'AC-014 S1-AC1: …' green (authFailed without leak, StateError on seal propagates, toString only 'FnxException: <name>'). Every expectFailure/expectArgumentError checks leaksIn (hex and decimal list). Code review of _decrypt: only OperationError/FormatException, no untyped catch. FormatException, UnsupportedError and load errors: not tested (by definition in the AC)."
+      },
+      {
+        "ac": "AC-015",
+        "status": "PASS",
+        "evidence": "preconditions_test 'AC-015 (a)' for 0/16/31/33 byte on all four methods, 'AC-015 (b2) (b3)' for 7 bad IDs, 'AC-015 (b4)' for 7 hash forms, plus rejection before the header check. storage_area_test 'AC-015 (b1)' for PrivateArea/AttachmentArea/ManifestArea. All green."
+      },
+      {
+        "ac": "AC-016",
+        "status": "PASS",
+        "evidence": "tamper_test 'AC-016 S1-AC1: zwei Versiegelungen …' (prefix, nonce and MDEK differ). vectors_test random.requests [8] and [8,12,32]. architecture_storage_test (e) fillRandomBytes absent. Code review: StorageRandom.secure() uses Random.secure()."
+      },
+      {
+        "ac": "AC-017",
+        "status": "PASS",
+        "evidence": "vectors_test 'AC-017 S1-AC1: …' (4 tests: buffers unchanged, four vectors sealed concurrently, concurrent opening) green on VM/DDC/Wasm. Code review: views are not modified, nonce/AAD rebuilt per block, one import per key."
+      },
+      {
+        "ac": "AC-018",
+        "status": "PASS",
+        "evidence": "storage_names_test 'AC-018 S1-AC8: …' (11 table cases including \\uD800/\\uDC00, fixed point, JSON and UTF-8) and the linearity test green. Cases checked by hand against _shorten/_trimEdges."
+      },
+      {
+        "ac": "AC-019",
+        "status": "PASS",
+        "evidence": "storage_names_test 'AC-019 S1-AC8: … 0 Verstöße' (Random(715), 10 000 cases, length 0..130, alphabet as in the AC plus extras) green"
+      },
+      {
+        "ac": "AC-020",
+        "status": "PASS",
+        "evidence": "storage_names_test 'AC-020 S1-AC8: genau diese 15 Paare', A-04 lookup, every extension, default WriteRules green. storage_names.dart has no imports."
+      },
+      {
+        "ac": "AC-021",
+        "status": "PASS",
+        "evidence": "storage_format_v1_test 'AC-021 S1-AC8: …' (constants, readInt cases, bounds, ID/Matrix/MIME/SHA forms) green on VM, Chrome DDC and Chrome Wasm"
+      },
+      {
+        "ac": "AC-022",
+        "status": "PASS",
+        "evidence": "architecture_storage_test 'AC-022 S1-AC7 (a)…(g)' plus the Random self-test green. test/architecture_test.dart unchanged and green."
+      },
+      {
+        "ac": "AC-023",
+        "status": "PASS",
+        "evidence": "architecture_storage_test 'AC-023 S1-AC7: kein <<, >>, >>> …' and self-tests (10 positive, 8 negative examples from the AC, comments not reported) green"
+      },
+      {
+        "ac": "AC-024",
+        "status": "PASS",
+        "evidence": "Staged name status (gitStatus/--stat): no change under lib/app, lib/features, lib/ui, lib/l10n, tool/, .github/, nor to attachment_policy.dart, permissions.dart, test/architecture_test.dart, docs/OFFEN.md; under test/ only A. test/tool/removed_paths_test.dart green. The full command output for the test report is up to the orchestrator (Q-05)."
+      },
+      {
+        "ac": "AC-025",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-025: FS 5.6 …' and 'AC-025: FS §5.1 Algorithmen …' green. Diff review: 5.6.1 to 5.6.9 cover 4.1 to 4.7, error mapping per Festlegung 2, Iteration 4 Nr. 1 to 3, 4.7 Punkt 9 note, dart2js, 32-byte keys, preconditions, webcrypto, vector table."
+      },
+      {
+        "ac": "AC-026",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-026: E-74-Nachtrag …' green (terms, heading equal to the literal from acbf8d42). Diff review: first sentence as required by Q-07, points 1 to 11, no note 'Bestätigung … offen'. The PR text is reviewed by the orchestrator, not part of the staged state."
+      },
+      {
+        "ac": "AC-027",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-027: ARCHITEKTUR.md …' green. Existing tests 'ARCHITEKTUR.md folgt dem Code (#657)' (3 tests) green."
+      },
+      {
+        "ac": "AC-028",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-028: README Requirements …' green. Diff: English row with dart-lang/tools, checksum, glibc ≥ 2.34, optional C toolchain, Windows ARM64, flutter test. README tests in docs_consistency_test green."
+      },
+      {
+        "ac": "AC-029",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-029: Codetestplan hat genau eine Zeile #715 …' green. Diff: test files, Chrome runs, gap to PR 2, platform step, not runnable (Firefox, Safari, release build in the browser, devices), Stand line 2026-12-13 (#715)."
+      },
+      {
+        "ac": "AC-030",
+        "status": "PASS",
+        "evidence": "storage_format_docs_test 'AC-030: Checkliste hat den Plattform-Pflichtschritt …' green. Diff: due date 1.3.0, each platform, bssl_dart locations, consequence #684, limit (loading only at the first FFI call), note for release (dart2js -O4, Firefox, Safari, devices)."
+      },
+      {
+        "ac": "AC-031",
+        "status": "PASS",
+        "evidence": "Code review of gen_vectors.mjs: only node:crypto, no search loop, exactly the inputs V, TC16 key built from two halves as in storage_vectors.dart. The values are confirmed byte for byte by the Dart implementation in all three runs. Running the command (Q-05) is not possible in this session; per your instructions it is evidenced outside the session."
+      },
+      {
+        "ac": "AC-032",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test 'AC-032: 8 MiB …' green, round trip byte-equal; seal max 11 ms (budget 500), open max 81 ms (budget 1000)"
+      },
+      {
+        "ac": "AC-033",
+        "status": "PASS",
+        "evidence": "preconditions_test 'AC-033 S1-AC1: …' green: epochs 2147483648/0/-1/2^32 -> ArgumentError; 1 and 2147483647 round trip with header epoch; ffffffff -> unknownEpoch; 16 777 216 byte -> 16 781 400 byte round trip; 16 777 217 -> ArgumentError; sealContent writes 0. fnx_format_test covers the header builders directly. The 2^40 precondition is in the sealContent dart doc (code review, not tested by definition)."
+      },
+      {
+        "ac": "AC-034",
+        "status": "PASS",
+        "evidence": "storage_crypto_benchmark_test 'AC-034: StorageCrypto in Isolate.run liefert dieselben Bytes … (1 MiB, 1 048 860 Byte)' green, @TestOn('vm')"
+      }
+    ]
+  }
+}
