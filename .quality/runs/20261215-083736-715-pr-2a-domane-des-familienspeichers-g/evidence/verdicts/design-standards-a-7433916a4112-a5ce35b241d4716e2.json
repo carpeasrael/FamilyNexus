@@ -1,0 +1,38 @@
+{
+  "agentId": "a5ce35b241d4716e2",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-15T16:30:28.376Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "7433916a4112ee7c9bc7f837d3de868024307b7f99c3c8a68178c010d8acdf06",
+  "startStand": "7433916a4112ee7c9bc7f837d3de868024307b7f99c3c8a68178c010d8acdf06",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Die geänderten Testfälle in privacy_rule_test.dart passen zum freigegebenen Entwurf (PrivateFrom.tryParse mit Jahr 1 bis 9999, Schaltjahrregel, Prüfung je Code-Unit, ==/hashCode über dieselbe Zahl, Zeilenfolge von acceptUpdate) und decken AC-059/AC-060 vollständig ab. Der Analyzer meldet nur Fehler wegen der absichtlich fehlenden Umsetzung, die Tests sind rot wie verlangt (test-first).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die geänderten Testfälle in privacy_rule_test.dart passen zum freigegebenen Entwurf (PrivateFrom.tryParse mit Jahr 1 bis 9999, Schaltjahrregel, Prüfung je Code-Unit, ==/hashCode über dieselbe Zahl, Zeilenfolge von acceptUpdate) und decken AC-059/AC-060 vollständig ab. Der Analyzer meldet nur Fehler wegen der absichtlich fehlenden Umsetzung, die Tests sind rot wie verlangt (test-first).",
+    "findings": [],
+    "evidence": [
+      "dart analyze test/domain/storage/privacy_rule_test.dart: nur uri_does_not_exist/undefined_* wegen fehlender lib/domain/storage/privacy_rule.dart, dazu als Folge unused_element (_d, _accept); keine Lint-Befunde wie require_trailing_commas, prefer_const oder directives_ordering",
+      "flutter test test/domain/storage/privacy_rule_test.dart: Ladefehler 'Error when reading lib/domain/storage/privacy_rule.dart' -> rot wie verlangt (STD-TEST-02)",
+      "git grep -c -E '.{121,}' über die Storage-Tests: lange Zeilen gibt es auch in PR-1-Dateien (fnx_format_test.dart 7, permissions_test.dart 4), also Projektkonvention; in CLAUDE.md, .github und tool/ ist keine dart-format-Regel hinterlegt",
+      "dart format --set-exit-if-changed nicht ausgeführt: von reviewerBashAllow gesperrt",
+      "Abgleich mit dem Entwurf, Abschnitt 'Übrige Bausteine' (PrivateFrom.tryParse, PrivacyRule) und 'Abstimmung mit den Tests': alle neuen Fälle (0001/9999/0000, 1900/2100/2000-02-29, 2026/01/01, 2026-01/01, 2026-+1-01, 2026-01-0x, 20 6-01-01, Ungleichheit je Feld, hashCode, Stichtag-Grenzfälle 12-14/12-01/12-15) ergeben das im Entwurf festgelegte Ergebnis",
+      "Abgleich mit AC-059/AC-060 der Anforderung: alle gültigen und ungültigen Werte und jede Tabellenzeile haben einen Testfall mit AC-ID und S1-AC6 im Namen; die K-4-Fälle sind je ein eigener Test"
+    ],
+    "ac_results": []
+  }
+}

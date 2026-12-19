@@ -1,0 +1,105 @@
+{
+  "agentId": "a234352061ed0a623",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-15T12:38:02.728Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "startStand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": ".quality/runs/20261215-083736-715-pr-2a-domane-des-familienspeichers-g/design.md",
+      "line": 421,
+      "title": "K-8-Inhalt des Dart-Doc ist an StorageTree statt ausdrücklich an StorageTree.depthOf festgelegt",
+      "detail": "Die Anforderung (Nicht-funktionale Anforderungen, Dokumentation) verlangt die K-8-Definition, die Zykluserkennung und den Aufwand beider Berechnungen 'bei StorageTree.depthOf'. Die Tabelle 'Dart-Doc-Vorgaben' legt diese Inhalte für die Klasse StorageTree fest; für depthOf nennt die API nur 'Einzelberechnung O(Tiefe); null = keine Tiefe'. Ein Klassendoc, das depthOf und allDepths ausdrücklich beschreibt, genügt vermutlich, die Abweichung vom Wortlaut ist aber unnötig.",
+      "fix": "In der Tabelle 'Dart-Doc-Vorgaben' die Zeile StorageTree um 'und StorageTree.depthOf' ergänzen (Definition K-8, Zykluserkennung, Aufwand Einzelberechnung und je Manifest), oder festlegen, dass das Dart-Doc von depthOf ausdrücklich auf die Definition im Klassendoc verweist."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/docs/storage_domain_docs_test.dart",
+      "line": 156,
+      "title": "AC-096: Test der replace-Zeile prüft den size-Bereich bei invalid:enc nicht",
+      "detail": "AC-096 verlangt, dass die Zeile replace auch size außerhalb von 0 bis 2^40 bei invalid:* nennt. Der Test prüft nur 'Ordner' und 'notFound'. Das entspricht dem Nachweis der Anforderung, der den Rest per Durchsicht belegt; eine Zeile ohne size-Bereich bliebe im Test aber grün.",
+      "fix": "Optional im Test 'AC-096: Zeile replace …' zusätzlich prüfen: Die Zeile enthält 'invalid:enc' und eines von '1 099 511 627 776' bzw. '2^40' (wie im Test der create-Zeile)."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": ".quality/runs/20261215-083736-715-pr-2a-domane-des-familienspeichers-g/design.md",
+      "line": 1075,
+      "title": "E-74-Nachtrag Punkt 3 setzt `rollback` als Code-Token, ManifestGuard.accept liefert aber bool",
+      "detail": "EN-1: accept liefert false für 'rollback'; erst der Writer in 2b bildet daraus rollback. Im Nachtrag steht '(`rollback`)' in Backticks, als gäbe es das Symbol schon in 2a. Der Begriff stammt aus der Anforderung (Tabelle AC-043), widerspricht also nicht; er kann im Code von 2a aber nicht gefunden werden.",
+      "fix": "Optional '(`rollback`)' durch '(Ergebnis false, im Writer ab PR 2b rollback)' ersetzen oder die Backticks weglassen."
+    }
+  ],
+  "summary": "Entwurf und vorab geschriebene Tests erfüllen den Prüfkatalog docs im Modus DESIGN: alle 37 AC sind im Entwurf abgebildet; jedes AC außer der bestätigten Ausnahme AC-093 hat einen Test mit AC-ID im Namen; die Tests sind ohne Implementierung rot; der Dokumentationsplan ist vollständig und deckt jede Prüfung des Doku-Tests. Es gibt nur INFO-Anregungen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und vorab geschriebene Tests erfüllen den Prüfkatalog docs im Modus DESIGN: alle 37 AC sind im Entwurf abgebildet; jedes AC außer der bestätigten Ausnahme AC-093 hat einen Test mit AC-ID im Namen; die Tests sind ohne Implementierung rot; der Dokumentationsplan ist vollständig und deckt jede Prüfung des Doku-Tests. Es gibt nur INFO-Anregungen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": ".quality/runs/20261215-083736-715-pr-2a-domane-des-familienspeichers-g/design.md",
+        "line": 421,
+        "title": "K-8-Inhalt des Dart-Doc ist an StorageTree statt ausdrücklich an StorageTree.depthOf festgelegt",
+        "detail": "Die Anforderung (Nicht-funktionale Anforderungen, Dokumentation) verlangt die K-8-Definition, die Zykluserkennung und den Aufwand beider Berechnungen 'bei StorageTree.depthOf'. Die Tabelle 'Dart-Doc-Vorgaben' legt diese Inhalte für die Klasse StorageTree fest; für depthOf nennt die API nur 'Einzelberechnung O(Tiefe); null = keine Tiefe'. Ein Klassendoc, das depthOf und allDepths ausdrücklich beschreibt, genügt vermutlich, die Abweichung vom Wortlaut ist aber unnötig.",
+        "fix": "In der Tabelle 'Dart-Doc-Vorgaben' die Zeile StorageTree um 'und StorageTree.depthOf' ergänzen (Definition K-8, Zykluserkennung, Aufwand Einzelberechnung und je Manifest), oder festlegen, dass das Dart-Doc von depthOf ausdrücklich auf die Definition im Klassendoc verweist."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/docs/storage_domain_docs_test.dart",
+        "line": 156,
+        "title": "AC-096: Test der replace-Zeile prüft den size-Bereich bei invalid:enc nicht",
+        "detail": "AC-096 verlangt, dass die Zeile replace auch size außerhalb von 0 bis 2^40 bei invalid:* nennt. Der Test prüft nur 'Ordner' und 'notFound'. Das entspricht dem Nachweis der Anforderung, der den Rest per Durchsicht belegt; eine Zeile ohne size-Bereich bliebe im Test aber grün.",
+        "fix": "Optional im Test 'AC-096: Zeile replace …' zusätzlich prüfen: Die Zeile enthält 'invalid:enc' und eines von '1 099 511 627 776' bzw. '2^40' (wie im Test der create-Zeile)."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": ".quality/runs/20261215-083736-715-pr-2a-domane-des-familienspeichers-g/design.md",
+        "line": 1075,
+        "title": "E-74-Nachtrag Punkt 3 setzt `rollback` als Code-Token, ManifestGuard.accept liefert aber bool",
+        "detail": "EN-1: accept liefert false für 'rollback'; erst der Writer in 2b bildet daraus rollback. Im Nachtrag steht '(`rollback`)' in Backticks, als gäbe es das Symbol schon in 2a. Der Begriff stammt aus der Anforderung (Tabelle AC-043), widerspricht also nicht; er kann im Code von 2a aber nicht gefunden werden.",
+        "fix": "Optional '(`rollback`)' durch '(Ergebnis false, im Writer ab PR 2b rollback)' ersetzen oder die Backticks weglassen."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md (936 Zeilen), design.md (1201 Zeilen), STANDARDS.md",
+      "git diff --cached --stat: 12 Dateien, 3713 Zeilen hinzugefügt, 2 Zeilen geändert; nur test/architecture_storage_test.dart mit Status M",
+      "git diff --cached -- test/architecture_storage_test.dart: nur der Kopfkommentar (Z. 8-12) geändert, sonst nur hinzugefügte Zeilen; keine Zeile mit test( oder expect( entfällt (D-1)",
+      "Gelesen: alle 8 Domänentests, Fixture storage_items.dart, manifest_benchmark_test.dart und storage_domain_docs_test.dart; AC-IDs in den Testnamen für AC-035 bis AC-062, AC-085, AC-086, AC-088, AC-089, AC-092, AC-095, AC-096 und AC-097 belegt",
+      "flutter test test/docs/storage_domain_docs_test.dart: rot gegen die unveränderten Dokumente (AC-088, AC-089, AC-095 und weitere fehlgeschlagen); nach Durchsicht der Dokumente ist jeder der 15 Doku-Tests rot",
+      "flutter test storage_permissions_test, storage_quota_test, architecture_storage_test, manifest_benchmark_test: Abbruch beim Kompilieren (lib/domain/storage/privacy_rule.dart, storage_item.dart und storage_quota.dart fehlen; die Permissions-Methoden fehlen)",
+      "git grep in den gestagten Tests nach skip:, solo:, .only(, onPlatform, @Skip, DateTime.now und Random(: keine Treffer in den neuen Dateien (nur Selbsttest-Literale und Random(715) mit Saat aus PR 1)",
+      "git grep -E 'random\\s*:' -- lib: keine Treffer (AC-036 nach Umsetzung grün erwartet)",
+      "FS-Zeilen 366/368 (create/replace), §6 (499-518), §7 (520-536), §9-§11 (562-597), ENTSCHEIDUNGEN.md:472-496, Codetestplan Z. 3 und 77 sowie ARCHITEKTUR.md Z. 13 mit den geplanten Wortlauten abgeglichen: jede Prüfung des Doku-Tests ist gedeckt",
+      "test/docs/storage_format_docs_test.dart (AC 025 bis AC 029 aus PR 1) gegen die geplanten Wortlaute geprüft: Algorithmen-Punkt, E-74-Überschrift, ARCHITEKTUR-Begriffe sowie Zeile #715 und Stand-Zeile 2026-12-13 bleiben grün",
+      "git grep in lib/domain/storage und lib/data/storage nach 'PR 2', 'zweiten Teil', 'folgt mit' und 'kommt mit': nur storage_area.dart Z. 4, die der Entwurf nachzieht"
+    ],
+    "ac_results": []
+  }
+}

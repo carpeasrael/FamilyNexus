@@ -1,0 +1,81 @@
+{
+  "agentId": "a0b7cf093465764cf",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-15T15:41:57.724Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "startStand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-03",
+      "file": "lib/domain/storage/manifest_codec.dart",
+      "line": 138,
+      "title": "decode has no byte limit of its own; tooLarge is only checked after the full JSON parse",
+      "detail": "An authentic 16 MiB manifest such as {\"v\":1,...,\"entries\":[{},{},...]} with several million empty objects is fully parsed into maps before entries.length > maxEntries throws tooLarge. The design (Codec section) leaves the length check to the 2b reader (readPlainLength before decrypt, maxManifestLength) and notes a codec limit for S2.",
+      "fix": "In 2b, make the length check <= StorageFormatV1.maxManifestLength before decode a test-backed requirement; later add an optional maxBytes check to decode."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 274,
+      "title": "apply can grow as O(k * n) for many create operations under a deep or broken chain",
+      "detail": "Each create under a deep chain walks the full path in depthOf and ends with invalidDepth or notFound before the limitEntries check, so k is not capped by maxEntries. With k = n = 10 000 that is about 10^8 lookups. The ops list comes from the app's own caller (TB2), and the Dart-Doc and design (R12) state the worst case.",
+      "fix": "In 2b, cap the number of operations per writer round, or cache parent depths within one apply run (invalidated only by ok from create or delete)."
+    }
+  ],
+  "summary": "All hot paths (apply, StorageTree.depthOf/allDepths, ManifestView, codec) are linear or O(depth) as K-8 and STD-PERF-02 require, with no recursion. Measured maxima are 0.9 / 1.6 / 3.1 / 7.0 / 4.1 ms against budgets of 100 / 1000 / 100 / 100 / 100 ms. Only two INFO notes about limits the design already names.",
+  "raw": {
+    "result": "PASS",
+    "summary": "All hot paths (apply, StorageTree.depthOf/allDepths, ManifestView, codec) are linear or O(depth) as K-8 and STD-PERF-02 require, with no recursion. Measured maxima are 0.9 / 1.6 / 3.1 / 7.0 / 4.1 ms against budgets of 100 / 1000 / 100 / 100 / 100 ms. Only two INFO notes about limits the design already names.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-03",
+        "file": "lib/domain/storage/manifest_codec.dart",
+        "line": 138,
+        "title": "decode has no byte limit of its own; tooLarge is only checked after the full JSON parse",
+        "detail": "An authentic 16 MiB manifest such as {\"v\":1,...,\"entries\":[{},{},...]} with several million empty objects is fully parsed into maps before entries.length > maxEntries throws tooLarge. The design (Codec section) leaves the length check to the 2b reader (readPlainLength before decrypt, maxManifestLength) and notes a codec limit for S2.",
+        "fix": "In 2b, make the length check <= StorageFormatV1.maxManifestLength before decode a test-backed requirement; later add an optional maxBytes check to decode."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 274,
+        "title": "apply can grow as O(k * n) for many create operations under a deep or broken chain",
+        "detail": "Each create under a deep chain walks the full path in depthOf and ends with invalidDepth or notFound before the limitEntries check, so k is not capped by maxEntries. With k = n = 10 000 that is about 10^8 lookups. The ops list comes from the app's own caller (TB2), and the Dart-Doc and design (R12) state the worst case.",
+        "fix": "In 2b, cap the number of operations per writer round, or cache parent depths within one apply run (invalidated only by ok from create or delete)."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/manifest_benchmark_test.dart (run alone): 5/5 green; Dart 3.14.0 macos_arm64",
+      "apply, 4 operations on 1000 entries: [0.9, 0.5, 0.5, 0.3, 0.2] ms, max 0.9 (budget 100)",
+      "apply, 4 operations on 9999 entries: [0.9, 0.9, 0.7, 0.6, 1.6] ms, max 1.6 (budget 1000)",
+      "apply, create under D10 000: [2.2, 3.1, 1.4, 1.4, 1.4] ms, max 3.1 (budget 100), result invalidDepth",
+      "ManifestView, 10 000 typical entries: max 7.0 ms (budget 100); 10 000-folder chain: max 4.1 ms (budget 100), D1-D16 nested, D17-D10000 at root",
+      "Code review of manifest_view.dart (allDepths iterative with _Visit state, each entry at most once; depthOf with visited set), manifest_ops.dart (working map and liveChildren once O(n), notEmpty O(1), canWriteArea once), manifest_codec.dart (one pass, Set for ids, JsonUtf8Encoder without intermediate string), storage_key_ring.dart (max 1000 epochs, compare without early exit), storage_quota.dart (O(1) or O(n))",
+      "Requirements (NFR Performance, AC-086) and design (Algorithms, data volumes and resources) checked against the code"
+    ],
+    "ac_results": []
+  }
+}

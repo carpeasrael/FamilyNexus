@@ -1,0 +1,141 @@
+{
+  "agentId": "a52663d5bb1fb53b6",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-15T15:01:00.925Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "startStand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A03/A04, K-2)",
+      "file": "test/architecture_storage_test.dart",
+      "line": 268,
+      "title": "Regel gegen random: und eigenes StorageRandom ist mit Absicht umgehbar",
+      "detail": "Szenario: `typedef R = sc.StorageRandom; class W implements R {}` unter lib/ trifft das implements-Muster nicht (es endet auf dem Namen StorageRandom, der Alias heißt R); `Function.apply(StorageCrypto.new, [], {Symbol('random'): W()})` enthält kein `random:`. Versehentliche Verwendung fangen die Muster, absichtliche Verschleierung nicht. Die Muster entsprechen genau K-2 und dem dort festgelegten Selbsttest.",
+      "fix": "Vormerkung S2: die Regel auf eine Prüfung mit dem Analyzer (aufgelöste Typen) umstellen oder zusätzlich `Symbol('random')`/`#random` und Typalias auf StorageRandom melden."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A06/A10)",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 487,
+      "title": "v + 1 bei v = 2 147 483 647 ergibt einen Eintrag außerhalb des Formats",
+      "detail": "Szenario: Ein Mitglied mit Familienschlüssel schreibt in einen gemeinsamen Eintrag v = 2147483647. rename, replace oder delete liefern dann `ok` mit v = 2147483648; die Selbstprüfung des Writers (2b) lehnt das Manifest ab, und der Eintrag lässt sich nicht mehr ändern (auch nicht von Moderatoren). Ein Rechtegewinn ergibt sich daraus nicht, denn mit dem Familienschlüssel lässt sich das ganze Manifest ohnehin neu schreiben. Nach K-7 ist das Verhalten zulässig.",
+      "fix": "Optional in 2b: im Writer den Fall v = maxEntryVersion in ein festgelegtes Ergebnis übersetzen statt in einen Fehler der Selbstprüfung, oder ihn als Vormerkung dokumentieren."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC (Werkzeuge)",
+      "file": "lib/domain/storage/",
+      "line": 1,
+      "title": "semgrep ist nicht installiert und hat keine Dart-Regeln",
+      "detail": "`semgrep scan …` endet mit `command not found` (Exit 127). Die Regelsätze p/owasp-top-ten und p/typescript decken Dart ohnehin nicht ab. Ersatzweise wurde der Code von Hand auf eval/Function, Prozessaufrufe, RegExp mit ReDoS-Risiko, dynamische Aufrufe, Logging und Zufall geprüft: nichts gefunden. npm audit ist nicht anwendbar (Dart-Projekt, pubspec unverändert).",
+      "fix": "Keine Änderung am Code nötig."
+    }
+  ],
+  "summary": "Die Domäne von PR 2a ist an allen Vertrauensgrenzen sicher umgesetzt: Der Codec lehnt fail-closed ab und prüft die Schlüsselmengen exakt (keine Prototype Pollution), die Rechte sind deny-by-default und werden je Operation zuerst geprüft (Schreibrecht im Bereich, dann das Recht am Eintrag über owner bzw. areaOwner), Pfade entstehen nur aus Allowlist und geprüften IDs, und weder Schlüssel noch Namen erscheinen in toString oder Fehlermeldungen. Es gibt nur INFO-Hinweise ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Domäne von PR 2a ist an allen Vertrauensgrenzen sicher umgesetzt: Der Codec lehnt fail-closed ab und prüft die Schlüsselmengen exakt (keine Prototype Pollution), die Rechte sind deny-by-default und werden je Operation zuerst geprüft (Schreibrecht im Bereich, dann das Recht am Eintrag über owner bzw. areaOwner), Pfade entstehen nur aus Allowlist und geprüften IDs, und weder Schlüssel noch Namen erscheinen in toString oder Fehlermeldungen. Es gibt nur INFO-Hinweise ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A03/A04, K-2)",
+        "file": "test/architecture_storage_test.dart",
+        "line": 268,
+        "title": "Regel gegen random: und eigenes StorageRandom ist mit Absicht umgehbar",
+        "detail": "Szenario: `typedef R = sc.StorageRandom; class W implements R {}` unter lib/ trifft das implements-Muster nicht (es endet auf dem Namen StorageRandom, der Alias heißt R); `Function.apply(StorageCrypto.new, [], {Symbol('random'): W()})` enthält kein `random:`. Versehentliche Verwendung fangen die Muster, absichtliche Verschleierung nicht. Die Muster entsprechen genau K-2 und dem dort festgelegten Selbsttest.",
+        "fix": "Vormerkung S2: die Regel auf eine Prüfung mit dem Analyzer (aufgelöste Typen) umstellen oder zusätzlich `Symbol('random')`/`#random` und Typalias auf StorageRandom melden."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A06/A10)",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 487,
+        "title": "v + 1 bei v = 2 147 483 647 ergibt einen Eintrag außerhalb des Formats",
+        "detail": "Szenario: Ein Mitglied mit Familienschlüssel schreibt in einen gemeinsamen Eintrag v = 2147483647. rename, replace oder delete liefern dann `ok` mit v = 2147483648; die Selbstprüfung des Writers (2b) lehnt das Manifest ab, und der Eintrag lässt sich nicht mehr ändern (auch nicht von Moderatoren). Ein Rechtegewinn ergibt sich daraus nicht, denn mit dem Familienschlüssel lässt sich das ganze Manifest ohnehin neu schreiben. Nach K-7 ist das Verhalten zulässig.",
+        "fix": "Optional in 2b: im Writer den Fall v = maxEntryVersion in ein festgelegtes Ergebnis übersetzen statt in einen Fehler der Selbstprüfung, oder ihn als Vormerkung dokumentieren."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC (Werkzeuge)",
+        "file": "lib/domain/storage/",
+        "line": 1,
+        "title": "semgrep ist nicht installiert und hat keine Dart-Regeln",
+        "detail": "`semgrep scan …` endet mit `command not found` (Exit 127). Die Regelsätze p/owasp-top-ten und p/typescript decken Dart ohnehin nicht ab. Ersatzweise wurde der Code von Hand auf eval/Function, Prozessaufrufe, RegExp mit ReDoS-Risiko, dynamische Aufrufe, Logging und Zufall geprüft: nichts gefunden. npm audit ist nicht anwendbar (Dart-Projekt, pubspec unverändert).",
+        "fix": "Keine Änderung am Code nötig."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner → no leaks found (~265 KB gescannt)",
+      "semgrep scan --config p/owasp-top-ten --config p/typescript … → command not found (Exit 127); Dart wird von diesen Regelsätzen nicht abgedeckt",
+      "flutter test test/domain/storage/{manifest_codec,manifest_ops,storage_permissions,storage_paths,storage_key_ring,privacy_rule,manifest_view,storage_quota}_test.dart test/architecture_storage_test.dart → All tests passed (+521)",
+      "git grep StorageRandom -- lib/ → nur storage_crypto.dart (abstract interface class; kein mixin möglich)",
+      "Durchsicht: manifest_codec.dart (fängt nur FormatException, exakte Schlüsselmengen, readInt mit ±(2^53−1), v zuerst, contextMismatch nur bei korrektem Typ), manifest_ops.dart (canWriteArea zuerst, Recht am Eintrag nach notFound/alreadyDone, sealedLength nur bei gültigem size, keine Ausnahme bei Formverstößen), manifest_view.dart (iterativ, Zykluserkennung, im privaten Bereich: fremder owner oder fehlender areaOwner → nicht nutzbar), permissions.dart (deny-by-default, kein Recht ohne areaOwner, Moderator liest privat nur als beigetretener Moderator vor dem Stichtag), storage_paths.dart (Allowlist für root, isId für jede ID, Meldungen ohne Wert), storage_key_ring.dart (Kopien rein und raus, Vergleich ohne frühen Abbruch, toString ohne Schlüssel), storage_quota.dart (Vergleiche ohne Überlauf, ArgumentError fail-closed)",
+      "git diff --cached --stat → keine Änderung an pubspec.*, lib/data, lib/app, lib/features, lib/ui"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-036",
+        "status": "PASS",
+        "evidence": "architecture_storage_test.dart: Tests AC-036 S1-AC7 (lib/-Scan und beide Selbsttests) grün"
+      },
+      {
+        "ac": "AC-043",
+        "status": "PASS",
+        "evidence": "manifest_codec_test.dart: Tabelle zu ManifestGuard.accept grün; Code entspricht dem Entwurf"
+      },
+      {
+        "ac": "AC-052",
+        "status": "PASS",
+        "evidence": "storage_permissions_test.dart grün; canWriteArea deny-by-default ohne areaOwner"
+      },
+      {
+        "ac": "AC-053",
+        "status": "PASS",
+        "evidence": "storage_permissions_test.dart grün"
+      },
+      {
+        "ac": "AC-054",
+        "status": "PASS",
+        "evidence": "storage_permissions_test.dart grün"
+      },
+      {
+        "ac": "AC-055",
+        "status": "PASS",
+        "evidence": "storage_permissions_test.dart grün; isModeratorId und roleOf prüfen den Beitritt"
+      },
+      {
+        "ac": "AC-056",
+        "status": "PASS",
+        "evidence": "storage_key_ring_test.dart grün, einschließlich toString ohne Schlüssel; Vergleich ohne frühen Abbruch durchgesehen"
+      },
+      {
+        "ac": "AC-062",
+        "status": "PASS",
+        "evidence": "storage_paths_test.dart grün, einschließlich ../x und Meldungen ohne Wert"
+      }
+    ]
+  }
+}

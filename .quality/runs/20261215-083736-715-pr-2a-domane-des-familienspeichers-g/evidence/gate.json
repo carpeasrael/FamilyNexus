@@ -1,0 +1,32 @@
+{
+  "phase": "code",
+  "pass": true,
+  "complete": true,
+  "reasons": [],
+  "domains": {
+    "standards": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "security": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "performance": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "docs": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "acceptance": {
+      "a": "PASS",
+      "b": "PASS"
+    }
+  },
+  "stand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "level": "high",
+  "evaluatedAt": "2026-12-15T17:28:37.927Z",
+  "runId": "20261215-083736-715-pr-2a-domane-des-familienspeichers-g"
+}

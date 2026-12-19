@@ -1,0 +1,143 @@
+{
+  "agentId": "a73e602801cf5e373",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-15T12:35:43.644Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "startStand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-07",
+      "file": "test/data/storage/manifest_benchmark_test.dart",
+      "line": 80,
+      "title": "Zeitmessung erzwingt rootItems/childrenOf nicht innerhalb der Stoppuhr",
+      "detail": "`_viewAndEvaluate` misst nur den Konstruktor und `isUsable`. Würde `ManifestView` den Kinderindex oder `rootItems` verzögert bauen, fiele diese Arbeit in `check` außerhalb der Messung, und der Messwert wäre zu niedrig. Laut Entwurf friert der Konstruktor beides ein; das Code-Review kann das prüfen. Ebenso wird `ManifestApplyResult.manifest` laut Entwurf sofort gebaut.",
+      "fix": "Optional `view.rootItems.length` (und bei `apply` `r.manifest.entries.length`) im gemessenen Closure lesen, damit eine verzögerte Umsetzung die Messung nicht schönt."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "design.md",
+      "line": 1166,
+      "title": "R12: Für die Vormerkung S2 ist ein günstiger Memo je apply möglich",
+      "detail": "Szenario: Die Anzeige stellt D10 000 einer feindlichen Kette an die Wurzel. Der Nutzer lädt k = 1 000 Dateien dorthin hoch. Das kostet rund 10^7 Nachschläge und Set-Einfügungen je Lauf von `apply`, und der Writer wiederholt bis zu 8-mal. Lange Wege enden immer mit `invalidDepth` oder `notFound`, also nie mit `ok`. Positive Tiefen bleiben innerhalb von `apply` stabil: rename und replace ändern kein `parent`, und delete trifft nur Ordner ohne lebende Kinder. Nur ein `ok`-create mit der `id` eines fehlenden Vorfahren kann eine bisher fehlende Tiefe (`null`) gültig machen.",
+      "fix": "Vormerkung S2 präzisieren: Memo `parent → Ergebnis` je `apply`. Werte ≥ 0 bleiben gültig; gemerkte `null` werden bei jedem `ok`-create verworfen. Für 2a keine Änderung nötig, K-8 ist so bestätigt."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": 1164,
+      "title": "R7: Speicherverstärkung beim Dekodieren vor tooLarge",
+      "detail": "`decode` baut erst den ganzen JSON-Baum und prüft danach die Zahl der Einträge. Ein authentisch versiegeltes Manifest mit `[{},{},…]` (etwa 5,6 Mio. leere Objekte in 16 MiB) belegt ein Vielfaches seiner Bytes, bevor `tooLarge` greift. In 2a gibt es keinen Produktivaufrufer; ab 2b prüft der Leser die Länge vor dem Entschlüsseln. Risiko und Vormerkung stehen im Entwurf.",
+      "fix": "Keine Änderung in 2a. In S2 die vorgemerkte Prüfung (Isolate mit Speichergrenze oder zählender Parser) mit einem Lasttest mit Speichermessung belegen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-07",
+      "file": "test/domain/storage/manifest_view_test.dart",
+      "line": 332,
+      "title": "Teuerster Browser-Testfall: rund 5·10^7 Set- und Map-Operationen",
+      "detail": "„Einzel- und Gesamtberechnung gleich für jeden Eintrag“ über 10 000 Ordner legt bei jedem `depthOf` ein neues `Set` an. Das ist auf der VM im Sekundenbereich, in DDC/Wasm deutlich langsamer, abhängig von der String-Hash-Umsetzung. Der Fall ist mit `_long` (5 min) abgedeckt und als R5 benannt.",
+      "fix": "Im Testbericht die Laufzeit dieses Falls je Chrome-Lauf nennen. Liegt sie nahe am Timeout, die Stichprobe wie bei den Zyklus-Fällen verwenden; die Anforderung verlangt den Vergleich je Eintrag aber ausdrücklich."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "design.md",
+      "line": 707,
+      "title": "Codec und Anzeige laufen synchron auf dem Haupt-Isolate",
+      "detail": "Bis zu 16 MiB werden synchron dekodiert und kodiert. In 2a gibt es nur Tests als Aufrufer (`StorageFlags.enabled = false`). Die Vormerkung S2 (`Isolate.run`/`compute`, im Web Worker) steht im Entwurf und in der Anforderung.",
+      "fix": "Keine Änderung in 2a."
+    }
+  ],
+  "summary": "Die Anforderungen enthalten ein Budget mit Datenmengen. Der Entwurf legt für jeden Hot Path einen tragfähigen linearen Aufwand fest: Map/Set-Nachschläge, Kinderzähler, iterative Tiefenberechnung je Manifest. Die Messdatei setzt das Messverfahren aus AC-086 vollständig um. Es gibt nur Anregungen ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Anforderungen enthalten ein Budget mit Datenmengen. Der Entwurf legt für jeden Hot Path einen tragfähigen linearen Aufwand fest: Map/Set-Nachschläge, Kinderzähler, iterative Tiefenberechnung je Manifest. Die Messdatei setzt das Messverfahren aus AC-086 vollständig um. Es gibt nur Anregungen ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-07",
+        "file": "test/data/storage/manifest_benchmark_test.dart",
+        "line": 80,
+        "title": "Zeitmessung erzwingt rootItems/childrenOf nicht innerhalb der Stoppuhr",
+        "detail": "`_viewAndEvaluate` misst nur den Konstruktor und `isUsable`. Würde `ManifestView` den Kinderindex oder `rootItems` verzögert bauen, fiele diese Arbeit in `check` außerhalb der Messung, und der Messwert wäre zu niedrig. Laut Entwurf friert der Konstruktor beides ein; das Code-Review kann das prüfen. Ebenso wird `ManifestApplyResult.manifest` laut Entwurf sofort gebaut.",
+        "fix": "Optional `view.rootItems.length` (und bei `apply` `r.manifest.entries.length`) im gemessenen Closure lesen, damit eine verzögerte Umsetzung die Messung nicht schönt."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "design.md",
+        "line": 1166,
+        "title": "R12: Für die Vormerkung S2 ist ein günstiger Memo je apply möglich",
+        "detail": "Szenario: Die Anzeige stellt D10 000 einer feindlichen Kette an die Wurzel. Der Nutzer lädt k = 1 000 Dateien dorthin hoch. Das kostet rund 10^7 Nachschläge und Set-Einfügungen je Lauf von `apply`, und der Writer wiederholt bis zu 8-mal. Lange Wege enden immer mit `invalidDepth` oder `notFound`, also nie mit `ok`. Positive Tiefen bleiben innerhalb von `apply` stabil: rename und replace ändern kein `parent`, und delete trifft nur Ordner ohne lebende Kinder. Nur ein `ok`-create mit der `id` eines fehlenden Vorfahren kann eine bisher fehlende Tiefe (`null`) gültig machen.",
+        "fix": "Vormerkung S2 präzisieren: Memo `parent → Ergebnis` je `apply`. Werte ≥ 0 bleiben gültig; gemerkte `null` werden bei jedem `ok`-create verworfen. Für 2a keine Änderung nötig, K-8 ist so bestätigt."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": 1164,
+        "title": "R7: Speicherverstärkung beim Dekodieren vor tooLarge",
+        "detail": "`decode` baut erst den ganzen JSON-Baum und prüft danach die Zahl der Einträge. Ein authentisch versiegeltes Manifest mit `[{},{},…]` (etwa 5,6 Mio. leere Objekte in 16 MiB) belegt ein Vielfaches seiner Bytes, bevor `tooLarge` greift. In 2a gibt es keinen Produktivaufrufer; ab 2b prüft der Leser die Länge vor dem Entschlüsseln. Risiko und Vormerkung stehen im Entwurf.",
+        "fix": "Keine Änderung in 2a. In S2 die vorgemerkte Prüfung (Isolate mit Speichergrenze oder zählender Parser) mit einem Lasttest mit Speichermessung belegen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-07",
+        "file": "test/domain/storage/manifest_view_test.dart",
+        "line": 332,
+        "title": "Teuerster Browser-Testfall: rund 5·10^7 Set- und Map-Operationen",
+        "detail": "„Einzel- und Gesamtberechnung gleich für jeden Eintrag“ über 10 000 Ordner legt bei jedem `depthOf` ein neues `Set` an. Das ist auf der VM im Sekundenbereich, in DDC/Wasm deutlich langsamer, abhängig von der String-Hash-Umsetzung. Der Fall ist mit `_long` (5 min) abgedeckt und als R5 benannt.",
+        "fix": "Im Testbericht die Laufzeit dieses Falls je Chrome-Lauf nennen. Liegt sie nahe am Timeout, die Stichprobe wie bei den Zyklus-Fällen verwenden; die Anforderung verlangt den Vergleich je Eintrag aber ausdrücklich."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "design.md",
+        "line": 707,
+        "title": "Codec und Anzeige laufen synchron auf dem Haupt-Isolate",
+        "detail": "Bis zu 16 MiB werden synchron dekodiert und kodiert. In 2a gibt es nur Tests als Aufrufer (`StorageFlags.enabled = false`). Die Vormerkung S2 (`Isolate.run`/`compute`, im Web Worker) steht im Entwurf und in der Anforderung.",
+        "fix": "Keine Änderung in 2a."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md, all of it (936 lines): performance budget in the non-functional requirements, AC-086 with its measurement procedure, K-8, D-5",
+      "Read design.md, all of it (1 201 lines): sections 'Algorithms, data sizes and resources', 'StorageTree', 'ManifestOps.apply', 'Performance budget', 'Runtime measurement', 'Timeouts', risks R5/R7/R12",
+      "git diff --cached --stat: 12 test files staged, 3 713 lines added (11 new files plus the extended architecture_storage_test.dart)",
+      "Read test/data/storage/manifest_benchmark_test.dart: 1 warm-up and 5 runs, output of all values, median, maximum and budget, Dart version and platform, order apply then ManifestView, no hard time limit, correctness checks outside the stopwatch",
+      "Read test/fixtures/storage/storage_items.dart: writeCtx defaults to joined member @mem:x in the shared area, folderChain/folderCycle, encFor = sealedLength; hexId(0x5fffffff) does not collide with typical or chain IDs",
+      "Read test/domain/storage/manifest_view_test.dart: 10 000-folder and cycle cases with _long and a sample of at least 12 for the single calculation on cycles",
+      "Read the start of manifest_codec_test.dart and manifest_ops_test.dart: _long for the 10 000-entry cases",
+      "Read lib/domain/storage/storage_names.dart (PR 1): normalizeV1 linear in name length, single-character-class RegExp with no ReDoS",
+      "Not run: npm run bench / flutter test, since in the design phase there is no implementation under lib/"
+    ],
+    "ac_results": []
+  }
+}

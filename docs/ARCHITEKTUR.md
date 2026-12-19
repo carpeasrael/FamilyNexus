@@ -10,7 +10,9 @@ lib/
                        Familie, Chat (inkl. Gespräche), Online-Status (Format, Auswertung), Einkaufszettel
                        (Modell, Format, Konfliktregel, Dienst), Server/Matrix-IDs, Anhangsrichtlinie,
                        Textbereinigung, Einstellungen
-    storage/           Format v1 des Familienspeichers (#715): FnxFormat, StorageFormatV1, StorageNames, StorageArea
+    storage/           Format v1 des Familienspeichers (#715): FnxFormat, StorageFormatV1, StorageNames, StorageArea;
+                       Domäne S1 (nicht verdrahtet): StorageFlags, StorageItem, ManifestCodec, ManifestGuard,
+                       ManifestView, StorageTree, ManifestOps, StorageKeyRing, StorageQuota, PrivacyRule, StoragePaths
   data/
     db/                SQLCipher-Datenbank, Migrationen (v1 settings, v2 Kalender, v3 Einkaufszettel, v4 Aufgabenlisten, v5 Kalender-Themen, v6 Geburts- und Gedenktage, v7 Avatar-Fotos, v8 Kassenbücher, v9 Kontakte, v10 Sperre der Kontakte durch Moderatoren), SqlEventStore, SqlShoppingStore, SqlTaskStore, SqlEventThemeStore, SqlAnniversaryStore, SqlAvatarPhotoStore, SqlCashBookStore (#311, E-113), SqlContactStore (#119, E-114), SqlMemberPolicyStore (#119, K5, E-114), KeyValueStore
     matrix/            MatrixGateway (Schnittstelle) + SdkMatrixGateway (matrix-SDK, vodozemac), HttpsOnlyClient,

@@ -1,0 +1,82 @@
+{
+  "agentId": "a653fa9c9f4ef3f29",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-15T12:02:05.532Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "startStand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-06",
+      "file": "test/domain/storage/manifest_codec_test.dart",
+      "line": 64,
+      "title": "AC-038: _numberTokens wertet das 'e' von true/false als Zahl-Token, der Test ist immer rot",
+      "detail": "_numberTokens sammelt außerhalb von Zeichenketten jedes Zeichen aus '-+.0123456789eE'. Die Kodierung enthält \"del\":false (lebende Einträge) bzw. \"del\":true (Löschmarken); das abschließende 'e' ergibt den Token \"e\". Die Erwartung in Z. 150-152 (isNot(matches(RegExp('[.eE]')))) schlägt deshalb bei jeder korrekten Implementierung fehl. Die Aussage des Entwurfs ('Abstimmung mit den Tests: Entwurf und Tests stimmen überein') trifft damit nicht zu.",
+      "fix": "Buchstabenfolgen außerhalb von Zeichenketten (true/false/null) als Ganzes überspringen oder Token nur über RegExp(r'-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?') auf dem Text ohne Zeichenketten erfassen; dazu ein Selbsttest, z. B. _numberTokens('{\"a\":true,\"b\":false,\"c\":null,\"d\":12}') == ['12']."
+    },
+    {
+      "id": "F-2",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-06",
+      "file": "test/domain/storage/manifest_ops_test.dart",
+      "line": 121,
+      "title": "AC-047 (1): _file(size: -1) ohne enc wirft schon im Test-Fixture ArgumentError",
+      "detail": "_file setzt enc ?? encFor(size); encFor(-1) ruft FnxFormat.sealedLength(FnxKind.content, -1), und _checkPlainLength (lib/domain/storage/fnx_format.dart:310-318) wirft ArgumentError. Der Test 'AC-047 S1-AC2 (1): ohne Schreibrecht denied, auch bei sonst ungültigen Eingaben' bricht also beim Aufbau der Liste ab, bevor apply läuft, und ist unabhängig von der Implementierung dauerhaft rot; die Reihenfolge 'denied vor allem' mit size -1 wird nie geprüft.",
+      "fix": "Z. 121 zu _file(size: -1, enc: 44) ändern (wie in Z. 236/237)."
+    }
+  ],
+  "summary": "Entwurf, Rückverfolgbarkeit (alle AC außer der bestätigten Ausnahme AC-093 haben Tests) und Dokumentationsplan sind vollständig und mit dem Doku-Test abgestimmt; der Doku-Test ist aus inhaltlichen Gründen rot. Zwei gestagte Tests sind aber fehlerhaft und könnten auch mit korrekter Implementierung nie grün werden (AC-038 Token-Prüfung, AC-047 (1)).",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf, Rückverfolgbarkeit (alle AC außer der bestätigten Ausnahme AC-093 haben Tests) und Dokumentationsplan sind vollständig und mit dem Doku-Test abgestimmt; der Doku-Test ist aus inhaltlichen Gründen rot. Zwei gestagte Tests sind aber fehlerhaft und könnten auch mit korrekter Implementierung nie grün werden (AC-038 Token-Prüfung, AC-047 (1)).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-06",
+        "file": "test/domain/storage/manifest_codec_test.dart",
+        "line": 64,
+        "title": "AC-038: _numberTokens wertet das 'e' von true/false als Zahl-Token, der Test ist immer rot",
+        "detail": "_numberTokens sammelt außerhalb von Zeichenketten jedes Zeichen aus '-+.0123456789eE'. Die Kodierung enthält \"del\":false (lebende Einträge) bzw. \"del\":true (Löschmarken); das abschließende 'e' ergibt den Token \"e\". Die Erwartung in Z. 150-152 (isNot(matches(RegExp('[.eE]')))) schlägt deshalb bei jeder korrekten Implementierung fehl. Die Aussage des Entwurfs ('Abstimmung mit den Tests: Entwurf und Tests stimmen überein') trifft damit nicht zu.",
+        "fix": "Buchstabenfolgen außerhalb von Zeichenketten (true/false/null) als Ganzes überspringen oder Token nur über RegExp(r'-?\\d+(\\.\\d+)?([eE][+-]?\\d+)?') auf dem Text ohne Zeichenketten erfassen; dazu ein Selbsttest, z. B. _numberTokens('{\"a\":true,\"b\":false,\"c\":null,\"d\":12}') == ['12']."
+      },
+      {
+        "id": "F-2",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-06",
+        "file": "test/domain/storage/manifest_ops_test.dart",
+        "line": 121,
+        "title": "AC-047 (1): _file(size: -1) ohne enc wirft schon im Test-Fixture ArgumentError",
+        "detail": "_file setzt enc ?? encFor(size); encFor(-1) ruft FnxFormat.sealedLength(FnxKind.content, -1), und _checkPlainLength (lib/domain/storage/fnx_format.dart:310-318) wirft ArgumentError. Der Test 'AC-047 S1-AC2 (1): ohne Schreibrecht denied, auch bei sonst ungültigen Eingaben' bricht also beim Aufbau der Liste ab, bevor apply läuft, und ist unabhängig von der Implementierung dauerhaft rot; die Reihenfolge 'denied vor allem' mit size -1 wird nie geprüft.",
+        "fix": "Z. 121 zu _file(size: -1, enc: 44) ändern (wie in Z. 236/237)."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Testdateien (11 neu, architecture_storage_test.dart geändert, nur hinzugefügte Zeilen plus Kommentar Z. 8-12)",
+      "git grep --cached -h -o \"test('AC-0..\" -- test/: Tests mit AC-ID für AC-035 bis AC-062, AC-085, AC-086, AC-088, AC-089, AC-092, AC-095, AC-096, AC-097; AC-093 ohne Test (bestätigte Ausnahme Q-04)",
+      "flutter test test/docs/storage_domain_docs_test.dart: rot gegen unveränderte Dokumente; AC-088, AC-089 (§5.5/§6/§7/§9/§10/§11), AC-095, AC-096, AC-097 einzeln geprüft: Fehler inhaltlich (Begriff fehlt, Nachtrag fehlt), nicht durch fehlende Abschnitte",
+      "git grep fnx_format.dart: sealedLength -> _checkPlainLength wirft ArgumentError bei plainLength < 0 (Beleg F-2)",
+      "Durchsicht manifest_codec_test.dart Z. 46-73, 137-153: Tokenizer erfasst 'e' aus true/false (Beleg F-1)",
+      "git grep --cached nach skip:/solo:/onPlatform/@TestOn/dart:io/DateTime.now/Random(: nur manifest_benchmark_test.dart mit @TestOn('vm') und dart:io (D-5), sonst nur Kopfkommentare",
+      "git grep -- lib/ nach random\\s*: ohne Treffer; Fixture-Symbole (otherId, byteRange, vAreaKeyEpoch3, vManifestPlain, CountingStorageRandom) und Bestands-APIs (Family, FamilyMember, MemberStatus.invited, Permissions.isModeratorId/roleOf, const WriteRules(type:)) vorhanden",
+      "Abgleich Dokumentationsplan (design.md Z. 943-1094) mit dem Doku-Test: alle geprüften Begriffe in den geplanten Wortlauten enthalten, verbotene Zeichenfolgen fehlen; PR-1-Prüfungen bleiben erfüllt"
+    ],
+    "ac_results": []
+  }
+}

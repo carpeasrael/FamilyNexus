@@ -1,0 +1,123 @@
+{
+  "agentId": "aaad7c9b1e8a7475e",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-15T12:05:03.273Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "startStand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-02",
+      "file": "test/domain/storage/manifest_codec_test.dart",
+      "line": 64,
+      "title": "AC-038: _numberTokens zählt das 'e' von false/true als Zahl-Token, Test schlägt auch bei korrekter Umsetzung fehl",
+      "detail": "_numberTokens (Z. 45-73) sammelt außerhalb von Zeichenketten jedes Zeichen aus '-+.0123456789eE'. Die Literale false/true enden auf 'e' und ergeben ein Token \"e\". Das kodierte Manifest enthält immer \"del\":false (bzw. true), weil del nach AC-040 ein bool sein muss. Szenario: korrekter Codec, out = '{\"v\":1,...,\"entries\":[{...\"del\":false,...}]}' liefert die Tokens [..., 'e', ...]. Z. 150-152 erwartet für jedes Token isNot(matches('[.eE]')), also schlägt der Test 'AC-038 S1-AC8: \"v\":1.0 und \"rev\":1e3 ...' immer fehl. Der Nachweis von AC-038 ist so nicht erbringbar; nach dem Design-Gate müsste ein Test nachträglich geändert werden.",
+      "fix": "Ein Token nur mit '-' oder einer Ziffer beginnen und dann über [0-9.eE+-] fortsetzen, oder die Literale true/false/null überspringen. Dazu einen Selbsttest: _numberTokens('{\"a\":false,\"b\":true,\"c\":null,\"d\":1}') == ['1']."
+    },
+    {
+      "id": "F-2",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-02",
+      "file": "test/domain/storage/storage_quota_test.dart",
+      "line": 57,
+      "title": "AC-057 checkUpload: bei limit 2^32 ist used = limit - enc negativ, Entwurf und Test Z. 106 verlangen dafür ArgumentError",
+      "detail": "In der Schleife über limit in [4294967296, 1099511627776] gilt const enc = 4296015900 > 2^32. Für limit = 4294967296 ruft der Test checkUpload(-1048604, 4296015900, 4294967296) und erwartet isTrue, danach checkUpload(-1048603, ...) mit isFalse. Der Entwurf legt fest: 'checkUpload(used, enc, limit): jeder Wert < 0 oder > storageMaxExactInt → ArgumentError'. Die Gruppe 'Entwurf (STD-SEC-10)' derselben Datei (Z. 106) erwartet für checkUpload(-1, 10, 100) genau diesen ArgumentError. Eine entwurfstreue Umsetzung wirft also in Z. 57/58, und der Test für limit 2^32 ist nie grün. Damit ist auch die Aussage im Abschnitt 'Abstimmung mit den Tests' falsch, Entwurf und Tests stimmten überein.",
+      "fix": "enc je limit so wählen, dass enc ≤ limit gilt, z. B. Paare (4294967296, encFor(2147483648)) und (1099511627776, 4296015900), oder used = limit ~/ 2 und enc = limit - used. Den Nachweis 'erlaubt bei used + enc == limit, abgelehnt bei limit + 1' mit nicht-negativem used führen und den Abgleich im Entwurf korrigieren."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-10",
+      "file": "design.md",
+      "line": 271,
+      "title": "Öffentliche Felder von WriteContext und den Operationen sind in der API nicht festgelegt",
+      "detail": "Die API-Liste nennt für WriteContext, CreateFile, CreateFolder, Rename, Replace und Delete nur die Konstruktoren. Die Tests lesen WriteContext.area (manifest_ops_test.dart Z. 32, als ManifestArea) und CreateFile.id (Z. 760). Für StorageItem steht dagegen ausdrücklich 'final Felder gleichen Namens'.",
+      "fix": "Im Entwurf vermerken: final Felder gleichen Namens auch für WriteContext und die Operationen (Typ von area: ManifestArea)."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-CODE-10",
+      "file": "design.md",
+      "line": 654,
+      "title": "PrivacyRule nutzt 'today < pf'; PrivateFrom deklariert nur compareTo",
+      "detail": "Unter 'Übrige Bausteine' stehen today < pf, today >= current und incoming > today. Die API von PrivateFrom nennt nur Comparable.compareTo sowie == und hashCode, keine Vergleichsoperatoren.",
+      "fix": "Entweder Operatoren <, <=, >, >= an PrivateFrom in die API aufnehmen oder im Entwurf compareTo-Ausdrücke verwenden."
+    }
+  ],
+  "summary": "Entwurf ist architektonisch stimmig (Schichtgrenzen, Wiederverwendung der PR-1-Prüfungen, Fehlerkonzept, keine Zyklen, D-1 eingehalten), aber zwei vorab geschriebene Tests können gegen eine korrekte Umsetzung nie grün werden: der Token-Scanner in AC-038 wertet das 'e' von false/true als Zahl-Token, und AC-057 checkUpload ruft mit negativem used auf, wofür Entwurf und eigener Test ArgumentError verlangen. Die Aussage des Entwurfs 'Entwurf und Tests stimmen überein' trifft damit nicht zu.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf ist architektonisch stimmig (Schichtgrenzen, Wiederverwendung der PR-1-Prüfungen, Fehlerkonzept, keine Zyklen, D-1 eingehalten), aber zwei vorab geschriebene Tests können gegen eine korrekte Umsetzung nie grün werden: der Token-Scanner in AC-038 wertet das 'e' von false/true als Zahl-Token, und AC-057 checkUpload ruft mit negativem used auf, wofür Entwurf und eigener Test ArgumentError verlangen. Die Aussage des Entwurfs 'Entwurf und Tests stimmen überein' trifft damit nicht zu.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-02",
+        "file": "test/domain/storage/manifest_codec_test.dart",
+        "line": 64,
+        "title": "AC-038: _numberTokens zählt das 'e' von false/true als Zahl-Token, Test schlägt auch bei korrekter Umsetzung fehl",
+        "detail": "_numberTokens (Z. 45-73) sammelt außerhalb von Zeichenketten jedes Zeichen aus '-+.0123456789eE'. Die Literale false/true enden auf 'e' und ergeben ein Token \"e\". Das kodierte Manifest enthält immer \"del\":false (bzw. true), weil del nach AC-040 ein bool sein muss. Szenario: korrekter Codec, out = '{\"v\":1,...,\"entries\":[{...\"del\":false,...}]}' liefert die Tokens [..., 'e', ...]. Z. 150-152 erwartet für jedes Token isNot(matches('[.eE]')), also schlägt der Test 'AC-038 S1-AC8: \"v\":1.0 und \"rev\":1e3 ...' immer fehl. Der Nachweis von AC-038 ist so nicht erbringbar; nach dem Design-Gate müsste ein Test nachträglich geändert werden.",
+        "fix": "Ein Token nur mit '-' oder einer Ziffer beginnen und dann über [0-9.eE+-] fortsetzen, oder die Literale true/false/null überspringen. Dazu einen Selbsttest: _numberTokens('{\"a\":false,\"b\":true,\"c\":null,\"d\":1}') == ['1']."
+      },
+      {
+        "id": "F-2",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-02",
+        "file": "test/domain/storage/storage_quota_test.dart",
+        "line": 57,
+        "title": "AC-057 checkUpload: bei limit 2^32 ist used = limit - enc negativ, Entwurf und Test Z. 106 verlangen dafür ArgumentError",
+        "detail": "In der Schleife über limit in [4294967296, 1099511627776] gilt const enc = 4296015900 > 2^32. Für limit = 4294967296 ruft der Test checkUpload(-1048604, 4296015900, 4294967296) und erwartet isTrue, danach checkUpload(-1048603, ...) mit isFalse. Der Entwurf legt fest: 'checkUpload(used, enc, limit): jeder Wert < 0 oder > storageMaxExactInt → ArgumentError'. Die Gruppe 'Entwurf (STD-SEC-10)' derselben Datei (Z. 106) erwartet für checkUpload(-1, 10, 100) genau diesen ArgumentError. Eine entwurfstreue Umsetzung wirft also in Z. 57/58, und der Test für limit 2^32 ist nie grün. Damit ist auch die Aussage im Abschnitt 'Abstimmung mit den Tests' falsch, Entwurf und Tests stimmten überein.",
+        "fix": "enc je limit so wählen, dass enc ≤ limit gilt, z. B. Paare (4294967296, encFor(2147483648)) und (1099511627776, 4296015900), oder used = limit ~/ 2 und enc = limit - used. Den Nachweis 'erlaubt bei used + enc == limit, abgelehnt bei limit + 1' mit nicht-negativem used führen und den Abgleich im Entwurf korrigieren."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-10",
+        "file": "design.md",
+        "line": 271,
+        "title": "Öffentliche Felder von WriteContext und den Operationen sind in der API nicht festgelegt",
+        "detail": "Die API-Liste nennt für WriteContext, CreateFile, CreateFolder, Rename, Replace und Delete nur die Konstruktoren. Die Tests lesen WriteContext.area (manifest_ops_test.dart Z. 32, als ManifestArea) und CreateFile.id (Z. 760). Für StorageItem steht dagegen ausdrücklich 'final Felder gleichen Namens'.",
+        "fix": "Im Entwurf vermerken: final Felder gleichen Namens auch für WriteContext und die Operationen (Typ von area: ManifestArea)."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-CODE-10",
+        "file": "design.md",
+        "line": 654,
+        "title": "PrivacyRule nutzt 'today < pf'; PrivateFrom deklariert nur compareTo",
+        "detail": "Unter 'Übrige Bausteine' stehen today < pf, today >= current und incoming > today. Die API von PrivateFrom nennt nur Comparable.compareTo sowie == und hashCode, keine Vergleichsoperatoren.",
+        "fix": "Entweder Operatoren <, <=, >, >= an PrivateFrom in die API aufnehmen oder im Entwurf compareTo-Ausdrücke verwenden."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Testdateien (11 neu, 1 geändert), 3697 Zeilen hinzugefügt, 2 gelöscht",
+      "git diff --cached test/architecture_storage_test.dart: nur Kommentarzeilen geändert, neuer Import, neue Hilfen und Gruppen; keine test(/expect(-Zeile entfällt (D-1, AC-085)",
+      "dart analyze <Testdateien>: 820 Befunde, alle Fehler (uri_does_not_exist, undefined_*) und die Folgewarnungen (unused_element, inference_failure, avoid_dynamic_calls) stammen aus den fehlenden lib-Dateien; keine require_trailing_commas- oder directives_ordering-Befunde",
+      "git grep 'random:' unter lib: keine Treffer; git grep implements/extends StorageRandom unter lib: nur lib/data/storage/storage_crypto.dart:40 (_SecureStorageRandom)",
+      "git grep auf Namenskollisionen (Rename, Delete, Replace, CreateFile, WriteContext, StorageItem, StorageTree, PrivateFrom u. a.) unter lib: keine",
+      "Gegengelesen: StorageFormatV1.readInt/isMime/isMatrixId, FnxFormat-Konstanten, WriteRules, StorageNames.normalizeV1, StorageArea, Permissions, Family/FamilyMember, StorageCrypto.sealManifest/openManifest, Fixtures aus PR 1 (CountingStorageRandom, byteRange, vAreaKeyEpoch3, vManifestPlain, otherId): Signaturen passen zu den Tests",
+      "Rechnung zu F-2: 4294967296 - 4296015900 = -1048604 (< 0); Entwurf 'Übrige Bausteine / StorageQuota.checkUpload' sowie storage_quota_test.dart Z. 106",
+      "Rechnung zu F-1: kodiertes Manifest enthält \"del\":false; _numberTokens liefert für 'false' das Token 'e'",
+      "dart format nicht ausführbar (reviewerBashAllow); Formatierung wird im Projekt nicht per CI geprüft (git grep 'dart format' in .github, analysis_options, CLAUDE.md: keine Treffer)"
+    ],
+    "ac_results": []
+  }
+}

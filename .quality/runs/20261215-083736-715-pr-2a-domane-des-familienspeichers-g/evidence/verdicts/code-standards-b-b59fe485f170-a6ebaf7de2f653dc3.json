@@ -1,0 +1,80 @@
+{
+  "agentId": "a6ebaf7de2f653dc3",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-15T15:43:10.478Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "startStand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/storage_quota.dart",
+      "line": 30,
+      "title": "Grenzwerte in Fehlermeldungen als Literale statt aus den Konstanten",
+      "detail": "ArgumentError('1 bis 1024 erwartet', 'gb') wiederholt minGb/maxGb. Ebenso nennt lib/domain/storage/storage_paths.dart:103 die Grenzen 4 und 64 (_maxRootSegments, _maxSegmentLength) als Text. Szenario: Ändert sich eine Konstante, wird die Meldung still falsch. Die Werte sind eingefroren, darum nur eine Anregung (Entwurf L-3: keine Zahl doppelt).",
+      "fix": "Meldungen per Interpolation bilden, z. B. '$minGb bis $maxGb erwartet' und '1 bis $_maxRootSegments Segmente zu 1 bis $_maxSegmentLength Zeichen …'."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 444,
+      "title": "Prüfung von size und enc doppelt formuliert",
+      "detail": "_ApplyRun._isValidEnc (size 0..maxContentLength und enc == FnxFormat.sealedLength) wiederholt die Logik aus StorageItem._isContentLength plus dem sealedLength-Vergleich in _hasValidFileFields (storage_item.dart:201-202). Beide Stellen sind im Entwurf als Verwendungsorte genannt, darum ohne Pflichtcharakter.",
+      "fix": "Optional eine gemeinsame statische Hilfe (z. B. StorageItem.isSealedLengthOf(size, enc)) an beiden Stellen nutzen."
+    }
+  ],
+  "summary": "Der gestagte Domänencode von PR 2a (neun Dateien unter lib/domain/storage, Speicherrechte in permissions.dart, Tests) hält STD-CODE und den freigegebenen Entwurf ein: Analyzer ohne Befund, keine Unterdrückungen, erschöpfende switches, iterative Tiefenberechnung über eine Schrittfunktion, Importe azyklisch nach Entwurf. Es bleiben zwei INFO-Hinweise ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Domänencode von PR 2a (neun Dateien unter lib/domain/storage, Speicherrechte in permissions.dart, Tests) hält STD-CODE und den freigegebenen Entwurf ein: Analyzer ohne Befund, keine Unterdrückungen, erschöpfende switches, iterative Tiefenberechnung über eine Schrittfunktion, Importe azyklisch nach Entwurf. Es bleiben zwei INFO-Hinweise ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/storage_quota.dart",
+        "line": 30,
+        "title": "Grenzwerte in Fehlermeldungen als Literale statt aus den Konstanten",
+        "detail": "ArgumentError('1 bis 1024 erwartet', 'gb') wiederholt minGb/maxGb. Ebenso nennt lib/domain/storage/storage_paths.dart:103 die Grenzen 4 und 64 (_maxRootSegments, _maxSegmentLength) als Text. Szenario: Ändert sich eine Konstante, wird die Meldung still falsch. Die Werte sind eingefroren, darum nur eine Anregung (Entwurf L-3: keine Zahl doppelt).",
+        "fix": "Meldungen per Interpolation bilden, z. B. '$minGb bis $maxGb erwartet' und '1 bis $_maxRootSegments Segmente zu 1 bis $_maxSegmentLength Zeichen …'."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 444,
+        "title": "Prüfung von size und enc doppelt formuliert",
+        "detail": "_ApplyRun._isValidEnc (size 0..maxContentLength und enc == FnxFormat.sealedLength) wiederholt die Logik aus StorageItem._isContentLength plus dem sealedLength-Vergleich in _hasValidFileFields (storage_item.dart:201-202). Beide Stellen sind im Entwurf als Verwendungsorte genannt, darum ohne Pflichtcharakter.",
+        "fix": "Optional eine gemeinsame statische Hilfe (z. B. StorageItem.isSealedLengthOf(size, enc)) an beiden Stellen nutzen."
+      }
+    ],
+    "evidence": [
+      "dart analyze lib/domain test/domain/storage test/fixtures/storage test/architecture_storage_test.dart test/data/storage test/docs/storage_domain_docs_test.dart → No issues found!",
+      "flutter test test/architecture_storage_test.dart test/domain/storage/manifest_ops_test.dart test/domain/storage/storage_quota_test.dart → +157: All tests passed!",
+      "git grep --cached nach ignore:/ignore_for_file/@TestOn/onPlatform/skip:/.only/print(/debugger/dynamic → nur @TestOn('vm') im Benchmark (D-5), sonst Kommentartreffer",
+      "git diff --cached -- test/architecture_storage_test.dart → nur Kommentarzeilen geändert, neue Tests und Hilfen ergänzt (D-1 eingehalten)",
+      "git diff --cached -- lib/domain/storage/storage_area.dart → nur Zeile 4 geändert (AC-085)",
+      "Durchsicht aller neuen Produktivdateien gegen Entwurf (API, Importtabelle, Sammlungen, Dart-Doc-Vorgaben)"
+    ],
+    "ac_results": []
+  }
+}

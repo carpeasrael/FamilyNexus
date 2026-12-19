@@ -1,0 +1,142 @@
+{
+  "agentId": "aa4a2aaa9f3f7680c",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-15T11:26:19.560Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "startStand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": 764,
+      "title": "Timeout-Festlegungen (D-5) in Entwurf und Tests stimmen nicht überein",
+      "detail": "D-5 der Anforderung: Fälle mit 10 000 Einträgen dürfen ein höheres Timeout bekommen, 'der Entwurf benennt sie'. Der Abschnitt 'Timeouts (D-5)' sagt '_long ... nur für diese Fälle', aber test/domain/storage/manifest_view_test.dart setzt _long auch in Z. 378 (Kette 10 000 + Zyklus 2), Z. 386 (Zyklus aus 10 000 Ordnern) und Z. 393 (Kette 10 000 unter gelöschtem Elternteil); diese Fälle sind im Entwurf nicht benannt. Außerdem legt der Entwurf für test/data/storage/manifest_benchmark_test.dart 'timeout: Timeout(Duration(minutes: 5))' fest (Z. 737, EN-5 Z. 948); die Tests nutzen 3 Minuten (Z. 113, 124, 131, 144). Im Code-Gate wäre beides eine unbegründete Abweichung vom Entwurf.",
+      "fix": "Im Entwurf unter 'Timeouts (D-5)' die drei Fälle aus manifest_view_test.dart (Z. 378, 386, 393) aufnehmen und für die Messdatei einen Wert festlegen: Entwurf auf 3 Minuten ändern oder in den Tests Timeout(Duration(minutes: 5)) verwenden."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-07",
+      "file": "test/data/storage/manifest_benchmark_test.dart",
+      "line": 128,
+      "title": "Messung von ManifestView ohne Prüfung der Nutzbarkeit",
+      "detail": "Gemessen wird nur ManifestView(base) (Tiefen, Kinderindex). Nutzbarkeit (isUsable/issuesOf mit normalizeV1 und mimeForName) berechnet ManifestView erst auf Abruf; die Anzeige ruft sie je angezeigtem Eintrag auf. AC-086 spricht von 'alle Einträge ausgewertet'. Der Aufwand ist linear und klein, ist aber nicht gemessen.",
+      "fix": "Im gemessenen Lauf zusätzlich für alle Einträge view.isUsable(e) aufrufen (z. B. Zahl der nutzbaren Einträge zählen und außerhalb der Stoppuhr prüfen)."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "design.md",
+      "line": 544,
+      "title": "create ruft depthOf(parent) dem Wortlaut nach zweimal auf",
+      "detail": "Schritt 3 ('tree.depthOf(parent) == null') und Schritt 4 ('tree.depthOf(parent)! >= 16') rufen dem Wortlaut nach je einmal depthOf auf; bei der Kette aus 10 000 Ordnern sind das 2 × 10^4 Nachschläge plus zwei Set-Aufbauten je create.",
+      "fix": "Tiefe des Elternteils in _applyCreate einmal berechnen und in den Schritten 3 und 4 wiederverwenden."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "design.md",
+      "line": 932,
+      "title": "R12: k create unter einer feindlichen langen Kette ergibt O(k·n)",
+      "detail": "Szenario: Ein entferntes Manifest enthält eine Kette aus 10 000 Ordnern; ManifestView zeigt D17 bis D10 000 an der Wurzel. Ein Massen-Upload von 1 000 Dateien nach D10 000 kostet 10^7 Nachschläge und Set-Einfügungen und ergibt nur invalidDepth; mit bis zu 8 Wiederholungen des Writers ab 2b vervielfacht sich das. K-8 lässt das ausdrücklich zu, und S2 ist vorgemerkt.",
+      "fix": "Die Vormerkung 'Tiefen-Cache je apply oder Obergrenze der Operationen (S2)' im PR-Text mit diesem Szenario nennen."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-TEST-07",
+      "file": "test/domain/storage/manifest_view_test.dart",
+      "line": 332,
+      "title": "Einzelberechnung für jeden Eintrag der 10 000er-Kette in Chrome",
+      "detail": "Die Summe der Tiefen ist etwa 5·10^7 Nachschläge und Set-Einfügungen von 32-Zeichen-IDs. Unter Wasm (je nach Version Zeichenketten-Hash ohne Zwischenspeicher) kann das in die Nähe des 5-Minuten-Timeouts kommen (R5).",
+      "fix": "Laufzeit dieses Tests in den Chrome-Läufen (DDC, Wasm) im Testbericht ausweisen; bei Annäherung an das Timeout rechtzeitig reagieren."
+    }
+  ],
+  "summary": "Budget, Datenmengen und lineare Hot Paths (Codec, ManifestView mit Tiefen-Cache und Zykluserkennung, Kinderzähler für notEmpty, depthOf in O(Tiefe) nach K-8) sind tragfähig, und die Laufzeitmessung deckt alle Budgetgrößen ab. Einziger pflichtiger Befund: Die Timeouts in Entwurf und Tests stimmen nicht überein (D-5: drei zusätzliche Fälle mit _long nicht benannt; Messdatei 3 statt 5 Minuten).",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Budget, Datenmengen und lineare Hot Paths (Codec, ManifestView mit Tiefen-Cache und Zykluserkennung, Kinderzähler für notEmpty, depthOf in O(Tiefe) nach K-8) sind tragfähig, und die Laufzeitmessung deckt alle Budgetgrößen ab. Einziger pflichtiger Befund: Die Timeouts in Entwurf und Tests stimmen nicht überein (D-5: drei zusätzliche Fälle mit _long nicht benannt; Messdatei 3 statt 5 Minuten).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": 764,
+        "title": "Timeout-Festlegungen (D-5) in Entwurf und Tests stimmen nicht überein",
+        "detail": "D-5 der Anforderung: Fälle mit 10 000 Einträgen dürfen ein höheres Timeout bekommen, 'der Entwurf benennt sie'. Der Abschnitt 'Timeouts (D-5)' sagt '_long ... nur für diese Fälle', aber test/domain/storage/manifest_view_test.dart setzt _long auch in Z. 378 (Kette 10 000 + Zyklus 2), Z. 386 (Zyklus aus 10 000 Ordnern) und Z. 393 (Kette 10 000 unter gelöschtem Elternteil); diese Fälle sind im Entwurf nicht benannt. Außerdem legt der Entwurf für test/data/storage/manifest_benchmark_test.dart 'timeout: Timeout(Duration(minutes: 5))' fest (Z. 737, EN-5 Z. 948); die Tests nutzen 3 Minuten (Z. 113, 124, 131, 144). Im Code-Gate wäre beides eine unbegründete Abweichung vom Entwurf.",
+        "fix": "Im Entwurf unter 'Timeouts (D-5)' die drei Fälle aus manifest_view_test.dart (Z. 378, 386, 393) aufnehmen und für die Messdatei einen Wert festlegen: Entwurf auf 3 Minuten ändern oder in den Tests Timeout(Duration(minutes: 5)) verwenden."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-07",
+        "file": "test/data/storage/manifest_benchmark_test.dart",
+        "line": 128,
+        "title": "Messung von ManifestView ohne Prüfung der Nutzbarkeit",
+        "detail": "Gemessen wird nur ManifestView(base) (Tiefen, Kinderindex). Nutzbarkeit (isUsable/issuesOf mit normalizeV1 und mimeForName) berechnet ManifestView erst auf Abruf; die Anzeige ruft sie je angezeigtem Eintrag auf. AC-086 spricht von 'alle Einträge ausgewertet'. Der Aufwand ist linear und klein, ist aber nicht gemessen.",
+        "fix": "Im gemessenen Lauf zusätzlich für alle Einträge view.isUsable(e) aufrufen (z. B. Zahl der nutzbaren Einträge zählen und außerhalb der Stoppuhr prüfen)."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "design.md",
+        "line": 544,
+        "title": "create ruft depthOf(parent) dem Wortlaut nach zweimal auf",
+        "detail": "Schritt 3 ('tree.depthOf(parent) == null') und Schritt 4 ('tree.depthOf(parent)! >= 16') rufen dem Wortlaut nach je einmal depthOf auf; bei der Kette aus 10 000 Ordnern sind das 2 × 10^4 Nachschläge plus zwei Set-Aufbauten je create.",
+        "fix": "Tiefe des Elternteils in _applyCreate einmal berechnen und in den Schritten 3 und 4 wiederverwenden."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "design.md",
+        "line": 932,
+        "title": "R12: k create unter einer feindlichen langen Kette ergibt O(k·n)",
+        "detail": "Szenario: Ein entferntes Manifest enthält eine Kette aus 10 000 Ordnern; ManifestView zeigt D17 bis D10 000 an der Wurzel. Ein Massen-Upload von 1 000 Dateien nach D10 000 kostet 10^7 Nachschläge und Set-Einfügungen und ergibt nur invalidDepth; mit bis zu 8 Wiederholungen des Writers ab 2b vervielfacht sich das. K-8 lässt das ausdrücklich zu, und S2 ist vorgemerkt.",
+        "fix": "Die Vormerkung 'Tiefen-Cache je apply oder Obergrenze der Operationen (S2)' im PR-Text mit diesem Szenario nennen."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-TEST-07",
+        "file": "test/domain/storage/manifest_view_test.dart",
+        "line": 332,
+        "title": "Einzelberechnung für jeden Eintrag der 10 000er-Kette in Chrome",
+        "detail": "Die Summe der Tiefen ist etwa 5·10^7 Nachschläge und Set-Einfügungen von 32-Zeichen-IDs. Unter Wasm (je nach Version Zeichenketten-Hash ohne Zwischenspeicher) kann das in die Nähe des 5-Minuten-Timeouts kommen (R5).",
+        "fix": "Laufzeit dieses Tests in den Chrome-Läufen (DDC, Wasm) im Testbericht ausweisen; bei Annäherung an das Timeout rechtzeitig reagieren."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Dateien (8 Domänentests, Fixture, Architekturtest, Doku-Test, Laufzeitmessung)",
+      "git diff --cached -- test/data/storage/manifest_benchmark_test.dart: 5 Messgrößen nach AC-086, 1 Aufwärmlauf + 5 Läufe, Prüfungen außerhalb der Stoppuhr, timeout 3 min (Z. 113/124/131/144)",
+      "git show :test/domain/storage/manifest_view_test.dart: _long zusätzlich in Z. 378, 386, 393; Z. 332 Einzelberechnung je Eintrag der 10 000er-Kette",
+      "git show :test/fixtures/storage/storage_items.dart: Generatoren folderChain/folderCycle/fileItem linear, nichts quadratisch",
+      "git grep --cached in manifest_ops_test.dart und manifest_codec_test.dart: 10 000er-Fälle mit _long genau wie im Entwurf genannt",
+      "Read lib/domain/storage/storage_names.dart: normalizeV1 linear (eine Zeichenklasse, Index-Trim), mimeForName O(1)",
+      "Read requirements.md (AC-044, AC-045, AC-047, AC-086, D-5, K-8, NFR Performance) und design.md (Algorithmen, Budget, Timeouts, Risiken R5/R7/R12)",
+      "Read .quality/standards/STANDARDS.md (STD-PERF-01..08, STD-TEST-07)"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "agentId": "aad4bd974817ab8c8",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-15T11:27:11.272Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "startStand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-06",
+      "file": "test/architecture_storage_test.dart",
+      "line": 640,
+      "title": "AC-085 test group is not in the design and permanently pins comment text and the absence of == in storage_area.dart",
+      "detail": "The design maps AC-085 only to the diff commands and removed_paths_test.dart; the 'Architekturtest' section lists only AC-035 to AC-037. The staged file adds a group 'Bestand und Wächter #709' that checks, among other things, that storage_area.dart contains no operator ==/hashCode (ac085AreaEqualityFindings), still has the comment from c02970cd verbatim (_ac085AreaEqualityComment) and has exactly 4x kindByte/areaLabel and 2x 'final String personId;'. AC-085 states these only as conditions on the diff of this PR and explicitly allows the comment to change when == is added. As a standing architecture rule they test implementation details. Scenario: if 2b compares areas by value with == (R16 'Wertvergleich'), the 2a test fails, and under D-1-like rules 2b may not drop expect( lines.",
+      "fix": "Remove the ==/hashCode, comment-text and count checks (keep path patterns and public signatures), or describe the group in the design (architecture test section and AC mapping) with a justification and its effect on 2b."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-TEST-03",
+      "file": "test/architecture_storage_test.dart",
+      "line": 274,
+      "title": "implementsStorageRandom misses import-prefixed types (implements sc.StorageRandom)",
+      "detail": "The pattern \\b(implements|extends)\\s+([A-Za-z0-9_$<>?.]+\\s*,\\s*)*StorageRandom\\b only matches StorageRandom directly after the keyword or after a comma. 'import \"package:family_nexus/data/storage/storage_crypto.dart\" as sc; class W implements sc.StorageRandom {}' is not reported, so K-2 is bypassed. Prefixed imports are a project pattern (git grep: about 50 under lib/, including storage_crypto.dart 'as hash'). The design pattern \\b(?:implements|extends)\\b[^{;]*\\bStorageRandom\\b would catch the case; the test is weaker than the design, and the self-test lacks the case.",
+      "fix": "Allow an optional prefix before StorageRandom, e.g. ...(?:[A-Za-z_$][\\w$]*\\.)?StorageRandom\\b; add 'class W implements sc.StorageRandom {}' as a positive case to the self-test; align the design."
+    },
+    {
+      "id": "F-3",
+      "severity": "MINOR",
+      "rule": "STD-CODE-09",
+      "file": "design.md",
+      "line": 686,
+      "title": "Design and test drafts disagree; 'Abweichungen sind nicht bekannt' is wrong (incl. timeout naming under D-5)",
+      "detail": "(a) Design: passesRandomArgument = RegExp(r'\\brandom\\s*:'), implementsStorageRandom = ...[^{;]*...; test: lookbehind (?<![A-Za-z0-9_$]) and a list pattern. (b) Design EN-5 and 'Laufzeitmessung': timeout 5 min; manifest_benchmark_test.dart uses Duration(minutes: 3) four times. (c) D-5 requires the design to name the long-timeout cases; the 'Timeouts' section names only 'AC-044 Kette 10 000; AC-045 Kette 10 000' for manifest_view_test, but the test also gives _long to 'Kette 10 000 + Zyklus 2' (l. 378), 'Zyklus aus 10 000 Ordnern' (l. 386) and 'Kette 10 000 unter gelöschtem Elternteil' (l. 393). (d) Design names new constants _flagsFile/_permissionsFile; the test uses local constants instead.",
+      "fix": "Update the design sections 'Architekturtest', 'Timeouts', 'Laufzeitmessung' and 'Abstimmung mit den Tests' to match the staged tests (or the reverse); list every _long case by name; remove the claim 'Abweichungen sind nicht bekannt'."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "design.md",
+      "line": 529,
+      "title": "apply with duplicate ids in the base silently drops entries",
+      "detail": "working is a LinkedHashMap keyed by id; a directly constructed StorageManifest (the constructor does not validate) with duplicate ids loses the earlier entries in the result manifest. Only ManifestView documents 'last entry wins'. From the codec only unique ids arrive, so no defect today.",
+      "fix": "Add a precondition 'ids of the base are unique (as from ManifestCodec.decode)' to the dart-doc of ManifestOps.apply."
+    }
+  ],
+  "summary": "Design and staged tests are structurally sound (analyzer clean apart from the missing domain files, no suppressions, D-1 kept). Three MINOR findings: undocumented AC-085 tests that pin implementation details, a gap in the K-2 StorageRandom pattern for import prefixes, and design/test inconsistencies (patterns, timeouts per D-5).",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Design and staged tests are structurally sound (analyzer clean apart from the missing domain files, no suppressions, D-1 kept). Three MINOR findings: undocumented AC-085 tests that pin implementation details, a gap in the K-2 StorageRandom pattern for import prefixes, and design/test inconsistencies (patterns, timeouts per D-5).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-06",
+        "file": "test/architecture_storage_test.dart",
+        "line": 640,
+        "title": "AC-085 test group is not in the design and permanently pins comment text and the absence of == in storage_area.dart",
+        "detail": "The design maps AC-085 only to the diff commands and removed_paths_test.dart; the 'Architekturtest' section lists only AC-035 to AC-037. The staged file adds a group 'Bestand und Wächter #709' that checks, among other things, that storage_area.dart contains no operator ==/hashCode (ac085AreaEqualityFindings), still has the comment from c02970cd verbatim (_ac085AreaEqualityComment) and has exactly 4x kindByte/areaLabel and 2x 'final String personId;'. AC-085 states these only as conditions on the diff of this PR and explicitly allows the comment to change when == is added. As a standing architecture rule they test implementation details. Scenario: if 2b compares areas by value with == (R16 'Wertvergleich'), the 2a test fails, and under D-1-like rules 2b may not drop expect( lines.",
+        "fix": "Remove the ==/hashCode, comment-text and count checks (keep path patterns and public signatures), or describe the group in the design (architecture test section and AC mapping) with a justification and its effect on 2b."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-TEST-03",
+        "file": "test/architecture_storage_test.dart",
+        "line": 274,
+        "title": "implementsStorageRandom misses import-prefixed types (implements sc.StorageRandom)",
+        "detail": "The pattern \\b(implements|extends)\\s+([A-Za-z0-9_$<>?.]+\\s*,\\s*)*StorageRandom\\b only matches StorageRandom directly after the keyword or after a comma. 'import \"package:family_nexus/data/storage/storage_crypto.dart\" as sc; class W implements sc.StorageRandom {}' is not reported, so K-2 is bypassed. Prefixed imports are a project pattern (git grep: about 50 under lib/, including storage_crypto.dart 'as hash'). The design pattern \\b(?:implements|extends)\\b[^{;]*\\bStorageRandom\\b would catch the case; the test is weaker than the design, and the self-test lacks the case.",
+        "fix": "Allow an optional prefix before StorageRandom, e.g. ...(?:[A-Za-z_$][\\w$]*\\.)?StorageRandom\\b; add 'class W implements sc.StorageRandom {}' as a positive case to the self-test; align the design."
+      },
+      {
+        "id": "F-3",
+        "severity": "MINOR",
+        "rule": "STD-CODE-09",
+        "file": "design.md",
+        "line": 686,
+        "title": "Design and test drafts disagree; 'Abweichungen sind nicht bekannt' is wrong (incl. timeout naming under D-5)",
+        "detail": "(a) Design: passesRandomArgument = RegExp(r'\\brandom\\s*:'), implementsStorageRandom = ...[^{;]*...; test: lookbehind (?<![A-Za-z0-9_$]) and a list pattern. (b) Design EN-5 and 'Laufzeitmessung': timeout 5 min; manifest_benchmark_test.dart uses Duration(minutes: 3) four times. (c) D-5 requires the design to name the long-timeout cases; the 'Timeouts' section names only 'AC-044 Kette 10 000; AC-045 Kette 10 000' for manifest_view_test, but the test also gives _long to 'Kette 10 000 + Zyklus 2' (l. 378), 'Zyklus aus 10 000 Ordnern' (l. 386) and 'Kette 10 000 unter gelöschtem Elternteil' (l. 393). (d) Design names new constants _flagsFile/_permissionsFile; the test uses local constants instead.",
+        "fix": "Update the design sections 'Architekturtest', 'Timeouts', 'Laufzeitmessung' and 'Abstimmung mit den Tests' to match the staged tests (or the reverse); list every _long case by name; remove the claim 'Abweichungen sind nicht bekannt'."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "design.md",
+        "line": 529,
+        "title": "apply with duplicate ids in the base silently drops entries",
+        "detail": "working is a LinkedHashMap keyed by id; a directly constructed StorageManifest (the constructor does not validate) with duplicate ids loses the earlier entries in the result manifest. Only ManifestView documents 'last entry wins'. From the codec only unique ids arrive, so no defect today.",
+        "fix": "Add a precondition 'ids of the base are unique (as from ManifestCodec.decode)' to the dart-doc of ManifestOps.apply."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 test files, 3568 insertions, 2 deletions (comment lines in architecture_storage_test.dart)",
+      "git diff --cached test/architecture_storage_test.dart: new groups for AC-035/036/037 and an AC-085 group not described in the design",
+      "flutter analyze on all staged test files: only errors from missing lib/domain/storage files (uri_does_not_exist, undefined_*) and follow-on inference warnings; no lint findings of their own",
+      "flutter analyze test/architecture_storage_test.dart: 2 issues, both missing storage_flags.dart",
+      "git grep 'random\\s*:|import .* as ' -- lib: no random: in lib/; about 50 prefixed imports, including storage_crypto.dart 'as hash'",
+      "git grep StorageRandom -- lib: abstract interface class StorageRandom, _SecureStorageRandom implements StorageRandom (only implements possible outside the library)",
+      "git grep on fnx_format.dart / storage_format_v1.dart: sealedLength, minManifestEpoch, maxManifestEpoch, readInt, isId, isSha256Hex, isMatrixId, isMime exist as the design assumes",
+      "git grep format -- .github/workflows: no format check; docs/release-reviews: dart format is not a project standard",
+      "Read: requirements.md, design.md, STANDARDS.md, permissions.dart, all 12 staged test files and the fixture"
+    ],
+    "ac_results": []
+  }
+}

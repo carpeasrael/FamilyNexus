@@ -1,0 +1,46 @@
+{
+  "agentId": "abd8675fcb67cd8b7",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-15T14:40:49.208Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "aa3859aa48c747b1fd88b0006619409ab5a86113db2115cf0e9bc4350799312f",
+  "startStand": "aa3859aa48c747b1fd88b0006619409ab5a86113db2115cf0e9bc4350799312f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Die geänderte Auswahl der Mitte in `_sample` ist korrekt und deterministisch: Bei 10 000 und bei 9 999 Ordnern entstehen je 12 verschiedene Indizes, und die Mitte fällt nie auf einen Tausenderschritt. Kommentar, Testerwartung (mindestens 12) und Entwurf (Abschnitt Timeouts D-5) stimmen überein. Der Test ist ohne Implementierung rot (Compile-Fehler wegen fehlender lib-Dateien).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die geänderte Auswahl der Mitte in `_sample` ist korrekt und deterministisch: Bei 10 000 und bei 9 999 Ordnern entstehen je 12 verschiedene Indizes, und die Mitte fällt nie auf einen Tausenderschritt. Kommentar, Testerwartung (mindestens 12) und Entwurf (Abschnitt Timeouts D-5) stimmen überein. Der Test ist ohne Implementierung rot (Compile-Fehler wegen fehlender lib-Dateien).",
+    "findings": [],
+    "evidence": [
+      "Read test/domain/storage/manifest_view_test.dart Z. 63-101: _sample nimmt half = n ~/ 2 bzw. half - 1, wenn half % 1000 == 999, dazu 0, n-1 und i = 999, 1999, ... < n (Set, sortiert)",
+      "Von Hand nachgerechnet, n = 10 000: {0, 999, 1999, 2999, 3999, 4999, 5000, 5999, 6999, 7999, 8999, 9999} = 12 Indizes, letzter = Tausenderschritt 9999, Mitte 5000 bleibt eigener Index; deckt sich mit Kommentar Z. 68",
+      "Von Hand nachgerechnet, n = 9 999: half = 4999 ≡ 999 mod 1000, also 4998; {0, 999, ..., 3999, 4998, 4999, 5999, ..., 8999, 9998} = 12 Indizes; deckt sich mit Kommentar Z. 69; 4999 = D5000 (chainId 1-basiert) wie in Z. 67 angegeben",
+      "half - 1 ≡ 998 mod 1000 ist nie ein Tausenderschritt; mit 0 oder n-1 fällt die Mitte erst bei n ≤ 2 zusammen, solche Werte kommen nicht vor",
+      "git diff --stat: leer, also ist der gestagte Stand gleich dem Arbeitsbaum; git diff --cached --stat: manifest_view_test.dart +416",
+      "design.md Abschnitt 'Timeouts (D-5)' (Z. 979-983): Stichprobe von mindestens 12 Ordnern für beide K-8-Fälle, passt zu expect(sample.length, greaterThanOrEqualTo(12))",
+      "requirements.md AC-045 (Z. 339-351): Der Vergleich je Eintrag ist nur für D1-D20, die Kette aus 10 000, die Zyklen 2/17/18 und die Kette aus 20 verlangt; der Kommentar in Z. 65 ('nur für die dort genannten Fälle') stimmt damit",
+      "flutter test test/domain/storage/manifest_view_test.dart: Exit 1, nur 'Error when reading lib/domain/storage/*.dart' und die Folgefehler 'Type not found'; kein Syntaxfehler im Helfer, also rot wie erwartet"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-045",
+        "status": "PASS",
+        "evidence": "K-8-Fälle 'Zyklus aus 10 000 Ordnern' und 'Kette aus 9 999 Ordnern unter gelöschtem Elternteil': allDepths für alle Ordner, depthOf für eine Stichprobe von 12 Ordnern (Erster, Mitte, Letzter, jeder 1000.), im Entwurf abgebildet; derzeit rot (Compile-Fehler, Implementierung fehlt)"
+      }
+    ]
+  }
+}

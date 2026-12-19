@@ -1,0 +1,230 @@
+{
+  "agentId": "aa391e7996e44ea4d",
+  "agentType": "qg-rev-acceptance-a-high",
+  "recordedAt": "2026-12-15T17:27:43.104Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "acceptance",
+  "slot": "a",
+  "level": "high",
+  "stand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "startStand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Alle 37 AC von PR 2a sind erfüllt: Die gezielten Läufe sind grün (VM 604; die acht browserfähigen Dateien je 537 in VM, Chrome DDC und Chrome Wasm). Die Laufzeitbudgets aus AC-086 werden deutlich unterschritten, und der Diff gegen c02970cd hält AC-085 ein. Kein Befund.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle 37 AC von PR 2a sind erfüllt: Die gezielten Läufe sind grün (VM 604; die acht browserfähigen Dateien je 537 in VM, Chrome DDC und Chrome Wasm). Die Laufzeitbudgets aus AC-086 werden deutlich unterschritten, und der Diff gegen c02970cd hält AC-085 ein. Kein Befund.",
+    "findings": [],
+    "evidence": [
+      "flutter test (13 Dateien: 8 Domänentests, architecture_storage_test, storage_domain_docs_test, storage_format_docs_test, removed_paths_test, architecture_test): +604, All tests passed",
+      "flutter test (8 browserfähige Dateien, VM): +537 All tests passed",
+      "flutter test --platform chrome (dieselben 8 Dateien): +537 All tests passed",
+      "flutter test --platform chrome --wasm (dieselben 8 Dateien): +537 All tests passed",
+      "flutter test test/data/storage/manifest_benchmark_test.dart (Einzellauf, Dart 3.14.0, macos_arm64): apply 1000 max 0.7 ms (Budget 100); apply 9999 max 1.0 ms (Budget 1000); create unter D10 000 max 2.2 ms (Budget 100); ManifestView 10 000 typische Einträge max 8.7 ms (Budget 100); ManifestView Kette 10 000 max 4.4 ms (Budget 100); 5/5 bestanden",
+      "flutter analyze lib/domain test/domain/storage test/architecture_storage_test.dart test/docs test/data/storage test/fixtures/storage: No issues found",
+      "dart tool/check_lib_size.dart: innerhalb der Grenzen",
+      "git diff --cached --name-status c02970cd: nur erlaubte Pfade; unter test/ nur architecture_storage_test.dart M, sonst A; keine Änderung unter lib/data, lib/app, lib/features, lib/ui, lib/core, tool/, .github/, pubspec.*",
+      "git diff --cached c02970cd -- docs/ENTSCHEIDUNGEN.md: nur hinzugefügte Zeilen (Nachtrag 15.12.2026); Überschrift von E-74 und Nachtrag PR 1 unverändert",
+      "git diff --cached -- lib/domain/storage/storage_area.dart: nur Kommentarzeile 4 geändert",
+      "git diff --cached c02970cd -- test/architecture_storage_test.dart: nur 2 Kommentarzeilen ersetzt, sonst nur Zeilen hinzugefügt, keine Zeile mit test( oder expect( entfernt",
+      "git grep auf @TestOn/onPlatform/skip:/dart:io in neuen Testdateien: nur manifest_benchmark_test.dart (D-5), Doku-Test nur im Kommentar"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-035",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: 'AC-035 S1-AC7: StorageFlags.enabled == false', Mustertest (privater Konstruktor, static const bool enabled = false) und Dart-Doc-Begriffe grün; Doku-Satz durchgesehen"
+      },
+      {
+        "ac": "AC-036",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: AC-036 lib/ ohne random:, implements/extends StorageRandom nur in storage_crypto.dart, Selbsttests mit allen Positiv- und Negativfällen aus dem AC grün"
+      },
+      {
+        "ac": "AC-037",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: AC-037 Positivprobe (manifest_codec, manifest_ops, storage_quota und alle 9 neuen Dateien in der geprüften Liste) und permissions.dart ohne data/storage und webcrypto grün; AC 022/023 (PR 1) und architecture_test grün"
+      },
+      {
+        "ac": "AC-038",
+        "status": "PASS",
+        "evidence": "manifest_codec_test AC-038: Rundlauf byte-gleich, Feldsätze der vier Arten, v 1.0/rev 1e3 → 1/1000 ohne . e E, gültiges UTF-8-JSON; grün in VM, DDC und Wasm"
+      },
+      {
+        "ac": "AC-039",
+        "status": "PASS",
+        "evidence": "manifest_codec_test AC-039: je Tabellenzelle ein Test (invalid, unsupportedVersion inkl. {\"v\":2}, contextMismatch, epoch 3.0, rev-Grenzen, 10 001 → tooLarge, doppelte id); grün"
+      },
+      {
+        "ac": "AC-040",
+        "status": "PASS",
+        "evidence": "manifest_codec_test AC-040: Grenzwerte angenommen/invalid, alle Formverstöße, jedes Pflichtfeld je Feldsatz einzeln, JSON-Typ je Feld (1/null, \"1\"/null, del 0/\"false\"/null); grün"
+      },
+      {
+        "ac": "AC-041",
+        "status": "PASS",
+        "evidence": "manifest_codec_test AC-041: Gleitkommaformen angenommen, Bruchwerte und Zeichenketten invalid, size 2^32/enc 4 296 015 900 und 2^40/enc 1 099 780 063 260; grün in VM, Chrome DDC (537) und Wasm (537)"
+      },
+      {
+        "ac": "AC-042",
+        "status": "PASS",
+        "evidence": "manifest_codec_test AC-042: 10 000 größte ehrliche Einträge ≤ 16 777 216 Byte, dekodiert fehlerfrei; Größe je Eintrag per debugPrint ausgegeben; grün"
+      },
+      {
+        "ac": "AC-043",
+        "status": "PASS",
+        "evidence": "manifest_codec_test AC-043: alle 7 Zeilen der Tabelle und seen = null; ManifestGuard.accept (false = rollback); grün"
+      },
+      {
+        "ac": "AC-044",
+        "status": "PASS",
+        "evidence": "manifest_view_test AC-044: alle Fälle 'nicht nutzbar', nutzbare Datei und Ordner a.pdf, Wurzelregel für kaputte Ketten, Zyklen, Tiefe 17/16, Kette aus 10 000, Löschmarken nicht angezeigt; grün in VM, DDC und Wasm; Map-Index und O(n) im Code von StorageTree.allDepths/_Layout nachvollzogen"
+      },
+      {
+        "ac": "AC-045",
+        "status": "PASS",
+        "evidence": "manifest_view_test AC-045: D1..D20, 10 000er-Kette, Zyklen aus 2/17/18 (dazu 10 000), Kette unter gelöschtem Elternteil; Einzel- und Gesamtberechnung gleich je Eintrag; iterativ, grün in allen drei Läufen; ManifestOps nutzt StorageTree.depthOf, ManifestView allDepths (Code-Review)"
+      },
+      {
+        "ac": "AC-046",
+        "status": "PASS",
+        "evidence": "manifest_ops_test AC-046: Codec-Rundlauf mit docx gelesen, [ok, invalidType], hasChanges true, docx-Einträge feldgleich, Gegenprobe mit Standardregeln; grün"
+      },
+      {
+        "ac": "AC-047",
+        "status": "PASS",
+        "evidence": "manifest_ops_test AC-047: Schritte 1–8 je mit Testfällen (exists je Feld, Zyklen 2/17/18, D15/D16/D10 000, Namen, Typen, size −1 und 2^40+1 ohne Ausnahme, limit), alle 7 Reihenfolgepaare, Wirkung von ok, K-7-Fälle; grün"
+      },
+      {
+        "ac": "AC-048",
+        "status": "PASS",
+        "evidence": "manifest_ops_test AC-048: denied, notFound (fehlt/Löschmarke/31 hex), alreadyDone, canRename denied, 4 Namensfälle, a.pdf→a.png invalidType, Ordner Fotos→Urlaub.jpg ok, Wirkung; Reihenfolgepaare; grün"
+      },
+      {
+        "ac": "AC-049",
+        "status": "PASS",
+        "evidence": "manifest_ops_test AC-049: notFound inkl. Ordner (Q-01 d), alreadyDone, denied, conflict inkl. expectedBlob nicht hex, invalidType, invalidEnc ohne Ausnahme, Wirkung, K-7 key/sha256; Reihenfolge inkl. denied vor conflict; grün"
+      },
+      {
+        "ac": "AC-050",
+        "status": "PASS",
+        "evidence": "manifest_ops_test AC-050: denied, notFound, alreadyDone (anderer Löscher), denied, notEmpty/nur Löschmarken → ok, Wirkung Datei/Ordner mit Feldsatz aus AC-038 über den Codec; grün"
+      },
+      {
+        "ac": "AC-051",
+        "status": "PASS",
+        "evidence": "manifest_ops_test AC-051: ein Ergebnis je Operation, nacheinander wirkend, kein Abbruch, Basis unverändert, hasChanges false, Wiederholbarkeit je alreadyDone, [create X, delete X] → erneut [exists, alreadyDone]; grün"
+      },
+      {
+        "ac": "AC-052",
+        "status": "PASS",
+        "evidence": "storage_permissions_test AC-052: canConfigureStorage = isModerator; canWriteArea gemeinsam nur actorIsJoined, privat/Anhang nur actor == areaOwner, null → falsch; grün"
+      },
+      {
+        "ac": "AC-053",
+        "status": "PASS",
+        "evidence": "storage_permissions_test AC-053: canDelete/canRename gemeinsam (eigener, Moderator fremd wahr, Mitglied fremd falsch), privat/Anhang (areaOwner wahr auch bei owner @mod:x, Moderator falsch, null falsch); grün"
+      },
+      {
+        "ac": "AC-054",
+        "status": "PASS",
+        "evidence": "storage_permissions_test AC-054: canReplace gemeinsam nur Besitzer, privat/Anhang genau actor == areaOwner; grün"
+      },
+      {
+        "ac": "AC-055",
+        "status": "PASS",
+        "evidence": "storage_permissions_test AC-055: alle 9 Tabellenzeilen je ein Test (eigene Person, Stichtag, null, Mitglied, @mod2:x, @inv:x, Familie null); grün; Code nutzt isModeratorId/roleOf (beigetreten)"
+      },
+      {
+        "ac": "AC-056",
+        "status": "PASS",
+        "evidence": "storage_key_ring_test AC-056: added/duplicate/conflict, invalid (Epoche, 31/33 Byte), letztes Byte, current, 1000/limit, Puffer-Kopien, keyFor als StorageKeyLookup an openManifest; grün in allen drei Läufen; Vergleich ohne frühen Abbruch und Dart-Doc 'ein Ring je Bereich' mit Folge R13 im Code geprüft"
+      },
+      {
+        "ac": "AC-057",
+        "status": "PASS",
+        "evidence": "storage_quota_test AC-057: appBytes 1/4/10/1024, 0/1025 ArgumentError, effectiveLimit inkl. available 0 und −1..−3, checkUpload an 2^32 und 2^40, serverBelowApp, −4 und used −1 ArgumentError je Funktion; grün in VM, DDC und Wasm"
+      },
+      {
+        "ac": "AC-058",
+        "status": "PASS",
+        "evidence": "storage_quota_test AC-058: usageByArea = 4 296 016 000, Löschmarken und Ordner zählen nicht; grün"
+      },
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "privacy_rule_test AC-059: gültige und alle ungültigen Formen, readableByModerators und isPrivateReached je Fall; grün"
+      },
+      {
+        "ac": "AC-060",
+        "status": "PASS",
+        "evidence": "privacy_rule_test AC-060: alle Tabellenzeilen, drei K-4-Fälle als eigene Tests, Zurücknehmen dann neue Angabe (nie benutzt/benutzt); grün; Entscheidungsfolge in PrivacyRule.acceptUpdate Zeile für Zeile gegen die Tabelle nachvollzogen"
+      },
+      {
+        "ac": "AC-061",
+        "status": "PASS",
+        "evidence": "storage_paths_test AC-061: 3 gültige, 14 ungültige Formen je ein Test (isValidRoot false); grün in allen drei Läufen"
+      },
+      {
+        "ac": "AC-062",
+        "status": "PASS",
+        "evidence": "storage_paths_test AC-062: alle Datei- und Ordnerbauer Zeichen für Zeichen, root A/B/C/D, ArgumentError für 5 ID-Formen je Bauer, je ein Test für root und Familien-ID; grün"
+      },
+      {
+        "ac": "AC-085",
+        "status": "PASS",
+        "evidence": "git diff --cached --name-status c02970cd, Diffs zu test/, storage_area.dart und ENTSCHEIDUNGEN.md ausgewertet: alle Bedingungen erfüllt; FS-Statuszeile unverändert; architecture_storage_test AC-085-Teile und removed_paths_test grün"
+      },
+      {
+        "ac": "AC-086",
+        "status": "PASS",
+        "evidence": "manifest_benchmark_test Einzellauf: 4 ok / invalid:depth / Kette D1–D16 verschachtelt korrekt; Maxima 0.7/1.0/2.2/8.7/4.4 ms gegen Budgets 100/1000/100/100/100 ms; Dart-Version und Plattform ausgegeben"
+      },
+      {
+        "ac": "AC-088",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-088 grün; Durchsicht FS §5.1 (Kontext C, blobId, 5.6.3, 5.6.7 Punkte 1 und 2, MDEK im Schaubild) und §5.2 (5.6.2, ohne Schlüssel-ID)"
+      },
+      {
+        "ac": "AC-089",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-089 grün; Durchsicht §5.5, §6 (Widerspruch aufgelöst), §7 (sechs Signaturen, actor == areaOwner), §9 (507, 2^30, S5), §10 (expectedBlob, conflict, 8 Versuche, lastSeen, S4), §11 (StorageNames, StorageTypesV1)"
+      },
+      {
+        "ac": "AC-092",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-092 grün; Durchsicht Zeile #715 (PR 1 und 2a, zehn Testdateien, Chrome-Läufe, ausgenommen, Pflichtläufe, PR 2b, S2 bis S5, ManifestGuard, nicht ausführbar) und Stand-Zeile 2026-12-15 mit 2026-12-13"
+      },
+      {
+        "ac": "AC-093",
+        "status": "PASS",
+        "evidence": "Ausnahme nach Q-04, vom Herausgeber bestätigt (Kopfkommentar in test/docs/storage_domain_docs_test.dart); nach Vorgabe des Orchestrators kein Befund. Den PR-Text prüft der Orchestrator per Durchsicht; die Messwerte für den Text stehen in diesem Bericht (AC-086)"
+      },
+      {
+        "ac": "AC-095",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-095 grün; Durchsicht docs/ARCHITEKTUR.md: domain/storage/ nennt alle geforderten Typen, data/storage/ unverändert; AC 027 (PR 1) grün"
+      },
+      {
+        "ac": "AC-096",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-096 grün; Durchsicht FS 5.6.6: Zeile create mit size außerhalb 2^40 → invalid:enc, Zeile replace mit Ordner → notFound und size-Grenze; übrige Zeilen unverändert"
+      },
+      {
+        "ac": "AC-097",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-097 und AC 026 (PR 1) grün; Durchsicht des Nachtrags 15.12.2026: Dateien, Schalter, ManifestGuard mit Rest-Risiko lastSeen, Teilung, D-1 im bestätigten Wortlaut, D-2/D-4/D-5/K-2/K-3/K-4/K-7/K-8, D-3/K-1/K-5/K-6 folgen mit PR 2b, A-05 mit STD-CODE-04/06; Diff nur mit Zusätzen"
+      }
+    ]
+  }
+}

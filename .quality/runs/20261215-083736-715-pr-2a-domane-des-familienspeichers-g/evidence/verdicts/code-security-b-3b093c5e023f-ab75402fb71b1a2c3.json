@@ -1,0 +1,132 @@
+{
+  "agentId": "ab75402fb71b1a2c3",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-15T17:25:56.886Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "startStand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 487,
+      "title": "v + 1 can leave the format range when v = 2^31 - 1",
+      "detail": "Scenario: a member with the area key writes an entry with v = 2147483647 (structurally valid). Any later rename/replace/delete by any member gives ok with v = 2147483648; the result breaks the structure rule, so the writer's self-check (AC 073 (2b)) rejects the PUT and the entry stays unchangeable. Same class as rev = 2^52 (S4 note). Within the spec (AC-048 to AC-050: v + 1) and no data loss, because it fails closed.",
+      "fix": "No change in 2a. Optionally add it to the S4 note next to rev = 2^52 (entry v at the maximum locks that entry) or, in 2b, return a specific error from the writer's self-check."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 271,
+      "title": "Area of the base vs. ctx.area is only a precondition",
+      "detail": "A caller who passes a private manifest with ctx.area = SharedArea would bypass the private-area rights (only actorIsJoined counts). The design rejected the check on purpose ('Verworfen', R16; done by the writer in 2b) and documents the precondition in the Dart doc. Not a finding; noted only so the binding test in 2b is not forgotten.",
+      "fix": "In 2b, check the area binding as the writer's first step with an abuse test (manifest of PrivateArea(p) plus ctx SharedArea → rejected)."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "-",
+      "line": 0,
+      "title": "semgrep not available in the environment",
+      "detail": "The semgrep scan required by the catalogue could not run (command not found). The p/owasp-top-ten and p/typescript rule sets hardly cover Dart anyway; I checked the OWASP items by hand.",
+      "fix": "Install semgrep in the review environment, or name a Dart-specific scanner in the catalogue."
+    }
+  ],
+  "summary": "Security review (adversarial, slot B) of the staged domain code of PR 2a: trust boundaries are named as preconditions, input validation in the codec and path builders fails closed, rights are deny by default, the key ring copies and compares in constant time, no secrets appear in toString or error messages. No blocking, MAJOR or MINOR finding; only INFO notes.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Security review (adversarial, slot B) of the staged domain code of PR 2a: trust boundaries are named as preconditions, input validation in the codec and path builders fails closed, rights are deny by default, the key ring copies and compares in constant time, no secrets appear in toString or error messages. No blocking, MAJOR or MINOR finding; only INFO notes.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 487,
+        "title": "v + 1 can leave the format range when v = 2^31 - 1",
+        "detail": "Scenario: a member with the area key writes an entry with v = 2147483647 (structurally valid). Any later rename/replace/delete by any member gives ok with v = 2147483648; the result breaks the structure rule, so the writer's self-check (AC 073 (2b)) rejects the PUT and the entry stays unchangeable. Same class as rev = 2^52 (S4 note). Within the spec (AC-048 to AC-050: v + 1) and no data loss, because it fails closed.",
+        "fix": "No change in 2a. Optionally add it to the S4 note next to rev = 2^52 (entry v at the maximum locks that entry) or, in 2b, return a specific error from the writer's self-check."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 271,
+        "title": "Area of the base vs. ctx.area is only a precondition",
+        "detail": "A caller who passes a private manifest with ctx.area = SharedArea would bypass the private-area rights (only actorIsJoined counts). The design rejected the check on purpose ('Verworfen', R16; done by the writer in 2b) and documents the precondition in the Dart doc. Not a finding; noted only so the binding test in 2b is not forgotten.",
+        "fix": "In 2b, check the area binding as the writer's first step with an abuse test (manifest of PrivateArea(p) plus ctx SharedArea → rejected)."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "-",
+        "line": 0,
+        "title": "semgrep not available in the environment",
+        "detail": "The semgrep scan required by the catalogue could not run (command not found). The p/owasp-top-ten and p/typescript rule sets hardly cover Dart anyway; I checked the OWASP items by hand.",
+        "fix": "Install semgrep in the review environment, or name a Dart-specific scanner in the catalogue."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner → no leaks found (~272 KB)",
+      "semgrep scan … → command not found (not installed); manual OWASP review instead",
+      "flutter test storage_permissions_test, manifest_codec_test, manifest_ops_test, storage_paths_test, storage_key_ring_test, privacy_rule_test → +477, All tests passed!",
+      "Review of manifest_codec.dart: only FormatException caught → ManifestException(invalid); strict Utf8Decoder; v checked first; exact key sets; readInt with ±(2^53-1) before range limits; tooLarge before entry decoding; toString without values",
+      "Review of storage_item.dart: hasValidStructure never throws (sealedLength only for a valid size); key/IDs/sha256 checked per code unit without RegExp; toString without key/ID/name",
+      "Review of manifest_ops.dart: canWriteArea first (denied); existing tombstone → exists (no revival); create cannot form cycles; size out of range → invalidEnc without ArgumentError; conflict only after rights; CreateFile/Replace.toString without key",
+      "Review of manifest_view.dart: allDepths/depthOf iterative with cycle detection; issuesFor in PrivateArea deny by default (areaOwner null → owner issue)",
+      "Review of permissions.dart: deny by default (_isAreaOwner with areaOwner != null); moderators never write foreign private areas; canReadPrivateArea only joined moderator plus joined target plus readableByModerators",
+      "Review of storage_paths.dart: root segments [A-Za-z0-9][A-Za-z0-9._-]{0,63}, max 4; IDs 32 lower hex; ArgumentError without the value → traversal (.., /, \\, %2e) impossible",
+      "Review of storage_key_ring.dart: copy on add/keyFor, 32-byte XOR compare without early exit, toString only the epoch count",
+      "Review of storage_quota.dart: overflow-free compares (enc <= limit - used), fail-closed ArgumentError for used < 0 / available < -3",
+      "Docs diff (FS §5.1, §5.2, §5.5, §6, §7, §9, §10, §11, E-74 addendum): residual risk without lastSeen named, rights described deny by default"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-043",
+        "status": "PASS",
+        "evidence": "manifest_codec_test.dart AC-043 S1-AC8 (8 cases incl. fork with larger epoch) green"
+      },
+      {
+        "ac": "AC-052",
+        "status": "PASS",
+        "evidence": "storage_permissions_test.dart AC-052 S1-AC3 green; review: deny by default"
+      },
+      {
+        "ac": "AC-055",
+        "status": "PASS",
+        "evidence": "storage_permissions_test.dart AC-055 table green"
+      },
+      {
+        "ac": "AC-056",
+        "status": "PASS",
+        "evidence": "storage_key_ring_test.dart green; review: constant-time compare, copies, area precondition in Dart doc"
+      },
+      {
+        "ac": "AC-062",
+        "status": "PASS",
+        "evidence": "storage_paths_test.dart AC-062 green; review: ArgumentError without value"
+      }
+    ]
+  }
+}

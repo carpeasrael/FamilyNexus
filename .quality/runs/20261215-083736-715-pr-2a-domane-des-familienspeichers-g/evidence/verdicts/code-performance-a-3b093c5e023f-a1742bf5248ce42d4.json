@@ -1,0 +1,44 @@
+{
+  "agentId": "a1742bf5248ce42d4",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-15T17:24:31.618Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "startStand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Alle fünf Budgets aus AC-086 sind mit großem Abstand eingehalten (Maxima 0.7 / 1.2 / 2.9 / 8.0 / 4.6 ms gegen 100 / 1000 / 100 / 100 / 100 ms). apply, StorageTree (depthOf O(Tiefe), allDepths O(n) iterativ mit Zykluserkennung), ManifestView und Codec sind linear und entsprechen dem freigegebenen Entwurf und K-8.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle fünf Budgets aus AC-086 sind mit großem Abstand eingehalten (Maxima 0.7 / 1.2 / 2.9 / 8.0 / 4.6 ms gegen 100 / 1000 / 100 / 100 / 100 ms). apply, StorageTree (depthOf O(Tiefe), allDepths O(n) iterativ mit Zykluserkennung), ManifestView und Codec sind linear und entsprechen dem freigegebenen Entwurf und K-8.",
+    "findings": [],
+    "evidence": [
+      "flutter test test/data/storage/manifest_benchmark_test.dart (Einzellauf): Dart 3.14.0 macos_arm64; apply 1000: Maximum 0.7 ms (Budget 100); apply 9999: Maximum 1.2 ms (Budget 1000); create unter D10 000: Maximum 2.9 ms (Budget 100); ManifestView 10 000 typische Einträge: Maximum 8.0 ms (Budget 100); ManifestView Kette aus 10 000 Ordnern: Maximum 4.6 ms (Budget 100); +5 All tests passed",
+      "flutter test test/domain/storage/manifest_codec_test.dart --name AC-042: Eintrag 1356 Byte, 10 000 Einträge 13570112 Byte, in unter 1 s kodiert und dekodiert, grün",
+      "Code-Review manifest_ops.dart: Arbeits-Map und Kinderzähler O(n), notEmpty über Zähler, genau eine depthOf-Berechnung je create (_checkParent), eine Kopie am Ende",
+      "Code-Review manifest_view.dart: depthOf iterativ mit visited-Set; allDepths iterativ (_climb/_settle, _Visit onPath/done), jeder Eintrag höchstens einmal auf dem Stapel; _Layout O(n) über Map",
+      "Code-Review manifest_codec.dart: JsonUtf8Encoder mit 64-KiB-Puffer ohne Zwischen-String, Utf8Decoder.fuse(JsonDecoder), Set für eindeutige id, O(n)",
+      "Code-Review storage_key_ring.dart, storage_quota.dart, storage_paths.dart, permissions.dart: O(1) bzw. O(n) (usageByArea) bzw. O(Mitglieder) (canReadPrivateArea); keine Caches, keine Listener, keine Nebenläufigkeit"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-086",
+        "status": "PASS",
+        "evidence": "manifest_benchmark_test.dart, 5/5 grün; alle Maxima weit unter dem Budget; Ergebnisse korrekt (4x ok, invalidDepth, D1 bis D16 verschachtelt, D17 bis D10 000 an der Wurzel)"
+      }
+    ]
+  }
+}

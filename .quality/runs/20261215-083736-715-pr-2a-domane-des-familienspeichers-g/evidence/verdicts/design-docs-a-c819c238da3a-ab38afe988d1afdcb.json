@@ -1,0 +1,72 @@
+{
+  "agentId": "ab38afe988d1afdcb",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-15T17:06:55.799Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+  "startStand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 186,
+      "title": "Umweg über „Zurücknehmen“ bei erreichtem Stichtag",
+      "detail": "Ist der Stichtag erreicht, wird ein Zurücknehmen angenommen (Z. 186–188, design.md Z. 687). Danach ist current = null. Eine neue Erstangabe in der Zukunft wird dann bei nie benutztem Bereich angenommen (Z. 248–250). Eine Angabe in der Zukunft bei erreichtem Stichtag wird dagegen direkt ignoriert (Z. 198–200). Das entspricht AC-060 und gilt nur für nie benutzte Bereiche. Es ist also kein Fehler.",
+      "fix": "Kein Muss: Im Dart-Doc von acceptUpdate oder als Vormerkung für S3 einen Satz ergänzen, dass dieser Umweg nur bei nie benutztem Bereich möglich ist und deshalb hingenommen wird."
+    }
+  ],
+  "summary": "Design-Gate, Domäne docs, Prüfer A: Der Entwurf und der vervollständigte privacy_rule_test.dart passen zu AC-059 und AC-060. Alle Zeilen der Tabelle 5.5, die drei K-4-Fälle und der Fall „Zurücknehmen, dann neue Angabe“ haben je einen Test mit AC-ID und S1-AC6 im Namen. Die Tests sind ohne Umsetzung rot, und die geänderte Reihenfolge in design.md Z. 686–690 entspricht der Regel „erste zutreffende Zeile“.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Design-Gate, Domäne docs, Prüfer A: Der Entwurf und der vervollständigte privacy_rule_test.dart passen zu AC-059 und AC-060. Alle Zeilen der Tabelle 5.5, die drei K-4-Fälle und der Fall „Zurücknehmen, dann neue Angabe“ haben je einen Test mit AC-ID und S1-AC6 im Namen. Die Tests sind ohne Umsetzung rot, und die geänderte Reihenfolge in design.md Z. 686–690 entspricht der Regel „erste zutreffende Zeile“.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 186,
+        "title": "Umweg über „Zurücknehmen“ bei erreichtem Stichtag",
+        "detail": "Ist der Stichtag erreicht, wird ein Zurücknehmen angenommen (Z. 186–188, design.md Z. 687). Danach ist current = null. Eine neue Erstangabe in der Zukunft wird dann bei nie benutztem Bereich angenommen (Z. 248–250). Eine Angabe in der Zukunft bei erreichtem Stichtag wird dagegen direkt ignoriert (Z. 198–200). Das entspricht AC-060 und gilt nur für nie benutzte Bereiche. Es ist also kein Fehler.",
+        "fix": "Kein Muss: Im Dart-Doc von acceptUpdate oder als Vormerkung für S3 einen Satz ergänzen, dass dieser Umweg nur bei nie benutztem Bereich möglich ist und deshalb hingenommen wird."
+      }
+    ],
+    "evidence": [
+      "git status --short --untracked-files=all -- lib test: nur gestagte Testdateien; lib/domain/storage/privacy_rule.dart fehlt; git diff --stat leer (gestagter Stand = Arbeitsbaum)",
+      "flutter test test/domain/storage/privacy_rule_test.dart: Exit 1, Ladefehler „Error when reading 'lib/domain/storage/privacy_rule.dart': No such file or directory“ (Rot-Nachweis)",
+      "build/qg-input/privacy-rule-mutation/mut_privacy2.log gelesen: 53 Mutanten, 52 erkannt; nur M32 (hashCode konstant) überlebt, nach Vorgabe kein Befund",
+      "Abgleich der Test-API mit design.md Z. 334–351: acceptUpdate mit den benannten Parametern current, incoming (String?), today, senderIsModerator und privateAreaUsed; PrivacyDecision.accept und ignore; year, month, day, toString, compareTo, == und hashCode",
+      "Reihenfolge in design.md Z. 686–690 Zeile für Zeile gegen Tabelle AC-060 und Tests Z. 173–253 geprüft: kein Widerspruch. Zurücknehmen kommt vor dem ungültigen Datum, beide Fälle überschneiden sich nicht; „erreicht und Zukunft“ kommt vor „Erstangabe bei benutztem Bereich“",
+      "privacy_rule_test.dart Z. 1–255 durchgesehen: kein .only oder .skip, keine Uhr, kein Zufall, kein dart:io; Kopfkommentar „Browserfähig“; jeder Testname mit AC-059 bzw. AC-060 und S1-AC6",
+      "Zuordnungstabelle AC → Umsetzung (design.md Z. 766) und Dart-Doc-Vorgaben (Z. 423) für PrivacyRule.acceptUpdate vorhanden; Dart-Doc nennt die Zeilenfolge (Z. 690)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "Design-Prüfung: Tests „AC-059 S1-AC6: gültig/ungültig …“ decken alle in der Anforderung genannten gültigen und ungültigen Formen ab, dazu Schaltjahre, Monatslängen und Randzeichen. Tests „readableByModerators …“ und „isPrivateReached …“ decken null, davor, Stichtag und danach ab. Ohne Umsetzung rot (Ladefehler)."
+      },
+      {
+        "ac": "AC-060",
+        "status": "PASS",
+        "evidence": "Design-Prüfung: alle neun Tabellenzeilen als eigene Tests, die drei K-4-Fälle je als eigener Test, „Zurücknehmen, dann neue Angabe“ als eigener Test, dazu die Grenzfälle Stichtag heute und morgen. Ohne Umsetzung rot (Ladefehler)."
+      }
+    ]
+  }
+}

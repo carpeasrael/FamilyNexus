@@ -1,0 +1,66 @@
+{
+  "agentId": "ac3edbd766c111f9d",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-15T15:21:34.724Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "startStand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-08",
+      "file": "lib/domain/storage/manifest_view.dart",
+      "line": 204,
+      "title": "issuesOf wird je Aufruf neu berechnet",
+      "detail": "issuesOf/isUsable führen bei jedem Aufruf normalizeV1 aus (replaceAll mit RegExp, O(|name|) ≤ 100) und speichern nichts. Wenn die Oberfläche ab S2 eine Liste mit 10 000 Einträgen bei jedem Rebuild prüft, kostet das etwa 6 ms je Durchlauf, wie die Messung über 10 000 Einträge samt isUsable zeigt. In S1 ist nichts verdrahtet, die Laufzeit liegt im Budget.",
+      "fix": "Optional in S2: die Nutzbarkeit einmal im Konstruktor von ManifestView je id vorberechnen (Map<String, Set<StorageItemIssue>>) oder in der Oberfläche zwischenspeichern."
+    }
+  ],
+  "summary": "Alle Hot Paths sind linear: Map/Set statt Schleifen über alle Einträge, die Tiefen iterativ mit Zykluserkennung, notEmpty über einen Kinderzähler. Die fünf Messungen aus AC-086 liegen mit 0,8 bis 7,4 ms weit unter dem Budget. Die Grenzfälle R7 und R12 hat der Entwurf mit Szenario und S2-Vormerkung freigegeben, der Code entspricht dem Entwurf.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle Hot Paths sind linear: Map/Set statt Schleifen über alle Einträge, die Tiefen iterativ mit Zykluserkennung, notEmpty über einen Kinderzähler. Die fünf Messungen aus AC-086 liegen mit 0,8 bis 7,4 ms weit unter dem Budget. Die Grenzfälle R7 und R12 hat der Entwurf mit Szenario und S2-Vormerkung freigegeben, der Code entspricht dem Entwurf.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-08",
+        "file": "lib/domain/storage/manifest_view.dart",
+        "line": 204,
+        "title": "issuesOf wird je Aufruf neu berechnet",
+        "detail": "issuesOf/isUsable führen bei jedem Aufruf normalizeV1 aus (replaceAll mit RegExp, O(|name|) ≤ 100) und speichern nichts. Wenn die Oberfläche ab S2 eine Liste mit 10 000 Einträgen bei jedem Rebuild prüft, kostet das etwa 6 ms je Durchlauf, wie die Messung über 10 000 Einträge samt isUsable zeigt. In S1 ist nichts verdrahtet, die Laufzeit liegt im Budget.",
+        "fix": "Optional in S2: die Nutzbarkeit einmal im Konstruktor von ManifestView je id vorberechnen (Map<String, Set<StorageItemIssue>>) oder in der Oberfläche zwischenspeichern."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/manifest_benchmark_test.dart (Einzellauf): 5/5 grün; Dart 3.14.0 macos_arm64; apply 1000: Maximum 0,8 ms (Budget 100); apply 9999: Maximum 1,3 ms (Budget 1000); create unter D10 000: Maximum 2,9 ms (Budget 100); ManifestView 10 000 typisch: Maximum 7,4 ms (Budget 100); ManifestView Kette 10 000: Maximum 6,4 ms (Budget 100)",
+      "git diff --cached --stat: 27 Dateien, Domäne unter lib/domain/storage/ und permissions.dart",
+      "Durchsicht manifest_ops.dart: _ApplyRun baut working und _liveChildren in O(n), _checkParent mit genau einem depthOf, notEmpty in O(1), eine Kopie bei hasChanges",
+      "Durchsicht manifest_view.dart: depthOf iterativ mit visited-Set, allDepths iterativ über _climb/_settle mit _Visit-Zustand (O(n)), _Layout ordnet die Kinder über eine Map zu (O(n))",
+      "Durchsicht manifest_codec.dart: decode O(n) mit ids-Set, encode über JsonUtf8Encoder mit 64-KiB-Puffer; R7 (Speicherverstärkung vor tooLarge) im Entwurf als S2-Vormerkung freigegeben",
+      "Durchsicht storage_key_ring.dart, storage_quota.dart, permissions.dart, storage_names.dart (PR 1): O(1) bzw. O(n) bzw. O(m), normalizeV1 linear"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-086",
+        "status": "PASS",
+        "evidence": "manifest_benchmark_test.dart im Einzellauf: alle 5 Tests grün, Maximum je Messgröße weit unter dem Budget (0,8 / 1,3 / 2,9 / 7,4 / 6,4 ms)"
+      }
+    ]
+  }
+}

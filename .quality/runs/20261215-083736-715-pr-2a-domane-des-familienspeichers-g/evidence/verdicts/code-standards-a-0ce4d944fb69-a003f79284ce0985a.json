@@ -1,0 +1,62 @@
+{
+  "agentId": "a003f79284ce0985a",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-15T14:59:53.086Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "startStand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/storage_area.dart",
+      "line": 4,
+      "title": "Neue Kommentarzeile deutlich länger als die übrigen Zeilen der Datei",
+      "detail": "Zeile 4 hat etwa 155 Zeichen. Die übrigen Dart-Doc-Zeilen der Datei und von PR 1 sind bei etwa 120 Zeichen umbrochen. Es gibt keine Projektregel zur Zeilenlänge, und AC-085 begrenzt die Änderung auf diese Zeile.",
+      "fix": "Optional, sobald 2b die Datei ohnehin berührt: die Zeile bei etwa 120 Zeichen umbrechen."
+    }
+  ],
+  "summary": "Der gestagte Domänencode von PR 2a hält die Standards ein. Der Analyzer meldet nichts, es gibt keine Unterdrückungen und keine Debug-Reste, die Switches sind erschöpfend, die API und die Importe entsprechen dem freigegebenen Entwurf. Die gezielten Testläufe sind grün (537 Tests). Es gibt nur eine INFO zur Zeilenlänge.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Domänencode von PR 2a hält die Standards ein. Der Analyzer meldet nichts, es gibt keine Unterdrückungen und keine Debug-Reste, die Switches sind erschöpfend, die API und die Importe entsprechen dem freigegebenen Entwurf. Die gezielten Testläufe sind grün (537 Tests). Es gibt nur eine INFO zur Zeilenlänge.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/storage_area.dart",
+        "line": 4,
+        "title": "Neue Kommentarzeile deutlich länger als die übrigen Zeilen der Datei",
+        "detail": "Zeile 4 hat etwa 155 Zeichen. Die übrigen Dart-Doc-Zeilen der Datei und von PR 1 sind bei etwa 120 Zeichen umbrochen. Es gibt keine Projektregel zur Zeilenlänge, und AC-085 begrenzt die Änderung auf diese Zeile.",
+        "fix": "Optional, sobald 2b die Datei ohnehin berührt: die Zeile bei etwa 120 Zeichen umbrechen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 27 Dateien, alle im Umfang von 2a (lib/domain/storage, permissions.dart, Tests, Fixture, Doku)",
+      "flutter analyze auf lib/domain/storage, lib/domain/permissions.dart und alle neuen bzw. geänderten Testdateien: No issues found",
+      "git grep auf ignore:, ignore_for_file, skip:, solo:, print(, dynamic, ' as X', @TestOn: keine Unterdrückung; @TestOn('vm') nur in manifest_benchmark_test.dart (D-5); debugPrint nur im AC-042-Test (vom AC verlangt); Casts nur in Tests über jsonDecode",
+      "git grep auf Entwurfs- und Anforderungskennungen, random:, << und >> in den neuen lib-Dateien: kein Treffer (nur Generics)",
+      "git diff --cached test/architecture_storage_test.dart: nur Kommentarzeilen geändert, neue Gruppen für AC-035, AC-036, AC-037 und AC-085 angehängt, keine Zeile mit test( oder expect( entfernt",
+      "git diff --cached lib/domain/storage/storage_area.dart: nur Zeile 4 geändert",
+      "flutter test auf den acht Domänentests, architecture_storage_test.dart und storage_domain_docs_test.dart: +537, All tests passed!",
+      "Durchsicht: erschöpfende Switches (ManifestOp, StorageArea, ManifestArea, _Visit?, (kind, del)), kein leerer catch, ArgumentError ohne Werte, toString ohne Geheimnisse, Sammlungen unveränderlich, Importe azyklisch nach der Importtabelle des Entwurfs"
+    ],
+    "ac_results": []
+  }
+}

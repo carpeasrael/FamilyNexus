@@ -1,0 +1,86 @@
+{
+  "agentId": "a61c5a374bf935976",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-15T12:37:40.174Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "startStand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-10",
+      "file": "design.md",
+      "line": 168,
+      "title": "StorageKeyRing.maxEpochs öffentlich ohne Aufrufer",
+      "detail": "Tabelle „Formatgrenzen“: „Schlüssel 32 Byte, 1 000 Epochen | private `_keyLength` bzw. öffentlich `StorageKeyRing.maxEpochs`“. Kein Test (storage_key_ring_test.dart nutzt das Literal 1000) und kein Code von 2a liest den Wert. L-3 legt sonst fest, dass fehlende Werte private benannte Konstanten an ihrer einzigen Verwendungsstelle sind (`_keyLength`, `_maxRootSegments`).",
+      "fix": "Als private Konstante `_maxEpochs` führen oder den öffentlichen Zugang im Entwurf begründen (etwa für 2b oder S2)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": "test/domain/storage/storage_quota_test.dart",
+      "line": 107,
+      "title": "Ergänzende Tests ohne AC-ID im Namen",
+      "detail": "Rund 12 Tests heißen „Sicherheit (STD-SEC-…)“ oder „Entwurf …“ und tragen keine AC-ID (manifest_codec_test.dart:188/208, manifest_ops_test.dart:781/787, manifest_view_test.dart:201/207, storage_key_ring_test.dart:110, storage_paths_test.dart:153, storage_quota_test.dart:107/115/132/142). STD-TEST-01 ist erfüllt, weil jedes AC einen benannten Test hat, und die Gruppen sind im Kommentar begründet. Der Satz der Anforderung „Jeder Testname enthält die AC-ID“ ließe sich aber strenger lesen.",
+      "fix": "Keine Änderung nötig; optional die bewusste Ausnahme (NFR-Tests ohne AC) im Entwurf unter „Abbildung AC → Umsetzung“ vermerken."
+    }
+  ],
+  "summary": "Entwurf und vorab geschriebene Tests passen zu Architektur, Schichtgrenzen und Projektmustern (ContactFlags, Permissions, StorageFormatV1/FnxFormat). Die Schnittstellen sind typsicher und mit den Tests deckungsgleich, die Fehlerbehandlung ist als Konzept beschrieben, D-1 ist eingehalten. flutter analyze meldet außer den erwarteten Folgefehlern der fehlenden Implementierung keine Lints. Nur zwei INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und vorab geschriebene Tests passen zu Architektur, Schichtgrenzen und Projektmustern (ContactFlags, Permissions, StorageFormatV1/FnxFormat). Die Schnittstellen sind typsicher und mit den Tests deckungsgleich, die Fehlerbehandlung ist als Konzept beschrieben, D-1 ist eingehalten. flutter analyze meldet außer den erwarteten Folgefehlern der fehlenden Implementierung keine Lints. Nur zwei INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-10",
+        "file": "design.md",
+        "line": 168,
+        "title": "StorageKeyRing.maxEpochs öffentlich ohne Aufrufer",
+        "detail": "Tabelle „Formatgrenzen“: „Schlüssel 32 Byte, 1 000 Epochen | private `_keyLength` bzw. öffentlich `StorageKeyRing.maxEpochs`“. Kein Test (storage_key_ring_test.dart nutzt das Literal 1000) und kein Code von 2a liest den Wert. L-3 legt sonst fest, dass fehlende Werte private benannte Konstanten an ihrer einzigen Verwendungsstelle sind (`_keyLength`, `_maxRootSegments`).",
+        "fix": "Als private Konstante `_maxEpochs` führen oder den öffentlichen Zugang im Entwurf begründen (etwa für 2b oder S2)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": "test/domain/storage/storage_quota_test.dart",
+        "line": 107,
+        "title": "Ergänzende Tests ohne AC-ID im Namen",
+        "detail": "Rund 12 Tests heißen „Sicherheit (STD-SEC-…)“ oder „Entwurf …“ und tragen keine AC-ID (manifest_codec_test.dart:188/208, manifest_ops_test.dart:781/787, manifest_view_test.dart:201/207, storage_key_ring_test.dart:110, storage_paths_test.dart:153, storage_quota_test.dart:107/115/132/142). STD-TEST-01 ist erfüllt, weil jedes AC einen benannten Test hat, und die Gruppen sind im Kommentar begründet. Der Satz der Anforderung „Jeder Testname enthält die AC-ID“ ließe sich aber strenger lesen.",
+        "fix": "Keine Änderung nötig; optional die bewusste Ausnahme (NFR-Tests ohne AC) im Entwurf unter „Abbildung AC → Umsetzung“ vermerken."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Testdateien, 3713 Zeilen hinzugefügt, 2 entfernt (nur in test/architecture_storage_test.dart)",
+      "git diff --cached -- test/architecture_storage_test.dart: entfallen nur die Kommentarzeilen 8 und 11; Import storage_flags.dart sowie neue Gruppen und Hilfen hinzugefügt; keine Zeile mit test( oder expect( geändert (D-1)",
+      "flutter analyze <12 Testdateien>: 820 Befunde, alle Folge der fehlenden Implementierung (uri_does_not_exist, undefined_*, non_type_as_type_argument, creation_with_non_type, unused_element, inference_failure_on_untyped_parameter, avoid_dynamic_calls, unchecked_use_of_nullable); gefiltert nach anderen info- und warning-Lints: keine",
+      "flutter analyze test/docs/storage_domain_docs_test.dart test/architecture_storage_test.dart: nur 2 Fehler (fehlende storage_flags.dart, StorageFlags)",
+      "dart format: nicht ausführbar (reviewerBashAllow) und im Projekt nicht erzwungen; Zeilenlängen über 120 Zeichen wie in den Testdateien von PR 1 (git grep -c '^.{121,}$')",
+      "git grep auf ignore:, skip:, solo:, @TestOn, dart:io, print(, onPlatform, DateTime.now, Random(: nur in den D-5-Ausnahmen bzw. in Kopfkommentaren",
+      "git grep 'random\\s*:' in lib: keine Treffer, die AC-036-Regel ist ohne Fremdtreffer erfüllbar",
+      "git grep in lib/domain/storage/storage_format_v1.dart und fnx_format.dart: alle Konstanten und Prüfungen aus der Tabelle „Formatgrenzen“ vorhanden; WriteRules({name, type}) const in storage_names.dart",
+      "lib/domain/permissions.dart: isModerator, isModeratorId, roleOf vorhanden; nur Import family.dart; 64 Zeilen (Grenze 1 000)",
+      "Rot-Gegenprobe der Doku-Tests: FS-Zeilen create/replace (FS:366/368) ohne 2^40 bzw. „Ordner“; ARCHITEKTUR.md ohne die acht neuen Typnamen; Zeile #715 im Codetestplan ohne „2a“",
+      "AC-ID-Zählung über die Testdateien: AC-035 bis AC-062, AC-085, AC-086, AC-088, AC-089, AC-092, AC-095 bis AC-097 je mindestens einmal; AC-093 nur im Kopfkommentar (bestätigte Ausnahme)",
+      "node .quality/bin/qg.mjs status: Phase design, 37 AC, Design-Iterationen ohne Einigung 2"
+    ],
+    "ac_results": []
+  }
+}

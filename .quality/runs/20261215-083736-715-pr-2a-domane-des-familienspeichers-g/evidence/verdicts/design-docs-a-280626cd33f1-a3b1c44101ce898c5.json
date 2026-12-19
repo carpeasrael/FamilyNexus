@@ -1,0 +1,101 @@
+{
+  "agentId": "a3b1c44101ce898c5",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-15T11:26:25.950Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "startStand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-01",
+      "file": "design.md",
+      "line": 857,
+      "title": "Geplanter E-74-Nachtrag erfüllt den eigenen AC-097-Test nicht ('Folgen' statt 'folgen mit PR 2b')",
+      "detail": "test/docs/storage_domain_docs_test.dart Z. 213 verlangt im Nachtrag-Punkt die Zeichenfolge 'folgen mit PR 2b' (contains, Groß-/Kleinschreibung zählt). Der Entwurfstext hat nur '6. **Folgen mit PR 2b:** D-3 …' (Z. 857) und 'folgt mit PR 2b' (Z. 856). Wörtlich umgesetzt bleibt AC-097 rot. Zusätzlich nennt der Entwurf (Z. 753, 860) '20 Begriffe', der Test prüft 30.",
+      "fix": "Punkt 6 so fassen, dass 'folgen mit PR 2b' klein enthalten ist, z. B. '6. **Benannte Punkte, die mit PR 2b folgen:** D-3 (…), K-1 (…), K-5 (…) und K-6 (…) folgen mit PR 2b.'; die Beschreibung von T-097a auf die 30 Begriffe des Tests nachziehen."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 699,
+      "title": "Entwurf beschreibt gestagte Tests abweichend, erklärt aber 'Abweichungen sind nicht bekannt'",
+      "detail": "(a) Der implements-Regex des Entwurfs (Z. 708–709, '[^{;]*') würde 'void f<T extends Object>(StorageRandom r) {}' melden; der gestagte Negativ-Selbsttest (architecture_storage_test.dart Z. 594) erwartet false; der Test nutzt andere Muster; die Konstanten _flagsFile/_permissionsFile gibt es nicht. (b) Die neue AC-085-Gruppe in architecture_storage_test.dart fehlt im Abschnitt 'Architekturtest'. (c) D-5 verlangt, dass der Entwurf alle Fälle mit höherem timeout benennt; 'Timeouts (D-5)' (Z. 764–770) nennt nicht AC-045 'Zyklus aus 10 000 Ordnern' (manifest_view_test Z. 386), 'Kette unter gelöschtem Elternteil' (Z. 393) und 'Kette + Zyklus' (Z. 378). (d) EN-5/Z. 737: Messung mit 5 min timeout, Test nutzt 3 min. 'Abstimmung mit den Tests' (Z. 688–692) erklärt keine Abweichungen.",
+      "fix": "Abschnitt 'Architekturtest' auf die gestagten Hilfen und Tests nachziehen (Regexe, AC-085-Gruppe, keine _flagsFile/_permissionsFile); die Timeout-Liste in D-5 um die drei Fälle ergänzen; das Zeitlimit der Messung zwischen Entwurf und Test angleichen; den Satz 'Abweichungen sind nicht bekannt' korrigieren."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 754,
+      "title": "T-097b im Entwurf mit _flat beschrieben, Test vergleicht ohne Abflachen",
+      "detail": "Ohne Wirkung, weil docs/ENTSCHEIDUNGEN.md nicht hart umbrochen ist (_topLevelPoint verbindet die Zeilen mit Leerzeichen).",
+      "fix": "Beschreibung angleichen (optional)."
+    }
+  ],
+  "summary": "Rückverfolgbarkeit, Testqualität, Rot-Nachweis und Dokumentationsplan sind im Kern erfüllt. Der wörtlich vorgegebene E-74-Nachtrag im Entwurf ('**Folgen mit PR 2b:**', groß) lässt den AC-097-Test, der 'folgen mit PR 2b' verlangt, scheitern. Zudem beschreibt der Entwurf mehrere gestagte Tests abweichend (Regexe, AC-085-Gruppe, Timeouts), obwohl er 'keine Abweichungen' erklärt.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Rückverfolgbarkeit, Testqualität, Rot-Nachweis und Dokumentationsplan sind im Kern erfüllt. Der wörtlich vorgegebene E-74-Nachtrag im Entwurf ('**Folgen mit PR 2b:**', groß) lässt den AC-097-Test, der 'folgen mit PR 2b' verlangt, scheitern. Zudem beschreibt der Entwurf mehrere gestagte Tests abweichend (Regexe, AC-085-Gruppe, Timeouts), obwohl er 'keine Abweichungen' erklärt.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-01",
+        "file": "design.md",
+        "line": 857,
+        "title": "Geplanter E-74-Nachtrag erfüllt den eigenen AC-097-Test nicht ('Folgen' statt 'folgen mit PR 2b')",
+        "detail": "test/docs/storage_domain_docs_test.dart Z. 213 verlangt im Nachtrag-Punkt die Zeichenfolge 'folgen mit PR 2b' (contains, Groß-/Kleinschreibung zählt). Der Entwurfstext hat nur '6. **Folgen mit PR 2b:** D-3 …' (Z. 857) und 'folgt mit PR 2b' (Z. 856). Wörtlich umgesetzt bleibt AC-097 rot. Zusätzlich nennt der Entwurf (Z. 753, 860) '20 Begriffe', der Test prüft 30.",
+        "fix": "Punkt 6 so fassen, dass 'folgen mit PR 2b' klein enthalten ist, z. B. '6. **Benannte Punkte, die mit PR 2b folgen:** D-3 (…), K-1 (…), K-5 (…) und K-6 (…) folgen mit PR 2b.'; die Beschreibung von T-097a auf die 30 Begriffe des Tests nachziehen."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 699,
+        "title": "Entwurf beschreibt gestagte Tests abweichend, erklärt aber 'Abweichungen sind nicht bekannt'",
+        "detail": "(a) Der implements-Regex des Entwurfs (Z. 708–709, '[^{;]*') würde 'void f<T extends Object>(StorageRandom r) {}' melden; der gestagte Negativ-Selbsttest (architecture_storage_test.dart Z. 594) erwartet false; der Test nutzt andere Muster; die Konstanten _flagsFile/_permissionsFile gibt es nicht. (b) Die neue AC-085-Gruppe in architecture_storage_test.dart fehlt im Abschnitt 'Architekturtest'. (c) D-5 verlangt, dass der Entwurf alle Fälle mit höherem timeout benennt; 'Timeouts (D-5)' (Z. 764–770) nennt nicht AC-045 'Zyklus aus 10 000 Ordnern' (manifest_view_test Z. 386), 'Kette unter gelöschtem Elternteil' (Z. 393) und 'Kette + Zyklus' (Z. 378). (d) EN-5/Z. 737: Messung mit 5 min timeout, Test nutzt 3 min. 'Abstimmung mit den Tests' (Z. 688–692) erklärt keine Abweichungen.",
+        "fix": "Abschnitt 'Architekturtest' auf die gestagten Hilfen und Tests nachziehen (Regexe, AC-085-Gruppe, keine _flagsFile/_permissionsFile); die Timeout-Liste in D-5 um die drei Fälle ergänzen; das Zeitlimit der Messung zwischen Entwurf und Test angleichen; den Satz 'Abweichungen sind nicht bekannt' korrigieren."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 754,
+        "title": "T-097b im Entwurf mit _flat beschrieben, Test vergleicht ohne Abflachen",
+        "detail": "Ohne Wirkung, weil docs/ENTSCHEIDUNGEN.md nicht hart umbrochen ist (_topLevelPoint verbindet die Zeilen mit Leerzeichen).",
+        "fix": "Beschreibung angleichen (optional)."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md (vollständig), design.md (vollständig), STANDARDS.md",
+      "git diff --cached --stat: 12 Dateien, 3568 Zeilen hinzugefügt, 2 entfernt; architecture_storage_test.dart nur 2 entfernte Kommentarzeilen, sonst ergänzt",
+      "Alle 12 gestagten Testdateien gelesen; Testnamen mit AC-ID für AC-035 bis AC-062, AC-085, AC-086, AC-088, AC-089, AC-092, AC-095, AC-096, AC-097 (AC-093 nach Q-04 ausgenommen)",
+      "flutter test test/docs/storage_domain_docs_test.dart --reporter=failures-only --no-pub: rot (AC-088 §5.1 'blobId' fehlt, §5.2 '5.6.2' fehlt, AC-089 §5.5 'SharedArea' fehlt, §6 …)",
+      "flutter analyze --no-pub (Architektur-, Doku- und Messtest, Fixture): 71 Probleme, nur wegen fehlender Dateien unter lib/domain/storage/; im Architekturtest nur storage_flags.dart/StorageFlags",
+      "Abgleich der Doku-Texte des Entwurfs mit den Prüfungen des Doku-Tests: alle erfüllt außer 'folgen mit PR 2b' (F-1)",
+      "docs/ENTSCHEIDUNGEN.md Z. 472–498, FS Z. 358–373 und Z. 498–597, Codetestplan Z. 1–5 und Z. 75–78, docs/ARCHITEKTUR.md Z. 1–30 gelesen"
+    ],
+    "ac_results": []
+  }
+}

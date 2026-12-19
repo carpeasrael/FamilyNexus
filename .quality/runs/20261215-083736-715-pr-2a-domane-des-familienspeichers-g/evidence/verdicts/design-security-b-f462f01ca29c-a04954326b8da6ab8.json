@@ -1,0 +1,120 @@
+{
+  "agentId": "a04954326b8da6ab8",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-15T12:36:16.100Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "startStand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-02",
+      "file": "design.md",
+      "line": 1170,
+      "title": "apply prüft nicht, ob base.area und ctx.area derselbe Bereich sind",
+      "detail": "Szenario: Ein Aufrufer (ab 2b oder S2) übergibt eine private Basis zusammen mit einem gemeinsamen WriteContext. Dann prüft canWriteArea im gemeinsamen Bereich (actorIsJoined), und ein Mitglied erhält ok für Operationen auf dem privaten Manifest. Der Entwurf hält das als Vorbedingung im Dart-Doc fest und verlegt die Prüfung in den Writer (2b), Vormerkung S2 „erwägen“. Die Prüfung kostet O(1) und würde im Zweifel ablehnen.",
+      "fix": "Optional am Anfang von apply: wenn base.area.areaLabel != ctx.area.areaLabel, für jede Operation denied liefern (oder mindestens die Vormerkung S2 von „erwägen“ auf „umsetzen“ setzen)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-11",
+      "file": "design.md",
+      "line": 466,
+      "title": "KeyRingAdd.conflict ist nicht als Sicherheitsereignis vorgemerkt",
+      "detail": "Ein abweichender Schlüssel für eine bekannte Epoche deutet auf einen Versuch hin, einen Schlüssel unterzuschieben (TB7, S). Die Domäne protokolliert richtigerweise nicht. Unter „Vormerkungen“ fehlt aber der Hinweis, dass der Aufrufer in S2 (Annahmeregeln F4) conflict als Sicherheitsereignis ohne Schlüsselmaterial protokollieren soll. K-5 betrifft nur den Writer.",
+      "fix": "Unter „Vormerkungen aus diesem Entwurf“ für S2 ergänzen: KeyRingAdd.conflict als Sicherheitsereignis protokollieren, nur Epoche und Art, ohne Schlüssel."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 278,
+      "title": "Die Regel gegen eigene StorageRandom ist über einen Typalias umgehbar",
+      "detail": "`typedef R = StorageRandom; class W implements R {}` meldet implementsStorageRandom nicht. `with` und `extends` außerhalb der Bibliothek verhindert schon `abstract interface class`. Die Lücke ist klein: Eine Zufallsquelle gelangt in StorageCrypto nur über das benannte Argument `random:`, und das fängt passesRandomArgument ab.",
+      "fix": "Optional einen dritten Ausdruck `typedef\\s+\\w+\\s*=\\s*(?:\\w+\\.)?StorageRandom\\b` mit Selbsttest ergänzen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/manifest_codec_test.dart",
+      "line": 601,
+      "title": "ManifestGuard ohne Fall „größere Epoche, kleinere rev“",
+      "detail": "Laut Entwurf ist candidate.rev < seen.rev unabhängig von der Epoche ein Rollback. Prüft eine Implementierung zuerst „epoch > seen.epoch → angenommen, außer bei gleicher rev und anderem Hash“, bestehen alle Fälle aus AC-043, aber (4, 9, H′) würde fälschlich angenommen.",
+      "fix": "Einen Testfall `(4, 9, H′) → rollback` in die Tabelle von AC-043 aufnehmen."
+    }
+  ],
+  "summary": "Der Entwurf benennt alle Vertrauensgrenzen der Domäne (TB1, TB2, TB5, TB7) mit Schema-Prüfung und STRIDE. Rechte sind deny-by-default und je Objekt in fester Reihenfolge geprüft, Codec und Fehlerpfade lehnen im Zweifel ab, Pfade laufen über eine Allowlist, Geheimnisse stehen nicht in toString oder Meldungen; die Tests decken Missbrauchsfälle ab. Es bleiben nur INFO-Hinweise zu Verteidigung in der Tiefe und Testschärfe.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf benennt alle Vertrauensgrenzen der Domäne (TB1, TB2, TB5, TB7) mit Schema-Prüfung und STRIDE. Rechte sind deny-by-default und je Objekt in fester Reihenfolge geprüft, Codec und Fehlerpfade lehnen im Zweifel ab, Pfade laufen über eine Allowlist, Geheimnisse stehen nicht in toString oder Meldungen; die Tests decken Missbrauchsfälle ab. Es bleiben nur INFO-Hinweise zu Verteidigung in der Tiefe und Testschärfe.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-02",
+        "file": "design.md",
+        "line": 1170,
+        "title": "apply prüft nicht, ob base.area und ctx.area derselbe Bereich sind",
+        "detail": "Szenario: Ein Aufrufer (ab 2b oder S2) übergibt eine private Basis zusammen mit einem gemeinsamen WriteContext. Dann prüft canWriteArea im gemeinsamen Bereich (actorIsJoined), und ein Mitglied erhält ok für Operationen auf dem privaten Manifest. Der Entwurf hält das als Vorbedingung im Dart-Doc fest und verlegt die Prüfung in den Writer (2b), Vormerkung S2 „erwägen“. Die Prüfung kostet O(1) und würde im Zweifel ablehnen.",
+        "fix": "Optional am Anfang von apply: wenn base.area.areaLabel != ctx.area.areaLabel, für jede Operation denied liefern (oder mindestens die Vormerkung S2 von „erwägen“ auf „umsetzen“ setzen)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-11",
+        "file": "design.md",
+        "line": 466,
+        "title": "KeyRingAdd.conflict ist nicht als Sicherheitsereignis vorgemerkt",
+        "detail": "Ein abweichender Schlüssel für eine bekannte Epoche deutet auf einen Versuch hin, einen Schlüssel unterzuschieben (TB7, S). Die Domäne protokolliert richtigerweise nicht. Unter „Vormerkungen“ fehlt aber der Hinweis, dass der Aufrufer in S2 (Annahmeregeln F4) conflict als Sicherheitsereignis ohne Schlüsselmaterial protokollieren soll. K-5 betrifft nur den Writer.",
+        "fix": "Unter „Vormerkungen aus diesem Entwurf“ für S2 ergänzen: KeyRingAdd.conflict als Sicherheitsereignis protokollieren, nur Epoche und Art, ohne Schlüssel."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 278,
+        "title": "Die Regel gegen eigene StorageRandom ist über einen Typalias umgehbar",
+        "detail": "`typedef R = StorageRandom; class W implements R {}` meldet implementsStorageRandom nicht. `with` und `extends` außerhalb der Bibliothek verhindert schon `abstract interface class`. Die Lücke ist klein: Eine Zufallsquelle gelangt in StorageCrypto nur über das benannte Argument `random:`, und das fängt passesRandomArgument ab.",
+        "fix": "Optional einen dritten Ausdruck `typedef\\s+\\w+\\s*=\\s*(?:\\w+\\.)?StorageRandom\\b` mit Selbsttest ergänzen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/manifest_codec_test.dart",
+        "line": 601,
+        "title": "ManifestGuard ohne Fall „größere Epoche, kleinere rev“",
+        "detail": "Laut Entwurf ist candidate.rev < seen.rev unabhängig von der Epoche ein Rollback. Prüft eine Implementierung zuerst „epoch > seen.epoch → angenommen, außer bei gleicher rev und anderem Hash“, bestehen alle Fälle aus AC-043, aber (4, 9, H′) würde fälschlich angenommen.",
+        "fix": "Einen Testfall `(4, 9, H′) → rollback` in die Tabelle von AC-043 aufnehmen."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md (vollständig), design.md (vollständig), STANDARDS.md (STD-SEC).",
+      "git diff --cached --stat: 12 Testdateien, 3713+/2-; nur test/architecture_storage_test.dart geändert, keine Zeile mit test( oder expect( entfernt.",
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~174 KB).",
+      "Gelesene Tests: storage_permissions_test (deny-by-default, Moderator im privaten Bereich falsch, areaOwner null falsch, AC-055-Tabelle), storage_paths_test (Pfadsprung ../x, ungültiges root, Meldung ohne Wert), storage_key_ring_test (Kopien, conflict, toString ohne Schlüssel in 7 Formen), manifest_codec_test (Typverwechslung, Strukturregeln, tooLarge, Ausnahme ohne Geheimnis), manifest_ops_test (denied zuerst, denied vor conflict), manifest_view_test (ohne areaOwner nicht nutzbar), privacy_rule_test.",
+      "Code geprüft: lib/domain/permissions.dart (isModeratorId und roleOf prüfen den Beitritt), lib/data/storage/storage_crypto.dart (StorageRandom ist abstract interface class, einziger Weg hinein ist das benannte random:), lib/domain/storage/storage_names.dart (normalizeV1 entfernt /, \\, führende Punkte und Bidi-Zeichen; die Regex ist eine reine Zeichenklasse, kein ReDoS).",
+      "semgrep p/owasp-top-ten und p/typescript nicht ausgeführt: Prüfgegenstand ist nur Dart, die Regelsätze decken Dart nicht ab. npm audit entfällt: keine neue Abhängigkeit, pubspec unverändert."
+    ],
+    "ac_results": []
+  }
+}

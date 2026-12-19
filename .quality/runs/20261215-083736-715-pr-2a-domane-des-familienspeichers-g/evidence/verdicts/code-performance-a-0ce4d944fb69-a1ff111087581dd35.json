@@ -1,0 +1,85 @@
+{
+  "agentId": "a1ff111087581dd35",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-15T14:59:49.638Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "startStand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 434,
+      "title": "Aufwand von apply wächst mit der Zahl der create-Operationen mal Tiefe",
+      "detail": "Jedes create unter einer langen Kette geht den Weg ungekürzt (K-8 verlangt das ausdrücklich); bei k Operationen also O(n + k·n), wie im Dart-Doc von apply genannt. Die Liste der Operationen ist nicht begrenzt; sie kommt von lokalen Aufrufern (TB2), nicht vom Server.",
+      "fix": "Keine Änderung in 2a. Ab S2 (Verdrahtung) die Zahl der Operationen je Writer-Runde im Aufrufer begrenzen oder im Writer dokumentieren."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-03",
+      "file": "lib/domain/storage/manifest_codec.dart",
+      "line": 138,
+      "title": "decode prüft die Bytelänge nicht selbst",
+      "detail": "decode parst das ganze JSON und prüft erst danach maxEntries (tooLarge). Die 16-MiB-Grenze des Klartexts stellt der Aufrufer sicher (Kopf von FnxFormat/openManifest aus PR 1). In 2a gibt es keinen Produktivaufrufer.",
+      "fix": "In 2b im ManifestWriter bzw. StorageRemote belegen, dass decode nur nach openManifest mit begrenzter Klartextlänge aufgerufen wird; optional einen Satz im Dart-Doc von decode."
+    }
+  ],
+  "summary": "Hot Paths von apply, StorageTree und ManifestView sind linear nach K-8 (Map-Lookups, Kinderzähler, iterative Tiefenberechnung mit Memo und Zykluserkennung). Der Einzellauf von AC-086 liegt bei allen fünf Messgrößen um mindestens den Faktor 13 unter dem Budget, mit korrekten Ergebnissen. Nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Hot Paths von apply, StorageTree und ManifestView sind linear nach K-8 (Map-Lookups, Kinderzähler, iterative Tiefenberechnung mit Memo und Zykluserkennung). Der Einzellauf von AC-086 liegt bei allen fünf Messgrößen um mindestens den Faktor 13 unter dem Budget, mit korrekten Ergebnissen. Nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 434,
+        "title": "Aufwand von apply wächst mit der Zahl der create-Operationen mal Tiefe",
+        "detail": "Jedes create unter einer langen Kette geht den Weg ungekürzt (K-8 verlangt das ausdrücklich); bei k Operationen also O(n + k·n), wie im Dart-Doc von apply genannt. Die Liste der Operationen ist nicht begrenzt; sie kommt von lokalen Aufrufern (TB2), nicht vom Server.",
+        "fix": "Keine Änderung in 2a. Ab S2 (Verdrahtung) die Zahl der Operationen je Writer-Runde im Aufrufer begrenzen oder im Writer dokumentieren."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-03",
+        "file": "lib/domain/storage/manifest_codec.dart",
+        "line": 138,
+        "title": "decode prüft die Bytelänge nicht selbst",
+        "detail": "decode parst das ganze JSON und prüft erst danach maxEntries (tooLarge). Die 16-MiB-Grenze des Klartexts stellt der Aufrufer sicher (Kopf von FnxFormat/openManifest aus PR 1). In 2a gibt es keinen Produktivaufrufer.",
+        "fix": "In 2b im ManifestWriter bzw. StorageRemote belegen, dass decode nur nach openManifest mit begrenzter Klartextlänge aufgerufen wird; optional einen Satz im Dart-Doc von decode."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/manifest_benchmark_test.dart (Einzellauf): 5/5 grün; Dart 3.14.0 macos_arm64; apply 1000: Maximum 0.9 ms (Budget 100); apply 9999: Maximum 1.4 ms (Budget 1000); create unter D10000: Maximum 3.1 ms (Budget 100); ManifestView 10000 typische Einträge: Maximum 7.5 ms (Budget 100); ManifestView Kette 10000: Maximum 4.1 ms (Budget 100)",
+      "flutter test test/domain/storage/manifest_view_test.dart test/domain/storage/manifest_ops_test.dart (VM): 144 Tests grün, darunter die Fälle mit 10 000 und 9 999 Ordnern ohne Stapelüberlauf",
+      "Code-Review manifest_view.dart: allDepths iterativ mit _Visit-Zustand und Stapel, O(n); depthOf O(Tiefe) mit Menge besuchter IDs; _Layout O(n) über Map",
+      "Code-Review manifest_ops.dart: Map über die Basis, Kinderzähler für notEmpty, canWriteArea einmal je Lauf, eine Tiefenberechnung je create, eine Kopie O(n) am Ende",
+      "Code-Review manifest_codec.dart, storage_item.dart, storage_quota.dart, storage_key_ring.dart, privacy_rule.dart, storage_paths.dart, permissions.dart: O(1) bzw. O(n), keine verschachtelten Schleifen über Sammlungen, keine unbegrenzten Caches, Listener oder Timer"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-086",
+        "status": "PASS",
+        "evidence": "manifest_benchmark_test.dart, 5 Tests grün; alle Maxima weit unter dem Budget (siehe evidence)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "agentId": "a4b5f98321cc9202e",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-15T17:27:03.289Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "startStand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Docs domain at Code-Gate round 4: all 37 acceptance criteria are traced to tests (AC-093 via the confirmed exception), every new public symbol has a doc comment, and FS, E-74, ARCHITEKTUR and the code test plan agree with the implementation. Docs tests of PR 1 and 2a, the 2a domain tests and flutter analyze are green. No findings.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Docs domain at Code-Gate round 4: all 37 acceptance criteria are traced to tests (AC-093 via the confirmed exception), every new public symbol has a doc comment, and FS, E-74, ARCHITEKTUR and the code test plan agree with the implementation. Docs tests of PR 1 and 2a, the 2a domain tests and flutter analyze are green. No findings.",
+    "findings": [],
+    "evidence": [
+      "git diff --cached --stat: 27 files; docs diff read in full (code test plan, ARCHITEKTUR.md, ENTSCHEIDUNGEN.md only added lines, NEXTCLOUD_FAMILIENSPEICHER.md hunks only in §5.1, §5.2, §5.5, the 5.6.6 table, §6, §7, §9, §10, §11; status line 3 untouched)",
+      "git diff --cached -U0 -- test/architecture_storage_test.dart: only removed or changed lines are comment lines 8 and 9; no test( or expect( line removed or changed",
+      "git grep AC IDs in the 2a test files: every AC from AC-035 to AC-062, AC-085, AC-086, AC-088, AC-089, AC-092 and AC-095 to AC-097 appears in test names; AC-093 is covered by the exception noted in the header of storage_domain_docs_test.dart",
+      "git grep for skip:, solo:, .only, .skip, onPlatform, @TestOn, dart:io, DateTime.now, Random( in the new tests: only the allowed exceptions (architecture test, docs test and benchmark under D-5; seeded Random(715) in the PR-1 file storage_names_test)",
+      "flutter test test/docs/storage_domain_docs_test.dart test/docs/storage_format_docs_test.dart: +29 All tests passed",
+      "flutter test --coverage --branch-coverage over the 8 domain tests and architecture_storage_test.dart: +566 All tests passed (reading lcov.info is blocked for reviewers; coverage figures come from qg checks)",
+      "flutter analyze lib/domain test/domain/storage test/docs/storage_domain_docs_test.dart test/architecture_storage_test.dart test/data/storage/manifest_benchmark_test.dart test/fixtures/storage/storage_items.dart: No issues found",
+      "Manual doc-comment review of storage_flags, storage_item, manifest_codec, manifest_view, manifest_ops, storage_key_ring, storage_quota, privacy_rule, storage_paths and the permissions.dart diff: every public symbol documented, exceptions named (ArgumentError, ManifestException, WriteRules exceptions)",
+      "git grep for run-internal IDs (L-, R-, EN-, TB-, A-, K-, D-, AC-) and TODO in the new lib files: no hits",
+      "Consistency: FS §7 signatures equal permissions.dart; FS 5.6.6 create/replace rows equal _applyCreate/_applyReplace; FS §6 and 5.6.7 point 7 equal PrivacyRule.acceptUpdate; '..' is not a fixed point of normalizeV1 (leading dots are removed), so the create row stays correct",
+      "git ls-files CHANGELOG.md docs/adr README.md: only README.md; no CHANGELOG or ADR per requirements l. 798 and the design's documentation plan"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-088",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart 'AC-088: §5.1 …' and 'AC-088: §5.2 …' green; review: Kontext C, blobId, 5.6.3, 5.6.7 points 1 and 2, MDEK in the diagram, header per 5.6.2 without Schlüssel-ID"
+      },
+      {
+        "ac": "AC-089",
+        "status": "PASS",
+        "evidence": "six AC-089 tests (§5.5, §6, §7, §9, §10, §11) green; review: §8 and §12 untouched, §6 no longer contradicts FS:509"
+      },
+      {
+        "ac": "AC-092",
+        "status": "PASS",
+        "evidence": "two AC-092 tests (row #715, Stand line) green; AC-029 of PR 1 stays green"
+      },
+      {
+        "ac": "AC-093",
+        "status": "PASS",
+        "evidence": "No test; exception confirmed by the publisher (header of storage_domain_docs_test.dart). The PR text is reviewed in the report"
+      },
+      {
+        "ac": "AC-095",
+        "status": "PASS",
+        "evidence": "'AC-095: ARCHITEKTUR.md nennt die neuen Typen der Domäne' green; data/storage/ line unchanged; AC-027 of PR 1 green"
+      },
+      {
+        "ac": "AC-096",
+        "status": "PASS",
+        "evidence": "two AC-096 tests green; create and replace rows name size outside 2^40 and, for replace, the folder case for notFound"
+      },
+      {
+        "ac": "AC-097",
+        "status": "PASS",
+        "evidence": "three AC-097 tests green (order of addenda, 30 terms, D-1 sentence verbatim); ENTSCHEIDUNGEN.md diff has only added lines; AC-026 of PR 1 green"
+      }
+    ]
+  }
+}

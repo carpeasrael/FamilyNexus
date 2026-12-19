@@ -1,0 +1,61 @@
+{
+  "agentId": "a872c8229d239bad5",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-15T14:40:25.826Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "aa3859aa48c747b1fd88b0006619409ab5a86113db2115cf0e9bc4350799312f",
+  "startStand": "aa3859aa48c747b1fd88b0006619409ab5a86113db2115cf0e9bc4350799312f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE",
+      "file": "test/domain/storage/manifest_view_test.dart",
+      "line": 77,
+      "title": "Formatierung der Kaskade nicht prüfbar",
+      "detail": "Der Prüfer-Wächter erlaubt `dart format` nicht. Ob der Umbruch `}.toList()` / `..sort();` dem Tall Style entspricht (SDK ^3.13.5), konnte ich deshalb nicht feststellen.",
+      "fix": "Der Orchestrator führt vor dem Code-Gate `dart format --output=none --set-exit-if-changed test/domain/storage/manifest_view_test.dart` aus."
+    }
+  ],
+  "summary": "Die geänderte Auswahl der Mitte in `_sample` ist korrekt: Bei 10 000 und bei 9 999 Ordnern liefert sie je 12 verschiedene Indizes, genau wie im Kommentar beschrieben. Entwurf (Timeouts D-5, R5: Stichprobe mit mindestens 12 Ordnern) und Test stimmen überein. Zur Änderung gibt es keinen Befund.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die geänderte Auswahl der Mitte in `_sample` ist korrekt: Bei 10 000 und bei 9 999 Ordnern liefert sie je 12 verschiedene Indizes, genau wie im Kommentar beschrieben. Entwurf (Timeouts D-5, R5: Stichprobe mit mindestens 12 Ordnern) und Test stimmen überein. Zur Änderung gibt es keinen Befund.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE",
+        "file": "test/domain/storage/manifest_view_test.dart",
+        "line": 77,
+        "title": "Formatierung der Kaskade nicht prüfbar",
+        "detail": "Der Prüfer-Wächter erlaubt `dart format` nicht. Ob der Umbruch `}.toList()` / `..sort();` dem Tall Style entspricht (SDK ^3.13.5), konnte ich deshalb nicht feststellen.",
+        "fix": "Der Orchestrator führt vor dem Code-Gate `dart format --output=none --set-exit-if-changed test/domain/storage/manifest_view_test.dart` aus."
+      }
+    ],
+    "evidence": [
+      "Read test/domain/storage/manifest_view_test.dart (Zeilen 63–101: _sample, _noDepthForFolders; Zeilen 391–407: beide K-8-Fälle mit _long)",
+      "Indizes von Hand nachgerechnet: 10 000 Ordner -> {0,999,1999,2999,3999,4999,5000,5999,6999,7999,8999,9999} (12); 9 999 Ordner -> {0,999,1999,2999,3999,4998,4999,5999,6999,7999,8999,9998} (12); entspricht dem Kommentar in Zeilen 68–69",
+      "Grenzfälle: Eine verschobene Mitte hat bei Teilung durch 1000 den Rest 998, trifft also nie einen Tausenderschritt und nie den Index 0",
+      "Read design.md, Abschnitte 'Timeouts (D-5)' (Stichprobe mit mindestens 12 Ordnern, beide K-8-Fälle) und 'Risiken' R5: deckungsgleich mit dem Test",
+      "git diff --cached --stat: 12 Testdateien, nichts unter lib/ (wie für die Design-Phase erwartet)",
+      "dart analyze test/domain/storage/manifest_view_test.dart: nur Folgefehler, weil lib/ fehlt (uri_does_not_exist, undefined_class, daraus folgend inference/dynamic); kein eigenständiger Befund in _sample",
+      "dart format: vom Prüfer-Wächter gesperrt, nicht ausgeführt"
+    ],
+    "ac_results": []
+  }
+}
