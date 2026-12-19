@@ -1,0 +1,81 @@
+{
+  "agentId": "a6f04760b2ce7af1c",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-15T12:00:58.900Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "startStand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "design.md",
+      "line": 1107,
+      "title": "apply mit vielen create unter langer Kette O(k·n) (R12)",
+      "detail": "Szenario: Ein Mitglied legt eine gültige Kette aus 9 000 Ordnern an. Eine Liste mit k = 500 create unter dem untersten Ordner kostet 500 · 9 000 = 4,5·10^6 Map-Nachschläge und Set-Einfügungen. Bis zu 8 Versuche des Writers machen daraus 3,6·10^7, die in 2b im UI-Isolate laufen. Die Anforderung (K-8) verlangt je create den ungekürzten Weg, damit notFound vor invalidDepth greift. Die Länge der Operationsliste ist aber nirgends begrenzt.",
+      "fix": "Optional für S2, wie im Entwurf vorgemerkt: positive Tiefen je apply cachen. Das ist sicher, weil ein create bestehende Tiefen nicht ändert und ein erfolgreiches delete keinen lebenden Ordner trifft. Alternativ eine Obergrenze für die Zahl der Operationen je Liste; das Messszenario mit großem k im PR-Text von 2b nennen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-03",
+      "file": "design.md",
+      "line": 1105,
+      "title": "Speicherverstärkung beim Dekodieren feindlichen JSONs vor der Prüfung auf tooLarge (R7)",
+      "detail": "Szenario: Ein authentisch versiegeltes Manifest mit entries = [{},{},...] füllt 16 MiB mit rund 5,6 Mio. leeren Objekten. JsonDecoder baut alle als Map, bevor Schritt 6 tooLarge meldet. Auf der VM sind das grob 300 MB. Das Speicherbudget des Writers in 2b (≤ 10 × Klartext ≈ 160 MB) gilt nur für ehrliche Manifeste. In 2a gibt es keinen Produktivaufrufer (StorageFlags.enabled = false), und die Vormerkung für S2 (zählender Parser bzw. Isolate mit Speichergrenze) liegt vor der Freigabe.",
+      "fix": "Keine Änderung in 2a nötig. In 2b den feindlichen Fall in der Writer-Messung als bekanntes Restrisiko mit Messwert nennen und die Vormerkung für S2 als Bedingung der Freigabe im PR-Text führen."
+    }
+  ],
+  "summary": "Der Entwurf erfüllt das Performance-Budget der Anforderung: Komplexität je Hot Path ist angegeben und tragfähig (apply, Codec und ManifestView O(n), Tiefen iterativ mit Memo und Zykluserkennung, Kinderzähler statt Durchlauf je delete). Der Benchmark-Test misst alle fünf Budgetgrößen nach dem vorgegebenen Verfahren, und die Tests mit 10 000 Einträgen haben benannte Timeouts. Zwei Restrisiken sind im Entwurf dokumentiert und vorgemerkt (nur INFO).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf erfüllt das Performance-Budget der Anforderung: Komplexität je Hot Path ist angegeben und tragfähig (apply, Codec und ManifestView O(n), Tiefen iterativ mit Memo und Zykluserkennung, Kinderzähler statt Durchlauf je delete). Der Benchmark-Test misst alle fünf Budgetgrößen nach dem vorgegebenen Verfahren, und die Tests mit 10 000 Einträgen haben benannte Timeouts. Zwei Restrisiken sind im Entwurf dokumentiert und vorgemerkt (nur INFO).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "design.md",
+        "line": 1107,
+        "title": "apply mit vielen create unter langer Kette O(k·n) (R12)",
+        "detail": "Szenario: Ein Mitglied legt eine gültige Kette aus 9 000 Ordnern an. Eine Liste mit k = 500 create unter dem untersten Ordner kostet 500 · 9 000 = 4,5·10^6 Map-Nachschläge und Set-Einfügungen. Bis zu 8 Versuche des Writers machen daraus 3,6·10^7, die in 2b im UI-Isolate laufen. Die Anforderung (K-8) verlangt je create den ungekürzten Weg, damit notFound vor invalidDepth greift. Die Länge der Operationsliste ist aber nirgends begrenzt.",
+        "fix": "Optional für S2, wie im Entwurf vorgemerkt: positive Tiefen je apply cachen. Das ist sicher, weil ein create bestehende Tiefen nicht ändert und ein erfolgreiches delete keinen lebenden Ordner trifft. Alternativ eine Obergrenze für die Zahl der Operationen je Liste; das Messszenario mit großem k im PR-Text von 2b nennen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-03",
+        "file": "design.md",
+        "line": 1105,
+        "title": "Speicherverstärkung beim Dekodieren feindlichen JSONs vor der Prüfung auf tooLarge (R7)",
+        "detail": "Szenario: Ein authentisch versiegeltes Manifest mit entries = [{},{},...] füllt 16 MiB mit rund 5,6 Mio. leeren Objekten. JsonDecoder baut alle als Map, bevor Schritt 6 tooLarge meldet. Auf der VM sind das grob 300 MB. Das Speicherbudget des Writers in 2b (≤ 10 × Klartext ≈ 160 MB) gilt nur für ehrliche Manifeste. In 2a gibt es keinen Produktivaufrufer (StorageFlags.enabled = false), und die Vormerkung für S2 (zählender Parser bzw. Isolate mit Speichergrenze) liegt vor der Freigabe.",
+        "fix": "Keine Änderung in 2a nötig. In 2b den feindlichen Fall in der Writer-Messung als bekanntes Restrisiko mit Messwert nennen und die Vormerkung für S2 als Bedingung der Freigabe im PR-Text führen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md vollständig, besonders NFR Performance Z. 748-761, AC-086 Z. 625-645, K-8 Z. 146-152: Budget mit Datenmengen vorhanden (STD-PERF-01)",
+      "Read design.md vollständig, besonders Aufwand Z. 488-494, StorageTree Z. 542-559, ManifestView Z. 561-574, apply Z. 576-631, Budget Z. 676-688, Timeouts Z. 911-929, Risiken R5, R7, R12",
+      "git diff --cached --stat: 12 Testdateien gestaged, darunter test/data/storage/manifest_benchmark_test.dart",
+      "Read test/data/storage/manifest_benchmark_test.dart: @TestOn('vm'), 1 Aufwärmlauf + 5 Messläufe, Median/Maximum/Budget, Platform.version, Prüfung außerhalb der Stoppuhr, alle fünf Messgrößen aus AC-086",
+      "Read test/domain/storage/manifest_view_test.dart: 6 Tests mit 10 000 Einträgen haben timeout _long, Stichprobe beim Zyklus aus 10 000 Ordnern, _placement O(n)",
+      "git grep in manifest_ops_test.dart und manifest_codec_test.dart: alle Fälle mit 10 000 Einträgen haben timeout _long; Hilfsfunktionen linear",
+      "Read lib/domain/storage/storage_format_v1.dart Z. 80-135 und storage_names.dart Z. 1-80: Prüfungen längenbegrenzt bzw. linear, kein ReDoS"
+    ],
+    "ac_results": []
+  }
+}

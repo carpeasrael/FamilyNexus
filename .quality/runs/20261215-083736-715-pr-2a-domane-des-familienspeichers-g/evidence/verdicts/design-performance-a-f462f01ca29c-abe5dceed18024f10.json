@@ -1,0 +1,121 @@
+{
+  "agentId": "abe5dceed18024f10",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-15T12:34:24.841Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "startStand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "design.md",
+      "line": 1166,
+      "title": "apply mit vielen create unter langer kaputter Kette O(k·n)",
+      "detail": "Im Abschnitt ManifestOps.apply, create Schritt 3/4, läuft depthOf(parent) für jedes create den ganzen Weg und legt dabei ein eigenes visited-Set an. Bei k fehlschlagenden create unter einer Kette aus bis zu 10 000 Ordnern kostet das k·n Nachschläge, im Writer bis zu 8 Versuche. Das hält sich an K-8, ist als R12 benannt, als S2-Vormerkung eingetragen und hat in S1 keinen Produktivaufrufer. n ist durch maxEntries begrenzt, k kommt vom lokalen Aufrufer (TB2).",
+      "fix": "Kein Handlungsbedarf in 2a. Für S2 ein Tiefen-Memo je apply-Lauf erwägen: Innerhalb von apply ändern sich die Tiefen lebender Einträge nicht, weil create nur Blätter anlegt und delete nur leere Ordner löscht. Alternativ eine Obergrenze für k einführen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-07",
+      "file": "test/data/storage/manifest_benchmark_test.dart",
+      "line": 118,
+      "title": "Codec (encode/decode) in 2a ungemessen",
+      "detail": "AC-086 misst in 2a nur apply und ManifestView. ManifestCodec.decode/encode über 10 000 Einträge bzw. bis 16 MiB laufen nur als Funktionstest (AC-039, AC-042). Ihr Laufzeit- und Speicherbudget deckt erst die Writer-Runde in 2b ab (< 1 000 ms, Speicher ≤ 10 × Klartextgröße). Die Anforderung legt das ausdrücklich so fest, darum ist das keine Lücke.",
+      "fix": "Optional eine reine Ausgabemessung decode/encode über 10 000 typische Einträge ergänzen, ohne Budget. So fallen Regressionen schon vor 2b auf; 2b stellt seine Writer-Runde ohnehin davor."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "design.md",
+      "line": 1164,
+      "title": "Speicherverstärkung durch JsonDecoder bei feindlichem JSON",
+      "detail": "decode baut den ganzen JSON-Baum auf, bevor tooLarge greift (R7). Gegenmaßnahme: ab 2b gilt die Grenze von 16 MiB vor dem Entschlüsseln, und nur authentisch versiegelte Dateien kommen durch. Ein zählender Parser bzw. ein Isolate mit Speichergrenze ist als S2-Vormerkung eingetragen. In 2a gibt es keinen Produktivaufrufer.",
+      "fix": "Keine Änderung in 2a. Die Vormerkung muss im PR-Text von 2b und in S2 erhalten bleiben."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/domain/storage/manifest_view_test.dart",
+      "line": 332,
+      "title": "Langläufer im Browser: Summe der Tiefen ≈ 5·10^7 Nachschläge",
+      "detail": "Der Test „Einzel- und Gesamtberechnung gleich für jeden Eintrag“ der 10 000er-Kette ruft depthOf für jeden Ordner auf, jeweils mit einem neuen visited-Set (O(Tiefe)). In DDC und Wasm dürfte das einige zehn Sekunden dauern. Das Timeout von 5 min ist benannt (R5, D-5); beim Zyklus aus 10 000 Ordnern wird nur eine Stichprobe geprüft.",
+      "fix": "Im Testbericht die tatsächlichen Laufzeiten dieser Tests in den Chrome-Läufen (DDC und Wasm) angeben. Kommen sie in die Nähe des Timeouts, wie beim Zyklus auf eine Stichprobe umstellen (die AC verlangt den Vergleich je Eintrag nur für die dort genannten Fälle; die Erwartungen bleiben gleich)."
+    }
+  ],
+  "summary": "Das Budget in den Anforderungen nennt Datenmengen (bis 10 000 Einträge bzw. 16 MiB) und Laufzeiten für apply und ManifestView. Der Entwurf gibt für jeden Hot Path den Aufwand an: O(n) für Codec, allDepths und ManifestView, O(Tiefe) für depthOf, Map/Set-Lookups und einen Kinderzähler für notEmpty. Grenzen stehen nur in Konstanten. Die Laufzeitmessung deckt alle fünf AC-086-Messgrößen nach dem vorgegebenen Messverfahren ab. Es bleiben nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Das Budget in den Anforderungen nennt Datenmengen (bis 10 000 Einträge bzw. 16 MiB) und Laufzeiten für apply und ManifestView. Der Entwurf gibt für jeden Hot Path den Aufwand an: O(n) für Codec, allDepths und ManifestView, O(Tiefe) für depthOf, Map/Set-Lookups und einen Kinderzähler für notEmpty. Grenzen stehen nur in Konstanten. Die Laufzeitmessung deckt alle fünf AC-086-Messgrößen nach dem vorgegebenen Messverfahren ab. Es bleiben nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "design.md",
+        "line": 1166,
+        "title": "apply mit vielen create unter langer kaputter Kette O(k·n)",
+        "detail": "Im Abschnitt ManifestOps.apply, create Schritt 3/4, läuft depthOf(parent) für jedes create den ganzen Weg und legt dabei ein eigenes visited-Set an. Bei k fehlschlagenden create unter einer Kette aus bis zu 10 000 Ordnern kostet das k·n Nachschläge, im Writer bis zu 8 Versuche. Das hält sich an K-8, ist als R12 benannt, als S2-Vormerkung eingetragen und hat in S1 keinen Produktivaufrufer. n ist durch maxEntries begrenzt, k kommt vom lokalen Aufrufer (TB2).",
+        "fix": "Kein Handlungsbedarf in 2a. Für S2 ein Tiefen-Memo je apply-Lauf erwägen: Innerhalb von apply ändern sich die Tiefen lebender Einträge nicht, weil create nur Blätter anlegt und delete nur leere Ordner löscht. Alternativ eine Obergrenze für k einführen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-07",
+        "file": "test/data/storage/manifest_benchmark_test.dart",
+        "line": 118,
+        "title": "Codec (encode/decode) in 2a ungemessen",
+        "detail": "AC-086 misst in 2a nur apply und ManifestView. ManifestCodec.decode/encode über 10 000 Einträge bzw. bis 16 MiB laufen nur als Funktionstest (AC-039, AC-042). Ihr Laufzeit- und Speicherbudget deckt erst die Writer-Runde in 2b ab (< 1 000 ms, Speicher ≤ 10 × Klartextgröße). Die Anforderung legt das ausdrücklich so fest, darum ist das keine Lücke.",
+        "fix": "Optional eine reine Ausgabemessung decode/encode über 10 000 typische Einträge ergänzen, ohne Budget. So fallen Regressionen schon vor 2b auf; 2b stellt seine Writer-Runde ohnehin davor."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "design.md",
+        "line": 1164,
+        "title": "Speicherverstärkung durch JsonDecoder bei feindlichem JSON",
+        "detail": "decode baut den ganzen JSON-Baum auf, bevor tooLarge greift (R7). Gegenmaßnahme: ab 2b gilt die Grenze von 16 MiB vor dem Entschlüsseln, und nur authentisch versiegelte Dateien kommen durch. Ein zählender Parser bzw. ein Isolate mit Speichergrenze ist als S2-Vormerkung eingetragen. In 2a gibt es keinen Produktivaufrufer.",
+        "fix": "Keine Änderung in 2a. Die Vormerkung muss im PR-Text von 2b und in S2 erhalten bleiben."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/domain/storage/manifest_view_test.dart",
+        "line": 332,
+        "title": "Langläufer im Browser: Summe der Tiefen ≈ 5·10^7 Nachschläge",
+        "detail": "Der Test „Einzel- und Gesamtberechnung gleich für jeden Eintrag“ der 10 000er-Kette ruft depthOf für jeden Ordner auf, jeweils mit einem neuen visited-Set (O(Tiefe)). In DDC und Wasm dürfte das einige zehn Sekunden dauern. Das Timeout von 5 min ist benannt (R5, D-5); beim Zyklus aus 10 000 Ordnern wird nur eine Stichprobe geprüft.",
+        "fix": "Im Testbericht die tatsächlichen Laufzeiten dieser Tests in den Chrome-Läufen (DDC und Wasm) angeben. Kommen sie in die Nähe des Timeouts, wie beim Zyklus auf eine Stichprobe umstellen (die AC verlangt den Vergleich je Eintrag nur für die dort genannten Fälle; die Erwartungen bleiben gleich)."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (alle 936 Zeilen): NFR Performance mit Datenmengen (10 000 Einträge / 16 MiB, typisch 444 B je Eintrag) und Budgets (apply 1 000 < 100 ms, 9 999 < 1 000 ms, create unter D10 000 < 100 ms, ManifestView je < 100 ms; Maximum aus 5 Läufen nach 1 Aufwärmlauf); Writer-Laufzeit und -Speicher ausdrücklich in 2b",
+      "Read design.md (alle 1201 Zeilen): Abschnitt 'Algorithmen, Datenmengen und Ressourcen' gibt den Aufwand jeder öffentlichen Methode an; allDepths iterativ mit Zustand onPath/done und Stapel, jeder Eintrag höchstens einmal; depthOf O(Tiefe) mit visited-Set; Kinderzähler liveChildren O(1) je delete; canWriteArea einmal je apply; Arbeits-Map ohne Kopie für StorageTree; Ergebnis ohne Änderung = Basis (keine Kopie); encode über JsonUtf8Encoder mit 64 KiB Puffer ohne Zwischen-String",
+      "Read lib/domain/storage/storage_names.dart und storage_format_v1.dart (PR 1): normalizeV1, mimeForName, isId, isMime, readInt sind linear in der Feldlänge (Namen ≤ 100), Regex ohne Quantoren; damit bleibt isUsable je Eintrag O(|name|) und ManifestView über 10 000 Einträge im Budget",
+      "Read test/data/storage/manifest_benchmark_test.dart: @TestOn('vm'), 5 Messgrößen in der Reihenfolge apply → ManifestView, Aufwärmlauf plus 5 Stopwatch-Läufe, Ausgabe aller Werte mit Median, Maximum und Budget, Dart-Version und Plattform; Korrektheitsprüfung außerhalb der Stoppuhr, keine harte Zeitschranke; Basen außerhalb der Messung gebaut",
+      "Read test/fixtures/storage/storage_items.dart, test/domain/storage/manifest_view_test.dart, Teile von manifest_ops_test.dart: 10 000er-Fälle mit _long = 5 min wie im Entwurf benannt; Stichprobe beim Zyklus aus 10 000",
+      "git diff --cached --stat: 12 Testdateien, 3713 Zeilen hinzugefügt, 2 entfernt (nur architecture_storage_test.dart geändert)",
+      "npm run bench / flutter test nicht ausführbar: Bash-Freigabe für Prüfer erlaubt nur git diff --cached; Messung erfolgt laut Pflicht-Nachweis 7 im Code-Gate"
+    ],
+    "ac_results": []
+  }
+}

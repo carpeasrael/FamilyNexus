@@ -1,0 +1,289 @@
+{
+  "agentId": "a7f5cd87fe917e8d0",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-15T15:02:44.089Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "startStand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "lib/domain/storage/privacy_rule.dart",
+      "line": 55,
+      "title": "PrivateFrom.hashCode ist ungetestet",
+      "detail": "Laut lcov werden die Zeilen 55 und 56 (hashCode) nie ausgeführt. Der Test prüft nur ==, nämlich expect(_d(…), _d(…)) in privacy_rule_test.dart Z. 59. Die Datei liegt trotzdem bei 29/31 = 93,5 % der Zeilen, also über der Schwelle.",
+      "fix": "Optional in privacy_rule_test.dart ergänzen: expect(_d('2026-12-14').hashCode, _d('2026-12-14').hashCode) und eine Probe als Set-Element ({_d('2026-12-14')}.contains(_d('2026-12-14')))."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "lib/domain/storage/manifest_codec.dart",
+      "line": 116,
+      "title": "decode nennt die Ausnahme nur mittelbar",
+      "detail": "Das Dart-Doc von ManifestCodec.decode sagt „die erste Abweichung bestimmt die Fehlerart der [ManifestException]“, aber nicht ausdrücklich „Wirft [ManifestException]“. Die übrigen Dateien nennen ihre Ausnahmen ausdrücklich, z. B. StorageQuota und StoragePaths mit „Wirft [ArgumentError]“. Inhaltlich ist der Fehlerkanal vollständig beschrieben.",
+      "fix": "Optional den Satz einfügen: „Wirft [ManifestException] mit der Fehlerart der ersten verletzten Prüfung.“"
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/ENTSCHEIDUNGEN.md",
+      "line": 50,
+      "title": "Die Kurzbeschreibung von K-7 vereinfacht",
+      "detail": "Im Nachtrag PR 2a, Punkt 5, steht zu K-7: „die übrigen fängt die Selbstprüfung des Writers (PR 2b)“. Nach K-7 fallen einige Formverstöße schon in apply auf: parent/id nicht 32 hex → notFound, expectedBlob → conflict, mime → invalid:type. Das Dart-Doc von ManifestOps.apply (Z. 264–269) beschreibt das korrekt. Gefordert ist nur eine Kurzbeschreibung, darum kein Widerspruch im engeren Sinn.",
+      "fix": "Optional präzisieren: „… die Formverstöße, die die Tabelle nicht erfasst, fängt die Selbstprüfung des Writers (PR 2b)“."
+    }
+  ],
+  "summary": "Im Code-Modus finde ich in der Domäne docs keinen Befund, der das Gate blockiert. Jedes AC von 2a außer AC-085 und AC-093 (Ausnahmen nach Q-04) hat Tests mit seiner AC-ID im Namen. Die Tests prüfen die AC inhaltlich, laufen deterministisch und enthalten kein skip oder only. Die Abdeckung der neuen Dateien liegt bei mindestens 93 % der Zeilen; Dart-Doc und Dokumente stimmen mit Anforderung und Implementierung überein. Es bleiben drei INFO-Anregungen ohne Pflicht.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Im Code-Modus finde ich in der Domäne docs keinen Befund, der das Gate blockiert. Jedes AC von 2a außer AC-085 und AC-093 (Ausnahmen nach Q-04) hat Tests mit seiner AC-ID im Namen. Die Tests prüfen die AC inhaltlich, laufen deterministisch und enthalten kein skip oder only. Die Abdeckung der neuen Dateien liegt bei mindestens 93 % der Zeilen; Dart-Doc und Dokumente stimmen mit Anforderung und Implementierung überein. Es bleiben drei INFO-Anregungen ohne Pflicht.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "lib/domain/storage/privacy_rule.dart",
+        "line": 55,
+        "title": "PrivateFrom.hashCode ist ungetestet",
+        "detail": "Laut lcov werden die Zeilen 55 und 56 (hashCode) nie ausgeführt. Der Test prüft nur ==, nämlich expect(_d(…), _d(…)) in privacy_rule_test.dart Z. 59. Die Datei liegt trotzdem bei 29/31 = 93,5 % der Zeilen, also über der Schwelle.",
+        "fix": "Optional in privacy_rule_test.dart ergänzen: expect(_d('2026-12-14').hashCode, _d('2026-12-14').hashCode) und eine Probe als Set-Element ({_d('2026-12-14')}.contains(_d('2026-12-14')))."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "lib/domain/storage/manifest_codec.dart",
+        "line": 116,
+        "title": "decode nennt die Ausnahme nur mittelbar",
+        "detail": "Das Dart-Doc von ManifestCodec.decode sagt „die erste Abweichung bestimmt die Fehlerart der [ManifestException]“, aber nicht ausdrücklich „Wirft [ManifestException]“. Die übrigen Dateien nennen ihre Ausnahmen ausdrücklich, z. B. StorageQuota und StoragePaths mit „Wirft [ArgumentError]“. Inhaltlich ist der Fehlerkanal vollständig beschrieben.",
+        "fix": "Optional den Satz einfügen: „Wirft [ManifestException] mit der Fehlerart der ersten verletzten Prüfung.“"
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/ENTSCHEIDUNGEN.md",
+        "line": 50,
+        "title": "Die Kurzbeschreibung von K-7 vereinfacht",
+        "detail": "Im Nachtrag PR 2a, Punkt 5, steht zu K-7: „die übrigen fängt die Selbstprüfung des Writers (PR 2b)“. Nach K-7 fallen einige Formverstöße schon in apply auf: parent/id nicht 32 hex → notFound, expectedBlob → conflict, mime → invalid:type. Das Dart-Doc von ManifestOps.apply (Z. 264–269) beschreibt das korrekt. Gefordert ist nur eine Kurzbeschreibung, darum kein Widerspruch im engeren Sinn.",
+        "fix": "Optional präzisieren: „… die Formverstöße, die die Tabelle nicht erfasst, fängt die Selbstprüfung des Writers (PR 2b)“."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 27 Dateien geändert, 5656 Zeilen hinzugefügt, 26 entfernt; Doku: FS, E-74, ARCHITEKTUR, Codetestplan",
+      "git diff --cached -- docs 'User E2E Test': Prüfung FS §5.1/§5.2/§5.5/§6/§7/§9/§10/§11 und der Zeilen create/replace in 5.6.6 gegen AC-088/089/096; E-74 nur hinzugefügte Zeilen, D-1-Satz zeichengleich (AC-097); Zeile #715 und Stand-Zeile (AC-092); Baum domain/storage (AC-095). Statuszeile FS Z. 3, §8 und §12 unverändert",
+      "git grep -o \"test('AC-0\": alle 35 AC mit Testpflicht (AC-035 bis AC-062, AC-086, AC-088, AC-089, AC-092, AC-095, AC-096, AC-097) haben Tests mit AC-ID; AC-085 zusätzlich mit Teiltests; AC-093 nur per Durchsicht (Ausnahme bestätigt)",
+      "git grep 'skip:|.only(|solo:|onPlatform|DateTime.now|Random(' in den neuen Tests: kein Treffer (nur StorageCrypto(random: CountingStorageRandom()) im Test)",
+      "git grep Kopfkommentar „Browserfähig: ohne dart:io …“: alle 8 Domänentests und die Fixture",
+      "flutter test --coverage (8 Domänentests + architecture_storage_test): +521, alle bestanden. lcov der neuen bzw. geänderten Dateien: storage_item 58/58, manifest_ops 177/177, manifest_view 69/69, storage_quota 28/28, storage_paths 41/41, storage_key_ring 19/19, manifest_codec 100/101 (nur der unerreichbare JsonUnsupportedObjectError), privacy_rule 29/31 (hashCode), neue Zeilen in permissions.dart alle ausgeführt, storage_flags 0/1 (privater const-Konstruktor, unerreichbar)",
+      "flutter test test/data/storage/manifest_benchmark_test.dart test/docs/storage_domain_docs_test.dart test/docs/storage_format_docs_test.dart: alle bestanden. Messwerte (Maximum): apply 1000 = 1,3 ms (Budget 100), apply 9999 = 1,8 ms (Budget 1000), create unter D10 000 = 4,2 ms (Budget 100), ManifestView 10 000 = 8,0 ms, Kette = 4,2 ms (je Budget 100); Ausgabe nennt Dart 3.14.0 und macos",
+      "Durchsicht des Dart-Doc in allen 9 neuen Dateien und in permissions.dart: Zweck, Parameter, Rückgabe, Ausnahmen; Vorbedingungen zu areaOwner (WriteContext, ManifestView, Speicherrechte); K-7-Grenze in apply; K-8 in StorageTree; „ein Ring je Bereich“ und die Folge eines falschen Rings (A-06) in StorageKeyRing; Freigabe-Bedingung in StorageFlags",
+      "Kein CHANGELOG und kein ADR: so in der Anforderung festgelegt (Abschnitt Dokumentation: „Kein CHANGELOG und kein docs/adr/“, E-74-Nachtrag wie in PR 1)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-035",
+        "status": "PASS",
+        "evidence": "architecture_storage_test.dart: 3 Tests AC-035 (enabled == false, Muster ContactFlags, Begriffe im ///-Doc) bestanden"
+      },
+      {
+        "ac": "AC-036",
+        "status": "PASS",
+        "evidence": "architecture_storage_test.dart: 4 Tests AC-036 (lib/ ohne random:, StorageRandom nur in storage_crypto, Selbsttest positiv und negativ) bestanden"
+      },
+      {
+        "ac": "AC-037",
+        "status": "PASS",
+        "evidence": "architecture_storage_test.dart: Positivprobe der Dateiliste und Importe von permissions.dart bestanden"
+      },
+      {
+        "ac": "AC-038",
+        "status": "PASS",
+        "evidence": "manifest_codec_test.dart: 7 Tests (Rundlauf byte-gleich, Feldsätze, Ganzzahl-Token, einzelnes Surrogat) bestanden"
+      },
+      {
+        "ac": "AC-039",
+        "status": "PASS",
+        "evidence": "manifest_codec_test.dart: je Tabellenzelle ein Test, alle bestanden"
+      },
+      {
+        "ac": "AC-040",
+        "status": "PASS",
+        "evidence": "manifest_codec_test.dart: Grenzwerte, Formen, jedes Pflichtfeld je Feldsatz, JSON-Typen je Feld; bestanden"
+      },
+      {
+        "ac": "AC-041",
+        "status": "PASS",
+        "evidence": "manifest_codec_test.dart: Zahlregel und Fälle ab 2^32 auf der VM bestanden; Chrome-Läufe laut Auftrag in qg checks"
+      },
+      {
+        "ac": "AC-042",
+        "status": "PASS",
+        "evidence": "manifest_codec_test.dart: 1356 Byte je Eintrag, 13 570 112 Byte ≤ 16 MiB, dekodiert fehlerfrei"
+      },
+      {
+        "ac": "AC-043",
+        "status": "PASS",
+        "evidence": "manifest_codec_test.dart: alle 8 Tabellenzeilen von ManifestGuard.accept bestanden"
+      },
+      {
+        "ac": "AC-044",
+        "status": "PASS",
+        "evidence": "manifest_view_test.dart: 15 Tests AC-044 bestanden"
+      },
+      {
+        "ac": "AC-045",
+        "status": "PASS",
+        "evidence": "manifest_view_test.dart: 12 Tests AC-045 (Ketten, Zyklen, 10 000 Einträge, beide Berechnungen gleich) bestanden"
+      },
+      {
+        "ac": "AC-046",
+        "status": "PASS",
+        "evidence": "manifest_ops_test.dart: 4 Tests AC-046 (lesen, [ok, invalidType] mit Änderung, docx feldgleich, Gegenprobe) bestanden"
+      },
+      {
+        "ac": "AC-047",
+        "status": "PASS",
+        "evidence": "manifest_ops_test.dart: 28 Tests AC-047 inkl. Reihenfolgepaare und K-7 bestanden"
+      },
+      {
+        "ac": "AC-048",
+        "status": "PASS",
+        "evidence": "manifest_ops_test.dart: 13 Tests AC-048 bestanden"
+      },
+      {
+        "ac": "AC-049",
+        "status": "PASS",
+        "evidence": "manifest_ops_test.dart: 16 Tests AC-049 bestanden"
+      },
+      {
+        "ac": "AC-050",
+        "status": "PASS",
+        "evidence": "manifest_ops_test.dart: 14 Tests AC-050 bestanden"
+      },
+      {
+        "ac": "AC-051",
+        "status": "PASS",
+        "evidence": "manifest_ops_test.dart: 7 Tests AC-051 inkl. Wiederholbarkeit und ihrer Grenze bestanden"
+      },
+      {
+        "ac": "AC-052",
+        "status": "PASS",
+        "evidence": "storage_permissions_test.dart: 3 Tests bestanden"
+      },
+      {
+        "ac": "AC-053",
+        "status": "PASS",
+        "evidence": "storage_permissions_test.dart: 2 Tests bestanden"
+      },
+      {
+        "ac": "AC-054",
+        "status": "PASS",
+        "evidence": "storage_permissions_test.dart: 2 Tests bestanden"
+      },
+      {
+        "ac": "AC-055",
+        "status": "PASS",
+        "evidence": "storage_permissions_test.dart: 9 Tabellenzeilen bestanden"
+      },
+      {
+        "ac": "AC-056",
+        "status": "PASS",
+        "evidence": "storage_key_ring_test.dart: 8 Tests bestanden; Dart-Doc zur Bereichsbindung nach A-06 vorhanden"
+      },
+      {
+        "ac": "AC-057",
+        "status": "PASS",
+        "evidence": "storage_quota_test.dart: 12 Tests bestanden"
+      },
+      {
+        "ac": "AC-058",
+        "status": "PASS",
+        "evidence": "storage_quota_test.dart: usageByArea = 4 296 016 000 bestanden"
+      },
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "privacy_rule_test.dart: 6 Gruppen bzw. Tests AC-059 bestanden"
+      },
+      {
+        "ac": "AC-060",
+        "status": "PASS",
+        "evidence": "privacy_rule_test.dart: Tabelle, drei K-4-Fälle mit Namen, Zurücknehmen und neue Angabe; bestanden"
+      },
+      {
+        "ac": "AC-061",
+        "status": "PASS",
+        "evidence": "storage_paths_test.dart: 2 Tests bestanden"
+      },
+      {
+        "ac": "AC-062",
+        "status": "PASS",
+        "evidence": "storage_paths_test.dart: 6 Tests inkl. root und Familien-ID je eigener Testfall bestanden"
+      },
+      {
+        "ac": "AC-085",
+        "status": "PASS",
+        "evidence": "Teiltests in architecture_storage_test.dart bestanden; Diff-Teile per Befehl (Ausnahme Q-04). Durchsicht: ENTSCHEIDUNGEN nur hinzugefügte Zeilen, FS Z. 3 unverändert, storage_area.dart nur Z. 4"
+      },
+      {
+        "ac": "AC-086",
+        "status": "PASS",
+        "evidence": "manifest_benchmark_test.dart: 4 Tests bestanden, alle Maxima weit unter Budget (höchstens 8,0 ms)"
+      },
+      {
+        "ac": "AC-088",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart: 2 Tests bestanden; Durchsicht §5.1 (Kontext C, Epoche 0, 5.6.7 Punkte 1 und 2, MDEK) und §5.2 in Ordnung"
+      },
+      {
+        "ac": "AC-089",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart: 6 Tests bestanden; Durchsicht §5.5/§6/§7/§9/§10/§11 in Ordnung, §8 und §12 unverändert"
+      },
+      {
+        "ac": "AC-092",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart: 2 Tests bestanden; storage_format_docs_test AC 029 (PR 1) grün"
+      },
+      {
+        "ac": "AC-093",
+        "status": "PASS",
+        "evidence": "Ausnahme bestätigt (Herausgeber, 15.12.2026); der PR-Text wird später im Bericht bewertet, laut Auftrag kein Befund"
+      },
+      {
+        "ac": "AC-095",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart: Begriffstest bestanden; data/storage im Baum unverändert"
+      },
+      {
+        "ac": "AC-096",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart: 2 Tests bestanden (Zeile create mit 2^40, Zeile replace mit Ordner und notFound)"
+      },
+      {
+        "ac": "AC-097",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart: 3 Tests bestanden (Lage nach Nachtrag PR 1, Begriffe, D-1-Satz zeichengleich); AC 026 (PR 1) grün"
+      }
+    ]
+  }
+}

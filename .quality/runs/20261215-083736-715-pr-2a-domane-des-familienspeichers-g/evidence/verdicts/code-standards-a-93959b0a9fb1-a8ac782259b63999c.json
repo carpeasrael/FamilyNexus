@@ -1,0 +1,81 @@
+{
+  "agentId": "a8ac782259b63999c",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-15T15:22:13.792Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "startStand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-CODE-10",
+      "file": "lib/domain/storage/manifest_view.dart",
+      "line": 154,
+      "title": "Unbegründete Abweichung vom Entwurf: StorageTree.of ohne Produktivaufrufer, Map-Aufbau doppelt",
+      "detail": "design.md Z. 593 legt fest: '_depths = StorageTree.of(manifest.entries).allDepths()', Zuordnung je lebendem Eintrag in Manifest-Reihenfolge; Z. 263-266 begründet StorageTree.of mit dem Aufrufer ManifestView ('Beide haben damit einen Produktivaufrufer'). Der Code (Z. 154-163) baut die Map in ManifestView selbst (Duplikat von StorageTree.of Z. 51-52, STD-CODE-08), ruft StorageTree(byId) und ordnet byId.values statt manifest.entries zu. git grep: StorageTree.of nur in test/domain/storage/manifest_view_test.dart (Z. 31, 34, 86, 339). Der Entwurf verwirft vergleichbare API (fieldSet, label-Getter) gerade wegen fehlender Produktivaufrufer.",
+      "fix": "Entweder (a) nach Entwurf: ManifestView(...) : this._(manifest, areaOwner, manifest.entries, StorageTree.of(manifest.entries).allDepths()) und _indexed entfernen, Dart-Doc zur doppelten id angleichen; oder (b) die Abweichung im Entwurf begründen und StorageTree.of entfernen (Tests bauen die Map wie in manifest_view_test.dart Z. 411)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 274,
+      "title": "Abkürzung ctx im öffentlichen Parameter",
+      "detail": "ManifestOps.apply(StorageManifest base, List<ManifestOp> ops, WriteContext ctx); so auch im Entwurf festgelegt.",
+      "fix": "Optional in context umbenennen."
+    }
+  ],
+  "summary": "Domänencode und Tests sind analysator-sauber, typsicher und folgen dem Entwurf weitgehend (Analyse ohne Befund, 537 gezielte Tests grün). Einzige Abweichung: ManifestView baut die Tiefen-Map selbst statt über StorageTree.of, ohne Begründung im Entwurf; StorageTree.of bleibt dadurch öffentliche API ohne Produktivaufrufer.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Domänencode und Tests sind analysator-sauber, typsicher und folgen dem Entwurf weitgehend (Analyse ohne Befund, 537 gezielte Tests grün). Einzige Abweichung: ManifestView baut die Tiefen-Map selbst statt über StorageTree.of, ohne Begründung im Entwurf; StorageTree.of bleibt dadurch öffentliche API ohne Produktivaufrufer.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-CODE-10",
+        "file": "lib/domain/storage/manifest_view.dart",
+        "line": 154,
+        "title": "Unbegründete Abweichung vom Entwurf: StorageTree.of ohne Produktivaufrufer, Map-Aufbau doppelt",
+        "detail": "design.md Z. 593 legt fest: '_depths = StorageTree.of(manifest.entries).allDepths()', Zuordnung je lebendem Eintrag in Manifest-Reihenfolge; Z. 263-266 begründet StorageTree.of mit dem Aufrufer ManifestView ('Beide haben damit einen Produktivaufrufer'). Der Code (Z. 154-163) baut die Map in ManifestView selbst (Duplikat von StorageTree.of Z. 51-52, STD-CODE-08), ruft StorageTree(byId) und ordnet byId.values statt manifest.entries zu. git grep: StorageTree.of nur in test/domain/storage/manifest_view_test.dart (Z. 31, 34, 86, 339). Der Entwurf verwirft vergleichbare API (fieldSet, label-Getter) gerade wegen fehlender Produktivaufrufer.",
+        "fix": "Entweder (a) nach Entwurf: ManifestView(...) : this._(manifest, areaOwner, manifest.entries, StorageTree.of(manifest.entries).allDepths()) und _indexed entfernen, Dart-Doc zur doppelten id angleichen; oder (b) die Abweichung im Entwurf begründen und StorageTree.of entfernen (Tests bauen die Map wie in manifest_view_test.dart Z. 411)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 274,
+        "title": "Abkürzung ctx im öffentlichen Parameter",
+        "detail": "ManifestOps.apply(StorageManifest base, List<ManifestOp> ops, WriteContext ctx); so auch im Entwurf festgelegt.",
+        "fix": "Optional in context umbenennen."
+      }
+    ],
+    "evidence": [
+      "dart analyze --fatal-infos lib/domain test/domain/storage test/fixtures/storage test/architecture_storage_test.dart test/data/storage/manifest_benchmark_test.dart test/docs/storage_domain_docs_test.dart -> No issues found!",
+      "flutter test (manifest_ops, manifest_view, privacy_rule, storage_key_ring, storage_paths, storage_permissions, storage_quota, manifest_codec, architecture_storage, storage_domain_docs) --reporter failures-only -> +537: All tests passed! (AC-042: Eintrag 1356 Byte, 10 000 Einträge 13 570 112 Byte)",
+      "git grep --cached nach skip:/@TestOn/onPlatform/ignore/print/dynamic/as-Casts/catch -> nur @TestOn('vm') in manifest_benchmark_test.dart (D-5), debugPrint für AC-042-Ausgabe, Casts nur in Tests nach jsonDecode, catch nur on FormatException in ManifestCodec._parse (A-05)",
+      "git grep --cached StorageTree.of -> nur Definition (manifest_view.dart:51) und Tests (manifest_view_test.dart:31,34,86,339)",
+      "git diff --cached test/architecture_storage_test.dart -> nur Kommentarzeilen geändert, sonst nur hinzugefügt (D-1)",
+      "git diff --cached lib/domain/storage/storage_area.dart -> nur Kommentarzeile 4",
+      "Lange Zeilen (>120 Zeichen) sind im Bestand üblich (z. B. lib/domain/anniversaries.dart), kein Befund"
+    ],
+    "ac_results": []
+  }
+}

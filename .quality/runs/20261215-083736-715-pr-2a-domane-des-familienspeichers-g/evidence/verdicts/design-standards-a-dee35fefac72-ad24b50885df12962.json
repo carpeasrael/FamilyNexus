@@ -1,0 +1,59 @@
+{
+  "agentId": "ad24b50885df12962",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-15T16:14:09.920Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "startStand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 29,
+      "title": "Schaltjahrregel 100/400 und gültige Jahresgrenzen ungetestet",
+      "detail": "Entwurf ('Übrige Bausteine', PrivateFrom.tryParse) legt Jahr 1 bis 9999 und Schaltjahr y%4==0 && (y%100!=0 || y%400==0) fest. Getestet ist nur '0000-01-01' (ungültig, Z. 55); '0001-01-01'/'9999-12-31' fehlen als gültige Grenzwerte, '1900-02-29'/'2100-02-29' (ungültig) und '2000-02-29' (gültig) fehlen, sodass eine reine y%4-Implementierung alle Tests bestünde. '2000-01-01' (Z. 29) prüft die 400er-Regel nicht.",
+      "fix": "Gültigliste um '0001-01-01', '9999-12-31', '2000-02-29' ergänzen; Ungültigliste um '1900-02-29', '2100-02-29' ergänzen."
+    }
+  ],
+  "summary": "Die geänderten Testfälle in privacy_rule_test.dart passen zu Entwurf (tryParse zeichenweise, Jahr 1..9999, ==/hashCode über dieselbe Zahl, Vergleich über compareTo) und decken AC-059/AC-060 vollständig ab; der Analyzer meldet nur die erwarteten Fehler der fehlenden Implementierung. Einziger Hinweis (INFO): Schaltjahr-Sonderregeln und die gültige Seite der Jahresgrenzen sind nicht getestet.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die geänderten Testfälle in privacy_rule_test.dart passen zu Entwurf (tryParse zeichenweise, Jahr 1..9999, ==/hashCode über dieselbe Zahl, Vergleich über compareTo) und decken AC-059/AC-060 vollständig ab; der Analyzer meldet nur die erwarteten Fehler der fehlenden Implementierung. Einziger Hinweis (INFO): Schaltjahr-Sonderregeln und die gültige Seite der Jahresgrenzen sind nicht getestet.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 29,
+        "title": "Schaltjahrregel 100/400 und gültige Jahresgrenzen ungetestet",
+        "detail": "Entwurf ('Übrige Bausteine', PrivateFrom.tryParse) legt Jahr 1 bis 9999 und Schaltjahr y%4==0 && (y%100!=0 || y%400==0) fest. Getestet ist nur '0000-01-01' (ungültig, Z. 55); '0001-01-01'/'9999-12-31' fehlen als gültige Grenzwerte, '1900-02-29'/'2100-02-29' (ungültig) und '2000-02-29' (gültig) fehlen, sodass eine reine y%4-Implementierung alle Tests bestünde. '2000-01-01' (Z. 29) prüft die 400er-Regel nicht.",
+        "fix": "Gültigliste um '0001-01-01', '9999-12-31', '2000-02-29' ergänzen; Ungültigliste um '1900-02-29', '2100-02-29' ergänzen."
+      }
+    ],
+    "evidence": [
+      "flutter analyze test/domain/storage/privacy_rule_test.dart: 36 issues, ausschließlich uri_does_not_exist/undefined_* für privacy_rule.dart und daraus folgende unused_element-Warnungen (erwartet rot, keine Lint-Befunde)",
+      "git diff --cached --stat: 12 Testdateien gestagt, privacy_rule_test.dart 154 Zeilen",
+      "Abgleich der Testfälle mit design.md Abschnitte 'Öffentliche API/privacy_rule.dart', 'Übrige Bausteine' (tryParse, PrivacyRule, acceptUpdate-Zeilenfolge) und requirements.md AC-059/AC-060: alle geforderten Werte und Tabellenzeilen vorhanden, K-4-Fälle einzeln benannt",
+      "analysis_options.yaml gelesen (require_trailing_commas, prefer_single_quotes, prefer_final_locals, directives_ordering): Testdatei konform; keine ignore-/skip-/only-Stellen, kein dart:io/@TestOn",
+      "git grep in .github/.editorconfig/CLAUDE.md: keine dart-format-/page_width-Durchsetzung; lange Zeilen (>120) in committeten Tests verbreitet; dart format selbst ist per reviewerBashAllow gesperrt"
+    ],
+    "ac_results": []
+  }
+}

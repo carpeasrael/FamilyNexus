@@ -1,0 +1,109 @@
+{
+  "agentId": "a8f573aa5613a5f54",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-15T16:14:23.634Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "startStand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 67,
+      "title": "PrivateFrom ==/hashCode only tested for equal dates",
+      "detail": "The design (section 'Verworfen' and 'Übrige Bausteine': ==/hashCode over year*10000+month*100+day) adds == and hashCode to PrivateFrom only because of this test. Line 67 (expect(_d('2026-12-14'), _d('2026-12-14'))) and line 73 (hashCode of equal values) are the only equality assertions. Counterexample: `bool operator ==(Object other) => other is PrivateFrom;` with `int get hashCode => 0;` passes every test in the file, because no other test depends on two different dates being unequal (the rule tests compare through compareTo). A later caller that uses == (from S2 on, e.g. to spot a repeated date) would then treat every date as equal without any test failing.",
+      "fix": "In the test at line 63, add negative cases that differ in exactly one field: expect(_d('2026-12-14'), isNot(_d('2026-12-15'))); expect(_d('2026-12-14'), isNot(_d('2026-11-14'))); expect(_d('2026-12-14'), isNot(_d('2027-12-14'))). Optionally add expect(_d('2026-12-14').compareTo(_d('2026-12-14')), 0)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 66,
+      "title": "toString padding only checked with a two-digit day",
+      "detail": "Only '2028-02-29' is checked. An implementation that pads the month but not the day (\"2026-01-5\") would pass. The format comes from the design, not from an AC, so this does not count toward the result.",
+      "fix": "Optional: expect(_d('2026-01-05').toString(), '2026-01-05')."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 112,
+      "title": "acceptUpdate not tested with current == today and a future incoming date",
+      "detail": "The AC-060 table does not require it. An implementation that inlines its own 'cut-off reached' check with `>` would still pass all acceptUpdate tests: rows 5 and 9 use current 2026-12-01, not today. The isPrivateReached tests only catch it if acceptUpdate calls isPrivateReached, which the design does but the tests cannot enforce.",
+      "fix": "Optional: expect(_accept(moderator: true, current: '2026-12-14', incoming: '2027-01-01', used: true), PrivacyDecision.ignore)."
+    }
+  ],
+  "summary": "The changed tests in privacy_rule_test.dart cover AC-059 and AC-060 fully, match the design and are red. One MINOR gap: the equality the design adds to PrivateFrom is only checked for equal dates, so a broken == and hashCode would pass.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "The changed tests in privacy_rule_test.dart cover AC-059 and AC-060 fully, match the design and are red. One MINOR gap: the equality the design adds to PrivateFrom is only checked for equal dates, so a broken == and hashCode would pass.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 67,
+        "title": "PrivateFrom ==/hashCode only tested for equal dates",
+        "detail": "The design (section 'Verworfen' and 'Übrige Bausteine': ==/hashCode over year*10000+month*100+day) adds == and hashCode to PrivateFrom only because of this test. Line 67 (expect(_d('2026-12-14'), _d('2026-12-14'))) and line 73 (hashCode of equal values) are the only equality assertions. Counterexample: `bool operator ==(Object other) => other is PrivateFrom;` with `int get hashCode => 0;` passes every test in the file, because no other test depends on two different dates being unequal (the rule tests compare through compareTo). A later caller that uses == (from S2 on, e.g. to spot a repeated date) would then treat every date as equal without any test failing.",
+        "fix": "In the test at line 63, add negative cases that differ in exactly one field: expect(_d('2026-12-14'), isNot(_d('2026-12-15'))); expect(_d('2026-12-14'), isNot(_d('2026-11-14'))); expect(_d('2026-12-14'), isNot(_d('2027-12-14'))). Optionally add expect(_d('2026-12-14').compareTo(_d('2026-12-14')), 0)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 66,
+        "title": "toString padding only checked with a two-digit day",
+        "detail": "Only '2028-02-29' is checked. An implementation that pads the month but not the day (\"2026-01-5\") would pass. The format comes from the design, not from an AC, so this does not count toward the result.",
+        "fix": "Optional: expect(_d('2026-01-05').toString(), '2026-01-05')."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 112,
+        "title": "acceptUpdate not tested with current == today and a future incoming date",
+        "detail": "The AC-060 table does not require it. An implementation that inlines its own 'cut-off reached' check with `>` would still pass all acceptUpdate tests: rows 5 and 9 use current 2026-12-01, not today. The isPrivateReached tests only catch it if acceptUpdate calls isPrivateReached, which the design does but the tests cannot enforce.",
+        "fix": "Optional: expect(_accept(moderator: true, current: '2026-12-14', incoming: '2027-01-01', used: true), PrivacyDecision.ignore)."
+      }
+    ],
+    "evidence": [
+      "git diff --cached -- test/domain/storage/privacy_rule_test.dart: new file, 154 lines; read in full",
+      "flutter test test/domain/storage/privacy_rule_test.dart: exit 1, load error 'lib/domain/storage/privacy_rule.dart: No such file or directory' (red as expected)",
+      "requirements.md AC-059/AC-060/K-4 compared row by row with the tests: all table rows, the invalid forms and the K-4 cases are present",
+      "design.md sections 'privacy_rule.dart' (API), 'Übrige Bausteine' (tryParse character by character, year 1..9999, compareTo, acceptUpdate row order) and 'Verworfen' (==/hashCode only for PrivateFrom) compared with the test expectations: they match"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "Tests 'AC-059 S1-AC6: gültig/ungültig …', 'readableByModerators …', 'isPrivateReached …', 'Vergleich über Monats- und Jahresgrenzen' cover every value in the AC; red only because the implementation is missing"
+      },
+      {
+        "ac": "AC-060",
+        "status": "PASS",
+        "evidence": "Tests 'AC-060 S1-AC6: …' cover all 9 table rows, the 3 K-4 cases and the withdraw-then-new-date case; red only because the implementation is missing"
+      }
+    ]
+  }
+}

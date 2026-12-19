@@ -1,0 +1,143 @@
+{
+  "agentId": "ad504ae85d54031f8",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-15T11:26:10.687Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "startStand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-07",
+      "file": "test/data/storage/manifest_benchmark_test.dart",
+      "line": 128,
+      "title": "ManifestView-Messung ohne Auswertung der Nutzbarkeit aller Einträge",
+      "detail": "Gemessen wird nur `() => ManifestView(base)` (Z. 128 und 136). Laut design.md berechnet ManifestView issuesOf/isUsable erst bei Bedarf (normalizeV1 + mimeForName je Eintrag); diese Arbeit liegt nie innerhalb der Stoppuhr. AC-086 verlangt 'ManifestView über jede ihrer beiden Basen (alle Einträge ausgewertet)', die Anzeigeregeln (AC-044) umfassen die Nutzbarkeit. Die Budgetzeile in design.md ('ManifestView(…) mit Auswertung aller Einträge') wird dadurch nicht vollständig gemessen.",
+      "fix": "In beiden ManifestView-Messungen in der gemessenen Funktion nach dem Aufbau über base.manifest.entries iterieren und view.isUsable(e) aufrufen (Zahl der nutzbaren Einträge zurückgeben); in check die Erwartung 10 000 nutzbar ergänzen (gemeinsamer Bereich, gültige Namen). design.md (Budget-Tabelle und Abschnitt 'Laufzeitmessung') entsprechend präzisieren."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "design.md",
+      "line": 544,
+      "title": "depthOf(parent) bei create zweimal berechnet",
+      "detail": "ManifestOps.apply, create Schritt 3 (`tree.depthOf(parent) == null`) und Schritt 4 (`tree.depthOf(parent)! >= 16`) gehen den Weg je ungekürzt, bis 10 000 Nachschläge doppelt.",
+      "fix": "depthOf(parent) einmal je create berechnen und in Schritt 3 und 4 wiederverwenden."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "design.md",
+      "line": 500,
+      "title": "Zykluserkennung in depthOf mit Set statt Schrittzähler",
+      "detail": "Ein Set<String> mit bis zu n Einträgen je Aufruf; im AC-045-Fall über alle 10 000 Ordner rund 5·10^7 Set-Einfügungen im Browser.",
+      "fix": "Optional: Zyklus erkennen, sobald die Schrittzahl byId.length übersteigt (zusätzlicher Speicher O(1), gleiches Ergebnis nach K-8)."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-07",
+      "file": "test/data/storage/manifest_benchmark_test.dart",
+      "line": 74,
+      "title": "Timeout 3 min statt 5 min laut Entwurf (EN-5); Median auf ganze ms gerundet",
+      "detail": "design.md nennt `timeout: Timeout(Duration(minutes: 5))`, die Testdatei nutzt 3 min. _median rundet auf int, bei Werten unter 1 ms erscheint 'Median 0'.",
+      "fix": "Einen Timeout-Wert in Entwurf und Test vereinheitlichen; den Median mit einer Nachkommastelle ausgeben wie das Maximum."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-PERF-03",
+      "file": "design.md",
+      "line": 930,
+      "title": "R7: Speicherverstärkung bei feindlichem JSON vor tooLarge",
+      "detail": "JsonDecoder baut den ganzen Baum, bevor tooLarge greift; 16 MiB '[{},{},…]' ergeben etwa 5,6 Mio. Maps (mehrere hundert MB). Im Entwurf als Risiko anerkannt und auf authentisch versiegelte Manifeste (Mitglieder) beschränkt.",
+      "fix": "Vormerkung für S2: JsonDecoder mit reviver und Zähler, der bei einer festen Grenze (z. B. 10 001 × 17 Werte plus Reserve) abbricht und so den Baum begrenzt, ohne die Fälle aus AC-039 zu ändern."
+    }
+  ],
+  "summary": "Budget, Komplexität (O(n) bzw. O(Tiefe)), Grenzen und Messaufbau sind tragfähig und passen zu AC-086/K-8. Die Messung von ManifestView erfasst aber nur den Konstruktor; die nur bei Bedarf berechnete Nutzbarkeitsprüfung aller Einträge, die AC-086 mit 'alle Einträge ausgewertet' verlangt, wird nicht gemessen.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Budget, Komplexität (O(n) bzw. O(Tiefe)), Grenzen und Messaufbau sind tragfähig und passen zu AC-086/K-8. Die Messung von ManifestView erfasst aber nur den Konstruktor; die nur bei Bedarf berechnete Nutzbarkeitsprüfung aller Einträge, die AC-086 mit 'alle Einträge ausgewertet' verlangt, wird nicht gemessen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-07",
+        "file": "test/data/storage/manifest_benchmark_test.dart",
+        "line": 128,
+        "title": "ManifestView-Messung ohne Auswertung der Nutzbarkeit aller Einträge",
+        "detail": "Gemessen wird nur `() => ManifestView(base)` (Z. 128 und 136). Laut design.md berechnet ManifestView issuesOf/isUsable erst bei Bedarf (normalizeV1 + mimeForName je Eintrag); diese Arbeit liegt nie innerhalb der Stoppuhr. AC-086 verlangt 'ManifestView über jede ihrer beiden Basen (alle Einträge ausgewertet)', die Anzeigeregeln (AC-044) umfassen die Nutzbarkeit. Die Budgetzeile in design.md ('ManifestView(…) mit Auswertung aller Einträge') wird dadurch nicht vollständig gemessen.",
+        "fix": "In beiden ManifestView-Messungen in der gemessenen Funktion nach dem Aufbau über base.manifest.entries iterieren und view.isUsable(e) aufrufen (Zahl der nutzbaren Einträge zurückgeben); in check die Erwartung 10 000 nutzbar ergänzen (gemeinsamer Bereich, gültige Namen). design.md (Budget-Tabelle und Abschnitt 'Laufzeitmessung') entsprechend präzisieren."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "design.md",
+        "line": 544,
+        "title": "depthOf(parent) bei create zweimal berechnet",
+        "detail": "ManifestOps.apply, create Schritt 3 (`tree.depthOf(parent) == null`) und Schritt 4 (`tree.depthOf(parent)! >= 16`) gehen den Weg je ungekürzt, bis 10 000 Nachschläge doppelt.",
+        "fix": "depthOf(parent) einmal je create berechnen und in Schritt 3 und 4 wiederverwenden."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "design.md",
+        "line": 500,
+        "title": "Zykluserkennung in depthOf mit Set statt Schrittzähler",
+        "detail": "Ein Set<String> mit bis zu n Einträgen je Aufruf; im AC-045-Fall über alle 10 000 Ordner rund 5·10^7 Set-Einfügungen im Browser.",
+        "fix": "Optional: Zyklus erkennen, sobald die Schrittzahl byId.length übersteigt (zusätzlicher Speicher O(1), gleiches Ergebnis nach K-8)."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-07",
+        "file": "test/data/storage/manifest_benchmark_test.dart",
+        "line": 74,
+        "title": "Timeout 3 min statt 5 min laut Entwurf (EN-5); Median auf ganze ms gerundet",
+        "detail": "design.md nennt `timeout: Timeout(Duration(minutes: 5))`, die Testdatei nutzt 3 min. _median rundet auf int, bei Werten unter 1 ms erscheint 'Median 0'.",
+        "fix": "Einen Timeout-Wert in Entwurf und Test vereinheitlichen; den Median mit einer Nachkommastelle ausgeben wie das Maximum."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-PERF-03",
+        "file": "design.md",
+        "line": 930,
+        "title": "R7: Speicherverstärkung bei feindlichem JSON vor tooLarge",
+        "detail": "JsonDecoder baut den ganzen Baum, bevor tooLarge greift; 16 MiB '[{},{},…]' ergeben etwa 5,6 Mio. Maps (mehrere hundert MB). Im Entwurf als Risiko anerkannt und auf authentisch versiegelte Manifeste (Mitglieder) beschränkt.",
+        "fix": "Vormerkung für S2: JsonDecoder mit reviver und Zähler, der bei einer festen Grenze (z. B. 10 001 × 17 Werte plus Reserve) abbricht und so den Baum begrenzt, ohne die Fälle aus AC-039 zu ändern."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (AC-035 bis AC-097, NFR Performance) und design.md (Algorithmen, Budget, Laufzeitmessung, Risiken R5/R7/R12)",
+      "Read .quality/standards/STANDARDS.md (STD-PERF-01..08, STD-TEST-07)",
+      "git diff --cached --stat: 12 Testdateien, 3568 Einfügungen",
+      "Read test/data/storage/manifest_benchmark_test.dart: Aufwärmlauf, 5 Läufe, Ausgabe Werte/Median/Maximum/Budget, Plattform; ManifestView nur Konstruktor gemessen",
+      "Read test/fixtures/storage/storage_items.dart: typischer Eintrag entspricht AC-086 (Name 18 Zeichen, enc 1048860 = 1048576+28+16·16)",
+      "Read test/domain/storage/manifest_view_test.dart: Fälle mit 10 000 Einträgen mit _long = 5 min, Stichprobe bei Zyklus aus 10 000 Ordnern",
+      "git grep --cached (10000/_long/timeout) in manifest_ops_test.dart und manifest_codec_test.dart: Langläufer mit 5 min benannt",
+      "Read lib/domain/storage/storage_names.dart und storage_format_v1.dart: normalizeV1/isMime/isId linear, kein ReDoS",
+      "npm run bench: nicht vorhanden (Dart-Projekt); Messung erst im CODE-Modus mit flutter test test/data/storage/manifest_benchmark_test.dart"
+    ],
+    "ac_results": []
+  }
+}

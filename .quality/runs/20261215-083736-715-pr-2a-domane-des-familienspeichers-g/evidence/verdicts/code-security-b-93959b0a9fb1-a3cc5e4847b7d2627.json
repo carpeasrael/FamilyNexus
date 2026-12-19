@@ -1,0 +1,100 @@
+{
+  "agentId": "a3cc5e4847b7d2627",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-15T15:22:01.303Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "startStand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A01 Zugriffskontrolle, Defense in Depth)",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 262,
+      "title": "apply bindet base.area nicht an ctx.area (bewusst verworfen, R16)",
+      "detail": "Szenario: Ein fehlerhafter Writer übergibt ein privates Manifest (base.area = PrivateArea(p)) mit WriteContext(area: SharedArea()); canWriteArea liefert dann für jedes beigetretene Mitglied true, und Rename/Delete laufen über die Regeln des gemeinsamen Bereichs. Der Entwurf verwirft die Prüfung ausdrücklich (Writer bindet in 2b als ersten Schritt), das Dart-Doc nennt die Vorbedingung.",
+      "fix": "Im Code-Gate von 2b nachweisen, dass der ManifestWriter base.area.areaLabel == ctx.area.areaLabel vor apply erzwingt (mit Test); optional in apply bei Abweichung alle Operationen mit denied beantworten."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A10 Ausnahmebehandlung)",
+      "file": "lib/domain/storage/manifest_codec.dart",
+      "line": 163,
+      "title": "Sehr tief verschachteltes JSON kann im Web einen Nicht-FormatException-Fehler werfen",
+      "detail": "Gefangen wird nur FormatException; ein Stapelfehler bei extremer Verschachtelung unter dart2js ginge unverändert nach oben. Das ist fail-closed (kein Manifest wird angenommen) und im Dart-Doc so beschrieben; ab 2b erreichen den Codec nur authentisch versiegelte Manifeste (<= 16 MiB).",
+      "fix": "Keine Änderung nötig; in 2b sicherstellen, dass der Writer beliebige Ausnahmen aus decode als Lesefehler ohne Interna behandelt."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC (A06 Unsicheres Design)",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 401,
+      "title": "Ordnerzyklus in feindlichem, authentischem Manifest ist nicht löschbar",
+      "detail": "Ein Mitglied mit Familienschlüssel kann Ordner A und B mit A.parent=B und B.parent=A schreiben; delete A und delete B ergeben je notEmpty (lebendes Kind gezählt). Entspricht AC-050; Aufräumen gehört zu S4.",
+      "fix": "Als Vormerkung für S4 bzw. die Selbstprüfung des Writers (2b) führen: Zyklen ablehnen oder beim Löschen nur Kinder mit gültiger Tiefe zählen."
+    }
+  ],
+  "summary": "Die Domäne von PR 2a ist an allen Vertrauensgrenzen fail-closed und deny-by-default: Codec ohne Teilergebnis und ohne Werte in Fehlern, Rechte ohne areaOwner abgelehnt, Schlüsselring kopierend und ohne frühen Abbruch, Pfade nur aus geprüften Teilen, keine Geheimnisse in toString, Fixtures oder Logs. Keine Befunde der Schwere BLOCKER, MAJOR oder MINOR; nur Hinweise zur Verteidigung in der Tiefe für 2b.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Domäne von PR 2a ist an allen Vertrauensgrenzen fail-closed und deny-by-default: Codec ohne Teilergebnis und ohne Werte in Fehlern, Rechte ohne areaOwner abgelehnt, Schlüsselring kopierend und ohne frühen Abbruch, Pfade nur aus geprüften Teilen, keine Geheimnisse in toString, Fixtures oder Logs. Keine Befunde der Schwere BLOCKER, MAJOR oder MINOR; nur Hinweise zur Verteidigung in der Tiefe für 2b.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A01 Zugriffskontrolle, Defense in Depth)",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 262,
+        "title": "apply bindet base.area nicht an ctx.area (bewusst verworfen, R16)",
+        "detail": "Szenario: Ein fehlerhafter Writer übergibt ein privates Manifest (base.area = PrivateArea(p)) mit WriteContext(area: SharedArea()); canWriteArea liefert dann für jedes beigetretene Mitglied true, und Rename/Delete laufen über die Regeln des gemeinsamen Bereichs. Der Entwurf verwirft die Prüfung ausdrücklich (Writer bindet in 2b als ersten Schritt), das Dart-Doc nennt die Vorbedingung.",
+        "fix": "Im Code-Gate von 2b nachweisen, dass der ManifestWriter base.area.areaLabel == ctx.area.areaLabel vor apply erzwingt (mit Test); optional in apply bei Abweichung alle Operationen mit denied beantworten."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A10 Ausnahmebehandlung)",
+        "file": "lib/domain/storage/manifest_codec.dart",
+        "line": 163,
+        "title": "Sehr tief verschachteltes JSON kann im Web einen Nicht-FormatException-Fehler werfen",
+        "detail": "Gefangen wird nur FormatException; ein Stapelfehler bei extremer Verschachtelung unter dart2js ginge unverändert nach oben. Das ist fail-closed (kein Manifest wird angenommen) und im Dart-Doc so beschrieben; ab 2b erreichen den Codec nur authentisch versiegelte Manifeste (<= 16 MiB).",
+        "fix": "Keine Änderung nötig; in 2b sicherstellen, dass der Writer beliebige Ausnahmen aus decode als Lesefehler ohne Interna behandelt."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC (A06 Unsicheres Design)",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 401,
+        "title": "Ordnerzyklus in feindlichem, authentischem Manifest ist nicht löschbar",
+        "detail": "Ein Mitglied mit Familienschlüssel kann Ordner A und B mit A.parent=B und B.parent=A schreiben; delete A und delete B ergeben je notEmpty (lebendes Kind gezählt). Entspricht AC-050; Aufräumen gehört zu S4.",
+        "fix": "Als Vormerkung für S4 bzw. die Selbstprüfung des Writers (2b) führen: Zyklen ablehnen oder beim Löschen nur Kinder mit gültiger Tiefe zählen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 27 Dateien, keine Änderung an pubspec.*, lib/data, lib/app, lib/features, lib/ui",
+      "gitleaks protect --staged --redact --no-banner: no leaks found",
+      "semgrep scan ...: nicht ausführbar (command not found: semgrep); Ersatz: manuelle Prüfung auf eval/child_process/RegExp/innerHTML – unter lib/domain/storage keine RegExp, kein dynamischer Code",
+      "npm audit: nicht anwendbar (Dart-Projekt, keine neue Abhängigkeit)",
+      "flutter test test/domain/storage/{manifest_codec,manifest_ops,storage_permissions,storage_paths,storage_key_ring,privacy_rule,storage_quota}_test.dart test/architecture_storage_test.dart: +483 All tests passed (AC-042: Eintrag 1356 Byte, 10 000 Einträge 13 570 112 Byte)",
+      "Code-Review: ManifestException/ArgumentError ohne Werte; StorageItem/CreateFile/Replace/ManifestSeen/StorageKeyRing toString ohne key/sha256; StorageKeyRing._isSameKey ohne frühen Abbruch, Kopien bei add/keyFor; Permissions deny-by-default ohne areaOwner; canReadPrivateArea über isModeratorId/roleOf (nur beigetreten); StoragePaths nur ASCII je Code-Unit, kein '..'/'/'/'\\\\'"
+    ],
+    "ac_results": []
+  }
+}

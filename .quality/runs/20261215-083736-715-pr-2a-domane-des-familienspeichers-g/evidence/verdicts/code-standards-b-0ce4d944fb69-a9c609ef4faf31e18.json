@@ -1,0 +1,100 @@
+{
+  "agentId": "a9c609ef4faf31e18",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-15T15:00:39.181Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "startStand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "lib/domain/storage/manifest_view.dart",
+      "line": 145,
+      "title": "ManifestView: Dart-Doc 'bei doppelter id gilt der letzte Eintrag' stimmt nicht mit _Layout.of überein",
+      "detail": "StorageTree.of hält nur den letzten Eintrag je id, _Layout.of (Z. 224-236) läuft aber über alle manifest.entries und ordnet jeden lebenden Eintrag zu. Gegenbeispiel: entries = [A(id x, parent P, name 'a'), A'(id x, parent '', name 'b')], P lebender Ordner an der Wurzel. Tiefe[x] = 1 (von A'), rootItems enthält A', childrenOf(P) enthält zusätzlich A. Beide Fassungen erscheinen, nicht nur die letzte. ManifestOps.apply verhält sich dagegen wie dokumentiert (Arbeits-Map). Kein Test deckt doppelte id in ManifestView ab.",
+      "fix": "Entweder _Layout.of über die eindeutigen Einträge laufen lassen (Werte der Map aus StorageTree.of, LinkedHashMap behält die Position der ersten Einfügung) und einen Testfall mit doppelter id ergänzen, oder den Halbsatz im Dart-Doc ersetzen, z. B. 'bei doppelter id ist die Anzeige nicht festgelegt'."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/storage_quota.dart",
+      "line": 30,
+      "title": "Grenzwerte als Text in Fehlermeldungen",
+      "detail": "'1 bis 1024 erwartet' (Z. 30), '-3 bis 2^53 - 1' (Z. 83), '0 bis 2^53 - 1' (Z. 88) und in storage_paths.dart Z. 103 '1 bis 4 Segmente zu 1 bis 64 Zeichen' schreiben die Konstanten als Text (L-3: keine Zahl doppelt).",
+      "fix": "Aus den Konstanten interpolieren, z. B. '$minGb bis $maxGb erwartet'; der Eingabewert bleibt aus der Meldung heraus."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-09",
+      "file": "lib/domain/storage/storage_area.dart",
+      "line": 4,
+      "title": "Neue Kommentarzeile 4 länger als die sonst eingehaltenen 120 Zeichen",
+      "detail": "Die Zeile hat etwa 158 Zeichen, die übrigen Kommentarzeilen der Datei brechen bei 120 um. Ursache ist die Vorgabe, dass nur Zeile 4 geändert werden darf.",
+      "fix": "Nur dann auf zwei Zeilen umbrechen, wenn der Diff-Nachweis zu AC-085 das zulässt; sonst so lassen."
+    }
+  ],
+  "summary": "Werkzeuge sauber (dart analyze --fatal-infos ohne Befund, 537 Tests grün, keine Unterdrückungen). Das Dart-Doc von ManifestView verspricht bei doppelter id 'der letzte Eintrag gilt', die Anzeige zeigt aber beide Einträge: ein belegbarer Dokumentationsfehler (MINOR).",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Werkzeuge sauber (dart analyze --fatal-infos ohne Befund, 537 Tests grün, keine Unterdrückungen). Das Dart-Doc von ManifestView verspricht bei doppelter id 'der letzte Eintrag gilt', die Anzeige zeigt aber beide Einträge: ein belegbarer Dokumentationsfehler (MINOR).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "lib/domain/storage/manifest_view.dart",
+        "line": 145,
+        "title": "ManifestView: Dart-Doc 'bei doppelter id gilt der letzte Eintrag' stimmt nicht mit _Layout.of überein",
+        "detail": "StorageTree.of hält nur den letzten Eintrag je id, _Layout.of (Z. 224-236) läuft aber über alle manifest.entries und ordnet jeden lebenden Eintrag zu. Gegenbeispiel: entries = [A(id x, parent P, name 'a'), A'(id x, parent '', name 'b')], P lebender Ordner an der Wurzel. Tiefe[x] = 1 (von A'), rootItems enthält A', childrenOf(P) enthält zusätzlich A. Beide Fassungen erscheinen, nicht nur die letzte. ManifestOps.apply verhält sich dagegen wie dokumentiert (Arbeits-Map). Kein Test deckt doppelte id in ManifestView ab.",
+        "fix": "Entweder _Layout.of über die eindeutigen Einträge laufen lassen (Werte der Map aus StorageTree.of, LinkedHashMap behält die Position der ersten Einfügung) und einen Testfall mit doppelter id ergänzen, oder den Halbsatz im Dart-Doc ersetzen, z. B. 'bei doppelter id ist die Anzeige nicht festgelegt'."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/storage_quota.dart",
+        "line": 30,
+        "title": "Grenzwerte als Text in Fehlermeldungen",
+        "detail": "'1 bis 1024 erwartet' (Z. 30), '-3 bis 2^53 - 1' (Z. 83), '0 bis 2^53 - 1' (Z. 88) und in storage_paths.dart Z. 103 '1 bis 4 Segmente zu 1 bis 64 Zeichen' schreiben die Konstanten als Text (L-3: keine Zahl doppelt).",
+        "fix": "Aus den Konstanten interpolieren, z. B. '$minGb bis $maxGb erwartet'; der Eingabewert bleibt aus der Meldung heraus."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-09",
+        "file": "lib/domain/storage/storage_area.dart",
+        "line": 4,
+        "title": "Neue Kommentarzeile 4 länger als die sonst eingehaltenen 120 Zeichen",
+        "detail": "Die Zeile hat etwa 158 Zeichen, die übrigen Kommentarzeilen der Datei brechen bei 120 um. Ursache ist die Vorgabe, dass nur Zeile 4 geändert werden darf.",
+        "fix": "Nur dann auf zwei Zeilen umbrechen, wenn der Diff-Nachweis zu AC-085 das zulässt; sonst so lassen."
+      }
+    ],
+    "evidence": [
+      "dart analyze --fatal-infos lib/domain test/domain/storage test/fixtures/storage test/architecture_storage_test.dart test/data/storage/manifest_benchmark_test.dart test/docs/storage_domain_docs_test.dart -> No issues found!",
+      "flutter test (architecture_storage_test, 8 Domänentests, storage_domain_docs_test) -> +537: All tests passed!",
+      "git grep --cached nach ignore:/ignore_for_file/print(/skip:/solo:/dynamic/@TestOn -> nur @TestOn('vm') in manifest_benchmark_test.dart (D-5), sonst nur Kommentare",
+      "git grep nach DateTime.now/Random(/Stopwatch -> keine echte Uhr in Domäne und neuen Tests; Random(715) mit Seed nur in Bestandstest aus PR 1",
+      "git diff --cached test/architecture_storage_test.dart -> nur Kommentar- und Importzeilen geändert, keine test(/expect(-Zeile entfernt (D-1)",
+      "Durchsicht: Importe azyklisch, switch über StorageArea/ManifestArea/ManifestOp erschöpfend, keine Ausnahme bei Formverstößen in apply, toString ohne Geheimnisse, Dateien <= 535 Zeilen"
+    ],
+    "ac_results": []
+  }
+}

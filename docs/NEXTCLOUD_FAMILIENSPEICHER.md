@@ -100,7 +100,7 @@ Familienspeicher-Schlüssel FSK (256 Bit, je Epoche e)    Privater Speicher-Schl
           │ verteilt über Familienraum (Megolm)                 │ verteilt über privaten Raum (E-09);
           │ gesichert im SSSS jedes Mitglieds                    │ unter 14 zusätzlich an Moderatoren (Abschnitt 6)
           ▼                                                      ▼
-   Manifest des Bereichs, AEAD-verschlüsselt mit FSK_e bzw. PSK_e
+   Manifest des Bereichs, verschlüsselt mit einem MDEK, den FSK_e bzw. PSK_e umhüllt (5.6.7 Punkt 3)
           │ enthält je Datei: Name, Typ, Größe, Besitzer, Zeitstempel, Dateischlüssel DEK, Hash
           ▼
    Datei-Inhalt, verschlüsselt mit zufälligem DEK (je Datei, je Version neu)
@@ -112,8 +112,10 @@ Familienspeicher-Schlüssel FSK (256 Bit, je Epoche e)    Privater Speicher-Schl
   „letzter Block“-Kennzeichen in den Zusatzdaten (Schutz gegen Umsortieren/Abschneiden), damit große Dateien
   gestreamt werden können. Bibliothek: `webcrypto` 0.6.4, nativ BoringSSL, im Browser WebCrypto (Nachweis E-74,
   Format 5.6); `vodozemac` bietet keine allgemeine Datei-AEAD.
-- **Zusatzdaten (AAD):** Familien-ID, Bereich (`shared`/`private:<person>`/`attachments:<person>`), Datei-ID,
-  Epoche, Formatversion. Eine Datei kann so nicht unbemerkt in einen anderen Bereich verschoben werden.
+- **Zusatzdaten (AAD):** Kontext C aus Kennung, Familien-ID, Bereichskennung
+  (`shared`/`private:<person>`/`attachments:<person>`) und `blobId` bzw. `"manifest"`, dazu der Kopf mit
+  Formatversion und Epoche; die Epoche steht im Kopf und ist bei Inhalten 0 (5.6.3; Abweichungen 5.6.7 Punkte 1
+  und 2). Eine Datei kann so nicht unbemerkt in einen anderen Bereich verschoben werden.
 
 ### 5.2 Ablageformat auf Nextcloud
 ```
@@ -126,7 +128,8 @@ FamilyNexus/<familien-id>/
 ```
 - `<personen-id>` ist ein zufälliger, pro Familie fester Bezeichner (nicht die Matrix-ID); die Zuordnung steht nur im
   verschlüsselten Familienraum.
-- Kopf jeder `.fnx`-Datei: Magic `FNX1`, Formatversion, Bereich, Epoche bzw. Schlüssel-ID, Nonce-Präfix.
+- Kopf jeder `.fnx`-Datei (5.6.2): Magic `FNX1`, Formatversion, Art, Bereichsart, reserviertes Byte, Epoche (bei
+  Inhalten 0), Nonce-Präfix, Klartextlänge und beim Manifest die Umhüllung (Nonce und umhüllter MDEK).
 - **Dateinamen, Ordnerstruktur, Typen und Besitzer** stehen nur im verschlüsselten Manifest.
 - Für den Server sichtbar bleiben: Anzahl der Dateien je Bereich, ungefähre Größen, Zeitpunkte. Optional: Auffüllen
   auf Größenklassen (Padding) – Kosten: Speicher und Kontingent.
@@ -155,8 +158,9 @@ FamilyNexus/<familien-id>/
 ### 5.5 Privater Bereich
 - PSK entsteht beim ersten Öffnen von „Privat“, liegt im SSSS des Kontos und wird über den privaten Raum (E-09) an
   eigene, verifizierte Geräte verteilt. **Nie** im Familienraum.
-- Durchsetzung wie bei privaten Terminen: getrennte Typen (`SharedStorageItem` / `PrivateStorageItem`), getrennte
-  Sendewege; ein Test belegt, dass PSK und private Manifeste den Familienraum nie erreichen.
+- Durchsetzung wie bei privaten Terminen: getrennte Bereichstypen (`SharedArea` / `PrivateArea`, beide
+  `ManifestArea`) für denselben Eintragstyp `StorageItem`, getrennte Sendewege; dass PSK und private Manifeste den
+  Familienraum nie erreichen, belegt ein Test mit S3.
 - Ausnahme Kinder unter 14: Abschnitt 6.
 
 ### 5.6 Format v1
@@ -363,9 +367,9 @@ falsch. Alle Grenzen liegen unter 2^53. Der Writer schreibt immer Ganzzahl-Token
 
 | Operation | Prüfungen in dieser Reihenfolge | Wirkung |
 |---|---|---|
-| `create(id, kind, parent, name, [mime, size, enc, blob, key, sha256])` | Eintrag mit `id` vorhanden: identisch (lebend, `owner == actor`, gleiche `id, kind, parent, name, blob, key, sha256`; `created` und `ts` zählen nicht) → `alreadyDone`, sonst `exists`. `parent ≠ ""` ohne lebende Ordnerkette → `notFound`. Tiefe des neuen Eintrags > 16 → `invalid:depth`. Name kein Fixpunkt von `writeRules.name` oder leer → `invalid:name`. Typ nach `writeRules.type` → `invalid:type`. `enc ≠ sealedLength(size)` → `invalid:enc`. 10 000 Einträge erreicht → `limit:entries` | neuer Eintrag; `owner = by = actor`; `v = 1`; `created = ts = now` |
+| `create(id, kind, parent, name, [mime, size, enc, blob, key, sha256])` | Eintrag mit `id` vorhanden: identisch (lebend, `owner == actor`, gleiche `id, kind, parent, name, blob, key, sha256`; `created` und `ts` zählen nicht) → `alreadyDone`, sonst `exists`. `parent ≠ ""` ohne lebende Ordnerkette → `notFound`. Tiefe des neuen Eintrags > 16 → `invalid:depth`. Name kein Fixpunkt von `writeRules.name` oder leer → `invalid:name`. Typ nach `writeRules.type` → `invalid:type`. `size` < 0 oder > 1 099 511 627 776 (2^40) oder `enc ≠ sealedLength(size)` → `invalid:enc`. 10 000 Einträge erreicht → `limit:entries` | neuer Eintrag; `owner = by = actor`; `v = 1`; `created = ts = now` |
 | `rename(id, name)` | fehlt oder gelöscht → `notFound`; gleicher Name → `alreadyDone`; kein Recht (`canRenameStorageItem`) → `denied`; Name, Typ zur bestehenden `mime` → `invalid:name` / `invalid:type` | `name`; `v+1`; `by = actor`; `ts = now` |
-| `replace(id, expectedBlob, blob, key, sha256, size, enc, mime)` | fehlt oder gelöscht → `notFound`; `blob` schon gesetzt → `alreadyDone`; kein Recht (`canReplaceStorageItem`) → `denied`; aktuelles `blob ≠ expectedBlob` → **`conflict`**; Typ, `enc` → `invalid:*` | Inhaltsfelder; `v+1`; `by`; `ts` |
+| `replace(id, expectedBlob, blob, key, sha256, size, enc, mime)` | fehlt, gelöscht oder ein Ordner (keine Datei mit dieser `id`) → `notFound`; `blob` schon gesetzt → `alreadyDone`; kein Recht (`canReplaceStorageItem`) → `denied`; aktuelles `blob ≠ expectedBlob` → **`conflict`**; Typ → `invalid:type`; `size` < 0 oder > 1 099 511 627 776 (2^40) oder `enc ≠ sealedLength(size)` → `invalid:enc` | Inhaltsfelder; `v+1`; `by`; `ts` |
 | `delete(id)` | fehlt → `notFound`; schon gelöscht → `alreadyDone`; kein Recht (`canDeleteStorageItem`) → `denied`; Ordner mit lebenden Kindern → `notEmpty` | Löschmarke; `v+1`; `by = actor`; `ts = now` |
 
 - **Gleichzeitigkeit:**
@@ -510,9 +514,10 @@ Wasm).
   und verschlüsselt im Hintergrund **alle** bestehenden privaten Dateien neu (neue DEKs, neue Blobs, alte löschen) –
   so sind auch früher hochgeladene Inhalte danach nicht mehr mit den Schlüsseln der Moderatoren lesbar. Fortschritt
   sichtbar, fortsetzbar nach Abbruch. Gilt auch für Anhänge (Abschnitt 8).
-- **Nicht umkehrbar:** Ist ein Mitglied einmal privat, ignoriert seine App spätere `member_privacy`-Ereignisse, die
-  `privateFrom` in die Zukunft verlegen. Eine Angabe für ein Mitglied, das schon Dateien als „privat“ hat, wird
-  ebenfalls ignoriert.
+- **Nicht umkehrbar** (5.6.7 Punkt 7, `PrivacyRule`): Einmal privat ist ein Mitglied, wenn der Stichtag gesetzt und
+  erreicht ist; danach ignoriert seine App Angaben, die `privateFrom` in die Zukunft verlegen. Eine Erstangabe gilt
+  nur, solange der private Bereich nie benutzt wurde (kein privates Manifest, keine PSK-Epoche). Zurücknehmen
+  (`privateFrom` fehlt) heißt ab sofort privat; eine spätere neue Angabe gilt wieder nur bei nie benutztem Bereich.
 - **Transparenz:** Das Kind sieht in „Privat“ dauerhaft den Hinweis „Bis <Datum> können die Moderatoren deiner Familie
   diesen Bereich lesen.“ Ab dem Stichtag: „Nur du kannst diesen Bereich lesen.“
 - Bezug: ergänzt E-11 (Minderjährige); Hinweis zur Einwilligung der Sorgeberechtigten im Datenschutztext ergänzen.
@@ -530,8 +535,13 @@ Wasm).
 | Privaten Bereich eines Kindes unter 14 lesen | ✘ | ✔ (nur lesen) |
 | Privaten Bereich anderer ab 14 lesen | ✘ | ✘ |
 
-- Neue Regeln in `domain/permissions.dart`: `canConfigureStorage`, `canDeleteStorageItem(owner, me, isModerator)`,
-  `canReadPrivateArea(target, me, today)`.
+- Regeln in `domain/permissions.dart` (deny by default): `canConfigureStorage(f)`,
+  `canWriteArea({area, actor, actorIsJoined, areaOwner})`, `canDeleteStorageItem` und
+  `canRenameStorageItem({area, ownerId, actor, actorIsModerator, areaOwner})`,
+  `canReplaceStorageItem({area, ownerId, actor, areaOwner})` und
+  `canReadPrivateArea({targetUserId, me, family, privateFrom, today})`. Moderatoren schreiben fremde private Bereiche
+  nie, auch unter 14 nicht; im privaten Bereich zählt `actor == areaOwner`, nicht `owner`. Voraussetzung: `areaOwner`
+  ist die Matrix-ID der Person des Bereichs aus dem bestätigten Mitgliedszustand.
 - Anders als bei Terminen (E-10) dürfen Moderatoren fremde Dateien löschen – sonst ließe sich der Speicher nicht
   aufräumen. Der Besitz (3.2) bleibt im Manifest erhalten; die Löschung wird mit Absender protokolliert.
 
@@ -569,6 +579,9 @@ Ohne eingerichteten Familienspeicher ist nur „Auf dem Gerät“ wählbar.
   `belegt + Dateigröße (verschlüsselt) ≤ wirksames Kontingent`; reicht der Platz nicht, wird nicht hochgeladen
   („Familienspeicher voll – Moderator kann das Kontingent erhöhen“). Eine eigene Grenze je Datei gibt es nicht; große
   Dateien gehen über **Chunked Upload v2**.
+- Das App-Kontingent prüft nur neue Inhalte (Blob-Uploads, `StorageQuota.checkUpload`); Löschen und Umbenennen sperrt
+  die App nie (Nextcloud kann einen Manifest-PUT bei vollem Server mit 507 ablehnen). 1 GB = 2^30 Byte
+  (1 073 741 824 Byte). Anhänge zählen erst mit S5 ins Kontingent.
 - Ist das Server-Kontingent kleiner als das eingestellte App-Kontingent, sehen Moderatoren den Hinweis „Server erlaubt
   nur X GB“.
 - Anzeige: belegt/frei gesamt sowie je Bereich (gemeinsam, privat je Person, Anhänge je Person) aus den Manifesten.
@@ -576,11 +589,11 @@ Ohne eingerichteten Familienspeicher ist nur „Auf dem Gerät“ wählbar.
 
 ## 10. Gleichzeitiges Arbeiten
 
-- Manifest-Änderungen mit **optimistischem Sperren**: `PUT` mit `If-Match: <ETag>`. Bei `412` lädt die App das
-  Manifest neu, führt die Änderung erneut zusammen (Einträge mit IDs und Versionen wie Termine/Einkaufszettel) und
-  versucht es erneut (begrenzt, mit Rückoff).
-- Blobs werden **vor** dem Manifest-Eintrag hochgeladen; verwaiste Blobs (ohne Manifest-Eintrag, älter als 24 h)
-  räumt ein Moderator-Gerät auf.
+- Manifest-Änderungen als Operationen statt ganzer Fassungen (5.6.6): `PUT` mit `If-Match: <ETag>`; bei `412` lädt
+  der Writer das Manifest neu und wendet dieselben Operationen erneut an, höchstens 8 Versuche mit Pausen bis 7,8 s.
+  `replace` trägt `expectedBlob`; weicht das aktuelle Blob ab, endet es mit `conflict` statt „letzter gewinnt“.
+- Blobs werden **vor** dem Manifest-Eintrag hochgeladen. Verwaiste Blobs räumt erst S4 auf, nur über die
+  `lastSeen`-Kette (nur Blobs, die in keiner bekannten Fassung des Manifests referenziert sind; Vormerkung S4).
 - Andere Geräte erfahren Änderungen über die `storage_item`-Ereignisse (3.2), nicht über Abfragen in festen
   Abständen.
 
@@ -589,8 +602,9 @@ Ohne eingerichteten Familienspeicher ist nur „Auf dem Gerät“ wählbar.
 - Kein Klartext im Dateisystem (E-19): Vorschau nur im Arbeitsspeicher; Zwischenspeicher nur verschlüsselt (Blobs wie
   vom Server) bzw. in der SQLCipher-Datenbank (Manifest-Kopie). Ausnahme wie SA-3: bewusstes „Datei speichern/öffnen
   mit…“ durch den Nutzer, mit Hinweis.
-- Dateien im Familienspeicher: Allowlist und Namensbereinigung aus `AttachmentPolicy`, Größe nur durch das Kontingent
-  begrenzt, keine automatische Ausführung.
+- Dateien im Familienspeicher: eingefrorene Regeln v1 (`StorageNames.normalizeV1`, `StorageTypesV1`; Stand von
+  `AttachmentPolicy` am 11.12.2026, 5.6.7 Punkt 9), Größe nur durch das Kontingent begrenzt, keine automatische
+  Ausführung.
 - Upload/Download im Hintergrund mit Fortschritt, Abbruch und Wiederaufnahme (Chunked Upload).
 - **Web-Version (E-53):** Nextcloud sendet für WebDAV standardmäßig keine CORS-Header. Ohne Anpassung am Server (oder
   Proxy) ist der Familienspeicher im Browser nicht nutzbar → OFFEN.md, Hinweis in der App; Anhänge fallen dort auf

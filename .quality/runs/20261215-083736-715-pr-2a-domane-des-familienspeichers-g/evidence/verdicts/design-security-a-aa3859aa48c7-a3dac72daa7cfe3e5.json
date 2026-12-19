@@ -1,0 +1,39 @@
+{
+  "agentId": "a3dac72daa7cfe3e5",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-15T14:40:06.061Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "aa3859aa48c747b1fd88b0006619409ab5a86113db2115cf0e9bc4350799312f",
+  "startStand": "aa3859aa48c747b1fd88b0006619409ab5a86113db2115cf0e9bc4350799312f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Die geänderte Stichprobe in _sample (Mitte nicht auf einem Tausenderschritt) ergibt für 10 000 und 9 999 Ordner je 12 verschiedene Indizes und passt zu design.md (Abschnitt Timeouts, mindestens 12 Ordner). Die Sicherheit ist nicht betroffen, gitleaks findet nichts.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die geänderte Stichprobe in _sample (Mitte nicht auf einem Tausenderschritt) ergibt für 10 000 und 9 999 Ordner je 12 verschiedene Indizes und passt zu design.md (Abschnitt Timeouts, mindestens 12 Ordner). Die Sicherheit ist nicht betroffen, gitleaks findet nichts.",
+    "findings": [],
+    "evidence": [
+      "Read test/domain/storage/manifest_view_test.dart: _sample (Z. 63-80) für n=10000 von Hand ausgewertet, ergibt {0,999,1999,2999,3999,4999,5000,5999,6999,7999,8999,9999} (12)",
+      "Read test/domain/storage/manifest_view_test.dart: _sample (Z. 63-80) für n=9999 von Hand ausgewertet, Mitte 4999 fällt auf den Tausenderschritt, daher 4998; ergibt {0,999,1999,2999,3999,4998,4999,5999,6999,7999,8999,9998} (12); Indizes im Kommentar Z. 68-69 stimmen",
+      "Read design.md Abschnitt 'Timeouts (D-5)' Z. 979-983: Stichprobe von mindestens 12 Ordnern für beide K-8-Fälle, deckungsgleich mit Test Z. 95",
+      "git diff --cached --stat: nur Dateien unter test/, 12 Dateien",
+      "gitleaks protect --staged --redact --no-banner --source <worktree>: no leaks found (~175 KB gescannt)",
+      "semgrep nicht ausgeführt: nur Dart-Testcode, die Regelsätze p/owasp-top-ten und p/typescript sind darauf nicht anwendbar; npm audit entfällt, keine Abhängigkeit geändert",
+      "Tests nicht ausgeführt: lib/ fehlt absichtlich, die Tests sind erwartungsgemäß rot"
+    ],
+    "ac_results": []
+  }
+}

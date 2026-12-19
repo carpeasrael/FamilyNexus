@@ -1,0 +1,38 @@
+{
+  "agentId": "a50403ccc9a597ab9",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-15T14:40:16.149Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "aa3859aa48c747b1fd88b0006619409ab5a86113db2115cf0e9bc4350799312f",
+  "startStand": "aa3859aa48c747b1fd88b0006619409ab5a86113db2115cf0e9bc4350799312f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Die geänderte Mitte der Stichprobe in _sample ergibt bei 10 000 und 9 999 Ordnern je 12 verschiedene Indizes. Das stimmt mit dem Kommentar und der Prüfung >= 12 überein. Der Aufwand von etwa 1,2·10^5 Nachschlägen ist vernachlässigbar und passt zum Entwurf (Abschnitt Timeouts D-5, Stichprobe von mindestens 12 Ordnern).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die geänderte Mitte der Stichprobe in _sample ergibt bei 10 000 und 9 999 Ordnern je 12 verschiedene Indizes. Das stimmt mit dem Kommentar und der Prüfung >= 12 überein. Der Aufwand von etwa 1,2·10^5 Nachschlägen ist vernachlässigbar und passt zum Entwurf (Abschnitt Timeouts D-5, Stichprobe von mindestens 12 Ordnern).",
+    "findings": [],
+    "evidence": [
+      "Read test/domain/storage/manifest_view_test.dart: _sample (Z. 63-80) und _noDepthForFolders (Z. 85-101) gelesen",
+      "Handrechnung n=10000: half=5000 (5000%1000=0) -> {0,999,1999,2999,3999,4999,5000,5999,6999,7999,8999,9999} = 12",
+      "Handrechnung n=9999: half=4999 (≡999) -> 4998; Schleife 999..8999 (9 Werte); dazu 0 und 9998 -> 12 verschiedene Indizes",
+      "Aufwand: 12 depthOf-Aufrufe zu je höchstens 10^4 Nachschlägen (O(Tiefe) laut design.md L-6/StorageTree), allDepths O(n) für alle Ordner",
+      "Read design.md, Abschnitt 'Timeouts (D-5)' (Z. 969-983): 'Stichprobe von mindestens 12 Ordnern', 'Stichprobe wie oben' für den Fall mit 9 999 Ordnern, deckungsgleich",
+      "Kein Testlauf: lib/ ist absichtlich nicht vorhanden, die Tests lassen sich nicht kompilieren"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "agentId": "a7c00afa973e80073",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-15T11:27:47.339Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "startStand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-01",
+      "file": "design.md",
+      "line": 857,
+      "title": "Geplanter E-74-Nachtrag lässt den AC-097-Test rot (‚folgen mit PR 2b‘)",
+      "detail": "test/docs/storage_domain_docs_test.dart Z. 213 verlangt im Nachtrag-Punkt die Zeichenfolge 'folgen mit PR 2b' (contains, Groß- und Kleinschreibung zählen). Der vorgegebene Wortlaut im Dokumentationsplan enthält nur „6. **Folgen mit PR 2b:** D-3 …“ (großes F) und in Punkt 5 „… folgt mit PR 2b“. Wird der Entwurf wörtlich umgesetzt, schlägt der Test 'AC-097: Nachtrag PR 2a nennt Dateien, Schalter, …' fehl, und es muss nachgearbeitet werden. AC-097 verlangt sinngemäß „D-3, K-1, K-5 und K-6 als ‚folgen mit PR 2b‘“.",
+      "fix": "Punkt 6 im Entwurf ändern, z. B. „6. **Folgen:** D-3 (Download-Puffer), K-1 (…), K-5 (…) und K-6 (…) folgen mit PR 2b.“. Alternativ prüft der Test ohne Groß- und Kleinschreibung (toLowerCase auf beiden Seiten). Entwurf und Test müssen danach übereinstimmen."
+    },
+    {
+      "id": "F-2",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/manifest_ops_test.dart",
+      "line": 495,
+      "title": "Prüfreihenfolge von rename, replace und delete nicht vollständig getestet",
+      "detail": "AC-048, AC-049 und AC-050 legen je eine Reihenfolge fest. Die Fälle zu alreadyDone (Z. 331, 406, 495) und notEmpty (Z. 504) nutzen immer owner == actor. Kein Test kombiniert zwei Verstöße aus benachbarten Schritten, deshalb bleiben vertauschte Schritte unentdeckt. Gegenbeispiele, die mit allen Tests grün blieben: (a) delete prüft canDeleteStorageItem vor der Löschmarke: @mem:x löscht eine Löschmarke mit owner @mod:x und erhält denied statt alreadyDone; (b) delete prüft notEmpty vor canDeleteStorageItem: @mem:x löscht einen fremden Ordner mit lebendem Kind und erhält notEmpty statt denied; (c) rename prüft den Namen vor dem Recht am Eintrag: @mem:x benennt einen fremden Eintrag in ' b.pdf' um und erhält invalid:name statt denied, und gleicher Name bei fremdem Eintrag ergibt denied statt alreadyDone; (d) rename prüft den Typ vor dem Namen: ' b.png' ergibt invalid:type statt invalid:name; (e) replace prüft canReplaceStorageItem vor alreadyDone: Moderator, fremder Eintrag, blob == aktuelles blob ergibt denied statt alreadyDone.",
+      "fix": "Je Paar benachbarter Schritte einen Fall mit genau zwei Verstößen ergänzen (Muster der Gruppe ‚Reihenfolge‘ von AC-047): rename alreadyDone vor denied, denied vor invalid:name, invalid:name vor invalid:type; replace alreadyDone vor denied, notFound (Ordner) vor denied; delete alreadyDone vor denied, denied vor notEmpty. Testnamen mit AC-048, AC-049 bzw. AC-050."
+    },
+    {
+      "id": "F-3",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-03",
+      "file": "test/architecture_storage_test.dart",
+      "line": 274,
+      "title": "AC-036-Regel meldet StorageRandom mit Importpräfix nicht",
+      "detail": "implementsStorageRandom verlangt nach 'implements|extends' entweder direkt 'StorageRandom' oder eine Liste mit Kommas. 'import \"…/storage_crypto.dart\" as sc; class W implements sc.StorageRandom {}' wird nicht gemeldet, ebenso 'typedef R = StorageRandom; class W implements R {}'. StorageRandom ist eine 'abstract interface class'; implements über einen Präfix ist außerhalb der Bibliothek erlaubt. K-2 verlangt: „außerhalb von storage_crypto.dart implementiert … keine Klasse StorageRandom“. Der Selbsttest deckt diese Formen nicht ab.",
+      "fix": "Das Muster soll ein optionales Präfix zulassen, z. B. '(?:[A-Za-z_$][A-Za-z0-9_$]*\\.)?StorageRandom\\b' am Listenende und je Listenelement. Dazu kommt ein Selbsttestfall 'class W implements sc.StorageRandom {}' als gemeldet. Optional zusätzlich: kein 'typedef … = StorageRandom' außerhalb von storage_crypto.dart."
+    },
+    {
+      "id": "F-4",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 699,
+      "title": "Entwurf beschreibt gestagte Tests nicht oder anders, als sie geschrieben sind",
+      "detail": "(a) In test/architecture_storage_test.dart steht eine eigene Gruppe mit sechs AC-085-Tests (#709-Muster, Signaturen und == von storage_area.dart, Temp-Datei). Der Abschnitt ‚Architekturtest‘ nennt sie nicht. Die Abbildung (Z. 678) nennt für AC-085 nur Befehle und removed_paths_test, die Codetestplan-Zeile (Z. 872) nur ‚zusätzlich AC-035 bis AC-037‘. (b) Die Hilfen weichen vom Entwurf ab (Z. 707–709). Mit dem Entwurfsmuster '\\b(?:implements|extends)\\b[^{;]*\\bStorageRandom\\b' würde der gestagte Selbsttest 'void f<T extends Object>(StorageRandom r) {}' → nicht gemeldet scheitern. (c) D-5 verlangt, dass der Entwurf die Fälle mit höherem timeout benennt, und Z. 766–770 sagt ‚nur für diese Fälle‘. In manifest_view_test.dart haben aber zusätzlich drei AC-045-Fälle _long (Kette 10 000 plus Zyklus, Zyklus aus 10 000, Kette 10 000 unter gelöschtem Elternteil). (d) EN-5 und Z. 737 nennen für die Messung ein timeout von 5 min, manifest_benchmark_test.dart nutzt 3 min.",
+      "fix": "Entwurf an die gestagten Tests angleichen: AC-085-Gruppe im Abschnitt ‚Architekturtest‘, in der Abbildung und im Codetestplan-Text nennen; die Hilfen wörtlich wie im Test angeben; die Liste der _long-Fälle vervollständigen; timeout der Messung einheitlich festlegen (Entwurf oder Test anpassen)."
+    }
+  ],
+  "summary": "Entwurf und Doku-Tests sind weitgehend vollständig und rückverfolgbar, aber der geplante E-74-Nachtrag erfüllt den gestagten AC-097-Test nicht (Groß-/Kleinschreibung). Die Prüfreihenfolge von rename/replace/delete ist nur teilweise getestet, die AC-036-Regel lässt sich über einen Importpräfix umgehen, und der Entwurf beschreibt mehrere gestagte Tests nicht oder abweichend.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf und Doku-Tests sind weitgehend vollständig und rückverfolgbar, aber der geplante E-74-Nachtrag erfüllt den gestagten AC-097-Test nicht (Groß-/Kleinschreibung). Die Prüfreihenfolge von rename/replace/delete ist nur teilweise getestet, die AC-036-Regel lässt sich über einen Importpräfix umgehen, und der Entwurf beschreibt mehrere gestagte Tests nicht oder abweichend.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-01",
+        "file": "design.md",
+        "line": 857,
+        "title": "Geplanter E-74-Nachtrag lässt den AC-097-Test rot (‚folgen mit PR 2b‘)",
+        "detail": "test/docs/storage_domain_docs_test.dart Z. 213 verlangt im Nachtrag-Punkt die Zeichenfolge 'folgen mit PR 2b' (contains, Groß- und Kleinschreibung zählen). Der vorgegebene Wortlaut im Dokumentationsplan enthält nur „6. **Folgen mit PR 2b:** D-3 …“ (großes F) und in Punkt 5 „… folgt mit PR 2b“. Wird der Entwurf wörtlich umgesetzt, schlägt der Test 'AC-097: Nachtrag PR 2a nennt Dateien, Schalter, …' fehl, und es muss nachgearbeitet werden. AC-097 verlangt sinngemäß „D-3, K-1, K-5 und K-6 als ‚folgen mit PR 2b‘“.",
+        "fix": "Punkt 6 im Entwurf ändern, z. B. „6. **Folgen:** D-3 (Download-Puffer), K-1 (…), K-5 (…) und K-6 (…) folgen mit PR 2b.“. Alternativ prüft der Test ohne Groß- und Kleinschreibung (toLowerCase auf beiden Seiten). Entwurf und Test müssen danach übereinstimmen."
+      },
+      {
+        "id": "F-2",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/manifest_ops_test.dart",
+        "line": 495,
+        "title": "Prüfreihenfolge von rename, replace und delete nicht vollständig getestet",
+        "detail": "AC-048, AC-049 und AC-050 legen je eine Reihenfolge fest. Die Fälle zu alreadyDone (Z. 331, 406, 495) und notEmpty (Z. 504) nutzen immer owner == actor. Kein Test kombiniert zwei Verstöße aus benachbarten Schritten, deshalb bleiben vertauschte Schritte unentdeckt. Gegenbeispiele, die mit allen Tests grün blieben: (a) delete prüft canDeleteStorageItem vor der Löschmarke: @mem:x löscht eine Löschmarke mit owner @mod:x und erhält denied statt alreadyDone; (b) delete prüft notEmpty vor canDeleteStorageItem: @mem:x löscht einen fremden Ordner mit lebendem Kind und erhält notEmpty statt denied; (c) rename prüft den Namen vor dem Recht am Eintrag: @mem:x benennt einen fremden Eintrag in ' b.pdf' um und erhält invalid:name statt denied, und gleicher Name bei fremdem Eintrag ergibt denied statt alreadyDone; (d) rename prüft den Typ vor dem Namen: ' b.png' ergibt invalid:type statt invalid:name; (e) replace prüft canReplaceStorageItem vor alreadyDone: Moderator, fremder Eintrag, blob == aktuelles blob ergibt denied statt alreadyDone.",
+        "fix": "Je Paar benachbarter Schritte einen Fall mit genau zwei Verstößen ergänzen (Muster der Gruppe ‚Reihenfolge‘ von AC-047): rename alreadyDone vor denied, denied vor invalid:name, invalid:name vor invalid:type; replace alreadyDone vor denied, notFound (Ordner) vor denied; delete alreadyDone vor denied, denied vor notEmpty. Testnamen mit AC-048, AC-049 bzw. AC-050."
+      },
+      {
+        "id": "F-3",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-03",
+        "file": "test/architecture_storage_test.dart",
+        "line": 274,
+        "title": "AC-036-Regel meldet StorageRandom mit Importpräfix nicht",
+        "detail": "implementsStorageRandom verlangt nach 'implements|extends' entweder direkt 'StorageRandom' oder eine Liste mit Kommas. 'import \"…/storage_crypto.dart\" as sc; class W implements sc.StorageRandom {}' wird nicht gemeldet, ebenso 'typedef R = StorageRandom; class W implements R {}'. StorageRandom ist eine 'abstract interface class'; implements über einen Präfix ist außerhalb der Bibliothek erlaubt. K-2 verlangt: „außerhalb von storage_crypto.dart implementiert … keine Klasse StorageRandom“. Der Selbsttest deckt diese Formen nicht ab.",
+        "fix": "Das Muster soll ein optionales Präfix zulassen, z. B. '(?:[A-Za-z_$][A-Za-z0-9_$]*\\.)?StorageRandom\\b' am Listenende und je Listenelement. Dazu kommt ein Selbsttestfall 'class W implements sc.StorageRandom {}' als gemeldet. Optional zusätzlich: kein 'typedef … = StorageRandom' außerhalb von storage_crypto.dart."
+      },
+      {
+        "id": "F-4",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 699,
+        "title": "Entwurf beschreibt gestagte Tests nicht oder anders, als sie geschrieben sind",
+        "detail": "(a) In test/architecture_storage_test.dart steht eine eigene Gruppe mit sechs AC-085-Tests (#709-Muster, Signaturen und == von storage_area.dart, Temp-Datei). Der Abschnitt ‚Architekturtest‘ nennt sie nicht. Die Abbildung (Z. 678) nennt für AC-085 nur Befehle und removed_paths_test, die Codetestplan-Zeile (Z. 872) nur ‚zusätzlich AC-035 bis AC-037‘. (b) Die Hilfen weichen vom Entwurf ab (Z. 707–709). Mit dem Entwurfsmuster '\\b(?:implements|extends)\\b[^{;]*\\bStorageRandom\\b' würde der gestagte Selbsttest 'void f<T extends Object>(StorageRandom r) {}' → nicht gemeldet scheitern. (c) D-5 verlangt, dass der Entwurf die Fälle mit höherem timeout benennt, und Z. 766–770 sagt ‚nur für diese Fälle‘. In manifest_view_test.dart haben aber zusätzlich drei AC-045-Fälle _long (Kette 10 000 plus Zyklus, Zyklus aus 10 000, Kette 10 000 unter gelöschtem Elternteil). (d) EN-5 und Z. 737 nennen für die Messung ein timeout von 5 min, manifest_benchmark_test.dart nutzt 3 min.",
+        "fix": "Entwurf an die gestagten Tests angleichen: AC-085-Gruppe im Abschnitt ‚Architekturtest‘, in der Abbildung und im Codetestplan-Text nennen; die Hilfen wörtlich wie im Test angeben; die Liste der _long-Fälle vervollständigen; timeout der Messung einheitlich festlegen (Entwurf oder Test anpassen)."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Dateien, 3568 Einfügungen, 2 Löschungen (nur zwei Kommentarzeilen in architecture_storage_test.dart)",
+      "git diff --cached test/architecture_storage_test.dart und test/docs/storage_domain_docs_test.dart vollständig gelesen",
+      "manifest_ops_test.dart, manifest_view_test.dart, privacy_rule_test.dart, storage_permissions_test.dart, manifest_benchmark_test.dart und die Fixture storage_items.dart gelesen; Testnamen von Codec, Quota, Key Ring und Paths per git grep",
+      "git grep -o AC-0xx über test/: jede AC von 2a (AC-035 bis AC-062, AC-085, AC-086, AC-088, AC-089, AC-092, AC-095 bis AC-097) kommt in Testnamen vor; AC-093 ohne Test (bestätigte Ausnahme Q-04)",
+      "git grep in der FS (Datei-ID Z. 115, Schlüssel-ID Z. 129, SharedStorageItem Z. 158, Z. 513, Z. 533–534, Z. 582–583, Z. 592, create Z. 366, replace Z. 368): Die geplanten Ersetzungen erfüllen die Tests zu AC-088, AC-089 und AC-096; die PR-1-Tests AC 025, 027 und 029 bleiben grün",
+      "docs/ENTSCHEIDUNGEN.md Z. 470–501 gelesen: Struktur des Nachtrags PR 1 passt zu _topLevelPoint; geplanter Nachtrag PR 2a enthält die 20 Pflichtbegriffe und den D-1-Satz wörtlich, nicht aber 'folgen mit PR 2b' (F-1)",
+      "git grep 'StorageRandom|random\\s*:' -- lib/: nur storage_crypto.dart (_SecureStorageRandom implements StorageRandom); Bestand erfüllt AC-036",
+      "Rot-Nachweis: Alle neuen Tests importieren fehlende Dateien unter lib/domain/storage/ oder prüfen Doku-Stellen im unveränderten Stand"
+    ],
+    "ac_results": []
+  }
+}

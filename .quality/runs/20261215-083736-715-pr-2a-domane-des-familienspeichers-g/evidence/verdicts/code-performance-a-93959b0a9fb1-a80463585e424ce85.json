@@ -1,0 +1,66 @@
+{
+  "agentId": "a80463585e424ce85",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-15T15:20:56.760Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "startStand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-05",
+      "file": "lib/domain/storage/manifest_codec.dart",
+      "line": 165,
+      "title": "Synchrones Dekodieren von bis zu 16 MiB",
+      "detail": "decode/encode laufen synchron im aufrufenden Isolate. In 2a ist nichts verdrahtet; die Anforderung merkt Isolate.run/compute mit begrenzter Parallelität für S2 vor.",
+      "fix": "Keine Änderung in 2a; beim Verdrahten in S2 Codec und ManifestView in einen Isolate verlagern (wie vorgemerkt)."
+    }
+  ],
+  "summary": "Alle fünf Budgets aus AC-086 im Einzellauf weit unterschritten (Maximum 1,1 / 1,4 / 3,2 / 7,2 / 5,3 ms gegen 100 / 1 000 / 100 / 100 / 100 ms). Hot Paths sind linear oder O(Tiefe) nach K-8, mit Map/Set-Lookups, iterativ ohne Rekursion, und ohne quadratische Operation über alle Einträge.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle fünf Budgets aus AC-086 im Einzellauf weit unterschritten (Maximum 1,1 / 1,4 / 3,2 / 7,2 / 5,3 ms gegen 100 / 1 000 / 100 / 100 / 100 ms). Hot Paths sind linear oder O(Tiefe) nach K-8, mit Map/Set-Lookups, iterativ ohne Rekursion, und ohne quadratische Operation über alle Einträge.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-05",
+        "file": "lib/domain/storage/manifest_codec.dart",
+        "line": 165,
+        "title": "Synchrones Dekodieren von bis zu 16 MiB",
+        "detail": "decode/encode laufen synchron im aufrufenden Isolate. In 2a ist nichts verdrahtet; die Anforderung merkt Isolate.run/compute mit begrenzter Parallelität für S2 vor.",
+        "fix": "Keine Änderung in 2a; beim Verdrahten in S2 Codec und ManifestView in einen Isolate verlagern (wie vorgemerkt)."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/manifest_benchmark_test.dart (Einzellauf): 5/5 grün; Dart 3.14.0 macos_arm64; apply 1 000: Maximum 1.1 ms (Budget 100); apply 9 999: Maximum 1.4 ms (Budget 1 000); create unter D10 000: Maximum 3.2 ms (Budget 100), Ergebnis invalidDepth; ManifestView 10 000 typische: Maximum 7.2 ms (Budget 100); ManifestView Kette 10 000: Maximum 5.3 ms (Budget 100)",
+      "flutter test manifest_view_test.dart manifest_ops_test.dart manifest_codec_test.dart: 377 Tests grün in rund 4 s, darunter Kette und Zyklus aus 10 000 Ordnern",
+      "Code-Review manifest_ops.dart: Arbeits-Map und Kinderzähler O(n) einmal je Lauf; notEmpty O(1) über _liveChildren; create mit genau einem depthOf (O(Tiefe)); Ergebnis einmal kopiert (List.unmodifiable)",
+      "Code-Review manifest_view.dart: depthOf iterativ mit visited-Set; allDepths iterativ mit Zustand onPath/done, jeder Eintrag höchstens einmal auf dem Stapel (O(n)); _Layout ordnet Kinder über eine Map zu (O(n))",
+      "Code-Review manifest_codec.dart/storage_item.dart: O(n), ids über Set, Schlüsselmengen fester Größe, JsonUtf8Encoder ohne Zwischen-String, tooLarge vor dem Lesen der Einträge",
+      "Code-Review storage_key_ring.dart, storage_quota.dart, storage_paths.dart, privacy_rule.dart, permissions.dart: O(1) bzw. begrenzt (1 000 Epochen, Zahl der Mitglieder); keine Caches, Listener, Timer oder I/O"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-086",
+        "status": "PASS",
+        "evidence": "manifest_benchmark_test.dart im Einzellauf: 5/5 grün, Ergebnisse korrekt, alle Maxima weit unter den Budgets (siehe evidence)"
+      }
+    ]
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "agentId": "a5969a15051f93eec",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-15T17:06:35.924Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+  "startStand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (OWASP A06 Unsicheres Design)",
+      "file": "design.md",
+      "line": 687,
+      "title": "Erreichter Stichtag ist bei nie benutztem Bereich über Zurücknehmen und neue Erstangabe umkehrbar",
+      "detail": "current = 2026-12-01 (erreicht), incoming = null ergibt accept; danach ist current = null. Eine neue Erstangabe 2027-01-01 mit privateAreaUsed = false ergibt accept, und Moderatoren dürfen bis zum neuen Stichtag lesen. Die direkte Umkehr verhindert der Entwurf (Test Z. 198–203). Den Umweg legt AC-060 ausdrücklich fest („Zurücknehmen, dann neue Angabe: bei nie benutztem Bereich angenommen“). Weil der Bereich nie benutzt wurde, werden keine bisher privaten Inhalte offengelegt. Daher kein Befund gegen den Entwurf.",
+      "fix": "Keine Änderung in 2a. Für S3 vormerken: den angenommenen Zustand „einmal privat“ getrennt von „kein Stichtag“ speichern, damit Zurücknehmen nach erreichtem Stichtag keine neue Erstangabe öffnet. Alternativ beim Herausgeber bestätigen, dass dies gewollt ist."
+    }
+  ],
+  "summary": "Die Entscheidungsfolge von PrivacyRule.acceptUpdate deckt die Tabelle AC-060 vollständig und fail-closed ab. Die geänderte Darstellungsreihenfolge (Z. 687–688) verändert das Verhalten nicht. privacy_rule_test.dart enthält die Missbrauchsfälle (kein Moderator, ungültige oder präparierte Datumseingaben, Umkehr eines erreichten Stichtags, Übergröße); laut Nachweis erkennt sie alle sicherheitsrelevanten Mutanten. Die übrigen Sicherheitsfestlegungen des Entwurfs (Vertrauensgrenzen, Autorisierung, Geheimnisse, Fehlerverhalten) sind unverändert und stimmig.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Entscheidungsfolge von PrivacyRule.acceptUpdate deckt die Tabelle AC-060 vollständig und fail-closed ab. Die geänderte Darstellungsreihenfolge (Z. 687–688) verändert das Verhalten nicht. privacy_rule_test.dart enthält die Missbrauchsfälle (kein Moderator, ungültige oder präparierte Datumseingaben, Umkehr eines erreichten Stichtags, Übergröße); laut Nachweis erkennt sie alle sicherheitsrelevanten Mutanten. Die übrigen Sicherheitsfestlegungen des Entwurfs (Vertrauensgrenzen, Autorisierung, Geheimnisse, Fehlerverhalten) sind unverändert und stimmig.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (OWASP A06 Unsicheres Design)",
+        "file": "design.md",
+        "line": 687,
+        "title": "Erreichter Stichtag ist bei nie benutztem Bereich über Zurücknehmen und neue Erstangabe umkehrbar",
+        "detail": "current = 2026-12-01 (erreicht), incoming = null ergibt accept; danach ist current = null. Eine neue Erstangabe 2027-01-01 mit privateAreaUsed = false ergibt accept, und Moderatoren dürfen bis zum neuen Stichtag lesen. Die direkte Umkehr verhindert der Entwurf (Test Z. 198–203). Den Umweg legt AC-060 ausdrücklich fest („Zurücknehmen, dann neue Angabe: bei nie benutztem Bereich angenommen“). Weil der Bereich nie benutzt wurde, werden keine bisher privaten Inhalte offengelegt. Daher kein Befund gegen den Entwurf.",
+        "fix": "Keine Änderung in 2a. Für S3 vormerken: den angenommenen Zustand „einmal privat“ getrennt von „kein Stichtag“ speichern, damit Zurücknehmen nach erreichtem Stichtag keine neue Erstangabe öffnet. Alternativ beim Herausgeber bestätigen, dass dies gewollt ist."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md AC-047 bis AC-062 (Schwerpunkt AC-059, AC-060, K-4)",
+      "Read design.md Z. 1–1201 (Vertrauensgrenzen TB1/TB2/TB5/TB7, Autorisierungspunkte, Vorbedingung R14, Geheimnisse, Fehlerbehandlung, PrivacyRule Z. 680–690, Risiken R1–R18)",
+      "git diff --cached --stat: 12 Testdateien, 3831 Zeilen hinzugefügt; Read test/domain/storage/privacy_rule_test.dart (255 Zeilen)",
+      "Alle 9 Zeilen der Tabelle AC-060 manuell an der Regelfolge aus design.md Z. 686–690 durchgespielt: alle Ergebnisse wie gefordert",
+      "Read build/qg-input/privacy-rule-mutation/mut_privacy2.log: 53 Mutanten, 52 erkannt, M32 (hashCode konstant) überlebt (vertragsgemäß zulässig); M36–M45 (Sicherheitslogik) erkannt",
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~180 KB gescannt)",
+      "semgrep (p/owasp-top-ten, p/typescript) und npm audit nicht anwendbar: Dart-Projekt, keine neue Abhängigkeit, keine pubspec-Änderung"
+    ],
+    "ac_results": []
+  }
+}

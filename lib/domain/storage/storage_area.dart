@@ -1,7 +1,7 @@
 /// Bereiche des Familienspeichers in schlanker Form (#715 S1, D-4, Q-01): Bereichsart-Byte im Kopf der `.fnx`
 /// und Bereichskennung im Kontext C der AAD (`docs/NEXTCLOUD_FAMILIENSPEICHER.md`, Abschnitte 5.6.1 und 5.6.2).
 ///
-/// Die übrigen Teile der Bereichsdomäne (z. B. der Schlüsselring) folgen im zweiten Teil von #715 S1.
+/// Die übrigen Teile der Bereichsdomäne stehen in den übrigen Dateien von `lib/domain/storage/`; ein Schlüsselring je Bereich ist `StorageKeyRing` (#715 S1).
 library;
 
 import 'storage_format_v1.dart';

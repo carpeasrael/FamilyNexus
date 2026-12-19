@@ -1,0 +1,123 @@
+{
+  "agentId": "ac0ec99f1e6acb6a5",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-15T12:02:02.457Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "startStand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/docs/storage_domain_docs_test.dart",
+      "line": 156,
+      "title": "AC-096 replace row: the size range is only checked by review",
+      "detail": "AC-096 asks the replace row to name size outside 0 to 2^40 under invalid:enc, like create. The test checks only 'Ordner' and 'notFound' ('notFound' is already in today's row). That matches the AC's stated evidence (test plus review), but a doc that forgets the size range would still pass.",
+      "fix": "Optional: also require '1 099 511 627 776' or '2^40' in the replace row, as in the create test."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 1016,
+      "title": "E-74 addendum point 3: ManifestGuard 'rejects (rollback)', but accept returns a bool",
+      "detail": "EN-1: ManifestGuard.accept returns false; the writer maps that to rollback in 2b. The wording follows the vocabulary of the AC-043 table, so it is acceptable, but strictly it describes the later writer result.",
+      "fix": "Optional: 'ManifestGuard.accept lehnt ältere und gegabelte Fassungen ab (false; im Writer ab PR 2b rollback)'."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 362,
+      "title": "FS 5.6.6 keeps the shorthand canWriteArea(ctx), §7 will list named parameters",
+      "detail": "After 2a, §7 names canWriteArea({area, actor, actorIsJoined, areaOwner}); 5.6.6 line 362 keeps canWriteArea(ctx) (Abschnitt 7). Not a contradiction (ctx supplies the fields), and aligning 5.6.6 signatures is 2b scope under the requirements.",
+      "fix": "Optional, in 2b: write canWriteArea with the ctx fields in 5.6.6 when the signatures there are aligned."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 0,
+      "title": "Test comments refer to the run (Stand des Design-Gates, Entwurf EN-5, Pflicht-Nachweis 7)",
+      "detail": "The _ac085TestFiles2a comment says 'Stand des Design-Gates'; manifest_benchmark_test.dart cites 'Entwurf EN-5' and 'Pflicht-Nachweis 7'. These IDs do not exist in the repository docs. PR 1 tests already use this style ('Entwurf, R4'), so this is not a rule breach.",
+      "fix": "Optional: drop run-internal references or replace them with the reason itself (e.g. 'Zeitlimit für Aufbau und 6 Läufe mit 10 000 Einträgen')."
+    }
+  ],
+  "summary": "Design and tests are complete for the docs domain: all 37 AC are mapped in the design, every AC except AC-093 (confirmed exception) has a test with its ID in the name, the docs test fails against the unchanged documents as expected, and the planned doc wording satisfies all checks of the new docs test and keeps the PR 1 docs tests green. Only INFO notes.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Design and tests are complete for the docs domain: all 37 AC are mapped in the design, every AC except AC-093 (confirmed exception) has a test with its ID in the name, the docs test fails against the unchanged documents as expected, and the planned doc wording satisfies all checks of the new docs test and keeps the PR 1 docs tests green. Only INFO notes.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/docs/storage_domain_docs_test.dart",
+        "line": 156,
+        "title": "AC-096 replace row: the size range is only checked by review",
+        "detail": "AC-096 asks the replace row to name size outside 0 to 2^40 under invalid:enc, like create. The test checks only 'Ordner' and 'notFound' ('notFound' is already in today's row). That matches the AC's stated evidence (test plus review), but a doc that forgets the size range would still pass.",
+        "fix": "Optional: also require '1 099 511 627 776' or '2^40' in the replace row, as in the create test."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 1016,
+        "title": "E-74 addendum point 3: ManifestGuard 'rejects (rollback)', but accept returns a bool",
+        "detail": "EN-1: ManifestGuard.accept returns false; the writer maps that to rollback in 2b. The wording follows the vocabulary of the AC-043 table, so it is acceptable, but strictly it describes the later writer result.",
+        "fix": "Optional: 'ManifestGuard.accept lehnt ältere und gegabelte Fassungen ab (false; im Writer ab PR 2b rollback)'."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 362,
+        "title": "FS 5.6.6 keeps the shorthand canWriteArea(ctx), §7 will list named parameters",
+        "detail": "After 2a, §7 names canWriteArea({area, actor, actorIsJoined, areaOwner}); 5.6.6 line 362 keeps canWriteArea(ctx) (Abschnitt 7). Not a contradiction (ctx supplies the fields), and aligning 5.6.6 signatures is 2b scope under the requirements.",
+        "fix": "Optional, in 2b: write canWriteArea with the ctx fields in 5.6.6 when the signatures there are aligned."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 0,
+        "title": "Test comments refer to the run (Stand des Design-Gates, Entwurf EN-5, Pflicht-Nachweis 7)",
+        "detail": "The _ac085TestFiles2a comment says 'Stand des Design-Gates'; manifest_benchmark_test.dart cites 'Entwurf EN-5' and 'Pflicht-Nachweis 7'. These IDs do not exist in the repository docs. PR 1 tests already use this style ('Entwurf, R4'), so this is not a rule breach.",
+        "fix": "Optional: drop run-internal references or replace them with the reason itself (e.g. 'Zeitlimit für Aufbau und 6 Läufe mit 10 000 Einträgen')."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (936 lines, all 37 AC), design.md (1140 lines, including documentation plan, docs-test section, AC table), STANDARDS.md",
+      "git diff --cached --stat: 12 test files, 3697 insertions, 2 deletions (only comment lines in test/architecture_storage_test.dart); git diff --cached test/architecture_storage_test.dart: no line with test( or expect( removed (D-1)",
+      "git grep of test names for AC IDs: AC-035 to AC-062, AC-085, AC-086, AC-088, AC-089, AC-092, AC-095, AC-096, AC-097 each have at least one test; AC-093 has none (confirmed exception per Q-04, noted in the header of storage_domain_docs_test.dart)",
+      "flutter test test/docs/storage_domain_docs_test.dart: fails against the unchanged documents (e.g. AC-088 'FS §5.1 nennt blobId nicht', AC-088 §5.2 without '5.6.2', AC-089 §5.5 without 'SharedArea'), red evidence confirmed",
+      "flutter analyze test/docs/storage_domain_docs_test.dart: No issues found",
+      "Section boundaries checked against FS headings (git grep): ### 5.1/5.2/5.5, ## 6./7./9./10./11., exactly one row starting '| `create(' and one starting '| `replace('; E-74 at :472, E-75 at :498; Codetestplan Stand line :3 and row #715 :77",
+      "Planned doc wording (design.md, documentation plan) checked against every term and absent-term check of the new docs test and against PR 1 AC-025/026/027/029 (Algorithmen point stays, heading unchanged, row #715 keeps the chrome terms, Stand line keeps 2026-12-13)",
+      "git grep in new tests: no skip/solo/.only/DateTime.now/unseeded Random; dart:io and @TestOn only in manifest_benchmark_test.dart (D-5); 'Browserfähig' header present in all browser-capable files",
+      "Long timeouts checked against the design's Timeouts section: codec 2, view 6, ops 3, benchmark 5 tests (4 calls, one inside the loop over 1000/9999)"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,86 @@
+{
+  "agentId": "ab6e564d723b3abc4",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-15T17:24:44.261Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "startStand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 273,
+      "title": "Schlimmstfall O(n + k·n) bei vielen create unter einer langen Kette",
+      "detail": "Jedes create geht nach K-8 den Weg ungekürzt (_tree.depthOf); bei k Operationen unter D9999 eines fremden Manifests mit einer Kette aus 9 999 Ordnern ergibt das k·n Nachschläge. Das steht im Dart-Doc und ist nach K-8 so verlangt; die Liste ops ist lokale Eingabe.",
+      "fix": "Keine Änderung in 2a. Optional in 2b: die Größe der Operationsliste je Writer-Runde im Dart-Doc des Writers nennen oder begrenzen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-03",
+      "file": "lib/domain/storage/manifest_codec.dart",
+      "line": 138,
+      "title": "decode prüft die 16-MiB-Grenze der Bytes nicht selbst",
+      "detail": "decode parst die Bytes vollständig, bevor tooLarge (mehr als 10 000 Einträge) greift; die Grenze der Bytes setzt openManifest aus PR 1. In 2a gibt es keinen Produktivaufrufer.",
+      "fix": "Optional: die Vorbedingung 'bytes stammen aus openManifest (höchstens 16 MiB)' im Dart-Doc von decode nennen; die Isolate-Auslagerung ist für S2 vorgemerkt."
+    }
+  ],
+  "summary": "Alle Messwerte aus AC-086 liegen weit unter dem Budget (Maximum 2,2 / 3,5 / 7,6 / 15,9 / 10,8 ms gegen 100 / 1000 / 100 / 100 / 100 ms). ManifestView, StorageTree, ManifestOps und Codec sind linear bzw. O(Tiefe), wie K-8 und STD-PERF-02 verlangen; es gibt keine verschachtelten Durchläufe über alle Einträge und keine Rekursion.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle Messwerte aus AC-086 liegen weit unter dem Budget (Maximum 2,2 / 3,5 / 7,6 / 15,9 / 10,8 ms gegen 100 / 1000 / 100 / 100 / 100 ms). ManifestView, StorageTree, ManifestOps und Codec sind linear bzw. O(Tiefe), wie K-8 und STD-PERF-02 verlangen; es gibt keine verschachtelten Durchläufe über alle Einträge und keine Rekursion.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 273,
+        "title": "Schlimmstfall O(n + k·n) bei vielen create unter einer langen Kette",
+        "detail": "Jedes create geht nach K-8 den Weg ungekürzt (_tree.depthOf); bei k Operationen unter D9999 eines fremden Manifests mit einer Kette aus 9 999 Ordnern ergibt das k·n Nachschläge. Das steht im Dart-Doc und ist nach K-8 so verlangt; die Liste ops ist lokale Eingabe.",
+        "fix": "Keine Änderung in 2a. Optional in 2b: die Größe der Operationsliste je Writer-Runde im Dart-Doc des Writers nennen oder begrenzen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-03",
+        "file": "lib/domain/storage/manifest_codec.dart",
+        "line": 138,
+        "title": "decode prüft die 16-MiB-Grenze der Bytes nicht selbst",
+        "detail": "decode parst die Bytes vollständig, bevor tooLarge (mehr als 10 000 Einträge) greift; die Grenze der Bytes setzt openManifest aus PR 1. In 2a gibt es keinen Produktivaufrufer.",
+        "fix": "Optional: die Vorbedingung 'bytes stammen aus openManifest (höchstens 16 MiB)' im Dart-Doc von decode nennen; die Isolate-Auslagerung ist für S2 vorgemerkt."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/manifest_benchmark_test.dart (Einzellauf): Dart 3.14.0 macos_arm64; apply 1000: [2.2, 0.5, 0.4, 2.1, 0.6] ms, Max 2.2 (Budget 100); apply 9999: [3.1, 2.0, 3.3, 3.5, 2.2] ms, Max 3.5 (Budget 1000); create unter D10 000: [7.6, 5.4, 2.4, 1.9, 3.5] ms, Max 7.6 (Budget 100); ManifestView 10 000 typisch: [15.9, 12.4, 15.8, 13.4, 10.9] ms, Max 15.9 (Budget 100); ManifestView Kette 10 000: [7.3, 10.8, 7.3, 7.7, 6.3] ms, Max 10.8 (Budget 100); 5/5 grün",
+      "flutter test test/domain/storage/manifest_view_test.dart manifest_ops_test.dart manifest_codec_test.dart: +377 All tests passed; AC-042: Eintrag 1356 Byte, 10 000 Einträge 13 570 112 Byte (höchstens 16 777 216)",
+      "Code-Review von manifest_view.dart: allDepths iterativ mit Stapel und Zustand onPath/done, jeder Eintrag höchstens einmal, O(n); depthOf mit Set der besuchten id, O(Tiefe); Kinder über eine Map in _Layout",
+      "Code-Review von manifest_ops.dart: Arbeits-Map und _liveChildren einmal O(n), notEmpty O(1), canWriteArea einmal je Lauf, genau eine Kopie am Ende",
+      "Code-Review von manifest_codec.dart und storage_item.dart: eindeutige id über ein Set, Strukturprüfung O(1), JsonUtf8Encoder ohne Zwischen-String",
+      "Code-Review von storage_key_ring.dart, storage_quota.dart, privacy_rule.dart, storage_paths.dart, permissions.dart: O(1) bzw. O(n), Ring höchstens 1000 Epochen, Vergleich über alle 32 Byte"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-086",
+        "status": "PASS",
+        "evidence": "manifest_benchmark_test.dart im Einzellauf: 5/5 grün, Ergebnisse korrekt (4× ok, invalidDepth, D1–D16 verschachtelt, D17–D10 000 an der Wurzel); alle Maxima weit unter dem Budget"
+      }
+    ]
+  }
+}

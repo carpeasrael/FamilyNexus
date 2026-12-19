@@ -1,0 +1,37 @@
+{
+  "agentId": "ae0cf480f63679ee3",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-15T14:40:14.273Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "aa3859aa48c747b1fd88b0006619409ab5a86113db2115cf0e9bc4350799312f",
+  "startStand": "aa3859aa48c747b1fd88b0006619409ab5a86113db2115cf0e9bc4350799312f",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Die geänderte Mitte in _sample liefert bei 10 000 und 9 999 Ordnern je 12 verschiedene Indizes, wie im Kommentar angegeben, und hält die Prüfung >= 12 ein. Die Stichprobe kostet etwa 1,2·10^5 statt 10^8 Nachschläge, das Timeout ist unkritisch. Der Entwurf (Timeouts D-5: mindestens 12 Ordner) passt zum Test.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die geänderte Mitte in _sample liefert bei 10 000 und 9 999 Ordnern je 12 verschiedene Indizes, wie im Kommentar angegeben, und hält die Prüfung >= 12 ein. Die Stichprobe kostet etwa 1,2·10^5 statt 10^8 Nachschläge, das Timeout ist unkritisch. Der Entwurf (Timeouts D-5: mindestens 12 Ordner) passt zum Test.",
+    "findings": [],
+    "evidence": [
+      "git diff --cached --stat: nur test/ geändert (12 Dateien)",
+      "manifest_view_test.dart Z. 63-101 gelesen: half=5000 (5000%1000=0) -> Indizes {0,999,...,9999,5000} = 12; half=4999 (≡999) -> 4998, Indizes {0,999,...,8999,4998,9998} = 12, deckungsgleich mit Kommentar Z. 68-69",
+      "Aufwand Stichprobe: 12 x depthOf O(Tiefe) <= 1,2·10^5 Nachschläge; allDepths weiterhin O(n) über alle Ordner geprüft",
+      "design.md Abschnitt 'Timeouts (D-5)' Z. 979-983: 'Stichprobe von mindestens 12 Ordnern' bzw. 'Stichprobe wie oben' – konsistent",
+      "Kein Testlauf: lib/ absichtlich nicht vorhanden (Tests erwartungsgemäß rot)"
+    ],
+    "ac_results": []
+  }
+}

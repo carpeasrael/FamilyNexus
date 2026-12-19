@@ -1,0 +1,61 @@
+{
+  "agentId": "addc0d33a67271c55",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-15T15:42:43.864Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "startStand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "lib/domain/storage/storage_area.dart",
+      "line": 4,
+      "title": "Kommentarzeile 4 deutlich länger als die sonst eingehaltenen 120 Zeichen",
+      "detail": "Die neue Dart-Doc-Zeile hat etwa 165 Zeichen; alle übrigen neuen Zeilen unter lib/ brechen bei 120 um. Das ist eine bewusste Folge von AC-085 und dem Entwurf (in storage_area.dart ändert sich nur Zeile 4). Kein Werkzeug des Projekts erzwingt eine Zeilenlänge.",
+      "fix": "Keine Pflicht. Optional in einem späteren PR, in dem storage_area.dart ohnehin geändert werden darf (etwa 2b mit ==), auf zwei Zeilen umbrechen."
+    }
+  ],
+  "summary": "Die Domäne von PR 2a (neun Dateien unter lib/domain/storage/, Speicherrechte in permissions.dart) ist analyzer-sauber unter strict-casts/strict-inference, ohne Unterdrückungen, Casts oder Debug-Reste, mit erschöpfenden switches und schlanker API. Schichtgrenzen und Entwurf werden eingehalten. Nur ein INFO zur Länge der Kommentarzeile 4 in storage_area.dart.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Domäne von PR 2a (neun Dateien unter lib/domain/storage/, Speicherrechte in permissions.dart) ist analyzer-sauber unter strict-casts/strict-inference, ohne Unterdrückungen, Casts oder Debug-Reste, mit erschöpfenden switches und schlanker API. Schichtgrenzen und Entwurf werden eingehalten. Nur ein INFO zur Länge der Kommentarzeile 4 in storage_area.dart.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "lib/domain/storage/storage_area.dart",
+        "line": 4,
+        "title": "Kommentarzeile 4 deutlich länger als die sonst eingehaltenen 120 Zeichen",
+        "detail": "Die neue Dart-Doc-Zeile hat etwa 165 Zeichen; alle übrigen neuen Zeilen unter lib/ brechen bei 120 um. Das ist eine bewusste Folge von AC-085 und dem Entwurf (in storage_area.dart ändert sich nur Zeile 4). Kein Werkzeug des Projekts erzwingt eine Zeilenlänge.",
+        "fix": "Keine Pflicht. Optional in einem späteren PR, in dem storage_area.dart ohnehin geändert werden darf (etwa 2b mit ==), auf zwei Zeilen umbrechen."
+      }
+    ],
+    "evidence": [
+      "dart analyze --fatal-infos lib/domain test/domain/storage test/fixtures/storage test/architecture_storage_test.dart test/data/storage/manifest_benchmark_test.dart test/docs/storage_domain_docs_test.dart -> No issues found!",
+      "flutter test test/architecture_storage_test.dart test/domain/storage/manifest_ops_test.dart test/domain/storage/manifest_view_test.dart -> 173 Tests, All tests passed!",
+      "git diff --cached -U0, gefiltert auf ignore/print/debugPrint/skip/solo/@TestOn/dynamic/as-Casts/catch -> keine Unterdrückungen; @TestOn nur in manifest_benchmark_test.dart (D-5); debugPrint nur als von AC-042 verlangte Ausgabe; as-Casts nur in Tests auf jsonDecode-Ergebnissen",
+      "git diff --cached -- lib/domain/permissions.dart lib/domain/storage/storage_area.dart lib/domain/storage/storage_flags.dart -> nur Ergänzungen; storage_area.dart nur Zeile 4",
+      "git diff --cached -U1 -- test/architecture_storage_test.dart -> nur Kommentarzeilen geändert, keine test(/expect(-Zeile entfernt oder geändert (D-1)",
+      "Durchsicht aller neuen lib-Dateien gegen design.md (API, Prüfreihenfolgen, StorageTree, Formatgrenzen, Sammlungen) -> übereinstimmend",
+      "ESLint/tsc/Prettier nicht anwendbar (Dart-Projekt); mcp__ide__getDiagnostics in dieser Sitzung nicht verfügbar; dart format nach Auftrag nicht bewertet"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "agentId": "aaf3e838d31e867ef",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-15T15:45:57.182Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "startStand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/docs/storage_domain_docs_test.dart",
+      "line": 236,
+      "title": "AC-092: the label check only tests for '2a'",
+      "detail": "The first column must name 'PR 1 und PR 2a'. The test only checks contains('2a'), together with the absence of 'PR 1 von 2'. A label such as '#715 Familienspeicher S1, PR 2a (Domäne)' without PR 1 would still pass. The current text is correct, so this is only a weak guard.",
+      "fix": "Optional: also check expect(label, contains('PR 1')), or check the regex 'PR 1 und (PR )?2a'."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 264,
+      "title": "The limits paragraph of apply does not mention the v + 1 overflow",
+      "detail": "Scenario: base entry with v = 2 147 483 647 (allowed by AC-040); rename gives ok with v = 2 147 483 648, which breaks hasValidStructure. apply does not throw (K-7 holds). The writer's self-check in 2b catches it. The Dart-Doc lists what stays unchecked (id at create, blob, key, sha256, mime form, actor, now) but not this case.",
+      "fix": "Optional, best together with 2b: add to the limits sentence that `v + 1` above `maxEntryVersion` is also only caught by the writer's self-check."
+    }
+  ],
+  "summary": "Each of the 37 ACs has a test with its AC ID in the name; AC-085 has a partial test plus the git commands, AC-093 is a review exception confirmed by the editor. The tests check content and include negative, boundary, cycle and 10 000-entry cases; they are deterministic and use no .only or .skip. Dart-Doc is complete on all new public symbols. FS, E-74 addendum, test plan, ARCHITEKTUR.md and code agree with each other and with requirements.md.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Each of the 37 ACs has a test with its AC ID in the name; AC-085 has a partial test plus the git commands, AC-093 is a review exception confirmed by the editor. The tests check content and include negative, boundary, cycle and 10 000-entry cases; they are deterministic and use no .only or .skip. Dart-Doc is complete on all new public symbols. FS, E-74 addendum, test plan, ARCHITEKTUR.md and code agree with each other and with requirements.md.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/docs/storage_domain_docs_test.dart",
+        "line": 236,
+        "title": "AC-092: the label check only tests for '2a'",
+        "detail": "The first column must name 'PR 1 und PR 2a'. The test only checks contains('2a'), together with the absence of 'PR 1 von 2'. A label such as '#715 Familienspeicher S1, PR 2a (Domäne)' without PR 1 would still pass. The current text is correct, so this is only a weak guard.",
+        "fix": "Optional: also check expect(label, contains('PR 1')), or check the regex 'PR 1 und (PR )?2a'."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 264,
+        "title": "The limits paragraph of apply does not mention the v + 1 overflow",
+        "detail": "Scenario: base entry with v = 2 147 483 647 (allowed by AC-040); rename gives ok with v = 2 147 483 648, which breaks hasValidStructure. apply does not throw (K-7 holds). The writer's self-check in 2b catches it. The Dart-Doc lists what stays unchecked (id at create, blob, key, sha256, mime form, actor, now) but not this case.",
+        "fix": "Optional, best together with 2b: add to the limits sentence that `v + 1` above `maxEntryVersion` is also only caught by the writer's self-check."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 27 files; docs touch only FS §5.1/5.2/5.5/5.6.6 (create, replace)/§6/§7/§9/§10/§11, E-74 (only + lines, new top-level addendum after the PR 1 addendum), Codetestplan (row #715 and the Stand line), ARCHITEKTUR.md (domain/storage tree)",
+      "git diff --cached -- test/architecture_storage_test.dart: removed lines are header comment lines only; no test( or expect( line removed or changed (D-1)",
+      "git grep for (test|group)( in all new test files: AC-035..AC-062, AC-086, AC-088, AC-089, AC-092, AC-095..AC-097 each have tests with the AC ID; AC-085 has a partial test ('AC-085 (Teil; …)'); AC-093 is a documented exception in the file header",
+      "git grep for Random(, DateTime.now, skip:, .only, solo, @Skip, dart:io, @TestOn: only the benchmark (@TestOn('vm'), dart:io under D-5) and the doc test (dart:io via text_norm under D-5)",
+      "git grep for design/requirement IDs (L-, R1x, AC-, EN-, TB, STD-, 'Entwurf') in the new lib files: none",
+      "flutter test --coverage on the 8 domain tests, architecture_storage_test and storage_domain_docs_test: 537 tests, 'All tests passed!'",
+      "Reading lcov.info was blocked by the tool permissions; line and branch coverage not measured. Code review shows tests for all public paths (guard table complete, all ManifestOps steps including order cases, quota error paths, path builders, ring limits)",
+      "Read through the Dart-Doc of all new public symbols (storage_flags, storage_item, manifest_codec, manifest_view, manifest_ops, storage_key_ring, storage_quota, privacy_rule, storage_paths, permissions): purpose, parameters, return value, ArgumentError/ManifestException in the text; K-7 limit, K-8 definition and cost, ring precondition with consequence, areaOwner precondition all present",
+      "Consistency check: limits in the code (2^40, 2^52, 10 000, 16, 1 000 epochs, 1..1024 GB, 2^30) match FS §9, 5.6.6, E-74 and requirements.md; result names (invalid:enc etc.) match the enum Dart-Doc"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-035",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: 'AC-035 S1-AC7: StorageFlags.enabled == false' plus pattern and Dart-Doc tests; terms are in the /// lines of storage_flags.dart"
+      },
+      {
+        "ac": "AC-036",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: rule and self-tests (positive and negative cases as required)"
+      },
+      {
+        "ac": "AC-037",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: positive check uses the same _dartFiles(_domainStorage/_dataStorage) as AC 022; permissions.dart import test"
+      },
+      {
+        "ac": "AC-038",
+        "status": "PASS",
+        "evidence": "manifest_codec_test group AC-038 (round trip, field sets, number tokens with self-test)"
+      },
+      {
+        "ac": "AC-039",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: one test per table cell, including v-first and contextMismatch only with the right type"
+      },
+      {
+        "ac": "AC-040",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: limits, forms, each required field left out per field set, JSON types per field"
+      },
+      {
+        "ac": "AC-041",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: number rule, cases from 2^32 and at 2^40, browser-capable header"
+      },
+      {
+        "ac": "AC-042",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: 10 000 largest entries ≤ 16 777 216, entry size printed with debugPrint"
+      },
+      {
+        "ac": "AC-043",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: all 8 table rows; code: epoch < or rev < → false, same rev requires same hash"
+      },
+      {
+        "ac": "AC-044",
+        "status": "PASS",
+        "evidence": "manifest_view_test: not-usable cases, folder cases, deletion markers, root placement, chain of 10 000"
+      },
+      {
+        "ac": "AC-045",
+        "status": "PASS",
+        "evidence": "manifest_view_test: D1..D20, 10 000, cycles of 2/17/18, chain under deleted parent, single and per-manifest results equal"
+      },
+      {
+        "ac": "AC-046",
+        "status": "PASS",
+        "evidence": "manifest_ops_test group AC-046 (read, [ok, invalidType], hasChanges, docx entries unchanged field by field)"
+      },
+      {
+        "ac": "AC-047",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: steps 1-8, 7 order cases, effect of ok, K-7 without exception"
+      },
+      {
+        "ac": "AC-048",
+        "status": "PASS",
+        "evidence": "manifest_ops_test group AC-048 including folder rename to Urlaub.jpg and order cases"
+      },
+      {
+        "ac": "AC-049",
+        "status": "PASS",
+        "evidence": "manifest_ops_test group AC-049 including folder → notFound, conflict, K-7"
+      },
+      {
+        "ac": "AC-050",
+        "status": "PASS",
+        "evidence": "manifest_ops_test group AC-050 including notEmpty via child counter and deletion-marker field set"
+      },
+      {
+        "ac": "AC-051",
+        "status": "PASS",
+        "evidence": "manifest_ops_test group AC-051 including repeatability and its limit"
+      },
+      {
+        "ac": "AC-052",
+        "status": "PASS",
+        "evidence": "storage_permissions_test group AC-052"
+      },
+      {
+        "ac": "AC-053",
+        "status": "PASS",
+        "evidence": "storage_permissions_test group AC-053 (delete and rename)"
+      },
+      {
+        "ac": "AC-054",
+        "status": "PASS",
+        "evidence": "storage_permissions_test group AC-054"
+      },
+      {
+        "ac": "AC-055",
+        "status": "PASS",
+        "evidence": "storage_permissions_test: one test per table row"
+      },
+      {
+        "ac": "AC-056",
+        "status": "PASS",
+        "evidence": "storage_key_ring_test; Dart-Doc 'ein Ring je Bereich' with the consequence of a wrong ring is present"
+      },
+      {
+        "ac": "AC-057",
+        "status": "PASS",
+        "evidence": "storage_quota_test groups appBytes, effectiveLimit, checkUpload, serverBelowApp including ArgumentError cases"
+      },
+      {
+        "ac": "AC-058",
+        "status": "PASS",
+        "evidence": "storage_quota_test 'AC-058 S1-AC4: Summe von enc …'"
+      },
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "privacy_rule_test: valid/invalid dates, readableByModerators, isPrivateReached"
+      },
+      {
+        "ac": "AC-060",
+        "status": "PASS",
+        "evidence": "privacy_rule_test: all table rows, three K-4 cases, withdrawal then new value"
+      },
+      {
+        "ac": "AC-061",
+        "status": "PASS",
+        "evidence": "storage_paths_test group AC-061"
+      },
+      {
+        "ac": "AC-062",
+        "status": "PASS",
+        "evidence": "storage_paths_test group AC-062 including root and family ID as separate tests"
+      },
+      {
+        "ac": "AC-085",
+        "status": "PASS",
+        "evidence": "architecture_storage_test partial tests; diff check: storage_area.dart only line 4 changed, ENTSCHEIDUNGEN only additions, FS status line unchanged; git diff commands in the report (Q-04)"
+      },
+      {
+        "ac": "AC-086",
+        "status": "PASS",
+        "evidence": "manifest_benchmark_test (@TestOn vm), 1 warm-up and 5 runs, median and max, budget and Platform.version printed; values are rated in the report"
+      },
+      {
+        "ac": "AC-088",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-088 (§5.1 blobId/5.6.3/5.6.7/MDEK without Datei-ID; §5.2 5.6.2 without Schlüssel-ID); read through"
+      },
+      {
+        "ac": "AC-089",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-089 §5.5/§6/§7/§9/§10/§11; read through"
+      },
+      {
+        "ac": "AC-092",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-092 (row and Stand line); see INFO F-1"
+      },
+      {
+        "ac": "AC-093",
+        "status": "PASS",
+        "evidence": "Exception confirmed by the editor (15.12.2026); the orchestrator reviews the PR text in the report"
+      },
+      {
+        "ac": "AC-095",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-095; ARCHITEKTUR.md tree names all required types"
+      },
+      {
+        "ac": "AC-096",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-096 (create row with invalid:enc and the 2^40 limit, replace row with Ordner/notFound)"
+      },
+      {
+        "ac": "AC-097",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-097 (position, terms, D-1 sentence word for word); read through the short descriptions"
+      }
+    ]
+  }
+}

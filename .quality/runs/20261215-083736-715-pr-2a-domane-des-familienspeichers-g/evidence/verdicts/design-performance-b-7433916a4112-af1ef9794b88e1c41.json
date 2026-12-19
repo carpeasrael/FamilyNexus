@@ -1,0 +1,58 @@
+{
+  "agentId": "af1ef9794b88e1c41",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-15T16:29:47.906Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "7433916a4112ee7c9bc7f837d3de868024307b7f99c3c8a68178c010d8acdf06",
+  "startStand": "7433916a4112ee7c9bc7f837d3de868024307b7f99c3c8a68178c010d8acdf06",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 45,
+      "title": "Kein Test belegt, dass sehr lange Eingaben sofort abgelehnt werden",
+      "detail": "Laut Entwurf (design.md, Übrige Bausteine) prüft tryParse zuerst die Länge (genau 10), sehr lange Werte aus Ereignissen werden damit in O(1) abgewiesen. Unter den ungültigen Fällen ist aber keine sehr lange Zeichenkette.",
+      "fix": "Optional einen ungültigen Fall mit sehr langer Eingabe ergänzen, etwa '2026-01-01' gefolgt von 100 000 Ziffern."
+    }
+  ],
+  "summary": "Die geänderten Testfälle in privacy_rule_test.dart betreffen nur PrivateFrom.tryParse und PrivacyRule. Laut Entwurf sind beide O(1), tryParse prüft zuerst die Länge und nutzt kein RegExp. Die Änderung berührt weder einen Hot Path noch das Budget aus AC-086.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die geänderten Testfälle in privacy_rule_test.dart betreffen nur PrivateFrom.tryParse und PrivacyRule. Laut Entwurf sind beide O(1), tryParse prüft zuerst die Länge und nutzt kein RegExp. Die Änderung berührt weder einen Hot Path noch das Budget aus AC-086.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 45,
+        "title": "Kein Test belegt, dass sehr lange Eingaben sofort abgelehnt werden",
+        "detail": "Laut Entwurf (design.md, Übrige Bausteine) prüft tryParse zuerst die Länge (genau 10), sehr lange Werte aus Ereignissen werden damit in O(1) abgewiesen. Unter den ungültigen Fällen ist aber keine sehr lange Zeichenkette.",
+        "fix": "Optional einen ungültigen Fall mit sehr langer Eingabe ergänzen, etwa '2026-01-01' gefolgt von 100 000 Ziffern."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Testdateien, die Umsetzung fehlt absichtlich",
+      "Read test/domain/storage/privacy_rule_test.dart: neue Fälle für Jahresgrenzen, Schaltjahre bei 100/400, zeichenweise Prüfung, Gleichheit je Feld, hashCode und Grenzfälle von acceptUpdate",
+      "Read design.md Abschnitte 'Algorithmen, Datenmengen und Ressourcen', 'Übrige Bausteine' und 'Performance-Budget': tryParse und PrivacyRule O(1), Längenprüfung zuerst, kein RegExp, Budget AC-086 nicht berührt",
+      "flutter test test/domain/storage/privacy_rule_test.dart: rot nur wegen fehlender Datei lib/domain/storage/privacy_rule.dart (erwartet)"
+    ],
+    "ac_results": []
+  }
+}

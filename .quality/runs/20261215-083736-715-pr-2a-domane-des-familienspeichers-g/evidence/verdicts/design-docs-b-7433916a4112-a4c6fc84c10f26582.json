@@ -1,0 +1,89 @@
+{
+  "agentId": "a4c6fc84c10f26582",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-15T16:31:25.893Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "7433916a4112ee7c9bc7f837d3de868024307b7f99c3c8a68178c010d8acdf06",
+  "startStand": "7433916a4112ee7c9bc7f837d3de868024307b7f99c3c8a68178c010d8acdf06",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 61,
+      "title": "Zeichenweise Prüfung von tryParse: Leerraum am Feldrand (int.tryParse trimmt) nicht getestet",
+      "detail": "Der Kommentar in Z. 61 nennt Fälle, die 'für int.parse lesbar oder werfend' sind. '20 6-01-01' deckt nur 'werfend' ab, weil Leerraum im Inneren auch int.tryParse scheitern lässt. Dart ignoriert bei int.parse/int.tryParse Leerraum am Anfang und Ende (VM und JS). Gegenbeispiel: Eine Implementierung mit Längenprüfung 10, Prüfung von '-' an 4 und 7, Ablehnung von '+'/'-' am Feldanfang und int.tryParse je Feld besteht alle Tests dieser Datei. Sie nimmt aber '2026- 1-01' und '2026-01-1 ' als 2026-01-01 an. Das verletzt 'streng YYYY-MM-DD, Ziffern je Code-Unit 0x30..0x39' (design.md, Übrige Bausteine, PrivateFrom.tryParse). Dasselbe gilt für '+026-01-01', wenn die Vorzeichenprüfung nur am Monat greift; getestet ist nur '2026-+1-01'.",
+      "fix": "In die Liste der ungültigen Werte (Z. 45 ff.) '2026- 1-01', '2026-01-1 ' und '+026-01-01' aufnehmen; '20 6-01-01' darf bleiben. Den Kommentar so fassen, dass er beide Fälle benennt (Leerraum am Feldrand wird von int.tryParse gelesen, Leerraum im Feld wirft)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 37,
+      "title": "Grenzjahre ohne Rundlauf über toString",
+      "detail": "'0001-01-01' und '9999-12-31' werden nur mit isNotNull geprüft. Ein toString, das das Jahr nicht auf vier Stellen auffüllt ('1-01-01'), bliebe unbemerkt; dieser Wert wäre mit tryParse nicht mehr lesbar.",
+      "fix": "Im Test zu Werten, ISO-Form und Vergleich ergänzen: expect(_d('0001-01-01').toString(), '0001-01-01'); expect(_d('9999-12-31').toString(), '9999-12-31');"
+    }
+  ],
+  "summary": "Die geänderten Fälle in privacy_rule_test.dart passen zu AC-059, AC-060 und dem Entwurf (tryParse, compareTo, Zeilenfolge von acceptUpdate) und sind ohne Umsetzung rot. Die als zeichenweise Prüfung kommentierten Fälle decken die Falle von int.tryParse nicht ab, das Leerraum am Rand ignoriert. Eine falsche Implementierung bliebe damit grün.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Die geänderten Fälle in privacy_rule_test.dart passen zu AC-059, AC-060 und dem Entwurf (tryParse, compareTo, Zeilenfolge von acceptUpdate) und sind ohne Umsetzung rot. Die als zeichenweise Prüfung kommentierten Fälle decken die Falle von int.tryParse nicht ab, das Leerraum am Rand ignoriert. Eine falsche Implementierung bliebe damit grün.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 61,
+        "title": "Zeichenweise Prüfung von tryParse: Leerraum am Feldrand (int.tryParse trimmt) nicht getestet",
+        "detail": "Der Kommentar in Z. 61 nennt Fälle, die 'für int.parse lesbar oder werfend' sind. '20 6-01-01' deckt nur 'werfend' ab, weil Leerraum im Inneren auch int.tryParse scheitern lässt. Dart ignoriert bei int.parse/int.tryParse Leerraum am Anfang und Ende (VM und JS). Gegenbeispiel: Eine Implementierung mit Längenprüfung 10, Prüfung von '-' an 4 und 7, Ablehnung von '+'/'-' am Feldanfang und int.tryParse je Feld besteht alle Tests dieser Datei. Sie nimmt aber '2026- 1-01' und '2026-01-1 ' als 2026-01-01 an. Das verletzt 'streng YYYY-MM-DD, Ziffern je Code-Unit 0x30..0x39' (design.md, Übrige Bausteine, PrivateFrom.tryParse). Dasselbe gilt für '+026-01-01', wenn die Vorzeichenprüfung nur am Monat greift; getestet ist nur '2026-+1-01'.",
+        "fix": "In die Liste der ungültigen Werte (Z. 45 ff.) '2026- 1-01', '2026-01-1 ' und '+026-01-01' aufnehmen; '20 6-01-01' darf bleiben. Den Kommentar so fassen, dass er beide Fälle benennt (Leerraum am Feldrand wird von int.tryParse gelesen, Leerraum im Feld wirft)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 37,
+        "title": "Grenzjahre ohne Rundlauf über toString",
+        "detail": "'0001-01-01' und '9999-12-31' werden nur mit isNotNull geprüft. Ein toString, das das Jahr nicht auf vier Stellen auffüllt ('1-01-01'), bliebe unbemerkt; dieser Wert wäre mit tryParse nicht mehr lesbar.",
+        "fix": "Im Test zu Werten, ISO-Form und Vergleich ergänzen: expect(_d('0001-01-01').toString(), '0001-01-01'); expect(_d('9999-12-31').toString(), '9999-12-31');"
+      }
+    ],
+    "evidence": [
+      "flutter test test/domain/storage/privacy_rule_test.dart: lädt nicht, 'Error when reading lib/domain/storage/privacy_rule.dart: No such file or directory' (rot ohne Umsetzung)",
+      "ls lib/domain/storage/: nur fnx_format.dart, storage_area.dart, storage_format_v1.dart, storage_names.dart",
+      "Durchsicht von requirements.md (AC-059, AC-060, K-4) und design.md (API privacy_rule.dart Z. 334-351, Algorithmus Z. 680-690) gegen jeden Testfall: alle Erwartungen stimmen mit der Zeilenfolge des Entwurfs überein",
+      "Das SDK-Verhalten int.tryParse(' 1') == 1 stammt aus SDK-Wissen; ein Dart-Einzeiler war durch den Shell-Wächter gesperrt"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "privacy_rule_test.dart, Gruppen 'AC-059 S1-AC6: PrivateFrom' und 'readableByModerators und isPrivateReached' decken alle geforderten Werte ab; rot ohne Umsetzung. Schwäche der Testqualität siehe F-1."
+      },
+      {
+        "ac": "AC-060",
+        "status": "PASS",
+        "evidence": "Gruppe 'AC-060 S1-AC6: acceptUpdate' bildet jede Tabellenzeile ab, dazu die drei K-4-Fälle als eigene Tests und das Zurücknehmen mit neuer Angabe; rot ohne Umsetzung."
+      }
+    ]
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "agentId": "ad7bfb6e4e818e4ce",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-15T16:30:15.209Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "7433916a4112ee7c9bc7f837d3de868024307b7f99c3c8a68178c010d8acdf06",
+  "startStand": "7433916a4112ee7c9bc7f837d3de868024307b7f99c3c8a68178c010d8acdf06",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-01",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 126,
+      "title": "Zurücknehmen bei bereits erreichtem Stichtag nicht als eigener Fall geprüft",
+      "detail": "Getestet ist incoming = null nur bei nicht erreichtem current (2027-01-01). Ein Fall current = 2026-12-01 (erreicht), incoming = null würde absichern, dass die Null-Prüfung vor dem Vergleich inc.compareTo(today) steht. Bei falscher Reihenfolge käme es zu einer Null-Dereferenzierung statt zu accept. Die AC verlangt diesen Fall nicht.",
+      "fix": "Optional: expect(_accept(moderator: true, current: '2026-12-01', incoming: null, used: true), PrivacyDecision.accept) ergänzen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-01",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 62,
+      "title": "Keine Probe mit Nicht-ASCII-Ziffern",
+      "detail": "Der Entwurf prüft je Code-Unit auf 0x30 bis 0x39. Eine Eingabe mit Vollbreiten-Ziffern (U+FF10 bis U+FF19, ebenfalls 10 UTF-16-Einheiten) würde eine spätere Umstellung auf eine Unicode-Ziffernprüfung bzw. einen RegExp mit Unicode-Flag aufdecken.",
+      "fix": "Optional: ungültigen Fall mit String.fromCharCodes für Vollbreiten-Ziffern im Format YYYY-MM-DD ergänzen."
+    }
+  ],
+  "summary": "Die geänderten Testfälle in privacy_rule_test.dart decken AC-059 und AC-060 vollständig ab und sind mit der im Entwurf festgelegten Parse- und Entscheidungslogik deckungsgleich. Die neuen Grenzfälle (Stichtag heute erreicht, Stichtag morgen, strenge 10-Zeichen-Prüfung, Schaltjahr-Jahrhundertregel, Jahr 0) stärken die Abwehr gegen eine Wiederöffnung der Moderator-Lesbarkeit. Keine Befunde der Stufe BLOCKER/MAJOR/MINOR.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die geänderten Testfälle in privacy_rule_test.dart decken AC-059 und AC-060 vollständig ab und sind mit der im Entwurf festgelegten Parse- und Entscheidungslogik deckungsgleich. Die neuen Grenzfälle (Stichtag heute erreicht, Stichtag morgen, strenge 10-Zeichen-Prüfung, Schaltjahr-Jahrhundertregel, Jahr 0) stärken die Abwehr gegen eine Wiederöffnung der Moderator-Lesbarkeit. Keine Befunde der Stufe BLOCKER/MAJOR/MINOR.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-01",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 126,
+        "title": "Zurücknehmen bei bereits erreichtem Stichtag nicht als eigener Fall geprüft",
+        "detail": "Getestet ist incoming = null nur bei nicht erreichtem current (2027-01-01). Ein Fall current = 2026-12-01 (erreicht), incoming = null würde absichern, dass die Null-Prüfung vor dem Vergleich inc.compareTo(today) steht. Bei falscher Reihenfolge käme es zu einer Null-Dereferenzierung statt zu accept. Die AC verlangt diesen Fall nicht.",
+        "fix": "Optional: expect(_accept(moderator: true, current: '2026-12-01', incoming: null, used: true), PrivacyDecision.accept) ergänzen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-01",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 62,
+        "title": "Keine Probe mit Nicht-ASCII-Ziffern",
+        "detail": "Der Entwurf prüft je Code-Unit auf 0x30 bis 0x39. Eine Eingabe mit Vollbreiten-Ziffern (U+FF10 bis U+FF19, ebenfalls 10 UTF-16-Einheiten) würde eine spätere Umstellung auf eine Unicode-Ziffernprüfung bzw. einen RegExp mit Unicode-Flag aufdecken.",
+        "fix": "Optional: ungültigen Fall mit String.fromCharCodes für Vollbreiten-Ziffern im Format YYYY-MM-DD ergänzen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md: AC-059, AC-060, K-4 gelesen",
+      "Read design.md: Abschnitte privacy_rule.dart (API), PrivateFrom.tryParse, PrivacyRule.acceptUpdate (Zeilenfolge), Vertrauensgrenze TB2, Autorisierungspunkte, Abstimmung mit den Tests",
+      "Read test/domain/storage/privacy_rule_test.dart: jeder Testfall von Hand gegen die Zeilenfolge des Entwurfs geprüft, alle Erwartungen deckungsgleich",
+      "git diff --cached --stat: 12 Testdateien, privacy_rule_test.dart neu (184 Zeilen)",
+      "gitleaks protect --staged --redact --no-banner: no leaks found"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "Design-Prüfung: alle in der AC genannten gültigen und ungültigen Formen sowie readableByModerators und isPrivateReached (<, =, >) als Tests vorhanden und mit dem Entwurf deckungsgleich; Tests absichtlich rot (Umsetzung fehlt)"
+      },
+      {
+        "ac": "AC-060",
+        "status": "PASS",
+        "evidence": "Design-Prüfung: alle neun Tabellenzeilen, drei K-4-Fälle je eigener Test mit Fallnamen, Zurücknehmen und neue Angabe (benutzt/nie benutzt) vorhanden und mit der Zeilenfolge von acceptUpdate im Entwurf deckungsgleich"
+      }
+    ]
+  }
+}

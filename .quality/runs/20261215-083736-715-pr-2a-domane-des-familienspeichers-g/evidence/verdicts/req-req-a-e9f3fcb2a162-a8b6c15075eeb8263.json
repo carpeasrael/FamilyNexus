@@ -1,0 +1,92 @@
+{
+  "agentId": "a8b6c15075eeb8263",
+  "agentType": "qg-reqcheck-high",
+  "recordedAt": "2026-12-15T08:49:51.117Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "high",
+  "stand": "e9f3fcb2a16284eab38e4c61f5713c1179a53f8076be10ac3c6327f0ea94ae65",
+  "startStand": "e9f3fcb2a16284eab38e4c61f5713c1179a53f8076be10ac3c6327f0ea94ae65",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-097: wörtlicher D-1-Satz nur per Durchsicht belegt",
+      "detail": "Zeile 703 verlangt den D-1-Wortlaut wörtlich im Nachtrag. Der Nachweis (Zeile 707) prüft nur Begriffe (u. a. D-1, 'bestätigt (Herausgeber, 14.12.2026)') und 'Durchsicht … besonders D-1'. Das reicht, ist aber nicht zeichengleich automatisiert.",
+      "fix": "Optional: im Doku-Test prüfen, dass der Nachtrag den Satz 'in 2a nur der Teil zu `test/architecture_storage_test.dart`' enthält."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "Abweichungstabelle Zeile 915 nennt AC 072 (2b) nicht",
+      "detail": "Die Liste der 2b-Verweise (069, 070, 073, 076, 094) lässt AC 072 (2b) aus K-7 (Zeile 144) weg. Das stammt unverändert aus der Vorlage und hat keine Wirkung auf die AC.",
+      "fix": "Keiner nötig."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "Signatur sealedLength uneinheitlich",
+      "detail": "AC-047 Schritt 7 schreibt FnxFormat.sealedLength(content, size), AC-049 und AC-096 schreiben sealedLength(size). Das stammt aus der Vorlage; die Signatur legt PR 1 fest.",
+      "fix": "Keiner nötig; der Entwurf nutzt die Signatur aus PR 1."
+    }
+  ],
+  "summary": "Run-Anforderung weicht von der freigegebenen Vorlage nur in den drei beauftragten Arten ab (51 geänderte Zeilen, 1 neue Zeile 935). Alle Herkunftsangaben (PR 1: AC 022/023/025/026/027/029/032; 2b: AC 063–084/087/090/091/094) sind sachlich richtig. /\\bAC-\\d{3}\\b/ trifft nur die 37 eigenen AC. Die AC sind prüfbar, vollständig und widerspruchsfrei; die Rechenwerte sind nachgerechnet; alle Fragen und Annahmen sind beantwortet bzw. bestätigt. Einschränkung: Vergleich von Hand per Read, weil der Gate-Wächter diff/grep sperrt.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Run-Anforderung weicht von der freigegebenen Vorlage nur in den drei beauftragten Arten ab (51 geänderte Zeilen, 1 neue Zeile 935). Alle Herkunftsangaben (PR 1: AC 022/023/025/026/027/029/032; 2b: AC 063–084/087/090/091/094) sind sachlich richtig. /\\bAC-\\d{3}\\b/ trifft nur die 37 eigenen AC. Die AC sind prüfbar, vollständig und widerspruchsfrei; die Rechenwerte sind nachgerechnet; alle Fragen und Annahmen sind beantwortet bzw. bestätigt. Einschränkung: Vergleich von Hand per Read, weil der Gate-Wächter diff/grep sperrt.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-097: wörtlicher D-1-Satz nur per Durchsicht belegt",
+        "detail": "Zeile 703 verlangt den D-1-Wortlaut wörtlich im Nachtrag. Der Nachweis (Zeile 707) prüft nur Begriffe (u. a. D-1, 'bestätigt (Herausgeber, 14.12.2026)') und 'Durchsicht … besonders D-1'. Das reicht, ist aber nicht zeichengleich automatisiert.",
+        "fix": "Optional: im Doku-Test prüfen, dass der Nachtrag den Satz 'in 2a nur der Teil zu `test/architecture_storage_test.dart`' enthält."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "Abweichungstabelle Zeile 915 nennt AC 072 (2b) nicht",
+        "detail": "Die Liste der 2b-Verweise (069, 070, 073, 076, 094) lässt AC 072 (2b) aus K-7 (Zeile 144) weg. Das stammt unverändert aus der Vorlage und hat keine Wirkung auf die AC.",
+        "fix": "Keiner nötig."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "Signatur sealedLength uneinheitlich",
+        "detail": "AC-047 Schritt 7 schreibt FnxFormat.sealedLength(content, size), AC-049 und AC-096 schreiben sealedLength(size). Das stammt aus der Vorlage; die Signatur legt PR 1 fest.",
+        "fix": "Keiner nötig; der Entwurf nutzt die Signatur aus PR 1."
+      }
+    ],
+    "evidence": [
+      "/private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/.quality/runs/20261215-083736-715-pr-2a-domane-des-familienspeichers-g/requirements.md (vollständig, 936 Zeilen)",
+      "/private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/build/qg-input/pr2a-vorlage/requirements.md (vollständig, 935 Zeilen)",
+      "/private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/build/qg-input/pr751_pr1.md (PR 1: 34 AC)",
+      "/private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/lib/domain/storage/storage_area.dart (Z. 4, Z. 11-12)",
+      "/private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/architecture_storage_test.dart (Z. 9)"
+    ]
+  }
+}

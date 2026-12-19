@@ -1,0 +1,89 @@
+{
+  "agentId": "aa65fdee699ba5808",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-15T16:31:27.697Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "7433916a4112ee7c9bc7f837d3de868024307b7f99c3c8a68178c010d8acdf06",
+  "startStand": "7433916a4112ee7c9bc7f837d3de868024307b7f99c3c8a68178c010d8acdf06",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 130,
+      "title": "Reached end date + future date → ignore is tested only with privateAreaUsed=true",
+      "detail": "design.md, 'PrivacyRule': 'isPrivateReached(current, today) und inc.compareTo(today) > 0 → ignore' comes before the used check, so it holds independently of privateAreaUsed. All tests with a reached current (lines 131, 135, 139, 164) and the boundary case at line 143 use used:true. used:false appears only with a non-moderator sender, an invalid date, a first entry and a withdrawal. A wrong implementation with 'if (!privateAreaUsed) return PrivacyDecision.accept;' right after the date check passes the whole file but lets a moderator move the reached end date of an unused area into the future (the child's later private data becomes readable to moderators). The AC-060 table names only used=ja for this row; with 'first matching row' semantics the unused case is covered only by the design.",
+      "fix": "Add a test to the AC-060 group, e.g. 'AC-060 S1-AC6: Stichtag erreicht, nie benutzter Bereich, neue Angabe in der Zukunft → ignorieren (unabhängig von privateAreaUsed)', with current '2026-12-01' and current '2026-12-14', each with incoming '2027-06-01' and used:false → PrivacyDecision.ignore; as a counter-case, current '2026-12-01', incoming '2026-11-01', used:false → accept."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 109,
+      "title": "Test title promises to rule out string comparison, which the cases can't do",
+      "detail": "Zero-padded YYYY-MM-DD strings compare lexicographically the same as by date; the three cases can't tell a string comparison from a date comparison. They do catch broken compareTo variants, e.g. day only.",
+      "fix": "Drop '(reines Datum, keine Zeichenkette)' from the title or reword it to 'über Monats- und Jahresgrenzen'."
+    }
+  ],
+  "summary": "The privacy_rule_test.dart tests match the AC-059/AC-060 tables and the design and are red without the implementation. However, the design rule that a reached end date can't be moved into the future, regardless of privateAreaUsed, is tested only with used=true; an implementation that accepts every unused area stays green.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "The privacy_rule_test.dart tests match the AC-059/AC-060 tables and the design and are red without the implementation. However, the design rule that a reached end date can't be moved into the future, regardless of privateAreaUsed, is tested only with used=true; an implementation that accepts every unused area stays green.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 130,
+        "title": "Reached end date + future date → ignore is tested only with privateAreaUsed=true",
+        "detail": "design.md, 'PrivacyRule': 'isPrivateReached(current, today) und inc.compareTo(today) > 0 → ignore' comes before the used check, so it holds independently of privateAreaUsed. All tests with a reached current (lines 131, 135, 139, 164) and the boundary case at line 143 use used:true. used:false appears only with a non-moderator sender, an invalid date, a first entry and a withdrawal. A wrong implementation with 'if (!privateAreaUsed) return PrivacyDecision.accept;' right after the date check passes the whole file but lets a moderator move the reached end date of an unused area into the future (the child's later private data becomes readable to moderators). The AC-060 table names only used=ja for this row; with 'first matching row' semantics the unused case is covered only by the design.",
+        "fix": "Add a test to the AC-060 group, e.g. 'AC-060 S1-AC6: Stichtag erreicht, nie benutzter Bereich, neue Angabe in der Zukunft → ignorieren (unabhängig von privateAreaUsed)', with current '2026-12-01' and current '2026-12-14', each with incoming '2027-06-01' and used:false → PrivacyDecision.ignore; as a counter-case, current '2026-12-01', incoming '2026-11-01', used:false → accept."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 109,
+        "title": "Test title promises to rule out string comparison, which the cases can't do",
+        "detail": "Zero-padded YYYY-MM-DD strings compare lexicographically the same as by date; the three cases can't tell a string comparison from a date comparison. They do catch broken compareTo variants, e.g. day only.",
+        "fix": "Drop '(reines Datum, keine Zeichenkette)' from the title or reword it to 'über Monats- und Jahresgrenzen'."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 test files staged; reviewed privacy_rule_test.dart (184 lines, new)",
+      "flutter test test/domain/storage/privacy_rule_test.dart: compile error 'lib/domain/storage/privacy_rule.dart: No such file or directory' → red without implementation (tests-red)",
+      "dart analyze test/domain/storage/privacy_rule_test.dart: only errors from the missing implementation (uri_does_not_exist, undefined_class/identifier) and their follow-up warnings unused_element for _d/_accept",
+      "Read requirements.md AC-059/AC-060 (lines 541-575) and design.md 'privacy_rule.dart', 'PrivateFrom.tryParse', 'PrivacyRule', 'Abstimmung mit den Tests': all AC table rows covered; case used=false with a reached end date not covered (mutation reasoning)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "Groups 'AC-059 S1-AC6: PrivateFrom', value/equality/hashCode tests and 'readableByModerators und isPrivateReached' cover every valid/invalid input and all comparison boundaries in AC-059; red without implementation"
+      },
+      {
+        "ac": "AC-060",
+        "status": "FAIL",
+        "evidence": "All rows of table 5.5 plus the K-4 cases and the withdrawal sequence are covered; missing is the design-defined independence of the irreversibility rule from privateAreaUsed (F-1)"
+      }
+    ]
+  }
+}

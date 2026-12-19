@@ -1,0 +1,81 @@
+{
+  "agentId": "a1de0ae7707d82553",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-15T17:26:47.382Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "startStand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 444,
+      "title": "size/enc-Regel an zwei Stellen formuliert",
+      "detail": "_ApplyRun._isValidEnc wiederholt die Bereichs- und sealedLength-Prüfung aus StorageItem._hasValidFileFields (storage_item.dart:201). Der Entwurf (Tabelle Formatgrenzen) nennt beide Stellen ausdrücklich, daher kein Befund.",
+      "fix": "Optional in 2b, falls ein dritter Aufrufer entsteht: gemeinsame Hilfe in storage_item.dart."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "lib/domain/storage/storage_area.dart",
+      "line": 4,
+      "title": "Kommentarzeile 4 ist länger als die übliche Breite von 120",
+      "detail": "Rund 165 Zeichen. AC-085 erlaubt nur die Änderung von Zeile 4 ohne weitere Zeile, und keine Projektkonfiguration erzwingt eine Zeilenbreite. Darum zulässig.",
+      "fix": "Keine; der Umbruch ist erst bei einer späteren erlaubten Änderung der Datei möglich."
+    }
+  ],
+  "summary": "Der gestagte Code von PR 2a hält Entwurf und STD-CODE ein: Analyse ohne Befund, 678 Tests grün, Grenze der Dateigröße eingehalten, keine Unterdrückungen, keine Debug-Reste, nur Dateien aus dem Umfang. Angriffe auf Prüfreihenfolge, Zykluserkennung, Kinderzähler, Codec-Zahlregel, Kontingent-Überlauf, Pfade und Schlüsselring fanden keinen Fehler.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Code von PR 2a hält Entwurf und STD-CODE ein: Analyse ohne Befund, 678 Tests grün, Grenze der Dateigröße eingehalten, keine Unterdrückungen, keine Debug-Reste, nur Dateien aus dem Umfang. Angriffe auf Prüfreihenfolge, Zykluserkennung, Kinderzähler, Codec-Zahlregel, Kontingent-Überlauf, Pfade und Schlüsselring fanden keinen Fehler.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 444,
+        "title": "size/enc-Regel an zwei Stellen formuliert",
+        "detail": "_ApplyRun._isValidEnc wiederholt die Bereichs- und sealedLength-Prüfung aus StorageItem._hasValidFileFields (storage_item.dart:201). Der Entwurf (Tabelle Formatgrenzen) nennt beide Stellen ausdrücklich, daher kein Befund.",
+        "fix": "Optional in 2b, falls ein dritter Aufrufer entsteht: gemeinsame Hilfe in storage_item.dart."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "lib/domain/storage/storage_area.dart",
+        "line": 4,
+        "title": "Kommentarzeile 4 ist länger als die übliche Breite von 120",
+        "detail": "Rund 165 Zeichen. AC-085 erlaubt nur die Änderung von Zeile 4 ohne weitere Zeile, und keine Projektkonfiguration erzwingt eine Zeilenbreite. Darum zulässig.",
+        "fix": "Keine; der Umbruch ist erst bei einer späteren erlaubten Änderung der Datei möglich."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat / --name-status c02970cd: 27 Dateien, nur der erlaubte Umfang (lib/domain/storage, permissions.dart, Tests, Doku)",
+      "git diff --stat (nicht gestagt): leer, Arbeitsbaum = Prüfstand",
+      "flutter analyze lib/domain test/domain/storage test/fixtures/storage test/architecture_storage_test.dart test/data/storage/manifest_benchmark_test.dart test/docs/storage_domain_docs_test.dart: No issues found",
+      "flutter test test/domain/storage test/architecture_storage_test.dart test/docs/storage_domain_docs_test.dart test/docs/storage_format_docs_test.dart: +678 All tests passed (AC-042: 1356 Byte je Eintrag, 13570112 Byte gesamt)",
+      "dart tool/check_lib_size.dart: innerhalb der Grenzen",
+      "git grep --cached nach ignore:/ignore_for_file/skip/solo/@TestOn/onPlatform/print(/debugger: nur @TestOn('vm') in manifest_benchmark_test.dart (D-5)",
+      "Code-Review aller neuen lib-Dateien gegen design.md: API, Prüfreihenfolge, Sammlungen, Dart-Doc, Vorbedingungen und toString ohne Geheimnisse wie entworfen"
+    ],
+    "ac_results": []
+  }
+}

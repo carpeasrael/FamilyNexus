@@ -1,0 +1,203 @@
+{
+  "id": "20261215-083736-715-pr-2a-domane-des-familienspeichers-g",
+  "title": "#715 PR 2a: Domäne des Familienspeichers (gestapelt auf #751)",
+  "createdAt": "2026-12-15T08:37:36.345Z",
+  "kitVersion": "2.0.0",
+  "phase": "code",
+  "tier": "high",
+  "level": "high",
+  "tierHistory": [
+    {
+      "at": "2026-12-15T08:38:07.111Z",
+      "from": null,
+      "to": "high",
+      "reason": "Eigene Bewertung und Gegenprüfung: high. Gründe: Speicherrechte (Autorisierung), StorageKeyRing (Schlüssel), Manifest-Codec v1 (Datenformat), ManifestGuard (Replay-Abwehr), 10 000 Einträge, über 15 Dateien",
+      "floor": "medium",
+      "tierCheck": "high"
+    }
+  ],
+  "levelHistory": [
+    {
+      "at": "2026-12-15T08:38:07.112Z",
+      "from": null,
+      "to": "high",
+      "cause": "Komplexität"
+    }
+  ],
+  "tierCheck": {
+    "tier": "high",
+    "reasons": [
+      "Autorisierung: Speicherrechte kommen neu in lib/domain/permissions.dart (canWriteArea, Moderator, Mitglied, Besitzer; Abschnitt 5.4). Jede Operation in ManifestOps.apply prüft zuerst denied (AC-047 ff.). Dazu kommt die Regel unter 14 in privacy_rule.dart, eine Zugriffsregel für den privaten Bereich von Kindern.",
+      "Kryptografie und Schlüssel: Neu ist lib/domain/storage/storage_key_ring.dart mit den Epochen je Bereich. Der Ring ist laut A-06 an den Bereich gebunden. Die Einträge im Manifest tragen key, sha256 und enc, und enc muss zu FnxFormat.sealedLength passen.",
+      "Sicherheitsfix und Integrität: ManifestGuard.accept wehrt Replay, Rollback und Gabelung von Manifesten ab (AC-043, Vormerkung R14 aus PR 1).",
+      "Datenmodell: Neu ist das persistente Remote-Format Manifest-Codec v1 (manifest_codec.dart, storage_item.dart) mit Feldsätzen, Strukturregeln, Zahlregel, Kontextbindung (family/area/epoch) und Fehlerarten (AC-038 bis AC-042).",
+      "Große Datenmengen und performancekritischer Pfad: 10 000 Einträge und 16 MiB müssen passen. StorageTree.depthOf muss linear laufen, mit Zykluserkennung und ohne Stapelüberlauf auch in DDC und Wasm (K-8, AC-044, AC-045). Die Laufzeit wird in test/data/storage/manifest_benchmark_test.dart gemessen (AC-086).",
+      "Umfang über 15 Dateien und über 600 Zeilen: 9 neue Dateien unter lib/domain/storage/, geändert werden permissions.dart, storage_area.dart und test/architecture_storage_test.dart. Dazu kommen 8 Domänentests, die schon als Entwurf rund 250 test()/group()-Aufrufe haben, sowie Fixture, Doku-Test, Benchmark und 4 Doku-Dateien. Die Anforderung allein hat 935 Zeilen."
+    ],
+    "at": "2026-12-15T08:38:04.464Z",
+    "agentId": "a98a60c89ba2cbd54"
+  },
+  "reqLock": {
+    "hash": "e9f3fcb2a16284eab38e4c61f5713c1179a53f8076be10ac3c6327f0ea94ae65",
+    "acs": [
+      "AC-035",
+      "AC-036",
+      "AC-037",
+      "AC-038",
+      "AC-039",
+      "AC-040",
+      "AC-041",
+      "AC-042",
+      "AC-043",
+      "AC-044",
+      "AC-045",
+      "AC-046",
+      "AC-047",
+      "AC-048",
+      "AC-049",
+      "AC-050",
+      "AC-051",
+      "AC-052",
+      "AC-053",
+      "AC-054",
+      "AC-055",
+      "AC-056",
+      "AC-057",
+      "AC-058",
+      "AC-059",
+      "AC-060",
+      "AC-061",
+      "AC-062",
+      "AC-085",
+      "AC-086",
+      "AC-088",
+      "AC-089",
+      "AC-092",
+      "AC-093",
+      "AC-095",
+      "AC-096",
+      "AC-097"
+    ],
+    "approvedBy": "Carpe Asrael",
+    "at": "2026-12-15T10:00:37.938Z",
+    "version": 1,
+    "level": "high"
+  },
+  "designGate": {
+    "stand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+    "stagedHash": "d88461eaebfc80e34ce4c53c4912b3eb5b99b400316de1d651abf6a6b0c84135",
+    "testsHash": "f2cac63a2454d3816dcbba9a53e03203c254706e714271872e435bb2053fc0cb",
+    "designHash": "f3400c0b616218634d5ef891d2ecdf21a19f44ede9a8efbb165e21e1b4ef7a06",
+    "level": "high",
+    "at": "2026-12-15T17:07:42.571Z"
+  },
+  "codeGate": {
+    "stand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+    "level": "high",
+    "at": "2026-12-15T17:28:37.927Z"
+  },
+  "iterations": {
+    "req": [
+      {
+        "n": 1,
+        "stand": "e9f3fcb2a16284eab38e4c61f5713c1179a53f8076be10ac3c6327f0ea94ae65",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-15T08:49:53.213Z"
+      }
+    ],
+    "design": [
+      {
+        "n": 1,
+        "stand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-15T11:27:48.707Z"
+      },
+      {
+        "n": 2,
+        "stand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-15T12:05:04.753Z"
+      },
+      {
+        "n": 3,
+        "stand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-15T12:41:19.821Z"
+      },
+      {
+        "n": 4,
+        "stand": "aa3859aa48c747b1fd88b0006619409ab5a86113db2115cf0e9bc4350799312f",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-15T14:40:51.644Z"
+      },
+      {
+        "n": 5,
+        "stand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-15T16:14:37.514Z"
+      },
+      {
+        "n": 6,
+        "stand": "7433916a4112ee7c9bc7f837d3de868024307b7f99c3c8a68178c010d8acdf06",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-15T16:31:34.723Z"
+      },
+      {
+        "n": 7,
+        "stand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-15T17:07:42.545Z"
+      }
+    ],
+    "code": [
+      {
+        "n": 1,
+        "stand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-15T15:03:35.369Z"
+      },
+      {
+        "n": 2,
+        "stand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-15T15:25:46.019Z"
+      },
+      {
+        "n": 3,
+        "stand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-15T15:47:12.864Z"
+      },
+      {
+        "n": 4,
+        "stand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-15T17:28:37.926Z"
+      }
+    ]
+  },
+  "escalations": [],
+  "closedAt": null,
+  "reopened": [
+    {
+      "at": "2026-12-15T13:42:10.778Z",
+      "reason": "Testfehler: test/domain/storage/manifest_view_test.dart Z. 90/398, _noDepthForFolders verlangt mindestens 12 Stichproben, _sample liefert bei der Kette aus 9 999 Ordnern nur 11 verschiedene Indizes (4 999 ist zugleich Mitte und Tausenderschritt). Korrektur der Stichprobe ohne Abschwächung, design.md nachziehen. Umsetzung bis zum Design-Gate geparkt unter build/qg-input/impl-2a-park/ (normale Sitzung, 15.12.2026)."
+    },
+    {
+      "at": "2026-12-15T15:57:04.478Z",
+      "reason": "STD-TEST-03 (Code-Gate Runde 3, docs A, MAJOR, vom Orchestrator geprüft und bestätigt): test/domain/storage/privacy_rule_test.dart hat keinen Negativtest der zeichenweisen Prüfung in PrivateFrom.tryParse (Zweig 'if (!isValid) return null' nie erreicht, BRDA:28 = 0). Ergänzt werden ungültige Eingaben mit genau 10 Zeichen: 2026/01/01, 2026-01/01, 2026-+1-01, 2026-01-0x, '20 6-01-01', 0000-01-01. Keine Abschwächung. Umsetzung bis zum Design-Gate geparkt unter build/qg-input/impl-2a-park2/ (normale Sitzung, 15.12.2026)."
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "agentId": "a051300f697b362aa",
+  "agentType": "qg-rev-performance-a-high",
+  "recordedAt": "2026-12-15T12:00:15.341Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "high",
+  "stand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "startStand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "design.md",
+      "line": 548,
+      "title": "Einzelberechnung depthOf legt je Aufruf eine Set an; Vergleichstest über die 10 000er-Kette kostet rund 5·10^7 Set-Einfügungen",
+      "detail": "Abschnitt 'StorageTree (K-8)': depthOf nutzt eine Set<String> visited je Aufruf. Der Test 'AC-045 S1-AC8: Kette aus 10 000 Ordnern: Einzel- und Gesamtberechnung gleich für jeden Eintrag' (manifest_view_test.dart:332-341) ruft depthOf für jeden der 10 000 Ordner auf, also Summe der Tiefen ≈ 5·10^7 Einfügungen. Das Timeout von 5 min (R5) dürfte reichen, unter Wasm kann es aber spürbar länger dauern. K-8 schreibt die Zykluserkennung über die besuchten id vor, deshalb ohne Pflicht.",
+      "fix": "Keine Pflichtänderung. Die Laufzeit dieses Tests in Chrome (DDC und Wasm) im Testbericht nennen. Für später: Schrittzähler (Abbruch nach byId.length Schritten) ergibt dasselbe Ergebnis ohne zusätzlichen Speicher."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-01",
+      "file": "design.md",
+      "line": 676,
+      "title": "Kein eigenes Zeitbudget für den Codec in 2a",
+      "detail": "Die Budgets in 2a betreffen nur apply und ManifestView. Dekodieren und Kodieren von bis zu 16 MiB ist O(n), wird aber erst über die Writer-Runde in 2b (< 1 000 ms, Speicher ≤ 10 × Klartext) gemessen. Die Anforderung legt das so fest, daher kein Befund.",
+      "fix": "In 2b Dekodieren und Kodieren eines 16-MiB-Manifests (AC-042-Basis) als eigene Zeile der Laufzeitmessung ausgeben."
+    }
+  ],
+  "summary": "Entwurf und Tests sind in der Domäne Performance tragfähig: Budget mit Datenmengen vorhanden, Aufwand je Hot Path angegeben und linear (Tiefen O(n) je Manifest bzw. O(Tiefe) einzeln, Kinderzähler statt Durchlauf, Lookups über Map/Set), Messung deckt alle fünf Budgets nach vorgeschriebenem Verfahren ab. Nur Hinweise (INFO).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und Tests sind in der Domäne Performance tragfähig: Budget mit Datenmengen vorhanden, Aufwand je Hot Path angegeben und linear (Tiefen O(n) je Manifest bzw. O(Tiefe) einzeln, Kinderzähler statt Durchlauf, Lookups über Map/Set), Messung deckt alle fünf Budgets nach vorgeschriebenem Verfahren ab. Nur Hinweise (INFO).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "design.md",
+        "line": 548,
+        "title": "Einzelberechnung depthOf legt je Aufruf eine Set an; Vergleichstest über die 10 000er-Kette kostet rund 5·10^7 Set-Einfügungen",
+        "detail": "Abschnitt 'StorageTree (K-8)': depthOf nutzt eine Set<String> visited je Aufruf. Der Test 'AC-045 S1-AC8: Kette aus 10 000 Ordnern: Einzel- und Gesamtberechnung gleich für jeden Eintrag' (manifest_view_test.dart:332-341) ruft depthOf für jeden der 10 000 Ordner auf, also Summe der Tiefen ≈ 5·10^7 Einfügungen. Das Timeout von 5 min (R5) dürfte reichen, unter Wasm kann es aber spürbar länger dauern. K-8 schreibt die Zykluserkennung über die besuchten id vor, deshalb ohne Pflicht.",
+        "fix": "Keine Pflichtänderung. Die Laufzeit dieses Tests in Chrome (DDC und Wasm) im Testbericht nennen. Für später: Schrittzähler (Abbruch nach byId.length Schritten) ergibt dasselbe Ergebnis ohne zusätzlichen Speicher."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-01",
+        "file": "design.md",
+        "line": 676,
+        "title": "Kein eigenes Zeitbudget für den Codec in 2a",
+        "detail": "Die Budgets in 2a betreffen nur apply und ManifestView. Dekodieren und Kodieren von bis zu 16 MiB ist O(n), wird aber erst über die Writer-Runde in 2b (< 1 000 ms, Speicher ≤ 10 × Klartext) gemessen. Die Anforderung legt das so fest, daher kein Befund.",
+        "fix": "In 2b Dekodieren und Kodieren eines 16-MiB-Manifests (AC-042-Basis) als eigene Zeile der Laufzeitmessung ausgeben."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Dateien, 3697 Einfügungen (11 neue Testdateien bzw. Fixture, test/architecture_storage_test.dart ergänzt)",
+      "Durchsicht requirements.md (NFR Performance: Budgets 100/1000/100/100/100 ms, 10 000 Einträge, 16 MiB; K-8 Aufwand) und design.md (Algorithmen, Aufwand, Codec, StorageTree, ManifestView, ManifestOps.apply, Performance-Budget, Laufzeitmessung, Timeouts, R5/R7/R12)",
+      "Durchsicht test/data/storage/manifest_benchmark_test.dart: 5 Messgrößen, 1 Aufwärmlauf + 5 Läufe, Basen und Prüfungen außerhalb der Stoppuhr, Ausgabe aller Werte mit Median, Maximum, Budget, Dart-Version und Plattform; stimmt mit Entwurf und AC-086 überein",
+      "Durchsicht test/domain/storage/manifest_view_test.dart, manifest_ops_test.dart, manifest_codec_test.dart (Kopf) und test/fixtures/storage/storage_items.dart: Langläufer mit _long = 5 min, Stichprobe beim 10 000er-Zyklus, Hilfen im Testcode linear",
+      "Durchsicht lib/domain/storage/storage_format_v1.dart und storage_names.dart (PR 1): isMatrixId, isMime, isId, normalizeV1, mimeForName linear bzw. O(1), RegExp nur als Zeichenklasse (kein ReDoS)",
+      "npm run bench bzw. Messung nicht ausführbar: Implementierung im Design-Gate noch nicht vorhanden"
+    ],
+    "ac_results": []
+  }
+}
