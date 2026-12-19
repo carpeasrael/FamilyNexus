@@ -5,6 +5,8 @@ import 'package:family_nexus/l10n/gen/app_localizations_de.dart';
 import 'package:family_nexus/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/text_norm.dart';
+
 /// #165: Begriffe sind einheitlich. E-57 führt „Notfall-Schlüssel“ ein
 /// („emergency key“), Einzelchats heißen „direct chat“ („privat“ ist die
 /// Terminsichtbarkeit).
@@ -41,8 +43,10 @@ void main() {
   // Grenzen des Wächters (bewusst, hier genannt, damit niemand mehr von ihm erwartet):
   // - de ist groß-/kleinschreibungsgenau: „Id“, „BenutzerID“, „Kontaktkennung“ gehen durch; in en gehen “userID” und
   //   “MXID” durch.
-  // - Er erkennt nicht, wenn ein neuer Text die volle ID „Benutzername“ / “username” nennt (so heute `accountUsername`
-  //   in der Konto-Kachel und der Datenübersicht, Folge-Issue #686).
+  // - Er erkennt nicht, wenn ein neuer Schlüssel die volle ID „Benutzername“ / “username” nennt: Ob ein Text neben dem
+  //   Wort die volle ID zeigt, ist nicht sicher automatisch entscheidbar. Die bekannte Stelle deckt Test 7 ab
+  //   (`accountUsername` beschriftet nur das Anmeldefeld, #686); jeder neue Schlüssel mit „Benutzername“ für die volle ID
+  //   bleibt unerkannt und gehört in die Durchsicht.
   // - Er ist streng: Künftige Texte mit einer anderen Kennung („Face ID“, „Touch ID“, „Apple-ID“, „Raum-ID“,
   //   „Geräte-ID“ / “device ID”, “room ID”) brauchen einen Eintrag in der Ausnahmeliste.
   // - Store-Texte prüft er seit #709 nicht mehr: Sie liegen nur lokal beim Herausgeber, der frühere Store-Test ist mit
@@ -100,7 +104,9 @@ void main() {
       expect(offendersOf(values, rejectedEn, allowedEn), isEmpty);
     });
 
-    test('3 Positivliste: die 18 Texte mit der Matrix-ID einer Person nennen den Begriff', () {
+    test('3 Positivliste: die 19 Texte mit der Matrix-ID einer Person nennen den Begriff (#686, AC-006)', () {
+      // `accountUserId` ist ein Titel, kein Satz: Der Wert ist der Begriff selbst („Benutzer-ID“ / “User ID”), sonst steht
+      // in dem Text nichts. Es genügt wie bei den Sätzen, dass der Begriff vorkommt (en ohne Groß-/Kleinschreibung).
       const keys = [
         'contactsIntroBody',
         'contactsAcceptBody',
@@ -120,8 +126,9 @@ void main() {
         'contactsGroupAcceptBody',
         'contactsGroupPrivacy',
         'contactsGroupInviteWarnFamily',
+        'accountUserId',
       ];
-      expect(keys.toSet(), hasLength(18));
+      expect(keys.toSet(), hasLength(19));
       final de = arb('app_de');
       final en = arb('app_en');
       final missing = <String>[
@@ -165,6 +172,72 @@ void main() {
     test('6 der gewählte Begriff ist in beiden Sprachen erlaubt (AC-009)', () {
       expect(rejectedDe.hasMatch('Deine Benutzer-ID sieht so aus.'), isFalse);
       expect(rejectedEn.hasMatch('Your user ID looks like this.'), isFalse);
+    });
+
+    // #686: `accountUsername` („Benutzername“ / “Username”) beschriftet das Feld für den kurzen Namen bei der Anmeldung.
+    // Die volle ID (@name:server) heißt in der Konto-Kachel und in den Datenübersichten `accountUserId` („Benutzer-ID“ /
+    // “User ID”). Test 1 und 2 sehen das nicht: Sie prüfen nur, was in den ARB-Dateien steht, nicht, wo ein Schlüssel steht.
+    //
+    // Test 7 ist absichtlich streng: Jede neue Verwendung von `accountUsername` unter `lib/` macht ihn rot, auch eine
+    // gewollte (etwa der kurze Name bei einer weiteren Anmeldemaske). Dann trägt man die Datei bewusst in die Erwartung ein.
+    // Grenzen (damit niemand mehr von ihm erwartet):
+    // - Erkannt wird nur der Zugriff mit Punkt (`l.accountUsername`), keine andere Schreibweise (Aufruf per Name aus einer
+    //   Tabelle, Zeichenkette, Zugriff ohne Punkt in einer Erweiterung von `AppLocalizations`).
+    // - Neue Schlüssel mit „Benutzername“ für die volle ID bleiben unerkannt (siehe oben, Grenzen des Wächters).
+    // - Gezählt werden Fundstellen im Text, auch in Kommentaren; `lib/l10n/gen/` ist ausgenommen (erzeugt).
+    final usernameAccess = RegExp(r'\.accountUsername\b');
+
+    /// Fundstellen („Pfad:Zeile“, Pfad mit „/“, auch unter Windows) des Zugriffs [usernameAccess] in [text] der Datei
+    /// [path]; unter `lib/l10n/gen/` gibt es keine.
+    List<String> usernameHits(String path, String text) {
+      final p = posix(path);
+      if (p.startsWith('lib/l10n/gen/')) return const <String>[];
+      return <String>[
+        for (final m in usernameAccess.allMatches(text)) '$p:${'\n'.allMatches(text.substring(0, m.start)).length + 1}',
+      ];
+    }
+
+    test('7 #686 AC-005: accountUsername beschriftet nur das Anmeldefeld (Fundstellen, absichtlich streng)', () {
+      // Selbstprüfung der Trefferlogik: Wortgrenze, erzeugte Dateien, Pfadform.
+      expect(usernameHits('lib/a.dart', 'x(l.accountUsername);\ny(l.accountUsername)'), ['lib/a.dart:1', 'lib/a.dart:2']);
+      expect(usernameHits('lib/a.dart', 'l.accountUserId'), isEmpty, reason: '.accountUserId ist keine Fundstelle');
+      expect(usernameHits('lib/a.dart', 'l.accountUsernameHint'), isEmpty, reason: 'der Bezeichner endet an der Wortgrenze');
+      expect(usernameHits('lib/l10n/gen/app_localizations_de.dart', 'l.accountUsername'), isEmpty, reason: 'lib/l10n/gen/ ist ausgenommen');
+      expect(usernameHits(r'lib\l10n\gen\app_localizations_de.dart', 'l.accountUsername'), isEmpty, reason: 'Pfad mit Rückwärtsschrägstrich');
+      expect(usernameHits(r'lib\features\a.dart', 'l.accountUsername'), ['lib/features/a.dart:1'], reason: 'Pfad wird mit „/“ geführt');
+
+      final files = <File>[
+        for (final f in Directory('lib').listSync(recursive: true, followLinks: false).whereType<File>())
+          if (f.path.endsWith('.dart')) f,
+      ];
+      expect(files.length, greaterThan(200), reason: '#686: Quellen unter lib/ nicht gefunden (Arbeitsverzeichnis?)');
+      final hits = <String>[for (final f in files) ...usernameHits(f.path, f.readAsStringSync())]..sort();
+      expect(
+        <String>[for (final h in hits) h.substring(0, h.lastIndexOf(':'))],
+        const <String>['lib/features/onboarding/widgets/login_parts.dart'],
+        reason: '#686: `.accountUsername` („Benutzername“) darf nur das Anmeldefeld beschriften, genau eine Fundstelle in '
+            'lib/features/onboarding/widgets/login_parts.dart. Die volle Matrix-ID heißt `.accountUserId` („Benutzer-ID“). '
+            'Fundstellen (Pfad:Zeile): ${hits.join(', ')}',
+      );
+    });
+
+    test('8 #686 AC-001: accountUserId steht in beiden ARB-Dateien unmittelbar hinter accountUsername', () {
+      // Liest nur die ARB-Dateien (kein erzeugter Getter): Ohne den Schlüssel scheitert der Test an der Aussage und nicht
+      // schon an einer Datei, die nicht übersetzt.
+      const expected = <String, (String, String)>{
+        'app_de': ('Benutzer-ID', 'Benutzername'),
+        'app_en': ('User ID', 'Username'),
+      };
+      for (final e in expected.entries) {
+        final (userId, username) = e.value;
+        final values = arb(e.key);
+        final keys = values.keys.toList();
+        final at = keys.indexOf('accountUsername');
+        expect(at, isNonNegative, reason: '${e.key}: accountUsername fehlt');
+        expect(values['accountUsername'], username, reason: '${e.key}: accountUsername bleibt „$username“ (Anmeldefeld)');
+        expect(values['accountUserId'], userId, reason: '${e.key}: accountUserId ist „$userId“');
+        expect(keys.indexOf('accountUserId'), at + 1, reason: '${e.key}: accountUserId steht unmittelbar hinter accountUsername');
+      }
     });
   });
 }

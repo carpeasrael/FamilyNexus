@@ -590,6 +590,12 @@ abstract class AppLocalizations {
   /// **'Benutzername'**
   String get accountUsername;
 
+  /// No description provided for @accountUserId.
+  ///
+  /// In de, this message translates to:
+  /// **'Benutzer-ID'**
+  String get accountUserId;
+
   /// No description provided for @accountPassword.
   ///
   /// In de, this message translates to:

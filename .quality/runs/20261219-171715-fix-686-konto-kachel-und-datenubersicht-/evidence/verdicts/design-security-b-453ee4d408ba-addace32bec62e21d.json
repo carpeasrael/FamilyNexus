@@ -1,0 +1,80 @@
+{
+  "agentId": "addace32bec62e21d",
+  "agentType": "qg-rev-security-b-medium",
+  "recordedAt": "2026-12-19T18:43:00.073Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "medium",
+  "stand": "453ee4d408ba3cc0656a25e44e05c65409d4a05658057d3820e676852c8e29d2",
+  "startStand": "453ee4d408ba3cc0656a25e44e05c65409d4a05658057d3820e676852c8e29d2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "test/l10n/terminology_test.dart",
+      "line": 195,
+      "title": "Test 7 liest Quelltext relativ zum Arbeitsverzeichnis (nur Anmerkung)",
+      "detail": "Test 7 nutzt Directory('lib').listSync(recursive: true, followLinks: false) und liest nur .dart-Dateien. Es gibt keine Eingabe von außen und keinen Schreibzugriff. followLinks: false verhindert, dass ein Symlink aus dem Projekt herausführt. Das ist unbedenklich.",
+      "fix": "Keine Änderung nötig."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "design.md",
+      "line": 349,
+      "title": "Abweichung der Datenschutzerklärung bleibt offen (nur Anmerkung)",
+      "detail": "Der Entwurf benennt die Abweichung der Datenschutzerklärung („Kennungen anderer Konten“ / “contact IDs of other accounts”) ausdrücklich. Sie ist Out of Scope, bei #636 übergeben und wird in `docs/ENTSCHEIDUNGEN.md` genannt. Es ist keine Sicherheitslücke. Das ist ein Transparenzpunkt, und er ist offen dokumentiert.",
+      "fix": "Keine Änderung in diesem Run."
+    }
+  ],
+  "summary": "Die Änderung tauscht nur eine Beschriftung (l10n-Schlüssel `accountUserId` statt `accountUsername` an drei Stellen). Sie bringt keine neue Eingabe, Vertrauensgrenze, Abhängigkeit, Geheimnisse oder Krypto und ändert keinen Fehlerpfad. Entwurf und gestagte Tests sind in der Domäne Sicherheit unbedenklich. Die Tests sind wie geplant an der Assertion rot und nicht an einem Übersetzungsfehler.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Änderung tauscht nur eine Beschriftung (l10n-Schlüssel `accountUserId` statt `accountUsername` an drei Stellen). Sie bringt keine neue Eingabe, Vertrauensgrenze, Abhängigkeit, Geheimnisse oder Krypto und ändert keinen Fehlerpfad. Entwurf und gestagte Tests sind in der Domäne Sicherheit unbedenklich. Die Tests sind wie geplant an der Assertion rot und nicht an einem Übersetzungsfehler.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "test/l10n/terminology_test.dart",
+        "line": 195,
+        "title": "Test 7 liest Quelltext relativ zum Arbeitsverzeichnis (nur Anmerkung)",
+        "detail": "Test 7 nutzt Directory('lib').listSync(recursive: true, followLinks: false) und liest nur .dart-Dateien. Es gibt keine Eingabe von außen und keinen Schreibzugriff. followLinks: false verhindert, dass ein Symlink aus dem Projekt herausführt. Das ist unbedenklich.",
+        "fix": "Keine Änderung nötig."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "design.md",
+        "line": 349,
+        "title": "Abweichung der Datenschutzerklärung bleibt offen (nur Anmerkung)",
+        "detail": "Der Entwurf benennt die Abweichung der Datenschutzerklärung („Kennungen anderer Konten“ / “contact IDs of other accounts”) ausdrücklich. Sie ist Out of Scope, bei #636 übergeben und wird in `docs/ENTSCHEIDUNGEN.md` genannt. Es ist keine Sicherheitslücke. Das ist ein Transparenzpunkt, und er ist offen dokumentiert.",
+        "fix": "Keine Änderung in diesem Run."
+      }
+    ],
+    "evidence": [
+      "Entwurf `design.md` und `requirements.md` gelesen. Abschnitt „Datenfluss und Vertrauensgrenzen“: keine neue Eingabe, keine neue Datenklasse, kein Netzwerk, keine Autorisierungsänderung. Dieselbe ID erscheint an denselben Stellen wie bisher.",
+      "git diff --cached gelesen: 4 Testdateien (3 geändert, 1 neu). Es gibt keine Geheimnisse, nur Fake-Konten `@anna:fake.test` und `@ida:fake.test`.",
+      "gitleaks protect --staged --redact --no-banner: 0 commits scanned, no leaks found.",
+      "flutter test --no-pub test/l10n/terminology_test.dart test/features/data_report_event_types_test.dart: +7 -5. Rot sind Test 3, Test 7, Test 8, AC-003 und AC-004, jeweils an der Assertion (z. B. Test 7: Expected ['lib/features/onboarding/widgets/login_parts.dart'], Actual vier Fundstellen in drei Dateien; Fundstellen login_parts.dart:88, data_report.dart:196 und :232, settings_account_parts.dart:12). Die Tests 1, 2, 4 und 6 und die bestehenden Berichtstests sind grün.",
+      "flutter test --no-pub test/features/settings_account_label_test.dart test/features/ap4e_settings_structure_test.dart: alle 3 Testfälle rot an der Assertion. Die Kachel zeigt weiter „Benutzername | @anna:fake.test“ bzw. „Username | @anna:fake.test“, der Schnappschuss meldet 'L=Benutzername | @anna:fake.test' statt 'L=Benutzer-ID | @anna:fake.test'. Es gibt keinen Kompilier- oder Getterfehler (test-first, STD-TEST-02 erfüllt).",
+      "semgrep und npm audit nicht ausgeführt: keine Dart-/TypeScript-Quelltextänderung im Prüfgegenstand, keine geänderten Abhängigkeiten (pubspec.* unberührt)."
+    ],
+    "ac_results": []
+  }
+}

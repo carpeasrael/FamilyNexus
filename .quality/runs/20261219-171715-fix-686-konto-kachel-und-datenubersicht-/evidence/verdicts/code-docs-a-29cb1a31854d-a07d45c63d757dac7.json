@@ -1,0 +1,73 @@
+{
+  "agentId": "a07d45c63d757dac7",
+  "agentType": "qg-rev-docs-a-medium",
+  "recordedAt": "2026-12-19T19:47:58.916Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "medium",
+  "stand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+  "startStand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Alle sechs AC sind mit Tests mit AC-ID im Namen belegt. Die gezielten Testläufe sind grün, `flutter analyze` ist ohne Befund. Die Doku (ENTSCHEIDUNGEN, Testplan 1.68/P-113/B-22, Codetestplan) ist vollständig und konsistent zu Anforderungen und Code. Es gibt keine Befunde.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle sechs AC sind mit Tests mit AC-ID im Namen belegt. Die gezielten Testläufe sind grün, `flutter analyze` ist ohne Befund. Die Doku (ENTSCHEIDUNGEN, Testplan 1.68/P-113/B-22, Codetestplan) ist vollständig und konsistent zu Anforderungen und Code. Es gibt keine Befunde.",
+    "findings": [],
+    "evidence": [
+      "git diff --cached --stat: 14 Dateien, entspricht der Liste in DoD-07",
+      "git diff --cached --check: ohne Befund",
+      "flutter test --no-pub test/l10n/terminology_test.dart test/features/settings_account_label_test.dart test/features/data_report_event_types_test.dart test/features/ap4e_settings_structure_test.dart: 00:03 +22: All tests passed!",
+      "flutter test --no-pub test/docs test/tool test/l10n test/architecture_contacts_test.dart: 00:07 +258: All tests passed!",
+      "flutter test --no-pub --coverage (settings_account_label_test, data_report_event_types_test): 11 Tests grün; lcov-Datei erzeugt, aber nicht lesbar (Zugriff verweigert); die geänderten Zeilen sind von den Tests zu AC-002 bis AC-004 abgedeckt",
+      "flutter analyze --no-pub lib/features/settings und die vier Testdateien: No issues found",
+      "git grep accountUsername (ohne lib/l10n/gen und .quality): lib nur login_parts.dart:88; Rest ARB, Test 7/8 und Doku",
+      "git grep Folge-Issue in test und lib: keine Treffer; der Testkommentar nennt es nicht mehr",
+      "git grep Benutzername in docs, test und tool: keine weitere Doku und kein weiterer Test erwartet die Konto-Kachel oder die Datenübersicht mit „Benutzername“ (nur Anmeldung, Kontoanlage, Verlaufszeilen und alte Reports)",
+      "Diff der erzeugten Dateien: genau der Getter accountUserId je Datei (+6/+3/+3), direkt hinter accountUsername"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test 8 „8 #686 AC-001: accountUserId steht in beiden ARB-Dateien unmittelbar hinter accountUsername“: grün; prüft Wert, Position (+1) und accountUsername unverändert, liest nur die ARB-Dateien"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "settings_account_label_test.dart: „#686 AC-002 … (de)“ und „… (en)“ grün; Zeile „Benutzer-ID | @anna:fake.test“ genau einmal, Negativprüfung „Benutzername“/„Username“ auf SettingsScreen; Schnappschuss in ap4e_settings_structure_test.dart mit „L=Benutzer-ID | @anna:fake.test“ grün"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "data_report_event_types_test.dart: „#686 AC-003 …“ grün; ganze Zeile im Abschnitt „Matrix-Datenbank (Zwischenspeicher)“ / „Matrix database (cache)“, Negativprüfung auf „Benutzername:“ / „Username:“"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "data_report_event_types_test.dart: „#686 AC-004 …“ grün; ganze Zeile im Abschnitt „Konto“ / „Account“, Negativprüfung"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Test 7 „7 #686 AC-005 …“ grün: genau eine Fundstelle (login_parts.dart); sechs Selbstprüfungsfälle (Wortgrenze, .accountUserId, gen-Ausnahme, Windows-Pfade); Schutz files.length > 200"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "Test 3 „3 Positivliste: die 19 Texte … (#686, AC-006)“ grün: hasLength(19), accountUserId in der Liste, Kommentar „Titel, kein Satz“"
+      }
+    ]
+  }
+}

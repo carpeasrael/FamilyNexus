@@ -111,6 +111,7 @@
   "serverMetadataNote": "The server cannot see content, but it does see metadata such as who writes to whom and when, the choice of your avatar (one of twelve symbols, room state, not end-to-end encrypted), size and time of an avatar photo (the photo itself is encrypted), as well as room and profile names (for example the family name). Your own server decides who sees them – it does not remove them.",
   "onbTitleAccount": "Sign in",
   "accountUsername": "Username",
+  "accountUserId": "User ID",
   "accountPassword": "Password",
   "accountLogin": "Sign in",
   "accountLoggingIn": "Signing in …",

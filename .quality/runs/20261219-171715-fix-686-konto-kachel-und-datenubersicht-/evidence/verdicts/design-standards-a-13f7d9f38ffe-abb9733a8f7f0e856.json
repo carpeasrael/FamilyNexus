@@ -1,0 +1,64 @@
+{
+  "agentId": "abb9733a8f7f0e856",
+  "agentType": "qg-rev-standards-a-medium",
+  "recordedAt": "2026-12-19T19:11:48.964Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "medium",
+  "stand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "startStand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 398,
+      "title": "Gegenprobe 2 hängt davon ab, dass `flutter test` lib/l10n/gen nicht neu erzeugt",
+      "detail": "pubspec.yaml setzt generate: true; würde das Werkzeug die erzeugten Dateien nach dem Entfernen der ARB-Schlüssel neu schreiben, wäre Gegenprobe 2 nicht mehr aussagekräftig. Der Entwurf benennt das Risiko und sieht die Prüfung git status/diff --stat auf lib/l10n/gen vor und nach dem Lauf vor.",
+      "fix": "Keine Änderung am Entwurf nötig; bei der Umsetzung die vorgesehene Statusprüfung tatsächlich ausführen und im Bericht nennen."
+    }
+  ],
+  "summary": "Entwurf und vorab geschriebene Tests sind standardkonform: Sie folgen Architektur und Projektkonventionen, `dart analyze` meldet keine Befunde, und alle 8 neuen oder geänderten Fälle sind vor der Implementierung an der Assertion rot (kein Kompilierfehler). Die Entwurfs-Anker in Doku und ARB stimmen mit dem Repository überein; es gibt nur einen INFO-Hinweis.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und vorab geschriebene Tests sind standardkonform: Sie folgen Architektur und Projektkonventionen, `dart analyze` meldet keine Befunde, und alle 8 neuen oder geänderten Fälle sind vor der Implementierung an der Assertion rot (kein Kompilierfehler). Die Entwurfs-Anker in Doku und ARB stimmen mit dem Repository überein; es gibt nur einen INFO-Hinweis.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 398,
+        "title": "Gegenprobe 2 hängt davon ab, dass `flutter test` lib/l10n/gen nicht neu erzeugt",
+        "detail": "pubspec.yaml setzt generate: true; würde das Werkzeug die erzeugten Dateien nach dem Entfernen der ARB-Schlüssel neu schreiben, wäre Gegenprobe 2 nicht mehr aussagekräftig. Der Entwurf benennt das Risiko und sieht die Prüfung git status/diff --stat auf lib/l10n/gen vor und nach dem Lauf vor.",
+        "fix": "Keine Änderung am Entwurf nötig; bei der Umsetzung die vorgesehene Statusprüfung tatsächlich ausführen und im Bericht nennen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 4 Testdateien (ap4e_settings_structure_test, data_report_event_types_test, settings_account_label_test neu, terminology_test), +212/-5",
+      "dart analyze (4 geänderte Testdateien): No issues found!",
+      "flutter test --no-pub test/features/data_report_event_types_test.dart: +7 -2; rot sind AC-003 und AC-004 an der Assertion (Actual: 'Benutzername: @ida:fake.test ...'), alle bestehenden Berichtstests grün",
+      "flutter test --no-pub test/l10n/terminology_test.dart: +7 -3; rot sind Test 3 (Actual: ['de:accountUserId','en:accountUserId']), Test 7 (Expected: ['lib/features/onboarding/widgets/login_parts.dart'], vier Fundstellen login_parts.dart:88, data_report.dart:196/232, settings_account_parts.dart:12), Test 8 (accountUserId null); Tests 1, 2, 4, 6 grün",
+      "flutter test --no-pub test/features/settings_account_label_test.dart test/features/ap4e_settings_structure_test.dart: +0 -3; Schnappschuss Abweichung 'L=Benutzername | @anna:fake.test' statt 'L=Benutzer-ID | ...'; Konto-Kachel de und en rot (Zeilen 'Benutzername | @anna:fake.test' bzw. 'Username | @anna:fake.test')",
+      "flutter test --no-pub test/tool: All tests passed! (removed_paths_test mit den neuen Testtexten grün)",
+      "git grep 'Folge-Issue' -- test: keine Treffer; git status --short nach den Läufen unverändert (lib/l10n/gen nicht angefasst)",
+      "git grep ARB: reportSectionMatrixDb = 'Matrix-Datenbank (Zwischenspeicher)' / 'Matrix database (cache)', reportSectionAccount = 'Konto' / 'Account' (Zeilen 2024/2029 de, 2014/2019 en) stimmen mit den Literalen der Tests überein",
+      "Doku-Anker geprüft: ENTSCHEIDUNGEN.md Z. 663/664, Testplan Z. 3/164/501/732-734/925, Codetestplan Z. 3/77 entsprechen dem Entwurf; 'Username'/'Benutzername' im Einstellungsbildschirm nur in privacy_screen und Anmelde-/Kontoanlage-Texten, nicht in SettingsScreen",
+      "dart format und grep/cat/rg wurden vom Guard nicht freigegeben; Format-Zwang im Repository nicht gefunden (git grep 'dart format' in .github, tool, README.md, CLAUDE.md ohne Treffer)"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "agentId": "acc5d5149ac12efcd",
+  "agentType": "qg-rev-standards-b-medium",
+  "recordedAt": "2026-12-19T18:45:04.847Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "medium",
+  "stand": "453ee4d408ba3cc0656a25e44e05c65409d4a05658057d3820e676852c8e29d2",
+  "startStand": "453ee4d408ba3cc0656a25e44e05c65409d4a05658057d3820e676852c8e29d2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 87,
+      "title": "Abschnitt „Tests“ im Entwurf passt nicht zu den gestagten Tests",
+      "detail": "Der Entwurf beschreibt Testdateien A bis D mit Code, Namen und Entscheidungen, die von den vorab geschriebenen Tests abweichen. Das gilt für die Abschnitte „Testdatei A“ bis „Testdatei D“ (Zeilen 87 bis 236). Ein CODE-Prüfer müsste diese Abweichungen als „Abweichung vom Entwurf ohne Begründung“ melden. Ein Implementierer könnte die Tests nach dem Entwurf „korrigieren“ und damit Gegenproben, Zählung und Namen verändern.\n(1) Testdatei C: Der Entwurf verbietet `ensureVisible` („Kein `scrollUntilVisible`, kein `ensureVisible`“, Zeilen 198 bis 199). `settings_account_label_test.dart` ruft `await tester.ensureVisible(section)` auf (Zeile 29 der neuen Datei). Der Entwurf verlangt zwei `testWidgets` aus einer `for`-Schleife mit einem `tile(title, subtitle)`-Prädikat und `find.text(old)` „exakt, nicht enthält“. Die Datei hat dagegen den Helfer `openSettings`, die Liste `tiles()` mit Zählung der Zeilen und `find.textContaining(..., skipOffstage: false)`. Der englische Testname hat im Entwurf „User ID“ in deutschen Anführungszeichen, im Test in englischen.\n(2) Testdatei A: Der Entwurf nennt `accessor`, `scanned(path)` und `import '../support/text_norm.dart'` (`posix`), Test 7 mit dem Namen `'7 accountUsername … (#686, AC-005)'` und eine Selbstprüfung mit `String get accountUsername;`. Gestaged sind `usernameAccess`, `usernameHits` mit eigenem `replaceAll`, kein `text_norm`-Import, der Name `'7 #686 AC-005: …'` und keine Selbstprüfung ohne Punkt. Auch Test 8 hat einen anderen Namen und eine andere Schleife (Record-Destrukturierung per `expected.entries`, `at + 1`).\n(3) Testdatei B: Der Entwurf nennt ein `labels`-Array, `sectionLines` mit `expect`, `now: DateTime(2026, 11, 4)` und `version: '1.2.2'`. Gestaged sind zwei Tests mit je zwei Locale-Variablen, die Funktion `_sectionLines` mit `fail`, `DateTime(2026, 12, 19)` und `'1.3.0'` sowie andere Testnamen.\n(4) Testdatei D: Der Entwurf verlangt einen Ein-Zeilen-Kommentar über der geänderten Zeile in `_expectedSettings`. Der gestagte Diff von `ap4e_settings_structure_test.dart` enthält nur die Zeilenänderung.\nDie Gegenproben (6 rote Fälle bei Gegenprobe 1, 2 bei Gegenprobe 2) stimmen mit den gestagten Tests trotzdem überein. Nur die textliche Beschreibung ist veraltet.",
+      "fix": "Abschnitt „Tests“ (Testdateien A bis D) in design.md an die gestagten Tests angleichen. Den `ensureVisible`-Satz und die Beschreibung des Konto-Kachel-Tests ersetzen, Namen, Hilfsfunktionen, Datum und Version der Berichtstests, den fehlenden Kommentar in Testdatei D und die Selbstprüfung von Test 7 korrigieren. Alternativ die Abweichungen in einem Absatz „Abweichungen der vorab geschriebenen Tests vom ersten Entwurf“ begründen. Die Tests selbst müssen dafür nicht geändert werden."
+    }
+  ],
+  "summary": "Die vorab geschriebenen Tests sind geeignet und test-first: Alle neuen oder geänderten Fälle scheitern jetzt an der Assertion, nicht am Kompilieren, und `dart analyze` meldet keine Befunde. Der Lösungsansatz (neuer Schlüssel `accountUserId`, drei Bezeichnertausche) ist korrekt verankert. Offen ist eine MINOR-Abweichung: `design.md` beschreibt die Tests anders, als sie gestaged sind, und widerspricht an einer Stelle ausdrücklich dem Testcode.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Die vorab geschriebenen Tests sind geeignet und test-first: Alle neuen oder geänderten Fälle scheitern jetzt an der Assertion, nicht am Kompilieren, und `dart analyze` meldet keine Befunde. Der Lösungsansatz (neuer Schlüssel `accountUserId`, drei Bezeichnertausche) ist korrekt verankert. Offen ist eine MINOR-Abweichung: `design.md` beschreibt die Tests anders, als sie gestaged sind, und widerspricht an einer Stelle ausdrücklich dem Testcode.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 87,
+        "title": "Abschnitt „Tests“ im Entwurf passt nicht zu den gestagten Tests",
+        "detail": "Der Entwurf beschreibt Testdateien A bis D mit Code, Namen und Entscheidungen, die von den vorab geschriebenen Tests abweichen. Das gilt für die Abschnitte „Testdatei A“ bis „Testdatei D“ (Zeilen 87 bis 236). Ein CODE-Prüfer müsste diese Abweichungen als „Abweichung vom Entwurf ohne Begründung“ melden. Ein Implementierer könnte die Tests nach dem Entwurf „korrigieren“ und damit Gegenproben, Zählung und Namen verändern.\n(1) Testdatei C: Der Entwurf verbietet `ensureVisible` („Kein `scrollUntilVisible`, kein `ensureVisible`“, Zeilen 198 bis 199). `settings_account_label_test.dart` ruft `await tester.ensureVisible(section)` auf (Zeile 29 der neuen Datei). Der Entwurf verlangt zwei `testWidgets` aus einer `for`-Schleife mit einem `tile(title, subtitle)`-Prädikat und `find.text(old)` „exakt, nicht enthält“. Die Datei hat dagegen den Helfer `openSettings`, die Liste `tiles()` mit Zählung der Zeilen und `find.textContaining(..., skipOffstage: false)`. Der englische Testname hat im Entwurf „User ID“ in deutschen Anführungszeichen, im Test in englischen.\n(2) Testdatei A: Der Entwurf nennt `accessor`, `scanned(path)` und `import '../support/text_norm.dart'` (`posix`), Test 7 mit dem Namen `'7 accountUsername … (#686, AC-005)'` und eine Selbstprüfung mit `String get accountUsername;`. Gestaged sind `usernameAccess`, `usernameHits` mit eigenem `replaceAll`, kein `text_norm`-Import, der Name `'7 #686 AC-005: …'` und keine Selbstprüfung ohne Punkt. Auch Test 8 hat einen anderen Namen und eine andere Schleife (Record-Destrukturierung per `expected.entries`, `at + 1`).\n(3) Testdatei B: Der Entwurf nennt ein `labels`-Array, `sectionLines` mit `expect`, `now: DateTime(2026, 11, 4)` und `version: '1.2.2'`. Gestaged sind zwei Tests mit je zwei Locale-Variablen, die Funktion `_sectionLines` mit `fail`, `DateTime(2026, 12, 19)` und `'1.3.0'` sowie andere Testnamen.\n(4) Testdatei D: Der Entwurf verlangt einen Ein-Zeilen-Kommentar über der geänderten Zeile in `_expectedSettings`. Der gestagte Diff von `ap4e_settings_structure_test.dart` enthält nur die Zeilenänderung.\nDie Gegenproben (6 rote Fälle bei Gegenprobe 1, 2 bei Gegenprobe 2) stimmen mit den gestagten Tests trotzdem überein. Nur die textliche Beschreibung ist veraltet.",
+        "fix": "Abschnitt „Tests“ (Testdateien A bis D) in design.md an die gestagten Tests angleichen. Den `ensureVisible`-Satz und die Beschreibung des Konto-Kachel-Tests ersetzen, Namen, Hilfsfunktionen, Datum und Version der Berichtstests, den fehlenden Kommentar in Testdatei D und die Selbstprüfung von Test 7 korrigieren. Alternativ die Abweichungen in einem Absatz „Abweichungen der vorab geschriebenen Tests vom ersten Entwurf“ begründen. Die Tests selbst müssen dafür nicht geändert werden."
+      }
+    ],
+    "evidence": [
+      "dart analyze (4 geänderte Testdateien): No issues found!",
+      "flutter test --no-pub test/l10n/terminology_test.dart test/features/data_report_event_types_test.dart: genau 5 Fälle rot, jeweils an der Assertion (Test 3 'de:accountUserId'/'en:accountUserId' fehlen; Test 7 Expected ['…login_parts.dart'] gegen die vier Fundstellen login_parts.dart:88, data_report.dart:196 und :232, settings_account_parts.dart:12; Test 8 accountUserId null; AC-003 und AC-004 'Benutzername: @ida:fake.test' in den richtigen Abschnitten); die Tests 1, 2, 4, 6 und die bestehenden Berichtstests sind grün",
+      "flutter test --no-pub test/features/settings_account_label_test.dart test/features/ap4e_settings_structure_test.dart: 3 rot an der Assertion (Konto-Kachel de und en; Zeilen 'Benutzername | @anna:fake.test' und 'Username | @anna:fake.test'; Schnappschuss an Stelle [21] 'L=Benutzername | @anna:fake.test'), keine Kompilierfehler; der Abschnittsfinder (genau ein GlassCard) greift in beiden Sprachen",
+      "flutter test --no-pub test/tool test/l10n: test/tool/removed_paths_test.dart grün, also keine verbotenen Ordnermuster in den neuen Testtexten; in test/l10n sind nur die erwarteten Fälle (Test 3, 7, 8) rot",
+      "git grep -F accountUsername -- lib test: vier Zugriffe in lib (login_parts.dart:88, data_report.dart:196 und :232, settings_account_parts.dart:12), erzeugte Getter in gen (app_localizations.dart:587 bis 591, _de.dart:284, _en.dart:280); stimmt mit Anforderungen und Entwurf überein",
+      "git grep -n -F 'Matrix database (cache)' lib/l10n/app_en.arb: Zeile 2014; reportSectionAccount 'Account' (Zeile 2019): die Abschnittsüberschriften aus AC-003 und AC-004 existieren in en",
+      "git grep Benutzername/Username in app_de.arb und app_en.arb: außer der Konto-Kachel kein Text auf dem Einstellungsbildschirm (der Schnappschuss zeigt keinen), die Negativprüfung `textContaining` ist nach dem Fix stabil",
+      "git grep 'dart format|page_width' in .github, tool, analysis_options.yaml, pubspec.yaml: keine Formatprüfung im Projekt; `dart format` ist für Prüfer nicht freigegeben, daher nicht ausgeführt",
+      "git grep '#686|Folge-Issue' -- test tool .github und '1.67|P-112' -- test: keine weiteren Tests hängen an Planversion, P-Nummer oder der Zeile 'Folge-Issue #686'; die Anker in docs/ENTSCHEIDUNGEN.md (Zeilen 663 und 664) stimmen mit DoD-04 überein",
+      "Lesezugriff auf STANDARDS.md, requirements.md, design.md; Shell-Zugriff auf .quality sowie grep, rg und dart format sind für Prüfer gesperrt"
+    ],
+    "ac_results": []
+  }
+}

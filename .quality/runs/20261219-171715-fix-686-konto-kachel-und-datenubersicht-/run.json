@@ -1,0 +1,104 @@
+{
+  "id": "20261219-171715-fix-686-konto-kachel-und-datenubersicht-",
+  "title": "Fix #686: Konto-Kachel und Datenübersicht beschriften die volle Matrix-ID mit Benutzer-ID statt Benutzername",
+  "createdAt": "2026-12-19T17:17:15.945Z",
+  "kitVersion": "2.0.0",
+  "phase": "code",
+  "tier": "medium",
+  "level": "medium",
+  "tierHistory": [
+    {
+      "at": "2026-12-19T17:17:42.747Z",
+      "from": null,
+      "to": "medium",
+      "reason": "Eigene Bewertung und Gegenprüfung: medium – 5–15 Dateien über mehrere Module (l10n inkl. gen, Settings-UI, Datenübersicht, Begriffswächter, Doku), keine Sicherheits-/Daten-/Schnittstellenwirkung, <150 handgeschriebene Zeilen",
+      "floor": "low",
+      "tierCheck": "medium"
+    }
+  ],
+  "levelHistory": [
+    {
+      "at": "2026-12-19T17:17:42.747Z",
+      "from": null,
+      "to": "medium",
+      "cause": "Komplexität"
+    }
+  ],
+  "tierCheck": {
+    "tier": "medium",
+    "reasons": [
+      "5–15 Dateien: lib/l10n/app_de.arb, app_en.arb, lib/l10n/gen/*, lib/features/settings/data_report.dart, lib/features/settings/widgets/settings_account_parts.dart, 3 Testdateien, 3 Doku-Dateien",
+      "mehrere Module: l10n mit gen-l10n, Settings-UI, Datenübersicht (data_report.dart:196/:232), Begriffswächter test/l10n/terminology_test.dart (Pflichtliste 18 -> 19), Doku",
+      "keine Sicherheits-, Daten- oder Schnittstellenwirkung: nur neuer l10n-Schlüssel accountUserId, accountUsername bleibt; von Hand geschrieben voraussichtlich < 150 Zeilen, daher nicht high",
+      "Risiko für Merge-Konflikte mit anderen Issues (#709, #604, #727–#729) in ARB/gen, terminology_test.dart, data_report_event_types_test.dart und Testplan (P-Nummer, Planversion): Stellen nach Inhalt verankern"
+    ],
+    "at": "2026-12-19T17:17:39.647Z",
+    "agentId": "ad296b4a713eee58f"
+  },
+  "reqLock": {
+    "hash": "22ee50d3d230ce0b8b4fd816a76a8e1d67d78ece4dc63116047f5d0145a5a9ff",
+    "acs": [
+      "AC-001",
+      "AC-002",
+      "AC-003",
+      "AC-004",
+      "AC-005",
+      "AC-006"
+    ],
+    "approvedBy": "<Name>",
+    "at": "2026-12-19T18:17:05.874Z",
+    "version": 1,
+    "level": "medium"
+  },
+  "designGate": {
+    "stand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+    "stagedHash": "b8126677695919df85e2461c1a4e6bb448718a86763f2cb672454a407d8afc27",
+    "testsHash": "4a8e50cc05a830bc17669e806fc1321a71b07c41fc6220c96fe73a5fb12345c9",
+    "designHash": "14114b4a0f16c0368c21d8fe52dc1cb54200763b3088429b26d1f2fb6bb60456",
+    "level": "medium",
+    "at": "2026-12-19T19:12:59.887Z"
+  },
+  "codeGate": {
+    "stand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+    "level": "medium",
+    "at": "2026-12-19T19:49:09.962Z"
+  },
+  "iterations": {
+    "req": [
+      {
+        "n": 1,
+        "stand": "22ee50d3d230ce0b8b4fd816a76a8e1d67d78ece4dc63116047f5d0145a5a9ff",
+        "level": "medium",
+        "result": "PASS",
+        "at": "2026-12-19T17:33:28.448Z"
+      }
+    ],
+    "design": [
+      {
+        "n": 1,
+        "stand": "453ee4d408ba3cc0656a25e44e05c65409d4a05658057d3820e676852c8e29d2",
+        "level": "medium",
+        "result": "FAIL",
+        "at": "2026-12-19T18:46:21.526Z"
+      },
+      {
+        "n": 2,
+        "stand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+        "level": "medium",
+        "result": "PASS",
+        "at": "2026-12-19T19:12:59.857Z"
+      }
+    ],
+    "code": [
+      {
+        "n": 1,
+        "stand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+        "level": "medium",
+        "result": "PASS",
+        "at": "2026-12-19T19:49:09.961Z"
+      }
+    ]
+  },
+  "escalations": [],
+  "closedAt": null
+}

@@ -1,0 +1,61 @@
+{
+  "agentId": "a6510bc2ede37ec86",
+  "agentType": "qg-rev-security-a-medium",
+  "recordedAt": "2026-12-19T19:09:59.725Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "medium",
+  "stand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "startStand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "design.md",
+      "line": 433,
+      "title": "Testkonto-ID in der Test-Doku",
+      "detail": "Der Testplan nennt `@fnt-MMTT-n1:matrix.chaostribunal.de` als erwartete Konto-ID in B-22. Die Zeichenfolge steht schon im Bestand und ist eine Konto-ID ohne Passwort oder Token. Es ist kein Geheimnis, die Anmerkung dient nur der Nachvollziehbarkeit.",
+      "fix": "Keine Änderung nötig. Beim Schreiben der Doku kein Passwort, Token oder Schlüssel in B-22 oder P-113 aufnehmen."
+    }
+  ],
+  "summary": "Die Änderung tauscht nur drei Bezeichner und fügt einen festen l10n-Schlüssel hinzu. Sie schafft keine Vertrauensgrenze, keine Eingabe, keine Abhängigkeit und keinen neuen Ausgabekanal. Der Entwurf und die gestagten Tests haben aus Sicht der Domäne security keine Befunde.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Änderung tauscht nur drei Bezeichner und fügt einen festen l10n-Schlüssel hinzu. Sie schafft keine Vertrauensgrenze, keine Eingabe, keine Abhängigkeit und keinen neuen Ausgabekanal. Der Entwurf und die gestagten Tests haben aus Sicht der Domäne security keine Befunde.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "design.md",
+        "line": 433,
+        "title": "Testkonto-ID in der Test-Doku",
+        "detail": "Der Testplan nennt `@fnt-MMTT-n1:matrix.chaostribunal.de` als erwartete Konto-ID in B-22. Die Zeichenfolge steht schon im Bestand und ist eine Konto-ID ohne Passwort oder Token. Es ist kein Geheimnis, die Anmerkung dient nur der Nachvollziehbarkeit.",
+        "fix": "Keine Änderung nötig. Beim Schreiben der Doku kein Passwort, Token oder Schlüssel in B-22 oder P-113 aufnehmen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (rund 12 KB gescannt).",
+      "semgrep scan: nicht ausführbar, das Programm ist in dieser Umgebung nicht installiert (Exit 127). Ersatz war die manuelle Durchsicht aller gestagten Hunks und der drei Code-Stellen. Die gestagten Dateien sind reine Dart-Tests, und semgrep p/owasp-top-ten und p/typescript decken Dart kaum ab.",
+      "npm audit: nicht anwendbar, denn pubspec.* und package*.json bleiben unverändert (design.md, Abhängigkeiten: Keine).",
+      "Durchsicht des Entwurfs und von git diff --cached: Der Datenfluss gateway.userId und OnlineInventory.userId zu Konto-Kachel und Datenbericht bleibt gleich, nur die Beschriftung ändert sich (data_report.dart:196 und :232, settings_account_parts.dart:12). Es gibt keine Eingabe, keinen Parser und keine Injection-Fläche. Fehlerpfade bleiben unverändert (`gateway.userId ?? '–'`).",
+      "Test 7: Die Regex `\\.accountUsername\\b` hat feste Anker und ist ohne Backtracking, also nicht ReDoS-anfällig. `Directory('lib').listSync(followLinks: false)` folgt keinen Symlinks. Der Test liest nur Projektquellen und wertet keine untrusted Eingabe aus.",
+      "Testdaten: Es kommen nur Fake-Konten (`@anna:fake.test`, `@ida:fake.test`, Geräte-ID `GERAET`) vor. Fehlermeldungen (`reason`) und Kommentare enthalten keine Geheimnisse oder personenbezogenen Daten.",
+      "Missbrauchsfälle (Abschnitt Tests): Die Negativprüfungen (`isNot(contains('Benutzername:'))`, `expectNoUsername` mit `skipOffstage: false`, `fail` bei fehlendem Berichtsabschnitt, Zählschutz `files.length > 200`) schlagen geschlossen fehl. Sie machen den Test nicht durch Nichtfinden grün."
+    ],
+    "ac_results": []
+  }
+}

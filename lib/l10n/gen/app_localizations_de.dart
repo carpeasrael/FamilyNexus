@@ -284,6 +284,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get accountUsername => 'Benutzername';
 
   @override
+  String get accountUserId => 'Benutzer-ID';
+
+  @override
   String get accountPassword => 'Passwort';
 
   @override

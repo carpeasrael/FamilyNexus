@@ -1,0 +1,63 @@
+{
+  "agentId": "a4c28b4c053923b36",
+  "agentType": "qg-rev-standards-b-medium",
+  "recordedAt": "2026-12-19T19:12:06.813Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "medium",
+  "stand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "startStand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-09",
+      "file": "test/features/settings_account_label_test.dart",
+      "line": 16,
+      "title": "Hilfsfunktion openSettings doppelt teilweise test/support/nav.dart",
+      "detail": "Die Navigation zu den Einstellungen steht in der neuen Datei mit eigenen Parametern (Sprache), weil test/support/nav.dart nur Deutsch kennt und laut DoD-07 nicht angefasst werden darf. Begründet im Entwurf (Testdatei C); kein Mangel.",
+      "fix": "Optional in einem späteren Issue test/support/nav.dart um die Sprache erweitern und die Kopie entfernen."
+    }
+  ],
+  "summary": "Entwurf und vorab geschriebene Tests sind konsistent mit den Anforderungen und den Projektstandards. Genau die 8 erwarteten Testfälle sind vor der Implementierung an der Assertion rot (test-first), flutter analyze ist sauber, und die geplanten Doku- und Code-Änderungen kollidieren mit keinem bestehenden Test.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und vorab geschriebene Tests sind konsistent mit den Anforderungen und den Projektstandards. Genau die 8 erwarteten Testfälle sind vor der Implementierung an der Assertion rot (test-first), flutter analyze ist sauber, und die geplanten Doku- und Code-Änderungen kollidieren mit keinem bestehenden Test.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-09",
+        "file": "test/features/settings_account_label_test.dart",
+        "line": 16,
+        "title": "Hilfsfunktion openSettings doppelt teilweise test/support/nav.dart",
+        "detail": "Die Navigation zu den Einstellungen steht in der neuen Datei mit eigenen Parametern (Sprache), weil test/support/nav.dart nur Deutsch kennt und laut DoD-07 nicht angefasst werden darf. Begründet im Entwurf (Testdatei C); kein Mangel.",
+        "fix": "Optional in einem späteren Issue test/support/nav.dart um die Sprache erweitern und die Kopie entfernen."
+      }
+    ],
+    "evidence": [
+      "flutter analyze --no-pub (4 geänderte Testdateien): No issues found",
+      "flutter test --no-pub test/l10n/terminology_test.dart test/features/data_report_event_types_test.dart test/features/settings_account_label_test.dart test/features/ap4e_settings_structure_test.dart: +14 -8, genau 8 rote Fälle (Test 3, 7, 8, Konto-Kachel de und en, AC-003, AC-004, Schnappschuss), alle an der Assertion, keiner an einem Übersetzungs- oder Kompilierfehler",
+      "flutter test --no-pub test/tool test/features/data_report_event_types_test.dart: test/tool vollständig grün (removed_paths_test, removed_paths_state_test), nur AC-003 und AC-004 rot",
+      "flutter test --no-pub test/features/settings_account_label_test.dart: beide Fälle rot an der Zeilenprüfung; die Zeilenliste zeigt 'Benutzername | @anna:fake.test' bzw. 'Username | @anna:fake.test'",
+      "git grep accountUsername -- lib test: genau vier Fundstellen in lib/ (login_parts.dart:88, data_report.dart:196 und :232, settings_account_parts.dart:12), wie im Entwurf",
+      "git grep -e Benutzername -e Username -- test: kein anderer Test erwartet die alte Beschriftung in Konto-Kachel oder Datenübersicht (nur Anmeldefeld, Kontoanlage, Schnappschuss expansion_tile_structure)",
+      "git grep Folge-Issue -- test: keine Treffer (DoD-03 erfüllt)",
+      "git grep (ARB, Testplan, ENTSCHEIDUNGEN): Anker und Abschnittsüberschriften vorhanden; Planversion 1.67 und P-112 belegt, 1.68 und P-113 frei",
+      "dart format und grep waren durch die Guard-Regeln gesperrt; Formatierung wird im Projekt nicht erzwungen (kein dart-format-Schritt, kein page_width). mcp__ide__getDiagnostics stand nicht zur Verfügung."
+    ],
+    "ac_results": []
+  }
+}

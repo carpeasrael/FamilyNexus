@@ -1,0 +1,114 @@
+{
+  "agentId": "a58a7a8b6ae18e88f",
+  "agentType": "qg-rev-docs-b-medium",
+  "recordedAt": "2026-12-19T19:12:57.484Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "medium",
+  "stand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "startStand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 384,
+      "title": "Gegenproben nutzen `$T` als Wortliste, die zsh nicht aufteilt",
+      "detail": "Der Entwurf setzt `T = test/l10n/... test/features/...` und ruft `flutter test --no-pub $T` auf. Die Umgebung nutzt zsh, und zsh teilt unquotierte Variablen nicht in Wörter. Der Aufruf bekäme dann ein einziges Argument mit Leerzeichen und fände keine Datei. Der Implementierer bemerkt das beim ersten Lauf sofort, es ist also nur ein Stolperstein.",
+      "fix": "Pfade in den Befehlen ausschreiben, oder ein Array verwenden (`T=(a b c d)` und `\"${T[@]}\"`)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 450,
+      "title": "Absichtlich unverändert bleibende Verlaufszeilen nennen #686 noch als offen",
+      "detail": "Die Zeile #659 im Codetestplan und P-110 im Testplan sagen weiter 'Folge-Issue #686' und 'Bekannte offene Abweichung'. Die Anforderungen (Out of Scope) und der Entwurf legen fest, dass diese Verlaufszeilen bleiben. Neue Einträge (P-113, Zeile #686, Nachtrag in ENTSCHEIDUNGEN.md) verweisen darauf zurück. Es ist kein Widerspruch, nur eine bewusste Historie.",
+      "fix": "Keine Änderung nötig. Bei Gelegenheit könnte ein 'erledigt mit #686' als Verweis ergänzt werden."
+    }
+  ],
+  "summary": "Der Entwurf bildet alle sechs AC auf Komponenten und Tests ab, und die Tests prüfen den Inhalt. Ohne Implementierung sind genau die acht erwarteten Testfälle rot, jeweils an der Assertion und nicht an einem fehlenden Getter. Der Dokumentationsplan ist vollständig, und seine Anker stimmen mit dem Repository überein. Es gibt keine Befunde oberhalb von INFO.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf bildet alle sechs AC auf Komponenten und Tests ab, und die Tests prüfen den Inhalt. Ohne Implementierung sind genau die acht erwarteten Testfälle rot, jeweils an der Assertion und nicht an einem fehlenden Getter. Der Dokumentationsplan ist vollständig, und seine Anker stimmen mit dem Repository überein. Es gibt keine Befunde oberhalb von INFO.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 384,
+        "title": "Gegenproben nutzen `$T` als Wortliste, die zsh nicht aufteilt",
+        "detail": "Der Entwurf setzt `T = test/l10n/... test/features/...` und ruft `flutter test --no-pub $T` auf. Die Umgebung nutzt zsh, und zsh teilt unquotierte Variablen nicht in Wörter. Der Aufruf bekäme dann ein einziges Argument mit Leerzeichen und fände keine Datei. Der Implementierer bemerkt das beim ersten Lauf sofort, es ist also nur ein Stolperstein.",
+        "fix": "Pfade in den Befehlen ausschreiben, oder ein Array verwenden (`T=(a b c d)` und `\"${T[@]}\"`)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 450,
+        "title": "Absichtlich unverändert bleibende Verlaufszeilen nennen #686 noch als offen",
+        "detail": "Die Zeile #659 im Codetestplan und P-110 im Testplan sagen weiter 'Folge-Issue #686' und 'Bekannte offene Abweichung'. Die Anforderungen (Out of Scope) und der Entwurf legen fest, dass diese Verlaufszeilen bleiben. Neue Einträge (P-113, Zeile #686, Nachtrag in ENTSCHEIDUNGEN.md) verweisen darauf zurück. Es ist kein Widerspruch, nur eine bewusste Historie.",
+        "fix": "Keine Änderung nötig. Bei Gelegenheit könnte ein 'erledigt mit #686' als Verweis ergänzt werden."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md, design.md, STANDARDS.md und der gestagte Diff (`git diff --cached`, vier Testdateien).",
+      "flutter test --no-pub test/features/settings_account_label_test.dart: beide Fälle (de, en) rot an der Assertion. Titel ist 'Benutzername' bzw. 'Username', Zeilenliste '[Server | fake.test, Benutzername | @anna:fake.test, ...]'. openSettings, GlassCard-Abschnitt (findsOneWidget) und ensureVisible laufen durch.",
+      "flutter test --no-pub test/l10n/terminology_test.dart test/features/data_report_event_types_test.dart test/features/ap4e_settings_structure_test.dart: 6 rote Fälle (Test 3, Test 7, Test 8, AC-003, AC-004, Schnappschuss). Zusammen mit den 2 Konto-Kachel-Tests sind es 8, wie im Entwurf (Gegenprobe 0). Tests 1, 2, 4, 6 und die bestehenden Berichtstests bleiben grün.",
+      "flutter test --no-pub test/l10n/terminology_test.dart --plain-name '7 #686': Meldung 'Expected: [login_parts.dart]'. Actual sind vier Pfade (login_parts.dart, data_report.dart zweimal, settings_account_parts.dart). Der reason nennt die Fundstellen mit Zeilen 88, 196, 232 und 12. Das deckt sich mit `git grep accountUsername -- lib`.",
+      "flutter test --no-pub test/tool/removed_paths_test.dart test/l10n/l10n_test.dart: grün, die neuen Testtexte treffen die Ordnersperre nicht.",
+      "flutter analyze --no-pub auf den vier Testdateien: No issues found.",
+      "Alle Doku-Anker stimmen mit dem Repository überein: ENTSCHEIDUNGEN.md Zeilen 663 und 664, Testplan Zeilen 3, 164, 501, 732, 734 und 925, Codetestplan Zeilen 3 und 77, pubspec 1.3.0+34. Die Doku-Tests (testplan_1_56, docs_consistency, removed_paths_state) werden durch die geplanten Änderungen nicht verletzt.",
+      "`git grep Benutzername/Username` in README, docs, test, tool: keine weitere Stelle beschriftet die Konto-Kachel oder den Bericht mit 'Benutzername'. Die Snapshots expansion_tile und ap4e_login enthalten es nur an Anmelde- und Kontoanlagefeldern.",
+      "Kein CHANGELOG und kein docs/adr/ im Repository (`git ls-files`). Das stimmt mit der Aussage der Anforderungen überein. `git status` nach den Läufen unverändert, keine Reste im Arbeitsbaum."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '8 #686 AC-001: accountUserId steht in beiden ARB-Dateien unmittelbar hinter accountUsername' liest nur die ARB-Dateien und prüft Wert, Position+1 und accountUsername unverändert. Ohne Schlüssel rot an der Assertion, Tests 1, 2, 4, 6 bleiben grün."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Zwei testWidgets '#686 AC-002 ... (de)' und '(en)': exakte Zeile 'Benutzer-ID | @anna:fake.test' bzw. 'User ID | @anna:fake.test', genau eine Kachel mit dem Titel, Negativprüfung 'Benutzername' bzw. 'Username' auf ganz SettingsScreen mit skipOffstage:false. Ohne Fix rot (Titel 'Benutzername' bzw. 'Username'). Dazu der Schnappschuss mit 'L=Benutzer-ID | @anna:fake.test', ohne Fix rot an Position [21]."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#686 AC-003 ...' prüft die ganze Zeile 'Benutzer-ID: @ida:fake.test (GERAET)' im Abschnitt 'Matrix-Datenbank (Zwischenspeicher)' (en: 'User ID: ... / Matrix database (cache)'), dazu die Negativprüfung auf 'Benutzername:' und 'Username:'. Die Zeitangabe ist fest. Ohne Fix rot ('Benutzername: @ida:fake.test (GERAET)' gefunden)."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#686 AC-004 ...' prüft die Zeile 'Benutzer-ID: @ida:fake.test' im Abschnitt 'Konto' (en: 'User ID: ... / Account'), mit Negativprüfung. Ohne Fix rot ('Benutzername: @ida:fake.test')."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Test '7 #686 AC-005 ...' mit sechs Selbstprüfungen von usernameHits (Wortgrenze, .accountUserId, lib/l10n/gen, Rückwärtsschrägstrich), Schutz mit mehr als 200 Dateien und Pfadvergleich. Ohne Fix rot mit den vier Fundstellen in drei Dateien, Meldung 'Expected: [login_parts.dart]'."
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "Test '3 Positivliste: die 19 Texte ... (#686, AC-006)' mit hasLength(19) und accountUserId als letztem Eintrag, Kommentar 'Titel, kein Satz'. Ohne den Schlüssel rot (missing de:/en:accountUserId)."
+      }
+    ]
+  }
+}

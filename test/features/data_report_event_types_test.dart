@@ -170,4 +170,64 @@ void main() {
     expect(rep('en'), contains('Contacts (records) (${ContactCodec.type}): 3'));
     expect(rep('en'), contains('Contact blocks by moderators (${MemberPolicyCodec.type}): 2'));
   });
+
+  test('#686 AC-003: lokale Datenübersicht nennt die volle Matrix-ID „Benutzer-ID“ / “User ID” (de und en)', () {
+    const local = LocalInventory(
+      locations: StorageLocations(
+        databaseDirectory: '/tmp/db',
+        appDatabase: '/tmp/db/app.db',
+        matrixDatabase: '/tmp/db/matrix.db',
+        keyStore: KeyStoreKind.linuxSecretService,
+      ),
+      keys: <LocalKey>[],
+      tables: <LocalTable>[],
+    );
+    const matrix = OnlineInventory(
+      server: 'https://fake.test',
+      userId: '@ida:fake.test',
+      deviceId: 'GERAET',
+      displayName: null,
+      hasAvatar: false,
+      devices: [],
+      crossSigning: false,
+      keyBackup: false,
+      accountDataTypes: <String>[],
+      rooms: <InventoryRoom>[],
+    );
+    String localReport(String locale) => DataReport.local(
+          l: lookupAppLocalizations(Locale(locale)),
+          inventory: local,
+          matrix: matrix,
+          now: DateTime(2026, 12, 19),
+          version: '1.3.0',
+        );
+    final de = localReport('de');
+    final en = localReport('en');
+    expect(_sectionLines(de, 'Matrix-Datenbank (Zwischenspeicher)'), contains('Benutzer-ID: @ida:fake.test (GERAET)'), reason: 'de');
+    expect(_sectionLines(en, 'Matrix database (cache)'), contains('User ID: @ida:fake.test (GERAET)'), reason: 'en');
+    for (final (lang, text) in [('de', de), ('en', en)]) {
+      expect(text, isNot(contains('Benutzername:')), reason: lang);
+      expect(text, isNot(contains('Username:')), reason: lang);
+    }
+  });
+
+  test('#686 AC-004: Online-Datenübersicht nennt die volle Matrix-ID „Benutzer-ID“ / “User ID” (de und en)', () {
+    final de = report('de');
+    final en = report('en');
+    expect(_sectionLines(de, 'Konto'), contains('Benutzer-ID: @ida:fake.test'), reason: 'de');
+    expect(_sectionLines(en, 'Account'), contains('User ID: @ida:fake.test'), reason: 'en');
+    for (final (lang, text) in [('de', de), ('en', en)]) {
+      expect(text, isNot(contains('Benutzername:')), reason: lang);
+      expect(text, isNot(contains('Username:')), reason: lang);
+    }
+  });
+}
+
+/// Die Zeilen des Abschnitts „== [heading] ==“ eines Berichts bis zur nächsten Überschrift; fehlt der Abschnitt, scheitert
+/// der Test. Die ID-Zeile gilt nur im richtigen Abschnitt, nicht „irgendwo im Text“.
+List<String> _sectionLines(String report, String heading) {
+  final start = report.indexOf('== $heading ==');
+  if (start < 0) fail('Abschnitt „$heading“ fehlt im Bericht:\n$report');
+  final next = report.indexOf('\n== ', start + 1);
+  return (next < 0 ? report.substring(start) : report.substring(start, next)).split('\n');
 }

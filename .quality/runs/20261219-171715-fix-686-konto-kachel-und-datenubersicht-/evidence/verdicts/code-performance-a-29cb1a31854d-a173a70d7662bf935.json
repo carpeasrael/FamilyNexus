@@ -1,0 +1,62 @@
+{
+  "agentId": "a173a70d7662bf935",
+  "agentType": "qg-rev-performance-a-medium",
+  "recordedAt": "2026-12-19T19:46:32.920Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "medium",
+  "stand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+  "startStand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-01",
+      "file": "requirements.md",
+      "line": 211,
+      "title": "Kein Performance-Budget nötig (begründet)",
+      "detail": "Die Anforderungen nennen unter „Nicht-funktionale Anforderungen / Performance“ die Datenmenge (ca. 330 Dateien) und eine Laufzeitgrenze für Test 7 (unter 5 s). Die Änderung ist eine Beschriftung und keine datenintensive Änderung. Ein Budget fehlt zu Recht nicht. Gemessen: Test 7 läuft innerhalb einer Sekunde, die vier Testdateien zusammen in unter 3 s.",
+      "fix": "Keine Korrektur nötig."
+    }
+  ],
+  "summary": "Die Änderung ist in der Performance-Domäne unkritisch. Der Produktionscode tauscht nur drei Bezeichner (`l.accountUsername` → `l.accountUserId`), das ist O(1) und ändert weder Datenmenge noch Aufrufhäufigkeit. Die neuen Tests laufen in unter 3 s, und der Fundstellen-Test liest die ca. 330 Dateien unter lib/ in einem Durchlauf.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Änderung ist in der Performance-Domäne unkritisch. Der Produktionscode tauscht nur drei Bezeichner (`l.accountUsername` → `l.accountUserId`), das ist O(1) und ändert weder Datenmenge noch Aufrufhäufigkeit. Die neuen Tests laufen in unter 3 s, und der Fundstellen-Test liest die ca. 330 Dateien unter lib/ in einem Durchlauf.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-01",
+        "file": "requirements.md",
+        "line": 211,
+        "title": "Kein Performance-Budget nötig (begründet)",
+        "detail": "Die Anforderungen nennen unter „Nicht-funktionale Anforderungen / Performance“ die Datenmenge (ca. 330 Dateien) und eine Laufzeitgrenze für Test 7 (unter 5 s). Die Änderung ist eine Beschriftung und keine datenintensive Änderung. Ein Budget fehlt zu Recht nicht. Gemessen: Test 7 läuft innerhalb einer Sekunde, die vier Testdateien zusammen in unter 3 s.",
+        "fix": "Keine Korrektur nötig."
+      }
+    ],
+    "evidence": [
+      "git diff --cached -- lib test: Produktivcode nur drei Bezeichnertausche in data_report.dart (2x) und settings_account_parts.dart (1x), keine Schleifen, keine neue Allokation, keine I/O-Änderung.",
+      "flutter test --no-pub test/l10n/terminology_test.dart test/features/data_report_event_types_test.dart: 19 Tests, All tests passed, Laufzeit 00:00 (unter 1 s). Das gilt auch für Test 7 mit listSync und readAsStringSync über alle .dart-Dateien unter lib/.",
+      "flutter test --no-pub test/features/settings_account_label_test.dart test/features/ap4e_settings_structure_test.dart: 3 Tests, All tests passed, Gesamtlaufzeit ca. 2 s.",
+      "Analyse Test 7: ein Durchlauf, je Datei ein Lesevorgang plus eine Regex-Suche (O(S)). Die Zeilennummer wird nur je Treffer berechnet (substring bis Trefferposition, höchstens vier Treffer ohne Fix), also kein quadratisches Verhalten. Der Speicher ist ein Dateitext zur Zeit.",
+      "Analyse _sectionLines: zwei indexOf und ein split, O(Berichtslänge) bei einem Bericht mit 0 bis 1 Raum. Kein Hot Path.",
+      "Analyse Konto-Kachel-Test: ein App-Aufbau je Sprache. expectNoUsername durchläuft den Widgetbaum unter SettingsScreen einmal (einige hundert Knoten), ensureVisible einmal. Testfläche 900x6000 mit Rücksetzen per addTearDown(tester.view.reset), keine Ressourcenlecks.",
+      "git status --short lib/l10n/gen: nur die drei erwarteten gestagten Dateien. Keine Performance-Relevanz.",
+      "Kein package.json im Projekt und kein `npm run bench`. Es handelt sich um ein Flutter-Projekt ohne Performance-Budget, daher entfällt STD-PERF-07 / STD-TEST-07 (Lasttest)."
+    ],
+    "ac_results": []
+  }
+}

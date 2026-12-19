@@ -50,7 +50,7 @@ const List<String> _expectedSettings = <String>[
   'tap',
   'L=Konto',
   'L=Server | fake.test',
-  'L=Benutzername | @anna:fake.test',
+  'L=Benutzer-ID | @anna:fake.test',
   'L=Passwort ändern button tap',
   'L=Abmelden button tap',
   'L=Konto löschen | Matrix-Konto beim Anbieter dauerhaft löschen button tap',

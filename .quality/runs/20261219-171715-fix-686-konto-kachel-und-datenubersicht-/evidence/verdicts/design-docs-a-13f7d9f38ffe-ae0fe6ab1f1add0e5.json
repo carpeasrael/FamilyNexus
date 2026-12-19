@@ -1,0 +1,94 @@
+{
+  "agentId": "ae0fe6ab1f1add0e5",
+  "agentType": "qg-rev-docs-a-medium",
+  "recordedAt": "2026-12-19T19:11:51.147Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "medium",
+  "stand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "startStand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "User E2E Test/Codetestplan_Offene_Issues.md",
+      "line": 39,
+      "title": "Verlaufszeile #659 nennt weiter 18 Schlüssel und Folge-Issue #686",
+      "detail": "Die Zeile #659 beschreibt Test 3 mit 18 Schlüsseln und #686 als offene Abweichung. Das ist nach #686 überholt. Die Anforderungen schließen die Änderung ausdrücklich aus (Verlauf, bleibt unverändert). Das neue Zeile #686 in Gruppe A löst den Verweis auf.",
+      "fix": "Keine Pflicht. Optional in der neuen Zeile #686 auf die Zeile #659 verweisen."
+    }
+  ],
+  "summary": "Der Entwurf bildet AC-001 bis AC-006 vollständig auf Umsetzung und Tests ab. Die gestagten Tests übersetzen ohne Implementierung und schlagen an den Assertions fehl (8 rot, wie im Entwurf erwartet). Sie sind inhaltlich aussagekräftig, deterministisch und ohne `.only`/`.skip`. Der Dokumentationsplan ist vollständig. Es gibt keinen Befund.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf bildet AC-001 bis AC-006 vollständig auf Umsetzung und Tests ab. Die gestagten Tests übersetzen ohne Implementierung und schlagen an den Assertions fehl (8 rot, wie im Entwurf erwartet). Sie sind inhaltlich aussagekräftig, deterministisch und ohne `.only`/`.skip`. Der Dokumentationsplan ist vollständig. Es gibt keinen Befund.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "User E2E Test/Codetestplan_Offene_Issues.md",
+        "line": 39,
+        "title": "Verlaufszeile #659 nennt weiter 18 Schlüssel und Folge-Issue #686",
+        "detail": "Die Zeile #659 beschreibt Test 3 mit 18 Schlüsseln und #686 als offene Abweichung. Das ist nach #686 überholt. Die Anforderungen schließen die Änderung ausdrücklich aus (Verlauf, bleibt unverändert). Das neue Zeile #686 in Gruppe A löst den Verweis auf.",
+        "fix": "Keine Pflicht. Optional in der neuen Zeile #686 auf die Zeile #659 verweisen."
+      }
+    ],
+    "evidence": [
+      "flutter test --no-pub (terminology_test, settings_account_label_test, data_report_event_types_test, ap4e_settings_structure_test): +14 -8, genau die 8 erwarteten roten Fälle: Test 3 (Actual: ['de:accountUserId', 'en:accountUserId']), Test 7 (Expected: ['lib/features/onboarding/widgets/login_parts.dart'], vier Fundstellen in drei Dateien), Test 8 (Expected 'Benutzer-ID', Actual null), AC-002 de und en (Zeilen 'Benutzername | @anna:fake.test' bzw. 'Username | @anna:fake.test'), AC-003, AC-004, Schnappschuss (L=Benutzername statt L=Benutzer-ID). Alle scheitern an der Assertion, kein Compilerfehler.",
+      "flutter test --no-pub test/features/data_report_event_types_test.dart: AC-003 und AC-004 rot an `contains 'Benutzer-ID: @ida:fake.test …'`, Abschnitt wird gefunden (Ist 'Benutzername: @ida:fake.test (GERAET)'). Die bestehenden fünf Berichtstests bleiben grün.",
+      "flutter analyze --no-pub auf den vier Testdateien: No issues found.",
+      "flutter test --no-pub test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart test/l10n/l10n_test.dart: All tests passed (+12). Die neuen Testtexte treffen die Ordnersperre nicht.",
+      "git grep: kein `.only`/`skip`, kein 'Folge-Issue' mehr in test/; `.accountUsername` im Quelltext nur an den vier im Entwurf genannten Stellen (login_parts.dart:88, data_report.dart:196 und :232, settings_account_parts.dart:12).",
+      "git grep in app_en.arb und app_de.arb: 'Username'/'Benutzername' kommt außer bei accountUsername nur in errInvalidCredentials, privacy1Body, reg*- und err*-Texten vor. Keiner gehört zum SettingsScreen, die Negativprüfung der Konto-Kachel-Tests ist nach dem Fix erfüllbar.",
+      "Überschriften geprüft: reportSectionMatrixDb 'Matrix database (cache)', reportSectionAccount 'Account'/'Konto', settingsAccount 'Account'. Die Abschnittsfilter der Berichtstests treffen also.",
+      "Weder CHANGELOG.md noch docs/adr/ sind versioniert. Die Entscheidung gegen CHANGELOG und ADR ist stimmig (Nachtrag zu #659, keine Architekturentscheidung). Kein anderes Dokument im Repo nennt 'Benutzername' für die Konto-Kachel.",
+      "Plausibilität der Doku-Anker: testplan_1_56_test verlangt `**Planversion: 1.<56-99>**` (1.68 passt). storage_format_docs_test verlangt in der Codetestplan-Zeile 'Stand' 2026-12-13 und #715 und genau eine Zeile `| #715` (die neue Zeile `| #686` verletzt das nicht)."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Entwurf Testdatei A d). Test '8 #686 AC-001 …' liest nur die ARB-Dateien (Wert, Position + 1, accountUsername unverändert). Rot ohne Fix verifiziert (Expected 'Benutzer-ID', Actual null)."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Zwei testWidgets '#686 AC-002 …' (de, en) plus angepasster Schnappschuss (L=Benutzer-ID | @anna:fake.test). Prüfen Titel und Untertitel derselben ListTile im Abschnitt über GlassCard, genau eine Zeile, Negativprüfung auf SettingsScreen mit skipOffstage:false. Rot ohne Fix verifiziert (de, en, Schnappschuss)."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#686 AC-003 …' in data_report_event_types_test, Abschnittsfilter 'Matrix-Datenbank (Zwischenspeicher)' / 'Matrix database (cache)', ganze Zeile inkl. (GERAET), Negativprüfung auf 'Benutzername:' und 'Username:'. Rot ohne Fix verifiziert."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#686 AC-004 …', Abschnitt 'Konto' / 'Account', ganze Zeile, Negativprüfung. Rot ohne Fix verifiziert."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Test '7 #686 AC-005 …': Selbstprüfung von usernameHits (6 Fälle: Wortgrenze, .accountUserId, lib/l10n/gen/, Pfad mit Rückwärtsschrägstrich), Zählschutz > 200 Dateien, Pfadvergleich mit Wiederholung. Rot ohne Fix mit den vier Fundstellen und Zeilen im reason verifiziert (:88, :196, :232, :12)."
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "Test '3 Positivliste: die 19 Texte … (#686, AC-006)' mit hasLength(19), accountUserId als letzter Eintrag, Kommentar 'Titel, kein Satz'. Rot ohne Fix verifiziert (de:accountUserId, en:accountUserId fehlen). Die Tests 1, 2, 4 und 6 bleiben grün (kein Eintrag in die Ausnahmeliste nötig)."
+      }
+    ]
+  }
+}

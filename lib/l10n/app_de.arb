@@ -111,6 +111,7 @@
   "serverMetadataNote": "Der Server sieht keine Inhalte, aber Metadaten wie wer wann mit wem schreibt, die Wahl deines Avatars (eines von zwölf Symbolen, als Raumzustand nicht Ende-zu-Ende-verschlüsselt), Größe und Zeitpunkt eines Avatar-Fotos (das Foto selbst ist verschlüsselt) sowie Raum- und Profilnamen (etwa den Familiennamen). Ein eigener Server bestimmt, wer sie sieht – er beseitigt sie nicht.",
   "onbTitleAccount": "Anmelden",
   "accountUsername": "Benutzername",
+  "accountUserId": "Benutzer-ID",
   "accountPassword": "Passwort",
   "accountLogin": "Anmelden",
   "accountLoggingIn": "Melde an …",
