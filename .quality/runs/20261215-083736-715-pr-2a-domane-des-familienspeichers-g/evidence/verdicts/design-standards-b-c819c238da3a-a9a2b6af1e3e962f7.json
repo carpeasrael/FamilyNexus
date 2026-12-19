@@ -1,0 +1,61 @@
+{
+  "agentId": "a9a2b6af1e3e962f7",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-15T17:07:35.707Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+  "startStand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": "test/architecture_storage_test.dart",
+      "line": 293,
+      "title": "Kein Test belegt den AC-059-Satz „die Domäne liest keine Uhr“",
+      "detail": "git grep \"DateTime.now\" in test/architecture_test.dart und test/architecture_storage_test.dart findet nichts. Belegt wird der Satz nur über die Signatur (today als Parameter vom Typ PrivateFrom) und das Code-Review. In den Runden 3 und 4 war das schon so; es gehört nicht zur Änderung dieser Runde.",
+      "fix": "Optional (S2 oder später): eine Architekturregel ergänzen, die DateTime.now unter lib/domain/storage/ nach stripComments meldet."
+    }
+  ],
+  "summary": "Der Entwurf für PrivateFrom und PrivacyRule (Regelfolge von acceptUpdate, Z. 684–690) ist widerspruchsfrei zu AC-059/AC-060, zu den gestagten Tests und zur geparkten Umsetzung. privacy_rule_test.dart deckt alle Zeilen der AC-060-Tabelle, die K-4-Fälle, die Grenzen am Stichtag und die Kalenderregeln ab, trägt die AC-ID in jedem Testnamen und ist browserfähig. Keine Unterdrückungen, kein skip/only.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf für PrivateFrom und PrivacyRule (Regelfolge von acceptUpdate, Z. 684–690) ist widerspruchsfrei zu AC-059/AC-060, zu den gestagten Tests und zur geparkten Umsetzung. privacy_rule_test.dart deckt alle Zeilen der AC-060-Tabelle, die K-4-Fälle, die Grenzen am Stichtag und die Kalenderregeln ab, trägt die AC-ID in jedem Testnamen und ist browserfähig. Keine Unterdrückungen, kein skip/only.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": "test/architecture_storage_test.dart",
+        "line": 293,
+        "title": "Kein Test belegt den AC-059-Satz „die Domäne liest keine Uhr“",
+        "detail": "git grep \"DateTime.now\" in test/architecture_test.dart und test/architecture_storage_test.dart findet nichts. Belegt wird der Satz nur über die Signatur (today als Parameter vom Typ PrivateFrom) und das Code-Review. In den Runden 3 und 4 war das schon so; es gehört nicht zur Änderung dieser Runde.",
+        "fix": "Optional (S2 oder später): eine Architekturregel ergänzen, die DateTime.now unter lib/domain/storage/ nach stripComments meldet."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Dateien, darunter test/domain/storage/privacy_rule_test.dart mit 255 neuen Zeilen",
+      "git diff --cached -- test/domain/storage/privacy_rule_test.dart: gelesen; jede Zeile der AC-060-Tabelle und jeder Punkt von AC-059 hat einen Testfall, dazu Grenzfälle (Stichtag heute bzw. morgen, Monats- und Jahresgrenzen, Zeichen 0x2f und 0x3a, Ziffern in voller Breite, sehr lange Eingabe)",
+      "dart analyze test/domain/storage/privacy_rule_test.dart: nur uri_does_not_exist bzw. undefined_* für die fehlende lib/domain/storage/privacy_rule.dart (Rot-Gegenprobe STD-TEST-02 erfüllt), keine Lint-Befunde außer den Folgewarnungen unused_element",
+      "dart format --set-exit-if-changed: vom Gate-Hook für Prüfer gesperrt; kein dart-format-Schritt in den CI-Dateien (git grep \"dart format\" -- .github CLAUDE.md ohne Treffer), vorhandene Tests aus PR 1 nutzen ebenfalls Zeilen bis etwa 120 Zeichen",
+      "design.md Z. 336–351, 680–690, 847–848 und EN-8 gegen requirements.md AC-059/AC-060 (Z. 541–575) abgeglichen: Regelfolge kein Moderator → Zurücknehmen → ungültig → erreicht und Zukunft → Erstangabe bei benutztem Bereich → accept; deckungsgleich mit allen Testerwartungen",
+      "build/qg-input/impl-2a-park2/lib/domain/storage/privacy_rule.dart gelesen: entspricht dem Entwurf (Prüfung je Code-Unit, Ordinalzahl, ==/hashCode, Regelfolge im Dart-Doc)",
+      "build/qg-input/privacy-rule-mutation/mut_privacy2.log: 53 Mutanten, 52 erkannt, nur M32 (hashCode konstant, nach Vertrag zulässig) überlebt; Reihenfolge-Mutanten M38–M45 erkannt"
+    ],
+    "ac_results": []
+  }
+}

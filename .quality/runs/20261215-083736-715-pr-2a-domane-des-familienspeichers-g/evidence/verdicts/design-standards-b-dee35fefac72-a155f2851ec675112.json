@@ -1,0 +1,81 @@
+{
+  "agentId": "a155f2851ec675112",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-15T16:13:56.520Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "startStand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 55,
+      "title": "Lower year bound tested only on the invalid side",
+      "detail": "The new case '0000-01-01' (comment 'Untergrenze des Jahres (1)') tests only the invalid side of the year range 1..9999 from the design. Counterexample: an implementation with 'if (year < 1000) return null' (or < 1970) passes every test but contradicts design.md line 681. Outside the standards domain, so only a note.",
+      "fix": "Add '0001-01-01' (and optionally '9999-12-31') to the list of valid values on line 29."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 67,
+      "title": "Value equality without a negative case",
+      "detail": "expect(_d('2026-12-14'), _d('2026-12-14')) and the new hashCode test also pass with an == that always returns true. Outside the domain, so only a note.",
+      "fix": "Optionally add expect(_d('2026-12-14'), isNot(_d('2026-12-15'))) and a case with the same day in another month or year."
+    }
+  ],
+  "summary": "The changed test cases in privacy_rule_test.dart (character-by-character invalid forms, year lower bound 0000, hashCode equality) fit the design for PrivateFrom.tryParse and ==/hashCode (design.md lines 680–683) and the project conventions; the analyzer reports only the intended errors from the missing implementation. Two INFO notes on test coverage, no binding findings.",
+  "raw": {
+    "result": "PASS",
+    "summary": "The changed test cases in privacy_rule_test.dart (character-by-character invalid forms, year lower bound 0000, hashCode equality) fit the design for PrivateFrom.tryParse and ==/hashCode (design.md lines 680–683) and the project conventions; the analyzer reports only the intended errors from the missing implementation. Two INFO notes on test coverage, no binding findings.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 55,
+        "title": "Lower year bound tested only on the invalid side",
+        "detail": "The new case '0000-01-01' (comment 'Untergrenze des Jahres (1)') tests only the invalid side of the year range 1..9999 from the design. Counterexample: an implementation with 'if (year < 1000) return null' (or < 1970) passes every test but contradicts design.md line 681. Outside the standards domain, so only a note.",
+        "fix": "Add '0001-01-01' (and optionally '9999-12-31') to the list of valid values on line 29."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 67,
+        "title": "Value equality without a negative case",
+        "detail": "expect(_d('2026-12-14'), _d('2026-12-14')) and the new hashCode test also pass with an == that always returns true. Outside the domain, so only a note.",
+        "fix": "Optionally add expect(_d('2026-12-14'), isNot(_d('2026-12-15'))) and a case with the same day in another month or year."
+      }
+    ],
+    "evidence": [
+      "Read: test/domain/storage/privacy_rule_test.dart (154 lines, in full)",
+      "Read: design.md sections privacy_rule.dart API (lines 334–351), PrivateFrom.tryParse/PrivacyRule algorithm (lines 680–690), Abstimmung privacy_rule_test (lines 847–848)",
+      "Read: requirements.md AC-059, AC-060",
+      "git diff --cached --stat: 12 files; privacy_rule_test.dart 154 lines new",
+      "dart analyze test/domain/storage/privacy_rule_test.dart: only uri_does_not_exist/undefined_* and the resulting unused_element (expected red because the implementation is missing); no lint findings",
+      "git grep 'format' .github/workflows: no format check in CI; dart format --output=none blocked by the gate (not run)",
+      "analysis_options.yaml: no page_width, lints require_trailing_commas, directives_ordering, prefer_single_quotes active, all clean"
+    ],
+    "ac_results": []
+  }
+}

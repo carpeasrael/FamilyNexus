@@ -1,0 +1,127 @@
+{
+  "agentId": "a8bc01df4f4a4d575",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-15T12:41:17.584Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "startStand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-10",
+      "file": "design.md",
+      "line": 287,
+      "title": "WriteContext.area doppelt base.area (zwei Quellen für denselben Bereich)",
+      "detail": "apply(base, ops, ctx) bekommt den Bereich zweimal (base.area und ctx.area); R16 benennt das Szenario: private Basis mit gemeinsamem Kontext, die Rechte werden im falschen Bereich geprüft. Der Entwurf belässt es bei einer Vorbedingung im Dart-Doc und einer Vormerkung für S2.",
+      "fix": "Den Bereich nur aus base.area ableiten oder die Bindung in 2b als ersten Schritt des Writers per Wertvergleich festschreiben (wie in R16 angekündigt)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-01",
+      "file": "design.md",
+      "line": 642,
+      "title": "replace Schritt 6: nullbares item.name ohne festgelegte Behandlung",
+      "detail": "Der Entwurf schreibt writeRules.type(item.name), aber StorageItem.name ist String? (Z. 192), und StorageTypeRule erwartet String. An anderer Stelle vermeidet der Entwurf ausdrücklich '!' (Z. 626 f.); hier fehlt die Festlegung.",
+      "fix": "Festlegen: final name = item.name; if (name == null || ctx.writeRules.type(name) != op.mime) → invalidType, ohne '!'."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "design.md",
+      "line": 166,
+      "title": "Zwei private Konstanten _keyLength mit verschiedener Bedeutung",
+      "detail": "_keyLength steht in storage_item.dart für 43 Zeichen base64url (Z. 166) und in storage_key_ring.dart für 32 Byte (Z. 168).",
+      "fix": "Sprechend benennen, z. B. _keyBase64Length bzw. _keyByteLength."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-CODE-10",
+      "file": "design.md",
+      "line": 369,
+      "title": "Kriterium „kein Aufrufer in 2a“ uneinheitlich angewendet",
+      "detail": "Ein öffentlicher label-Getter wird mit „kein Aufrufer in 2a“ verworfen (Z. 107 f.). StoragePaths.manifestFor und blobFor (ohne AC, im Test als „Bequemlichkeit des Entwurfs“ geführt) bleiben dagegen als Weg für 2b öffentlich.",
+      "fix": "Beide Fälle nach demselben Kriterium behandeln, also manifestFor/blobFor ausdrücklich als vorgezogene 2b-API begründen oder sie mit 2b einführen."
+    }
+  ],
+  "summary": "Der Entwurf folgt den Schichtgrenzen (azyklische Importe, reine Domäne) und den Mustern aus PR 1. Schnittstellen und Fehlerkonzept sind ausgeschrieben, und die gestagten Tests passen zu den Signaturen des Entwurfs. flutter analyze meldet außer den erwarteten Fehlern zu fehlenden lib-Dateien keine Befunde; es gibt keine Unterdrückungen und keine skip/only. Offen bleiben vier INFO-Anregungen ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf folgt den Schichtgrenzen (azyklische Importe, reine Domäne) und den Mustern aus PR 1. Schnittstellen und Fehlerkonzept sind ausgeschrieben, und die gestagten Tests passen zu den Signaturen des Entwurfs. flutter analyze meldet außer den erwarteten Fehlern zu fehlenden lib-Dateien keine Befunde; es gibt keine Unterdrückungen und keine skip/only. Offen bleiben vier INFO-Anregungen ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-10",
+        "file": "design.md",
+        "line": 287,
+        "title": "WriteContext.area doppelt base.area (zwei Quellen für denselben Bereich)",
+        "detail": "apply(base, ops, ctx) bekommt den Bereich zweimal (base.area und ctx.area); R16 benennt das Szenario: private Basis mit gemeinsamem Kontext, die Rechte werden im falschen Bereich geprüft. Der Entwurf belässt es bei einer Vorbedingung im Dart-Doc und einer Vormerkung für S2.",
+        "fix": "Den Bereich nur aus base.area ableiten oder die Bindung in 2b als ersten Schritt des Writers per Wertvergleich festschreiben (wie in R16 angekündigt)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-01",
+        "file": "design.md",
+        "line": 642,
+        "title": "replace Schritt 6: nullbares item.name ohne festgelegte Behandlung",
+        "detail": "Der Entwurf schreibt writeRules.type(item.name), aber StorageItem.name ist String? (Z. 192), und StorageTypeRule erwartet String. An anderer Stelle vermeidet der Entwurf ausdrücklich '!' (Z. 626 f.); hier fehlt die Festlegung.",
+        "fix": "Festlegen: final name = item.name; if (name == null || ctx.writeRules.type(name) != op.mime) → invalidType, ohne '!'."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "design.md",
+        "line": 166,
+        "title": "Zwei private Konstanten _keyLength mit verschiedener Bedeutung",
+        "detail": "_keyLength steht in storage_item.dart für 43 Zeichen base64url (Z. 166) und in storage_key_ring.dart für 32 Byte (Z. 168).",
+        "fix": "Sprechend benennen, z. B. _keyBase64Length bzw. _keyByteLength."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-CODE-10",
+        "file": "design.md",
+        "line": 369,
+        "title": "Kriterium „kein Aufrufer in 2a“ uneinheitlich angewendet",
+        "detail": "Ein öffentlicher label-Getter wird mit „kein Aufrufer in 2a“ verworfen (Z. 107 f.). StoragePaths.manifestFor und blobFor (ohne AC, im Test als „Bequemlichkeit des Entwurfs“ geführt) bleiben dagegen als Weg für 2b öffentlich.",
+        "fix": "Beide Fälle nach demselben Kriterium behandeln, also manifestFor/blobFor ausdrücklich als vorgezogene 2b-API begründen oder sie mit 2b einführen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Testdateien, 3713 Zeilen hinzugefügt, 2 entfernt (nur die Kommentarzeilen 7/9 in test/architecture_storage_test.dart; D-1 eingehalten)",
+      "git diff --cached -- test/architecture_storage_test.dart: nur Kommentarzeilen geändert, sonst neue Gruppen, Hilfen und Konstanten; keine Zeile mit test(/expect( entfernt",
+      "flutter analyze test/docs/storage_domain_docs_test.dart: No issues found",
+      "flutter analyze test/architecture_storage_test.dart (mit Fixture, paths- und privacy-Test): in der Architekturdatei nur 2 erwartete Fehler (storage_flags.dart fehlt); sonst Folgefehler fehlender lib-Dateien, keine Stil-Lints (require_trailing_commas, directives_ordering, prefer_const_constructors)",
+      "flutter analyze test/data/storage/manifest_benchmark_test.dart: nur Folgefehler fehlender Typen, keine Stil-Lints",
+      "flutter analyze test/domain/conversation_policy_test.dart test/data/storage/storage_crypto_benchmark_test.dart: No issues found (die Zeilenformen der neuen Tests mit reason: auf der Folgezeile bzw. '}, timeout:' sind im Bestand lint-frei)",
+      "Gelesen: .github/workflows/dart.yml: CI prüft flutter analyze und check_lib_size, kein dart format",
+      "git grep --cached nach skip:/solo:/.only/// ignore/ignore_for_file/onPlatform/print( in den gestagten Tests: keine Treffer",
+      "git grep 'random\\s*:' -- lib: keine Treffer (AC-036 heute grün)",
+      "git grep 9007199254740991|maxSafe|maxExact -- lib: keine Treffer (storageMaxExactInt wird einzige Definition)",
+      "Durchgesehen: storage_area.dart, storage_names.dart (WriteRules const, type:), storage_format_v1.dart, fnx_format.dart (sealedLength, Epochengrenzen), permissions.dart (isModerator, isModeratorId, roleOf), _ShiftScanner (verschachtelte Generics wie Map<String, List<StorageItem>> lösen nichts aus)",
+      "Signaturabgleich Entwurf ↔ Tests: WriteContext, CreateFile/CreateFolder/Rename/Replace/Delete (const), ManifestApplyResult, StorageTree(map)/of, ManifestView/issuesFor, ManifestGuard.accept → bool, StorageQuota positional, PrivacyRule, StoragePaths, Permissions.can… (Funktionstyp in storage_permissions_test Z. 73–79 deckungsgleich): keine Abweichung",
+      "Nicht ausgeführt: WebStorm-Inspektionen (mcp__ide__getDiagnostics war nicht verfügbar)"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,288 @@
+{
+  "agentId": "a4a4744e827a346b3",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-15T15:24:50.588Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "startStand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 363,
+      "title": "5.6.6 nennt areaOwner 'Pflicht bei PrivateArea' und schreibt canWriteArea(ctx); Code und §7 verwenden einen optionalen Parameter mit deny by default und benannte Parameter",
+      "detail": "WriteContext.areaOwner ist im Code optional (null führt zu denied), §7 nennt jetzt canWriteArea({area, actor, actorIsJoined, areaOwner}). Die Zeilen 363 bis 366 stammen unverändert aus PR 1. Nach der Anforderung (Umfang, 2b) gehören weitere Abgleiche von 5.6.6 zu 2b. Ähnlich veraltet sind FS:429-430 ('kommen mit dem zweiten Teil von S1'); diese Stelle ist nach AC 087 (2b) ausdrücklich für 2b vorgesehen.",
+      "fix": "In 2b bei der Angleichung von 5.6.6 mit erledigen: 'Pflicht bei PrivateArea' in 'ohne areaOwner gilt denied' ändern und die Kurzform canWriteArea(ctx) auf die Signatur aus §7 bringen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-05",
+      "file": "lib/domain/storage/privacy_rule.dart",
+      "line": 55,
+      "title": "PrivateFrom.hashCode ist ungetestet; sonst decken die gezielten Läufe die neuen Zeilen fast vollständig ab",
+      "detail": "flutter test --coverage über die acht Domänentests, den Architektur- und den Doku-Test ergibt: manifest_ops 177/177, manifest_view 72/72, storage_item 58/58, manifest_codec 100/101 (Z. 264, unerreichbarer throw in _toEncodable), privacy_rule 29/31 (Z. 55-56, hashCode), storage_key_ring 19/19, storage_quota 28/28, storage_paths 41/41, neue Zeilen in permissions.dart vollständig, storage_flags 0/1 (privater const-Konstruktor). Die neuen Zeilen liegen also bei rund 99 % (Lines). Branch-Daten liefert das Dart-lcov nicht.",
+      "fix": "Optional einen Fall wie expect(PrivateFrom.tryParse('2026-01-01').hashCode, PrivateFrom.tryParse('2026-01-01').hashCode) in privacy_rule_test.dart (AC-059) ergänzen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/manifest_codec_test.dart",
+      "line": 565,
+      "title": "In AC-042 sind owner und by '@ooo…:' mit leerem Servernamen",
+      "detail": "Die Anforderung verlangt eine 'gültige Matrix-ID aus ASCII' mit 255 Einheiten. Der Wert '@'+253×'o'+':' besteht StorageFormatV1.isMatrixId, hat aber keinen Servernamen. Die gemessene Bytegröße ist dieselbe, das Kriterium (≤ 16 MiB) bleibt also aussagekräftig.",
+      "fix": "Optional eine realistische Form mit gleicher Länge verwenden, z. B. '@'+'o'*251+':x.y'."
+    }
+  ],
+  "summary": "In der Domäne docs habe ich nichts gefunden, das Nacharbeit verlangt. Alle 36 testbaren AC haben Tests mit der AC-ID im Namen, die das Kriterium inhaltlich prüfen (Grenz-, Negativ- und Reihenfolgefälle eingeschlossen); AC-093 ist nach Q-04 ausgenommen. Die Dart-Docs decken K-7, K-8, A-06, die Freigabe-Bedingung und die Vorbedingung zu areaOwner ab, und FS, E-74, Codetestplan und ARCHITEKTUR stimmen mit dem Code überein.",
+  "raw": {
+    "result": "PASS",
+    "summary": "In der Domäne docs habe ich nichts gefunden, das Nacharbeit verlangt. Alle 36 testbaren AC haben Tests mit der AC-ID im Namen, die das Kriterium inhaltlich prüfen (Grenz-, Negativ- und Reihenfolgefälle eingeschlossen); AC-093 ist nach Q-04 ausgenommen. Die Dart-Docs decken K-7, K-8, A-06, die Freigabe-Bedingung und die Vorbedingung zu areaOwner ab, und FS, E-74, Codetestplan und ARCHITEKTUR stimmen mit dem Code überein.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 363,
+        "title": "5.6.6 nennt areaOwner 'Pflicht bei PrivateArea' und schreibt canWriteArea(ctx); Code und §7 verwenden einen optionalen Parameter mit deny by default und benannte Parameter",
+        "detail": "WriteContext.areaOwner ist im Code optional (null führt zu denied), §7 nennt jetzt canWriteArea({area, actor, actorIsJoined, areaOwner}). Die Zeilen 363 bis 366 stammen unverändert aus PR 1. Nach der Anforderung (Umfang, 2b) gehören weitere Abgleiche von 5.6.6 zu 2b. Ähnlich veraltet sind FS:429-430 ('kommen mit dem zweiten Teil von S1'); diese Stelle ist nach AC 087 (2b) ausdrücklich für 2b vorgesehen.",
+        "fix": "In 2b bei der Angleichung von 5.6.6 mit erledigen: 'Pflicht bei PrivateArea' in 'ohne areaOwner gilt denied' ändern und die Kurzform canWriteArea(ctx) auf die Signatur aus §7 bringen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-05",
+        "file": "lib/domain/storage/privacy_rule.dart",
+        "line": 55,
+        "title": "PrivateFrom.hashCode ist ungetestet; sonst decken die gezielten Läufe die neuen Zeilen fast vollständig ab",
+        "detail": "flutter test --coverage über die acht Domänentests, den Architektur- und den Doku-Test ergibt: manifest_ops 177/177, manifest_view 72/72, storage_item 58/58, manifest_codec 100/101 (Z. 264, unerreichbarer throw in _toEncodable), privacy_rule 29/31 (Z. 55-56, hashCode), storage_key_ring 19/19, storage_quota 28/28, storage_paths 41/41, neue Zeilen in permissions.dart vollständig, storage_flags 0/1 (privater const-Konstruktor). Die neuen Zeilen liegen also bei rund 99 % (Lines). Branch-Daten liefert das Dart-lcov nicht.",
+        "fix": "Optional einen Fall wie expect(PrivateFrom.tryParse('2026-01-01').hashCode, PrivateFrom.tryParse('2026-01-01').hashCode) in privacy_rule_test.dart (AC-059) ergänzen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/manifest_codec_test.dart",
+        "line": 565,
+        "title": "In AC-042 sind owner und by '@ooo…:' mit leerem Servernamen",
+        "detail": "Die Anforderung verlangt eine 'gültige Matrix-ID aus ASCII' mit 255 Einheiten. Der Wert '@'+253×'o'+':' besteht StorageFormatV1.isMatrixId, hat aber keinen Servernamen. Die gemessene Bytegröße ist dieselbe, das Kriterium (≤ 16 MiB) bleibt also aussagekräftig.",
+        "fix": "Optional eine realistische Form mit gleicher Länge verwenden, z. B. '@'+'o'*251+':x.y'."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 27 Dateien. Unter test/ ist nur architecture_storage_test.dart geändert (M), alle übrigen sind neu (A). Keine Änderung unter lib/data, lib/app, lib/features, lib/ui; storage_area.dart nur Zeile 4; ENTSCHEIDUNGEN.md nur hinzugefügte Zeilen; FS-Statuszeile (Z. 3) unverändert.",
+      "git diff --cached -- docs/ 'User E2E Test/': §5.1 (blobId, 5.6.3, 5.6.7, MDEK), §5.2 (5.6.2, ohne Schlüssel-ID), §5.5, §6, §7 (Signaturen stimmen zeichengenau mit permissions.dart überein), §9, §10, §11, Tabelle 5.6.6 create/replace, E-74-Nachtrag (alle Punkte aus AC-097, D-1-Satz wörtlich), Codetestplan-Zeile und Stand-Zeile, ARCHITEKTUR-Baum geprüft.",
+      "Dart-Doc der neun neuen lib-Dateien und der sechs Rechte gelesen: K-7-Grenze bei ManifestOps.apply, K-8-Definition samt Aufwand bei StorageTree.depthOf/allDepths, A-06/R13 bei StorageKeyRing, Freigabe-Bedingung bei StorageFlags, Vorbedingung zu areaOwner bei WriteContext, ManifestView und den Rechten; Fehler bzw. ArgumentError bei Quota und Pfaden dokumentiert.",
+      "git grep --cached test('AC-0..): Tests für AC-035 bis AC-062, AC-086, AC-088, AC-089, AC-092, AC-095, AC-096 und AC-097 vorhanden, AC-085 als Teiltest plus Befehle; AC-093 nach Q-04 ohne Test.",
+      "git grep --cached nach skip:, .only, onPlatform, @TestOn, dart:io, DateTime.now, Random( in den neuen Tests: nur manifest_benchmark_test.dart (D-5) mit @TestOn('vm') und dart:io; keine echte Zeit, kein ungeseedeter Zufall.",
+      "flutter test --coverage (acht Domänentests, architecture_storage_test, storage_domain_docs_test): All tests passed (+550).",
+      "flutter test test/data/storage/manifest_benchmark_test.dart (Einzellauf, Dart 3.14.0 macos_arm64): Maxima apply 1 000 Einträge 0,9 ms (Budget 100), apply 9 999 Einträge 1,1 ms (Budget 1 000), create unter D10 000 3,4 ms (Budget 100), View über 10 000 Einträge 7,6 ms (Budget 100), View über die Kette 5,9 ms (Budget 100); alle Korrektheitsprüfungen grün.",
+      "Hinweis: Die Coverage-Läufe haben die Dateien coverage/qg_b_715.info (per .gitignore ignoriert) und ../cov715b.info im Scratchpad angelegt. Nichts davon ist gestaged."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-035",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: drei AC-035-Tests (enabled == false, Muster von ContactFlags, Begriffe im ///-Doc), grün"
+      },
+      {
+        "ac": "AC-036",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: zwei Tests der Regel und zwei Selbsttests mit allen Positiv- und Negativbeispielen aus der Anforderung, grün"
+      },
+      {
+        "ac": "AC-037",
+        "status": "PASS",
+        "evidence": "Positivprobe mit manifest_codec.dart, manifest_ops.dart, storage_quota.dart und allen neun Dateien; Importprüfung von permissions.dart, grün"
+      },
+      {
+        "ac": "AC-038",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: Gruppe AC-038 (Rundlauf, Feldsätze, 1.0/1e3 als Ganzzahl-Token), grün"
+      },
+      {
+        "ac": "AC-039",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: Tabellenfälle von AC-039, grün"
+      },
+      {
+        "ac": "AC-040",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: Grenzwerte, Formen, Pflichtfelder, JSON-Typen je Feld, grün"
+      },
+      {
+        "ac": "AC-041",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: Zahlregel und Fälle ab 2^32 und bei 2^40, browserfähig; VM grün (Chrome-Läufe laut qg checks)"
+      },
+      {
+        "ac": "AC-042",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: 10 000 größte Einträge ≤ 16 777 216 Byte, Größe eines Eintrags per debugPrint ausgegeben, grün"
+      },
+      {
+        "ac": "AC-043",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: alle acht Tabellenzeilen von ManifestGuard.accept, grün"
+      },
+      {
+        "ac": "AC-044",
+        "status": "PASS",
+        "evidence": "manifest_view_test: Nutzbarkeitsfälle nach Rundlauf durch den Codec, Wurzelregeln, Löschmarken, Kette aus 10 000 Ordnern, grün"
+      },
+      {
+        "ac": "AC-045",
+        "status": "PASS",
+        "evidence": "manifest_view_test: Einzel- und Gesamtberechnung gleich je Fall, Zyklen aus 2, 17 und 18 Ordnern, 10 000er-Kette, grün"
+      },
+      {
+        "ac": "AC-046",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Gruppe AC-046 (Lesen, [ok, invalid:type], hasChanges, docx feldgleich, Gegenprobe), grün"
+      },
+      {
+        "ac": "AC-047",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Schritte 1 bis 8, alle Reihenfolgefälle, Wirkung, K-7, grün"
+      },
+      {
+        "ac": "AC-048",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Gruppe rename samt Reihenfolge, Ordnerfall und Wirkung, grün"
+      },
+      {
+        "ac": "AC-049",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Gruppe replace samt Ordner → notFound, K-7 und Reihenfolge, grün"
+      },
+      {
+        "ac": "AC-050",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Gruppe delete samt notEmpty, Feldsatz der Löschmarke und Reihenfolge, grün"
+      },
+      {
+        "ac": "AC-051",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Gruppe apply (Reihenfolge, Kopie, nichts geändert, Wiederholbarkeit und ihre Grenze), grün"
+      },
+      {
+        "ac": "AC-052",
+        "status": "PASS",
+        "evidence": "storage_permissions_test: canConfigureStorage, canWriteArea je Bereich, grün"
+      },
+      {
+        "ac": "AC-053",
+        "status": "PASS",
+        "evidence": "storage_permissions_test: Löschen und Umbenennen je Bereich, grün"
+      },
+      {
+        "ac": "AC-054",
+        "status": "PASS",
+        "evidence": "storage_permissions_test: canReplaceStorageItem je Bereich, grün"
+      },
+      {
+        "ac": "AC-055",
+        "status": "PASS",
+        "evidence": "storage_permissions_test: alle neun Tabellenzeilen, grün"
+      },
+      {
+        "ac": "AC-056",
+        "status": "PASS",
+        "evidence": "storage_key_ring_test: acht Tests (add, invalid, conflict, current, limit, Pufferkopien, StorageKeyLookup); Doc zu A-06 und R13 per Review vorhanden"
+      },
+      {
+        "ac": "AC-057",
+        "status": "PASS",
+        "evidence": "storage_quota_test: appBytes, effectiveLimit, checkUpload, serverBelowApp, ArgumentError bei Q-01 (c), grün"
+      },
+      {
+        "ac": "AC-058",
+        "status": "PASS",
+        "evidence": "storage_quota_test: usageByArea = 4 296 016 000, grün"
+      },
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "privacy_rule_test: gültige und ungültige Daten, readableByModerators, isPrivateReached, grün"
+      },
+      {
+        "ac": "AC-060",
+        "status": "PASS",
+        "evidence": "privacy_rule_test: Tabellenzeilen, je ein Test zu K-4, Zurücknehmen und neue Angabe, grün"
+      },
+      {
+        "ac": "AC-061",
+        "status": "PASS",
+        "evidence": "storage_paths_test: gültige und ungültige root-Formen, grün"
+      },
+      {
+        "ac": "AC-062",
+        "status": "PASS",
+        "evidence": "storage_paths_test: Pfade Zeichen für Zeichen, ID-Fehler, root- und Familien-ID-Fälle mit ArgumentError, grün"
+      },
+      {
+        "ac": "AC-085",
+        "status": "PASS",
+        "evidence": "Diff nach den Regeln von AC-085 geprüft (nur erlaubte Dateien und Zeilen); Teiltests in architecture_storage_test grün"
+      },
+      {
+        "ac": "AC-086",
+        "status": "PASS",
+        "evidence": "manifest_benchmark_test im Einzellauf: alle Maxima weit unter Budget, Ergebnisse korrekt"
+      },
+      {
+        "ac": "AC-088",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-088 (§5.1 und §5.2) grün; Durchsicht des Diffs passend"
+      },
+      {
+        "ac": "AC-089",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test: sechs AC-089-Tests grün; Durchsicht von §5.5, §6, §7, §9, §10, §11 passend"
+      },
+      {
+        "ac": "AC-092",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test: Zeile #715 und Stand-Zeile grün"
+      },
+      {
+        "ac": "AC-093",
+        "status": "PASS",
+        "evidence": "Ausnahme nach Q-04 (Kommentar im Kopf von storage_domain_docs_test.dart); den PR-Text bewertet später der Orchestrator"
+      },
+      {
+        "ac": "AC-095",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-095 grün; der Baum nennt alle geforderten Typen"
+      },
+      {
+        "ac": "AC-096",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test: Zeilen create und replace grün; replace nennt auch size außerhalb des Bereichs"
+      },
+      {
+        "ac": "AC-097",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test: drei AC-097-Tests grün (Reihenfolge, Begriffe, D-1-Satz wörtlich); ENTSCHEIDUNGEN.md mit nur hinzugefügten Zeilen"
+      }
+    ]
+  }
+}

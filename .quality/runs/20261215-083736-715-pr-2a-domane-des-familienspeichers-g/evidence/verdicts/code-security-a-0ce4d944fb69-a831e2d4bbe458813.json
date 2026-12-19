@@ -1,0 +1,101 @@
+{
+  "agentId": "a831e2d4bbe458813",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-15T15:00:29.276Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "startStand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A09, personenbezogene Daten im Log)",
+      "file": "lib/domain/storage/privacy_rule.dart",
+      "line": 60,
+      "title": "PrivateFrom.toString gibt das Datum im Klartext aus",
+      "detail": "Der Stichtag ist meist der 14. Geburtstag eines Kindes und damit personenbezogen. Die Domäne protokolliert nicht, der Entwurf legt diese Form fest. Gefährlich wird es erst, wenn 2b oder S3 PrivateFrom-Werte in Protokolle interpoliert.",
+      "fix": "Beim Protokoll in 2b (K-5) PrivateFrom nie interpolieren; wahlweise toString ohne Datum und eine eigene Methode für die ISO-Form."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A06, Größenlimits)",
+      "file": "lib/domain/storage/manifest_codec.dart",
+      "line": 138,
+      "title": "decode prüft die Bytelänge der Eingabe nicht selbst",
+      "detail": "Die Grenze von 16 MiB setzt das Format beim Öffnen (PR 1) durch; decode verlässt sich darauf, dass nur entsiegelte Manifeste ankommen. Als Abwehr in der Tiefe könnte decode auch selbst prüfen.",
+      "fix": "Optional in 2b: bytes.length > StorageFormatV1.maxManifestLength ergibt tooLarge, bevor geparst wird, oder der Writer stellt das vor dem Aufruf sicher."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC (A01)",
+      "file": "lib/domain/permissions.dart",
+      "line": 74,
+      "title": "canConfigureStorage stützt sich auf myRole, nicht auf den Beitritt",
+      "detail": "Wortlaut von AC-052 und im Entwurf als Vormerkung S2 benannt; kein Aufrufer in 2a.",
+      "fix": "In S2 bei der Verdrahtung nur mit bestätigtem, beigetretenem Zustand aufrufen (Vormerkung beibehalten)."
+    }
+  ],
+  "summary": "Die Domäne von PR 2a erfüllt die Sicherheitsregeln: Rechte deny by default an jedem Eintrag, Pfadbauer mit geprüften IDs ohne Pfadsprung, strenger Codec mit Grenzen und Fehlern ohne Interna, Schlüsselring mit Kopien und Vergleich ohne frühen Abbruch, keine Geheimnisse in toString, keine neue Abhängigkeit. Es bleiben nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Domäne von PR 2a erfüllt die Sicherheitsregeln: Rechte deny by default an jedem Eintrag, Pfadbauer mit geprüften IDs ohne Pfadsprung, strenger Codec mit Grenzen und Fehlern ohne Interna, Schlüsselring mit Kopien und Vergleich ohne frühen Abbruch, keine Geheimnisse in toString, keine neue Abhängigkeit. Es bleiben nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A09, personenbezogene Daten im Log)",
+        "file": "lib/domain/storage/privacy_rule.dart",
+        "line": 60,
+        "title": "PrivateFrom.toString gibt das Datum im Klartext aus",
+        "detail": "Der Stichtag ist meist der 14. Geburtstag eines Kindes und damit personenbezogen. Die Domäne protokolliert nicht, der Entwurf legt diese Form fest. Gefährlich wird es erst, wenn 2b oder S3 PrivateFrom-Werte in Protokolle interpoliert.",
+        "fix": "Beim Protokoll in 2b (K-5) PrivateFrom nie interpolieren; wahlweise toString ohne Datum und eine eigene Methode für die ISO-Form."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A06, Größenlimits)",
+        "file": "lib/domain/storage/manifest_codec.dart",
+        "line": 138,
+        "title": "decode prüft die Bytelänge der Eingabe nicht selbst",
+        "detail": "Die Grenze von 16 MiB setzt das Format beim Öffnen (PR 1) durch; decode verlässt sich darauf, dass nur entsiegelte Manifeste ankommen. Als Abwehr in der Tiefe könnte decode auch selbst prüfen.",
+        "fix": "Optional in 2b: bytes.length > StorageFormatV1.maxManifestLength ergibt tooLarge, bevor geparst wird, oder der Writer stellt das vor dem Aufruf sicher."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC (A01)",
+        "file": "lib/domain/permissions.dart",
+        "line": 74,
+        "title": "canConfigureStorage stützt sich auf myRole, nicht auf den Beitritt",
+        "detail": "Wortlaut von AC-052 und im Entwurf als Vormerkung S2 benannt; kein Aufrufer in 2a.",
+        "fix": "In S2 bei der Verdrahtung nur mit bestätigtem, beigetretenem Zustand aufrufen (Vormerkung beibehalten)."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~265 KB gescannt)",
+      "semgrep scan ...: nicht ausgeführt, semgrep nicht installiert (command not found); p/owasp-top-ten und p/typescript decken Dart kaum ab; Ersatz: Prüfung von Hand über alle Hunks in lib/",
+      "npm audit: nicht anwendbar (Dart-Projekt, pubspec.* laut git diff --cached --stat unverändert)",
+      "flutter test für die acht Domänentests unter test/domain/storage/: +492, All tests passed!",
+      "flutter test test/architecture_storage_test.dart --reporter expanded: +29, All tests passed! (AC-035, AC-036, AC-037, AC-022, AC-023, AC-085 Teil)",
+      "Durchsicht: permissions.dart, manifest_codec.dart, storage_item.dart, manifest_ops.dart, manifest_view.dart, storage_key_ring.dart, storage_paths.dart, privacy_rule.dart, storage_quota.dart, storage_flags.dart, storage_area.dart; Doku-Diffs ENTSCHEIDUNGEN.md und NEXTCLOUD_FAMILIENSPEICHER.md",
+      "Entwurf: der Verzicht auf die Bereichsprüfung in apply ist unter 'Verworfen' begründet (Writer in 2b, Vormerkung S2); Code entspricht dem Entwurf"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "agentId": "a5bc7de00b0d26090",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-15T15:21:00.321Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "startStand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A05/A08)",
+      "file": "lib/domain/storage/manifest_codec.dart",
+      "line": 133,
+      "title": "Doppelte JSON-Schlüssel: der letzte Wert gilt",
+      "detail": "JsonDecoder übernimmt bei doppelten Schlüsseln den letzten Wert. Das ist dokumentiert und im Entwurf auf S2 vertagt. Ab 2b erreichen den Parser nur authentisch versiegelte Manifeste.",
+      "fix": "In S2 wie vorgemerkt festlegen und testen (z. B. doppelte Schlüssel als invalid ablehnen)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A06)",
+      "file": "lib/domain/storage/manifest_codec.dart",
+      "line": 138,
+      "title": "Keine eigene Bytegrenze und keine Grenze der Verschachtelungstiefe im Codec",
+      "detail": "Die Bytegrenze maxManifestLength prüft laut Entwurf ab 2b der Leser vor dem Entschlüsseln. Ein Stapelfehler bei tiefem JSON unter dart2js bricht ohne Annahme ab (fail-closed).",
+      "fix": "In 2b den Leser die Länge vor decode prüfen lassen; eine zusätzliche Grenze im Codec wie vorgemerkt in S2."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC (A01)",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 364,
+      "title": "alreadyDone bei rename/replace vor der Rechteprüfung am Eintrag",
+      "detail": "Die Reihenfolge gibt die Anforderung vor (Tabelle 4.6). Das Schreibrecht im Bereich wird vorher geprüft. Ein Unbefugter erfährt dadurch nichts, was er nicht schon im Manifest lesen kann.",
+      "fix": "Keine Änderung nötig."
+    }
+  ],
+  "summary": "Die Domäne des Familienspeichers lehnt Rechte standardmäßig ab und prüft sie in der vorgegebenen Reihenfolge. Manifest-Eingaben, Pfade und Kontingentwerte werden streng geprüft; Schlüssel werden ohne frühen Abbruch verglichen und kopiert. Keine Ausgabe enthält Geheimnisse oder personenbezogene Werte. Kein Befund mit Wirkung auf das Ergebnis.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Domäne des Familienspeichers lehnt Rechte standardmäßig ab und prüft sie in der vorgegebenen Reihenfolge. Manifest-Eingaben, Pfade und Kontingentwerte werden streng geprüft; Schlüssel werden ohne frühen Abbruch verglichen und kopiert. Keine Ausgabe enthält Geheimnisse oder personenbezogene Werte. Kein Befund mit Wirkung auf das Ergebnis.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A05/A08)",
+        "file": "lib/domain/storage/manifest_codec.dart",
+        "line": 133,
+        "title": "Doppelte JSON-Schlüssel: der letzte Wert gilt",
+        "detail": "JsonDecoder übernimmt bei doppelten Schlüsseln den letzten Wert. Das ist dokumentiert und im Entwurf auf S2 vertagt. Ab 2b erreichen den Parser nur authentisch versiegelte Manifeste.",
+        "fix": "In S2 wie vorgemerkt festlegen und testen (z. B. doppelte Schlüssel als invalid ablehnen)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A06)",
+        "file": "lib/domain/storage/manifest_codec.dart",
+        "line": 138,
+        "title": "Keine eigene Bytegrenze und keine Grenze der Verschachtelungstiefe im Codec",
+        "detail": "Die Bytegrenze maxManifestLength prüft laut Entwurf ab 2b der Leser vor dem Entschlüsseln. Ein Stapelfehler bei tiefem JSON unter dart2js bricht ohne Annahme ab (fail-closed).",
+        "fix": "In 2b den Leser die Länge vor decode prüfen lassen; eine zusätzliche Grenze im Codec wie vorgemerkt in S2."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC (A01)",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 364,
+        "title": "alreadyDone bei rename/replace vor der Rechteprüfung am Eintrag",
+        "detail": "Die Reihenfolge gibt die Anforderung vor (Tabelle 4.6). Das Schreibrecht im Bereich wird vorher geprüft. Ein Unbefugter erfährt dadurch nichts, was er nicht schon im Manifest lesen kann.",
+        "fix": "Keine Änderung nötig."
+      }
+    ],
+    "evidence": [
+      "Alle geänderten Dateien unter lib/ vollständig gelesen (permissions.dart, manifest_codec.dart, manifest_ops.dart, manifest_view.dart, storage_item.dart, storage_key_ring.dart, storage_paths.dart, storage_quota.dart, privacy_rule.dart, storage_flags.dart, storage_area.dart) und gegen den Prüfkatalog A01 bis A10 und Geheimnisse gehalten",
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~267 KB gescannt)",
+      "semgrep scan …: command not found (nicht installiert). Ersatzweise manuell nach eval, Prozessaufrufen, innerHTML, Math.random, Regex mit ReDoS-Gefahr und Prototype Pollution gesucht: nichts gefunden",
+      "npm audit: nicht anwendbar, keine Abhängigkeit geändert (pubspec.* nicht im Diff)",
+      "flutter test --reporter failures-only für storage_permissions_test, manifest_ops_test, manifest_codec_test, storage_paths_test, storage_key_ring_test, privacy_rule_test: +432, All tests passed!",
+      "git diff --cached test/architecture_storage_test.dart: Regeln gegen random: und eigene StorageRandom (AC-036) mit Positiv- und Negativ-Selbsttests vorhanden; StorageFlags.enabled == false geprüft",
+      "storage_key_ring_test: Test, dass toString() den Schlüssel in keiner Form enthält (base64, base64url, hex, Byteliste); Kopien rein und raus geprüft",
+      "storage_permissions_test: Missbrauchsfälle abgedeckt (Moderator fremd privat, areaOwner null, nicht beigetretener Moderator, Ziel nicht beigetreten, Familie null)"
+    ],
+    "ac_results": []
+  }
+}

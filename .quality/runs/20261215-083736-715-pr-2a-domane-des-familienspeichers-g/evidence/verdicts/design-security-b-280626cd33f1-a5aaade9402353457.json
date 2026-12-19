@@ -1,0 +1,121 @@
+{
+  "agentId": "a5aaade9402353457",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-15T11:26:17.715Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "startStand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-SEC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 275,
+      "title": "implementsStorageRandom übersieht Typen mit Importpräfix (K-2, AC-036); Muster weicht vom Entwurf ab",
+      "detail": "Muster \\b(implements|extends)\\s+([A-Za-z0-9_$<>?.]+\\s*,\\s*)*StorageRandom\\b: Für 'import \"storage_crypto.dart\" as sc; final class _Fixed implements sc.StorageRandom {}' liefert es false, weil die Gruppe ein Komma braucht und ohne sie 'StorageRandom' direkt nach dem Leerraum stehen muss. Ebenso entgeht 'implements Comparable<(int, int)>, StorageRandom' (Leerzeichen und Klammern nicht in der Zeichenklasse). Damit fällt eine Verletzung von K-2 ('außerhalb von storage_crypto.dart implementiert keine Klasse StorageRandom') nicht auf; Importpräfixe sind unter lib/ üblich (storage_crypto.dart: 'as hash'). design.md Z. 708-709 nennt ein anderes Muster (\\b(?:implements|extends)\\b[^{;]*\\bStorageRandom\\b), das den Präfix erkennt, aber den Selbsttest 'Typschranke' (<T extends Object>(StorageRandom r)) nicht bestünde; Entwurf und Test sind uneins. Abgemildert, weil die Übergabe an StorageCrypto ein 'random:' braucht, das passesRandomArgument meldet.",
+      "fix": "Muster so erweitern, dass vor jedem Listentyp und vor StorageRandom ein optionales Präfix steht, z. B. '(?:[A-Za-z_$][\\w$]*\\.)?StorageRandom\\b', und Listentypen bis zum nächsten Komma ohne '{', ';' und '(' vor dem Schlüsselwort lesen. Selbsttests ergänzen: 'class W implements sc.StorageRandom {}' und 'class W implements Comparable<(int, int)>, StorageRandom {}' werden gemeldet. Den Abschnitt 'Architekturtest' in design.md auf das tatsächliche Muster nachziehen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "test/domain/storage/storage_key_ring_test.dart",
+      "line": 18,
+      "title": "Kein Test, dass StorageKeyRing.toString() keinen Schlüssel nennt",
+      "detail": "Für StorageItem, StorageManifest, ManifestSeen, ManifestException, CreateFile und Replace gibt es Tests ohne Geheimnis in toString(); für den Ring prüft das nur das Code-Review (laut Anforderung zulässig).",
+      "fix": "Optional einen Test ergänzen: ring.toString() enthält weder base64 noch hex des Schlüssels."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-06",
+      "file": "design.md",
+      "line": 462,
+      "title": "decode hat keine eigene Bytegrenze (16 MiB), nur die Zahl der Einträge",
+      "detail": "R7 legt die Grenze von 16 MiB vor dem Entschlüsseln in 2b fest. In 2a rufen nur Tests den Codec auf; als zusätzliche Schicht wäre eine O(1)-Prüfung bytes.length > 16 MiB → tooLarge im Codec billig.",
+      "fix": "Optional in decode Schritt 0 eine Bytegrenze ergänzen oder die Pflicht in 2b mit einem Test im Writer belegen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-SEC-12",
+      "file": "design.md",
+      "line": 463,
+      "title": "UTF-8-BOM vor dem JSON: Verhalten über VM, DDC und Wasm nicht festgelegt",
+      "detail": "Utf8Decoder kann je Plattform ein führendes BOM unterschiedlich behandeln (im Browser über TextDecoder). Ohne Test könnten Geräte ein Manifest unterschiedlich annehmen (nur von Mitgliedern auslösbar, die ohnehin ungültige Manifeste schreiben können).",
+      "fix": "Optional einen Testfall 'Bytes ef bb bf + gültiges Manifest' mit fester Erwartung (z. B. invalid) in die Browserläufe aufnehmen."
+    }
+  ],
+  "summary": "Entwurf und Tests decken in der Sicherheitsdomäne Vertrauensgrenzen (TB1, TB2, TB5, TB7) mit Schema-Validierung, Deny-by-default, Fail-closed im Codec, Pfad-Allowlist, Schlüsselkopien und Missbrauchstests ab. Ein MINOR-Befund: Die Prüfhilfe für Regel K-2 im Architekturtest erkennt eine StorageRandom-Implementierung mit Importpräfix nicht und weicht vom Muster im Entwurf ab.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf und Tests decken in der Sicherheitsdomäne Vertrauensgrenzen (TB1, TB2, TB5, TB7) mit Schema-Validierung, Deny-by-default, Fail-closed im Codec, Pfad-Allowlist, Schlüsselkopien und Missbrauchstests ab. Ein MINOR-Befund: Die Prüfhilfe für Regel K-2 im Architekturtest erkennt eine StorageRandom-Implementierung mit Importpräfix nicht und weicht vom Muster im Entwurf ab.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-SEC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 275,
+        "title": "implementsStorageRandom übersieht Typen mit Importpräfix (K-2, AC-036); Muster weicht vom Entwurf ab",
+        "detail": "Muster \\b(implements|extends)\\s+([A-Za-z0-9_$<>?.]+\\s*,\\s*)*StorageRandom\\b: Für 'import \"storage_crypto.dart\" as sc; final class _Fixed implements sc.StorageRandom {}' liefert es false, weil die Gruppe ein Komma braucht und ohne sie 'StorageRandom' direkt nach dem Leerraum stehen muss. Ebenso entgeht 'implements Comparable<(int, int)>, StorageRandom' (Leerzeichen und Klammern nicht in der Zeichenklasse). Damit fällt eine Verletzung von K-2 ('außerhalb von storage_crypto.dart implementiert keine Klasse StorageRandom') nicht auf; Importpräfixe sind unter lib/ üblich (storage_crypto.dart: 'as hash'). design.md Z. 708-709 nennt ein anderes Muster (\\b(?:implements|extends)\\b[^{;]*\\bStorageRandom\\b), das den Präfix erkennt, aber den Selbsttest 'Typschranke' (<T extends Object>(StorageRandom r)) nicht bestünde; Entwurf und Test sind uneins. Abgemildert, weil die Übergabe an StorageCrypto ein 'random:' braucht, das passesRandomArgument meldet.",
+        "fix": "Muster so erweitern, dass vor jedem Listentyp und vor StorageRandom ein optionales Präfix steht, z. B. '(?:[A-Za-z_$][\\w$]*\\.)?StorageRandom\\b', und Listentypen bis zum nächsten Komma ohne '{', ';' und '(' vor dem Schlüsselwort lesen. Selbsttests ergänzen: 'class W implements sc.StorageRandom {}' und 'class W implements Comparable<(int, int)>, StorageRandom {}' werden gemeldet. Den Abschnitt 'Architekturtest' in design.md auf das tatsächliche Muster nachziehen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "test/domain/storage/storage_key_ring_test.dart",
+        "line": 18,
+        "title": "Kein Test, dass StorageKeyRing.toString() keinen Schlüssel nennt",
+        "detail": "Für StorageItem, StorageManifest, ManifestSeen, ManifestException, CreateFile und Replace gibt es Tests ohne Geheimnis in toString(); für den Ring prüft das nur das Code-Review (laut Anforderung zulässig).",
+        "fix": "Optional einen Test ergänzen: ring.toString() enthält weder base64 noch hex des Schlüssels."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-06",
+        "file": "design.md",
+        "line": 462,
+        "title": "decode hat keine eigene Bytegrenze (16 MiB), nur die Zahl der Einträge",
+        "detail": "R7 legt die Grenze von 16 MiB vor dem Entschlüsseln in 2b fest. In 2a rufen nur Tests den Codec auf; als zusätzliche Schicht wäre eine O(1)-Prüfung bytes.length > 16 MiB → tooLarge im Codec billig.",
+        "fix": "Optional in decode Schritt 0 eine Bytegrenze ergänzen oder die Pflicht in 2b mit einem Test im Writer belegen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-SEC-12",
+        "file": "design.md",
+        "line": 463,
+        "title": "UTF-8-BOM vor dem JSON: Verhalten über VM, DDC und Wasm nicht festgelegt",
+        "detail": "Utf8Decoder kann je Plattform ein führendes BOM unterschiedlich behandeln (im Browser über TextDecoder). Ohne Test könnten Geräte ein Manifest unterschiedlich annehmen (nur von Mitgliedern auslösbar, die ohnehin ungültige Manifeste schreiben können).",
+        "fix": "Optional einen Testfall 'Bytes ef bb bf + gültiges Manifest' mit fester Erwartung (z. B. invalid) in die Browserläufe aufnehmen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (936 Zeilen) und design.md (950 Zeilen) vollständig",
+      "git diff --cached --stat: 12 Testdateien, +3568/-2",
+      "git diff --cached test/architecture_storage_test.dart: neue Hilfen passesRandomArgument/implementsStorageRandom, Tests AC-035 bis AC-037, AC-085-Teile",
+      "Durchsicht der Tests storage_permissions_test, storage_paths_test, storage_key_ring_test, manifest_ops_test, manifest_view_test (Teil), manifest_codec_test, privacy_rule_test (Teil), fixtures/storage_items (Teil)",
+      "Read lib/data/storage/storage_crypto.dart (StorageRandom ist abstract interface class; extends außerhalb der Bibliothek nicht möglich), lib/domain/storage/storage_names.dart ('..' und '.' sind kein Fixpunkt von normalizeV1), lib/domain/permissions.dart (isModeratorId/roleOf nur für beigetretene Mitglieder)",
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~165 KB)",
+      "semgrep und npm audit nicht ausgeführt: Design-Modus ohne Produktivcode, keine neue Abhängigkeit, kein TypeScript"
+    ],
+    "ac_results": []
+  }
+}

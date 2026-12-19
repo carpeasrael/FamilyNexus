@@ -1,0 +1,186 @@
+{
+  "phase": "code",
+  "key": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "at": "2026-12-15T15:18:31.277Z",
+  "pass": true,
+  "results": [
+    {
+      "id": "analyze",
+      "cmd": "flutter analyze",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 3352,
+      "output": "Analyzing wt715...                                              \nNo issues found! (ran in 2.2s)\n"
+    },
+    {
+      "id": "test",
+      "cmd": "flutter test",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 765665,
+      "output": "(K4-2a) N34: der Familienwechsel behält „verlassen“ (left überlebt clearRooms)\n12:31 +5799 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Gruppen (#119, K4-2a) Testlücken aus dem Testbericht (K4-2a) L-F / N44: in Gruppen nie eine öffentliche Lesebestätigung (nur privat und fully_read), auch bei eingeschalteter Einstellung\n12:32 +5800 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed nach 5000 und mehr anderen Signalen erhält ein neuer Zuhörer die Sperre noch (kein fail-open durch Verdrängung)\n12:33 +5801 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed je (Raum, Absender, Ziel) nur die neueste Fassung; eine ältere ersetzt nichts\n12:34 +5802 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed ein älteres Signal desselben (Absender, Ziel) überschreibt das neuere nie, weder nach ver noch nach Zeit\n12:35 +5803 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy prüft canSet im Gateway: Ziel Moderator und Ziel ich ⇒ notAllowed, nichts gesendet; ein Mitglied als Ziel wird nicht abgewiesen\n12:36 +5804 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed R1: ein Moderator mit 30 gesperrten Mitgliedern verliert keine Sperre; die Absender-Grenze lässt fremde Einträge unberührt\n12:37 +5805 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Raumgrenze: es fällt nur beim Absender mit den meisten Einträgen, nie bei einem mit wenigen\n12:38 +5806 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Leerung beim Familienwechsel und beim Abmelden\n12:38 +5807 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed noFamilyConfirmed = keine Familie gebaut und „keine Familie“ gesichert\n12:40 +5808 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy: ohne Verschlüsselung nie senden\n12:41 +5809 ~130: /private/tmp/claude-501/-Users-carpeasrael-Documents-projects-FamilyNexus2/0dcdfb93-2ff2-4f7b-ae50-c47c0d4682ef/scratchpad/wt715/test/data/book_gateway_sync_test.dart: (tearDownAll)\n12:41 +5809 ~130: All tests passed!\n"
+    },
+    {
+      "id": "lib-size",
+      "cmd": "dart tool/check_lib_size.dart",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 271,
+      "output": "lib/: Dateigröße und build-Länge innerhalb der Grenzen (Dateien 1000, build 150 Zeilen).\n"
+    },
+    {
+      "id": "secrets",
+      "cmd": "gitleaks protect --staged --redact --no-banner",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 93,
+      "output": "\u001b[90m4:18PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m0 commits scanned.\u001b[0m\n\u001b[90m4:18PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~267059 bytes (267.06 KB) in 52.3ms\u001b[0m\n\u001b[90m4:18PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m\n"
+    },
+    {
+      "id": "sast",
+      "cmd": "semgrep scan --config p/owasp-top-ten --config p/secrets --error --metrics=off --quiet",
+      "required": false,
+      "expect": "pass",
+      "pass": false,
+      "exit": 127,
+      "ms": 2,
+      "output": "/bin/sh: semgrep: command not found\n"
+    },
+    {
+      "id": "traceability",
+      "required": true,
+      "pass": true,
+      "ms": 36,
+      "output": "Alle 37 AC mit Tests verknüpft",
+      "map": {
+        "AC-035": [
+          "test/architecture_storage_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-036": [
+          "test/architecture_storage_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-037": [
+          "test/architecture_storage_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-038": [
+          "test/domain/storage/manifest_codec_test.dart",
+          "test/domain/storage/manifest_ops_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-039": [
+          "test/domain/storage/manifest_codec_test.dart",
+          "test/domain/storage/manifest_view_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-040": [
+          "test/domain/storage/manifest_codec_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-041": [
+          "test/domain/storage/manifest_codec_test.dart"
+        ],
+        "AC-042": [
+          "test/domain/storage/manifest_codec_test.dart"
+        ],
+        "AC-043": [
+          "test/domain/storage/manifest_codec_test.dart"
+        ],
+        "AC-044": [
+          "test/domain/storage/manifest_view_test.dart"
+        ],
+        "AC-045": [
+          "test/domain/storage/manifest_view_test.dart"
+        ],
+        "AC-046": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-047": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-048": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-049": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-050": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-051": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-052": [
+          "test/domain/storage/storage_permissions_test.dart"
+        ],
+        "AC-053": [
+          "test/domain/storage/storage_permissions_test.dart"
+        ],
+        "AC-054": [
+          "test/domain/storage/storage_permissions_test.dart"
+        ],
+        "AC-055": [
+          "test/domain/storage/storage_permissions_test.dart"
+        ],
+        "AC-056": [
+          "test/domain/storage/storage_key_ring_test.dart"
+        ],
+        "AC-057": [
+          "test/domain/storage/storage_quota_test.dart"
+        ],
+        "AC-058": [
+          "test/domain/storage/storage_quota_test.dart"
+        ],
+        "AC-059": [
+          "test/domain/storage/privacy_rule_test.dart"
+        ],
+        "AC-060": [
+          "test/domain/storage/privacy_rule_test.dart"
+        ],
+        "AC-061": [
+          "test/domain/storage/storage_paths_test.dart"
+        ],
+        "AC-062": [
+          "test/domain/storage/storage_paths_test.dart"
+        ],
+        "AC-085": [
+          "test/architecture_storage_test.dart"
+        ],
+        "AC-086": [
+          "test/data/storage/manifest_benchmark_test.dart"
+        ],
+        "AC-088": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-089": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-092": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-093": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-095": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-096": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-097": [
+          "test/docs/storage_domain_docs_test.dart"
+        ]
+      }
+    }
+  ]
+}

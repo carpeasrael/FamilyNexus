@@ -1,0 +1,102 @@
+{
+  "agentId": "a3dbe36ad5946a102",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-15T12:34:52.928Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "startStand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-02",
+      "file": "design.md",
+      "line": 101,
+      "title": "Bereichsbindung base.area = ctx.area nur als Vorbedingung (R16)",
+      "detail": "ManifestOps.apply prüft die Rechte über ctx.area, schreibt aber in base. Bei einem Fehlaufruf (private Basis, gemeinsamer Kontext) würden die Rechte im falschen Bereich geprüft. Der Entwurf verwirft die Prüfung begründet: 2b bindet den Bereich im Writer, in 2a gibt es keinen Produktivaufrufer, und eine Vormerkung für S2 ist vorhanden.",
+      "fix": "Optional als Abwehr in der Tiefe: In apply base.area.areaLabel mit ctx.area.areaLabel vergleichen und bei Abweichung für alle Operationen denied liefern (ohne ==-Bedarf). Sonst die Vormerkung S2 beibehalten."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "design.md",
+      "line": 464,
+      "title": "Kontingentwerte used/available stammen ab 2b vom Server (untrusted)",
+      "detail": "TB2 nennt als Herkunft der StorageQuota-Werte nur den Aufrufer, und ArgumentError ist laut L-2 für Programmierfehler gedacht. used und available kommen ab 2b aber aus den Quota-Angaben von Nextcloud. Ein feindlicher Server (z. B. available = -4) löst einen ArgumentError aus. Das ist fail-closed, aber kein Programmierfehler.",
+      "fix": "Im Dart-Doc von effectiveLimit und serverBelowApp vermerken, dass Serverwerte vor dem Aufruf geprüft bzw. der ArgumentError im Datenteil als abgelehnter Upload behandelt wird; in 2b berücksichtigen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-06",
+      "file": "design.md",
+      "line": 1164,
+      "title": "Speicherverstärkung und Verschachtelungstiefe feindlichen JSONs auf S2 verschoben (R7)",
+      "detail": "JsonDecoder baut den ganzen Baum vor tooLarge, und tiefe Verschachtelung kann unter DDC zu einem StackOverflowError führen. Das ist begründet zurückgestellt: Es gibt nur authentisch versiegelte Manifeste, eine 16-MiB-Grenze vor dem Entschlüsseln ab 2b und StorageFlags.enabled = false.",
+      "fix": "Die Vormerkung S2 (zählender Parser bzw. Isolate mit Speichergrenze) als Bedingung vor der Freigabe festhalten; für 2a keine Änderung nötig."
+    }
+  ],
+  "summary": "Der Entwurf benennt alle Vertrauensgrenzen von 2a mit Schema-Validierung und STRIDE. Die Rechte sind deny-by-default mit fester Prüfreihenfolge (denied vor conflict), Pfade laufen über eine Allowlist, Codec und Kontingent sind fail-closed, und Geheimnisse erscheinen nirgends in toString oder Ausnahmen. Die vorab geschriebenen Tests decken Missbrauchsfälle (fehlende Rechte, Pfad-Traversal, Übergrößen, Zyklen, Überlauf) ab; es bleiben nur INFO-Anregungen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf benennt alle Vertrauensgrenzen von 2a mit Schema-Validierung und STRIDE. Die Rechte sind deny-by-default mit fester Prüfreihenfolge (denied vor conflict), Pfade laufen über eine Allowlist, Codec und Kontingent sind fail-closed, und Geheimnisse erscheinen nirgends in toString oder Ausnahmen. Die vorab geschriebenen Tests decken Missbrauchsfälle (fehlende Rechte, Pfad-Traversal, Übergrößen, Zyklen, Überlauf) ab; es bleiben nur INFO-Anregungen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-02",
+        "file": "design.md",
+        "line": 101,
+        "title": "Bereichsbindung base.area = ctx.area nur als Vorbedingung (R16)",
+        "detail": "ManifestOps.apply prüft die Rechte über ctx.area, schreibt aber in base. Bei einem Fehlaufruf (private Basis, gemeinsamer Kontext) würden die Rechte im falschen Bereich geprüft. Der Entwurf verwirft die Prüfung begründet: 2b bindet den Bereich im Writer, in 2a gibt es keinen Produktivaufrufer, und eine Vormerkung für S2 ist vorhanden.",
+        "fix": "Optional als Abwehr in der Tiefe: In apply base.area.areaLabel mit ctx.area.areaLabel vergleichen und bei Abweichung für alle Operationen denied liefern (ohne ==-Bedarf). Sonst die Vormerkung S2 beibehalten."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "design.md",
+        "line": 464,
+        "title": "Kontingentwerte used/available stammen ab 2b vom Server (untrusted)",
+        "detail": "TB2 nennt als Herkunft der StorageQuota-Werte nur den Aufrufer, und ArgumentError ist laut L-2 für Programmierfehler gedacht. used und available kommen ab 2b aber aus den Quota-Angaben von Nextcloud. Ein feindlicher Server (z. B. available = -4) löst einen ArgumentError aus. Das ist fail-closed, aber kein Programmierfehler.",
+        "fix": "Im Dart-Doc von effectiveLimit und serverBelowApp vermerken, dass Serverwerte vor dem Aufruf geprüft bzw. der ArgumentError im Datenteil als abgelehnter Upload behandelt wird; in 2b berücksichtigen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-06",
+        "file": "design.md",
+        "line": 1164,
+        "title": "Speicherverstärkung und Verschachtelungstiefe feindlichen JSONs auf S2 verschoben (R7)",
+        "detail": "JsonDecoder baut den ganzen Baum vor tooLarge, und tiefe Verschachtelung kann unter DDC zu einem StackOverflowError führen. Das ist begründet zurückgestellt: Es gibt nur authentisch versiegelte Manifeste, eine 16-MiB-Grenze vor dem Entschlüsseln ab 2b und StorageFlags.enabled = false.",
+        "fix": "Die Vormerkung S2 (zählender Parser bzw. Isolate mit Speichergrenze) als Bedingung vor der Freigabe festhalten; für 2a keine Änderung nötig."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md (AC-035 bis AC-062, AC-085, AC-086, AC-088 bis AC-097) und design.md vollständig (Vertrauensgrenzen, Autorisierungspunkte, Geheimnisse, Fehlerbehandlung, Risiken R1 bis R18)",
+      "git diff --cached --stat: 12 Testdateien bzw. Fixtures, nur test/ (keine lib-Änderung im Design-Stand)",
+      "git diff --cached -- test/architecture_storage_test.dart: AC-035 bis AC-037 und die Regel gegen random: mit Selbsttest; nur Kommentarzeilen geändert, sonst nur hinzugefügt",
+      "Durchsicht von storage_permissions_test.dart (deny-by-default, Moderator im privaten Bereich falsch, areaOwner null falsch, AC-055-Tabelle), storage_paths_test.dart (Allowlist von root, ../x, ArgumentError ohne Wert), storage_key_ring_test.dart (conflict hält den alten Schlüssel, Pufferkopien, toString ohne Schlüssel in 7 Formen), manifest_codec_test.dart (Fehler oben, Strukturregeln, Typen, contextMismatch, tooLarge, ManifestException ohne Klartext), manifest_view_test.dart (ohne areaOwner nicht nutzbar), manifest_ops_test.dart (denied vor allem, denied vor conflict, K-7 ohne Ausnahme), storage_quota_test.dart (ArgumentError bei negativen Werten und über 2^53 − 1)",
+      "lib/domain/permissions.dart gelesen: isModeratorId und roleOf prüfen MemberStatus.joined; damit trägt die Regel canReadPrivateArea im Entwurf",
+      "lib/domain/storage/storage_area.dart gelesen: personId wird über isId geprüft, Pfade aus Bereichen sind damit sicher",
+      "gitleaks protect --staged --redact --no-banner: no leaks found",
+      "semgrep und npm audit nicht anwendbar (Dart-Projekt, keine neue Abhängigkeit, Design-Modus)"
+    ],
+    "ac_results": []
+  }
+}

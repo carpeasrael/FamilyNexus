@@ -1,0 +1,103 @@
+{
+  "agentId": "a5c508b5c42d7f473",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-15T12:36:48.547Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "startStand": "f462f01ca29c0739a7f4cc0fd966cfa5f41f81d02d81a362a1057b3db37ea084",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/docs/storage_domain_docs_test.dart",
+      "line": 156,
+      "title": "AC-096: replace row is checked only for Ordner/notFound, not for the size limit",
+      "detail": "AC-096 requires that the invalid:* check in the replace row names size outside 0..2^40. The test (as stated in the requirement's proof) checks only 'Ordner' and 'notFound'; a text without the size limit in the replace row passes the test and is caught only in review.",
+      "fix": "Optionally add to the AC-096 replace test: expect(row.contains('1 099 511 627 776') || row.contains('2^40'), isTrue)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/docs/storage_domain_docs_test.dart",
+      "line": 238,
+      "title": "AC-092: Chrome runs for the 2a files are not tied to the command",
+      "detail": "'--platform chrome' and '--wasm' are already in the PR 1 row; the 2a file names are checked anywhere in the row. A row that lists the files but leaves them out of the Chrome command would pass.",
+      "fix": "Optionally check a substring such as '--platform chrome test/domain/storage/manifest_codec_test.dart'."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/docs/storage_domain_docs_test.dart",
+      "line": 278,
+      "title": "AC-095: term test over the whole file instead of the domain/storage/ tree entry",
+      "detail": "Matches the stated proof ('the file contains'), but would also pass if the names appeared only outside the tree.",
+      "fix": "Optionally limit the check to the domain/storage/ tree entry (line 13 plus continuation lines)."
+    }
+  ],
+  "summary": "Traceability is complete (every AC except the confirmed exception AC-093 has a test with its AC ID), the docs test was checked against the current documents and fails without the changes, and the documentation plan is complete and matches the docs test and the PR 1 tests. Only optional INFO notes on stronger docs checks.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Traceability is complete (every AC except the confirmed exception AC-093 has a test with its AC ID), the docs test was checked against the current documents and fails without the changes, and the documentation plan is complete and matches the docs test and the PR 1 tests. Only optional INFO notes on stronger docs checks.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/docs/storage_domain_docs_test.dart",
+        "line": 156,
+        "title": "AC-096: replace row is checked only for Ordner/notFound, not for the size limit",
+        "detail": "AC-096 requires that the invalid:* check in the replace row names size outside 0..2^40. The test (as stated in the requirement's proof) checks only 'Ordner' and 'notFound'; a text without the size limit in the replace row passes the test and is caught only in review.",
+        "fix": "Optionally add to the AC-096 replace test: expect(row.contains('1 099 511 627 776') || row.contains('2^40'), isTrue)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/docs/storage_domain_docs_test.dart",
+        "line": 238,
+        "title": "AC-092: Chrome runs for the 2a files are not tied to the command",
+        "detail": "'--platform chrome' and '--wasm' are already in the PR 1 row; the 2a file names are checked anywhere in the row. A row that lists the files but leaves them out of the Chrome command would pass.",
+        "fix": "Optionally check a substring such as '--platform chrome test/domain/storage/manifest_codec_test.dart'."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/docs/storage_domain_docs_test.dart",
+        "line": 278,
+        "title": "AC-095: term test over the whole file instead of the domain/storage/ tree entry",
+        "detail": "Matches the stated proof ('the file contains'), but would also pass if the names appeared only outside the tree.",
+        "fix": "Optionally limit the check to the domain/storage/ tree entry (line 13 plus continuation lines)."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 test files (11 new, 1 changed: test/architecture_storage_test.dart)",
+      "git grep --cached \"test('AC-\" -- test: AC-035..AC-062, AC-085, AC-086, AC-088, AC-089, AC-092, AC-095, AC-096, AC-097 present; AC-093 confirmed exception (comment in the header of storage_domain_docs_test.dart)",
+      "git grep in NEXTCLOUD_FAMILIENSPEICHER.md: §5.1 without blobId/5.6.3/MDEK, §5.2 with Schlüssel-ID without 5.6.2, §5.5 with SharedStorageItem, §6 'Ist ein Mitglied einmal privat', §7 old signatures, §9 without 507, §10 '24 h', §11 'Namensbereinigung aus `AttachmentPolicy`', create row without 2^40, replace row without Ordner -> docs test fails without the changes",
+      "git grep in docs/ARCHITEKTUR.md: none of the eight new type names present -> AC-095 fails without the change",
+      "Codetestplan lines 3/77: 'Stand: 2026-12-13', 'PR 1 von 2', 'Teile von PR 2:' -> AC-092 fails without the change; AC 029 (PR 1) stays green with the design text",
+      "storage_format_docs_test.dart AC-025 (Algorithmen regex), AC-026, AC-027 checked against the design wording: stay green",
+      "git grep lib for random\\s*: -> no hit; implements StorageRandom only in storage_crypto.dart",
+      "git grep --cached for skip/only/onPlatform/DateTime.now/Random( in new tests: none; @TestOn/dart:io only in manifest_benchmark_test.dart (D-5)",
+      "Timeouts per design (codec 2, view 6, ops 3, benchmark 5) match the tests"
+    ],
+    "ac_results": []
+  }
+}

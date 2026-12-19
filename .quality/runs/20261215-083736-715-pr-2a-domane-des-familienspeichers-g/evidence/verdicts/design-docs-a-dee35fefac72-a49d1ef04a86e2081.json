@@ -1,0 +1,70 @@
+{
+  "agentId": "a49d1ef04a86e2081",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-15T16:14:33.324Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "startStand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 29,
+      "title": "Schaltjahrregel für 100 und 400 Jahre bei PrivateFrom.tryParse ungetestet",
+      "detail": "Der Entwurf (Abschnitt 'Übrige Bausteine', PrivateFrom.tryParse) legt fest: Schaltjahr = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0). Die Tests prüfen nur 2028-02-29 (gültig) und 2027-02-29 (ungültig); '2000-01-01' prüft keinen 29. Februar. Eine fehlerhafte Umsetzung nur mit y % 4 == 0 nähme 2100-02-29 und 1900-02-29 als gültige Eingabe an und bestünde alle Tests. tryParse prüft den nicht vertrauenswürdigen Rohwert 'incoming' (TB2). Die Lücke liegt in der Gruppe der ungültigen und gültigen Daten, die diese Runde geändert hat.",
+      "fix": "In die Liste der gültigen Werte (Z. 29) '2000-02-29' aufnehmen, in die Liste der ungültigen Werte (Z. 35-56) '1900-02-29' und '2100-02-29', z. B. mit dem Kommentar 'Schaltjahr: durch 100 teilbar nur bei 400'."
+    }
+  ],
+  "summary": "Die geänderten Testfälle in privacy_rule_test.dart decken AC-059 und AC-060 einschließlich K-4 vollständig ab, sind deterministisch und ohne Implementierung rot. Ein Grenzfall der im Entwurf festgelegten Schaltjahrregel (Regel für 100 und 400 Jahre) ist nicht getestet; eine Umsetzung, die nur auf y % 4 prüft, bliebe grün.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Die geänderten Testfälle in privacy_rule_test.dart decken AC-059 und AC-060 einschließlich K-4 vollständig ab, sind deterministisch und ohne Implementierung rot. Ein Grenzfall der im Entwurf festgelegten Schaltjahrregel (Regel für 100 und 400 Jahre) ist nicht getestet; eine Umsetzung, die nur auf y % 4 prüft, bliebe grün.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 29,
+        "title": "Schaltjahrregel für 100 und 400 Jahre bei PrivateFrom.tryParse ungetestet",
+        "detail": "Der Entwurf (Abschnitt 'Übrige Bausteine', PrivateFrom.tryParse) legt fest: Schaltjahr = y % 4 == 0 && (y % 100 != 0 || y % 400 == 0). Die Tests prüfen nur 2028-02-29 (gültig) und 2027-02-29 (ungültig); '2000-01-01' prüft keinen 29. Februar. Eine fehlerhafte Umsetzung nur mit y % 4 == 0 nähme 2100-02-29 und 1900-02-29 als gültige Eingabe an und bestünde alle Tests. tryParse prüft den nicht vertrauenswürdigen Rohwert 'incoming' (TB2). Die Lücke liegt in der Gruppe der ungültigen und gültigen Daten, die diese Runde geändert hat.",
+        "fix": "In die Liste der gültigen Werte (Z. 29) '2000-02-29' aufnehmen, in die Liste der ungültigen Werte (Z. 35-56) '1900-02-29' und '2100-02-29', z. B. mit dem Kommentar 'Schaltjahr: durch 100 teilbar nur bei 400'."
+      }
+    ],
+    "evidence": [
+      "Read test/domain/storage/privacy_rule_test.dart (Stand nach git diff --cached; git diff --stat -- test/ ohne Ausgabe, also Stage = Arbeitsbaum)",
+      "Read requirements.md AC-059/AC-060 (Z. 539-575) und design.md (PrivateFrom/PrivacyRule Z. 334-351, 680-690, Abstimmung Z. 847-848, EN-8)",
+      "flutter test test/domain/storage/privacy_rule_test.dart -> Ladefehler: 'Error when reading lib/domain/storage/privacy_rule.dart: No such file or directory' (rot ohne Implementierung, STD-TEST-02 erfüllt)",
+      "Abgleich der Tabelle von AC-060: alle 9 Zeilen plus K-4 (3 Einzeltests) plus 'Zurücknehmen, dann neue Angabe' abgedeckt; AC-059: alle in der Anforderung genannten gültigen und ungültigen Formen sowie die Regeln von readableByModerators und isPrivateReached abgedeckt",
+      "Kein .only/.skip, keine Uhr, kein Zufall; Kopfkommentar 'Browserfähig' vorhanden"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "Tests 'AC-059 S1-AC6: gültig/ungültig …', 'reines Datum: Werte, ISO-Form und Vergleich', 'hashCode …', 'readableByModerators …', 'isPrivateReached …', 'Vergleich über Monats- und Jahresgrenzen' decken das AC ab; Lücke F-1 betrifft nur die Schaltjahrregel des Entwurfs"
+      },
+      {
+        "ac": "AC-060",
+        "status": "PASS",
+        "evidence": "Tests 'AC-060 S1-AC6: …' bilden jede Tabellenzeile, die drei K-4-Fälle einzeln und den Ablauf 'Zurücknehmen, dann neue Angabe' ab"
+      }
+    ]
+  }
+}

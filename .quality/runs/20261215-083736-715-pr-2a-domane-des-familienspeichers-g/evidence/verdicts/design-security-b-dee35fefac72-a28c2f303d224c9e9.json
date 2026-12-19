@@ -1,0 +1,100 @@
+{
+  "agentId": "a28c2f303d224c9e9",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-15T16:14:17.668Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "startStand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 112,
+      "title": "acceptUpdate: Grenzfall der Unumkehrbarkeit (Stichtag = heute, neue Angabe = heute + 1) ungetestet",
+      "detail": "Der einzige Test für „erreicht und in der Zukunft → ignorieren“ nutzt current 2026-12-01 und incoming 2027-06-01, beide weit weg von der Grenze. Gegenbeispiel: acceptUpdate mit eigener strikter Prüfung `current != null && current.compareTo(today) < 0 && inc.compareTo(today) > 0 → ignore` statt `isPrivateReached` (das an der Grenze getestet ist) besteht alle Tests der Datei. Dann gilt bei current = 2026-12-14 = today der Stichtag nicht als erreicht, Zeile F9 („nicht erreicht → annehmen“) greift, und ein Moderator setzt am Stichtag privateFrom = 2030-01-01. readableByModerators(2030-01-01, today) ist danach wahr, er liest den privaten Bereich des Kindes wieder (Rechteausweitung, STRIDE E an TB2: „privateFrom nach Erreichen nicht in die Zukunft“). Ebenso fehlt incoming = today + 1 bei erreichtem Stichtag: Akzeptiert ist nur 2026-12-14, abgelehnt nur 2027-06-01.",
+      "fix": "In der Gruppe AC-060 drei Fälle ergänzen, alle mit used: true und Testnamen mit AC-060 S1-AC6: (a) current '2026-12-14' (heute erreicht), incoming '2026-12-15' → PrivacyDecision.ignore; (b) current '2026-12-01', incoming '2026-12-15' → ignore; (c) current '2026-12-15' (morgen, nicht erreicht), incoming '2027-06-01' → accept."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-01",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 49,
+      "title": "Weitere Formen, die int.parse nachsichtig liest, nicht abgedeckt",
+      "detail": "int.parse ignoriert Leerraum am Rand und versteht das Präfix 0x. Eine Umsetzung, die Teilstücke mit int.parse liest, nähme '2026- 1-01' als 2026-01-01 und '0x7E-01-01' als Jahr 126 an. Der Entwurf (Prüfung je Code-Unit 0x30 bis 0x39) schließt das aus; '2026-+1-01' deckt die Klasse mit einem Beispiel ab.",
+      "fix": "Optional '2026- 1-01', '2026-01- 1' und '0x7E-01-01' in die Liste der ungültigen Werte aufnehmen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 29,
+      "title": "Jahrhundertregel des Schaltjahrs nicht geprüft",
+      "detail": "Eine Umsetzung mit nur `y % 4 == 0` bestünde alle Tests ('2028-02-29' gültig, '2027-02-29' ungültig). Der Entwurf nennt die volle Regel. Kaum sicherheitsrelevant.",
+      "fix": "Optional '2000-02-29' als gültig und '2100-02-29' als ungültig ergänzen, dazu '0001-01-01' und '9999-12-31' als gültige Grenzen."
+    }
+  ],
+  "summary": "Die geänderten Tests decken AC-059 und AC-060 vollständig ab und passen zum Entwurf (tryParse je Code-Unit, Jahr 1 bis 9999, compareTo, ==/hashCode). Es fehlt aber der Grenzfall der Sicherheitseigenschaft „nach Erreichen nicht in die Zukunft“: Stichtag genau heute bzw. neue Angabe genau morgen. Eine Umsetzung mit Off-by-one bestünde alle Tests und gäbe einem Moderator am Stichtag den Lesezugriff zurück.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Die geänderten Tests decken AC-059 und AC-060 vollständig ab und passen zum Entwurf (tryParse je Code-Unit, Jahr 1 bis 9999, compareTo, ==/hashCode). Es fehlt aber der Grenzfall der Sicherheitseigenschaft „nach Erreichen nicht in die Zukunft“: Stichtag genau heute bzw. neue Angabe genau morgen. Eine Umsetzung mit Off-by-one bestünde alle Tests und gäbe einem Moderator am Stichtag den Lesezugriff zurück.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 112,
+        "title": "acceptUpdate: Grenzfall der Unumkehrbarkeit (Stichtag = heute, neue Angabe = heute + 1) ungetestet",
+        "detail": "Der einzige Test für „erreicht und in der Zukunft → ignorieren“ nutzt current 2026-12-01 und incoming 2027-06-01, beide weit weg von der Grenze. Gegenbeispiel: acceptUpdate mit eigener strikter Prüfung `current != null && current.compareTo(today) < 0 && inc.compareTo(today) > 0 → ignore` statt `isPrivateReached` (das an der Grenze getestet ist) besteht alle Tests der Datei. Dann gilt bei current = 2026-12-14 = today der Stichtag nicht als erreicht, Zeile F9 („nicht erreicht → annehmen“) greift, und ein Moderator setzt am Stichtag privateFrom = 2030-01-01. readableByModerators(2030-01-01, today) ist danach wahr, er liest den privaten Bereich des Kindes wieder (Rechteausweitung, STRIDE E an TB2: „privateFrom nach Erreichen nicht in die Zukunft“). Ebenso fehlt incoming = today + 1 bei erreichtem Stichtag: Akzeptiert ist nur 2026-12-14, abgelehnt nur 2027-06-01.",
+        "fix": "In der Gruppe AC-060 drei Fälle ergänzen, alle mit used: true und Testnamen mit AC-060 S1-AC6: (a) current '2026-12-14' (heute erreicht), incoming '2026-12-15' → PrivacyDecision.ignore; (b) current '2026-12-01', incoming '2026-12-15' → ignore; (c) current '2026-12-15' (morgen, nicht erreicht), incoming '2027-06-01' → accept."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-01",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 49,
+        "title": "Weitere Formen, die int.parse nachsichtig liest, nicht abgedeckt",
+        "detail": "int.parse ignoriert Leerraum am Rand und versteht das Präfix 0x. Eine Umsetzung, die Teilstücke mit int.parse liest, nähme '2026- 1-01' als 2026-01-01 und '0x7E-01-01' als Jahr 126 an. Der Entwurf (Prüfung je Code-Unit 0x30 bis 0x39) schließt das aus; '2026-+1-01' deckt die Klasse mit einem Beispiel ab.",
+        "fix": "Optional '2026- 1-01', '2026-01- 1' und '0x7E-01-01' in die Liste der ungültigen Werte aufnehmen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 29,
+        "title": "Jahrhundertregel des Schaltjahrs nicht geprüft",
+        "detail": "Eine Umsetzung mit nur `y % 4 == 0` bestünde alle Tests ('2028-02-29' gültig, '2027-02-29' ungültig). Der Entwurf nennt die volle Regel. Kaum sicherheitsrelevant.",
+        "fix": "Optional '2000-02-29' als gültig und '2100-02-29' als ungültig ergänzen, dazu '0001-01-01' und '9999-12-31' als gültige Grenzen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Testdateien gestagt, privacy_rule_test.dart neu (154 Zeilen)",
+      "git diff --cached -- test/domain/storage/privacy_rule_test.dart: Inhalt geprüft",
+      "git log --all -- test/domain/storage/privacy_rule_test.dart: keine frühere Fassung im Verlauf",
+      "flutter test test/domain/storage/privacy_rule_test.dart: rot beim Laden, weil lib/domain/storage/privacy_rule.dart fehlt (erwartet, test-first)",
+      "design.md (Übrige Bausteine: PrivateFrom.tryParse, PrivacyRule; TB2 STRIDE E) und requirements.md AC-059/AC-060 mit den Testfällen abgeglichen: alle Gültig- und Ungültig-Werte und alle Tabellenzeilen von AC-060 einschließlich der drei K-4-Fälle vorhanden",
+      "Gegenbeispiel F-1 von Hand konstruiert: eine strikte Prüfung auf erreicht besteht alle Erwartungen der Datei"
+    ],
+    "ac_results": []
+  }
+}

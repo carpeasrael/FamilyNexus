@@ -1,0 +1,141 @@
+{
+  "agentId": "a572270fe5c061f18",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-15T15:43:41.150Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "startStand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-02",
+      "file": "lib/domain/storage/privacy_rule.dart",
+      "line": 106,
+      "title": "Zurücknehmen plus neue Erstangabe hebt 'einmal privat' bei nie benutztem Bereich auf",
+      "detail": "Nach erreichtem Stichtag: incoming=null -> accept (current=null); danach Erstangabe in der Zukunft mit privateAreaUsed=false -> accept; Moderatoren lesen dann wieder bis zum neuen Datum. Laut AC-060 und FS §6 so gewollt und nur bei leerem Bereich.",
+      "fix": "Keine Änderung in 2a; für S3 als Rest-Risiko führen oder 'schon einmal erreicht' im gespeicherten Zustand festhalten."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-08",
+      "file": "test/architecture_storage_test.dart",
+      "line": 268,
+      "title": "Regel gegen random: erfasst kein Symbol-Argument über Function.apply",
+      "detail": "Function.apply(f, [], {#random: r}) wird von passesRandomArgument nicht gemeldet; sehr exotisch, K-2 verlangt es nicht.",
+      "fix": "Optional ein Muster '#random\\b' ergänzen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-02",
+      "file": "lib/domain/permissions.dart",
+      "line": 70,
+      "title": "canConfigureStorage stützt sich auf f.myRole ohne Beitrittsprüfung",
+      "detail": "Entspricht dem Wortlaut von AC-052 und ist im Entwurf als Vormerkung S2 geführt; nichts ist verdrahtet (StorageFlags.enabled = false).",
+      "fix": "In S2 beim Verdrahten auf isModeratorId(f, me) stützen."
+    }
+  ],
+  "summary": "Domäne von 2a ist sicherheitlich sauber: Rechte deny-by-default mit canWriteArea zuerst, Codec und Pfade fail-closed mit exakten Schemas und Allowlists, keine Geheimnisse in toString/Ausnahmen, kein Zufall/Logging in der Domäne, Ring-Vergleich ohne frühen Abbruch. Nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Domäne von 2a ist sicherheitlich sauber: Rechte deny-by-default mit canWriteArea zuerst, Codec und Pfade fail-closed mit exakten Schemas und Allowlists, keine Geheimnisse in toString/Ausnahmen, kein Zufall/Logging in der Domäne, Ring-Vergleich ohne frühen Abbruch. Nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-02",
+        "file": "lib/domain/storage/privacy_rule.dart",
+        "line": 106,
+        "title": "Zurücknehmen plus neue Erstangabe hebt 'einmal privat' bei nie benutztem Bereich auf",
+        "detail": "Nach erreichtem Stichtag: incoming=null -> accept (current=null); danach Erstangabe in der Zukunft mit privateAreaUsed=false -> accept; Moderatoren lesen dann wieder bis zum neuen Datum. Laut AC-060 und FS §6 so gewollt und nur bei leerem Bereich.",
+        "fix": "Keine Änderung in 2a; für S3 als Rest-Risiko führen oder 'schon einmal erreicht' im gespeicherten Zustand festhalten."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-08",
+        "file": "test/architecture_storage_test.dart",
+        "line": 268,
+        "title": "Regel gegen random: erfasst kein Symbol-Argument über Function.apply",
+        "detail": "Function.apply(f, [], {#random: r}) wird von passesRandomArgument nicht gemeldet; sehr exotisch, K-2 verlangt es nicht.",
+        "fix": "Optional ein Muster '#random\\b' ergänzen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-02",
+        "file": "lib/domain/permissions.dart",
+        "line": 70,
+        "title": "canConfigureStorage stützt sich auf f.myRole ohne Beitrittsprüfung",
+        "detail": "Entspricht dem Wortlaut von AC-052 und ist im Entwurf als Vormerkung S2 geführt; nichts ist verdrahtet (StorageFlags.enabled = false).",
+        "fix": "In S2 beim Verdrahten auf isModeratorId(f, me) stützen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: ~266.69 KB geprüft, no leaks found",
+      "semgrep scan …: nicht ausführbar (command not found); ersetzt durch manuelle Prüfung von A01 bis A10 über alle geänderten Hunks (für Dart greifen p/owasp-top-ten und p/typescript ohnehin kaum)",
+      "npm audit: nicht anwendbar (keine neue Abhängigkeit, pubspec.* unverändert laut git diff --cached --stat)",
+      "git grep -E 'random\\s*:|Math\\.random|Random\\(|eval\\(|Process\\.run|innerHTML' -- lib/domain: keine Treffer",
+      "flutter test mit storage_permissions, storage_key_ring, storage_paths, manifest_codec, manifest_ops, privacy_rule, storage_quota, manifest_view und architecture_storage_test: 521 Tests, All tests passed",
+      "Code-Review: permissions.dart (switch je Bereich, _isAreaOwner deny-by-default), manifest_ops.dart (canWrite zuerst, _isValidEnc ohne ArgumentError), manifest_codec.dart (v zuerst, exakte Schlüsselmengen, nur FormatException gefangen, Fehler nur mit Art), storage_paths.dart (Allowlist für root und IDs, ArgumentError ohne Wert), storage_key_ring.dart (Kopien, Vergleich ohne frühen Abbruch, toString ohne Schlüssel), storage_quota.dart (überlauffrei, fail-closed), manifest_view.dart (iterativ, Zykluserkennung, Owner-Check deny-by-default)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-036",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: AC-036 Regel, Selbsttest positiv und negativ grün; git grep ohne Treffer"
+      },
+      {
+        "ac": "AC-043",
+        "status": "PASS",
+        "evidence": "manifest_codec_test AC-043 grün; Logik von ManifestGuard.accept am Code geprüft"
+      },
+      {
+        "ac": "AC-052",
+        "status": "PASS",
+        "evidence": "storage_permissions_test AC-052 grün"
+      },
+      {
+        "ac": "AC-053",
+        "status": "PASS",
+        "evidence": "storage_permissions_test AC-053 grün"
+      },
+      {
+        "ac": "AC-054",
+        "status": "PASS",
+        "evidence": "storage_permissions_test AC-054 grün"
+      },
+      {
+        "ac": "AC-055",
+        "status": "PASS",
+        "evidence": "storage_permissions_test AC-055 grün; isModeratorId/roleOf prüfen den Beitritt"
+      },
+      {
+        "ac": "AC-056",
+        "status": "PASS",
+        "evidence": "storage_key_ring_test grün; Vergleich ohne frühen Abbruch und Dart-Doc 'ein Ring je Bereich' mit Folge (R13) im Code geprüft"
+      },
+      {
+        "ac": "AC-062",
+        "status": "PASS",
+        "evidence": "storage_paths_test grün; ArgumentError ohne Wert"
+      }
+    ]
+  }
+}

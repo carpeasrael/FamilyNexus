@@ -1,0 +1,109 @@
+{
+  "agentId": "a50c3ad4fb50179f1",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-15T12:01:17.644Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "startStand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-02",
+      "file": "design.md",
+      "line": 93,
+      "title": "apply prüft die Bereichsgleichheit von Basis und Kontext nicht selbst (R16)",
+      "detail": "Szenario: ManifestOps.apply(sharedBase, [Delete(fremdeId)], WriteContext(area: PrivateArea(p), actor: '@mem:x', areaOwner: '@mem:x', ...)) ergibt ok, weil canWriteArea und canDeleteStorageItem im privaten Kontext nur actor == areaOwner prüfen. Die Bindung im Writer (2b) und die Vormerkung für S2 decken das ab; in 2a gibt es keinen Produktivaufrufer.",
+      "fix": "Optional am Anfang von apply: base.area.areaLabel != ctx.area.areaLabel -> jede Operation denied (gleiche Fehlerart wie Schritt 1, O(1)), dazu ein Test 'Sicherheit (STD-SEC-02)' mit gemeinsamer Basis und privatem Kontext."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-05",
+      "file": "test/architecture_storage_test.dart",
+      "line": 279,
+      "title": "K-2-Regex erkennt implements über einen typedef-Alias nicht",
+      "detail": "'typedef R = StorageRandom; class W implements R {}' wird von implementsStorageRandom nicht gemeldet. Geringe Wirkung: Übergeben ließe sich die Instanz nur mit random:, und das sperrt passesRandomArgument (auch #random: in Function.apply); extends ist durch abstract interface class gesperrt.",
+      "fix": "Optional ein zusätzliches Muster gegen 'typedef <Name> = (<präfix>.)?StorageRandom' unter lib/ außerhalb von storage_crypto.dart, mit Selbsttest."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-03",
+      "file": "design.md",
+      "line": 525,
+      "title": "semgrep im Design-Gate nicht verfügbar",
+      "detail": "semgrep ist auf dem Rechner nicht installiert (command not found). Im Design-Gate gibt es nur Testcode; gitleaks ist sauber.",
+      "fix": "semgrep (p/owasp-top-ten, p/typescript) im Code-Gate über die neuen lib/-Dateien ausführen bzw. das Werkzeug bereitstellen."
+    }
+  ],
+  "summary": "Entwurf und vorab geschriebene Tests decken die Sicherheitsanforderungen der reinen Domäne ab: Vertrauensgrenzen mit Schema-Validierung und STRIDE, Rechte deny by default je Objekt, Allowlist für Pfade, strenger Codec ohne Interna nach außen, Schlüsselring ohne frühen Abbruch und ohne Schlüssel in toString, Missbrauchs- und Übergrößentests. Nur Anregungen (INFO).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und vorab geschriebene Tests decken die Sicherheitsanforderungen der reinen Domäne ab: Vertrauensgrenzen mit Schema-Validierung und STRIDE, Rechte deny by default je Objekt, Allowlist für Pfade, strenger Codec ohne Interna nach außen, Schlüsselring ohne frühen Abbruch und ohne Schlüssel in toString, Missbrauchs- und Übergrößentests. Nur Anregungen (INFO).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-02",
+        "file": "design.md",
+        "line": 93,
+        "title": "apply prüft die Bereichsgleichheit von Basis und Kontext nicht selbst (R16)",
+        "detail": "Szenario: ManifestOps.apply(sharedBase, [Delete(fremdeId)], WriteContext(area: PrivateArea(p), actor: '@mem:x', areaOwner: '@mem:x', ...)) ergibt ok, weil canWriteArea und canDeleteStorageItem im privaten Kontext nur actor == areaOwner prüfen. Die Bindung im Writer (2b) und die Vormerkung für S2 decken das ab; in 2a gibt es keinen Produktivaufrufer.",
+        "fix": "Optional am Anfang von apply: base.area.areaLabel != ctx.area.areaLabel -> jede Operation denied (gleiche Fehlerart wie Schritt 1, O(1)), dazu ein Test 'Sicherheit (STD-SEC-02)' mit gemeinsamer Basis und privatem Kontext."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-05",
+        "file": "test/architecture_storage_test.dart",
+        "line": 279,
+        "title": "K-2-Regex erkennt implements über einen typedef-Alias nicht",
+        "detail": "'typedef R = StorageRandom; class W implements R {}' wird von implementsStorageRandom nicht gemeldet. Geringe Wirkung: Übergeben ließe sich die Instanz nur mit random:, und das sperrt passesRandomArgument (auch #random: in Function.apply); extends ist durch abstract interface class gesperrt.",
+        "fix": "Optional ein zusätzliches Muster gegen 'typedef <Name> = (<präfix>.)?StorageRandom' unter lib/ außerhalb von storage_crypto.dart, mit Selbsttest."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-03",
+        "file": "design.md",
+        "line": 525,
+        "title": "semgrep im Design-Gate nicht verfügbar",
+        "detail": "semgrep ist auf dem Rechner nicht installiert (command not found). Im Design-Gate gibt es nur Testcode; gitleaks ist sauber.",
+        "fix": "semgrep (p/owasp-top-ten, p/typescript) im Code-Gate über die neuen lib/-Dateien ausführen bzw. das Werkzeug bereitstellen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Testdateien, 3697 Zeilen hinzugefügt, 2 entfernt (nur Kommentarzeilen in architecture_storage_test.dart)",
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~173 KB gescannt)",
+      "semgrep scan ...: command not found (nicht installiert)",
+      "design.md vollständig gelesen (Vertrauensgrenzen TB1/TB2/TB5/TB7 mit STRIDE, Autorisierungspunkte, Vorbedingungen, Geheimnisse, Fehlerbehandlung fail-closed, Risiken R1-R18)",
+      "requirements.md bis AC-089 gelesen (Lesefenster Z. 1-671 von 936; nicht gelesen: Rest von AC-089, AC-092 bis AC-097, Pflicht-Nachweise und offene Fragen)",
+      "storage_permissions_test.dart: deny-by-default-Fälle (areaOwner null, Moderator im privaten Bereich, nicht beigetreten, Familie null, Ziel eingeladen)",
+      "manifest_ops_test.dart: denied vor allen übrigen Prüfungen für create/rename/replace/delete, denied vor conflict, K-7 ohne Ausnahme, toString von CreateFile/Replace ohne key/sha256",
+      "manifest_codec_test.dart: ManifestException nur mit Fehlerart, toString ohne key/sha256/Namen/Matrix-ID, contextMismatch für family/area/epoch, tooLarge bei 10 001",
+      "manifest_view_test.dart: privat ohne areaOwner -> nicht nutzbar (deny by default), fremder owner -> nicht nutzbar",
+      "storage_paths_test.dart: ../x, a/../b, %2e%2e, Backslash, ä, Übergrößen -> ArgumentError ohne Wert",
+      "storage_key_ring_test.dart: Konflikt hält alten Schlüssel, Puffer-Kopien, toString ohne Schlüssel in sieben Formen",
+      "storage_quota_test.dart: Werte < 0 und > 2^53-1 -> ArgumentError ohne Wert; Vergleich an der Grenze ohne Überlauf",
+      "lib/domain/storage/storage_names.dart gelesen: Bidi- und unsichtbare Zeichen werden _ (Fixpunktregel greift für ManifestView)",
+      "lib/data/storage/storage_crypto.dart gelesen: StorageRandom ist abstract interface class (extends außerhalb gesperrt)",
+      "docs/NEXTCLOUD_FAMILIENSPEICHER.md 5.6.5/5.6.6 gelesen: Regel des ManifestGuard im Entwurf deckungsgleich"
+    ],
+    "ac_results": []
+  }
+}

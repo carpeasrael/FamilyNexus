@@ -1,0 +1,157 @@
+{
+  "agentId": "a43757bb698706dca",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-15T15:44:58.485Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "startStand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MAJOR",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 35,
+      "title": "No negative test for the per-character check of PrivateFrom.tryParse",
+      "detail": "Branch coverage (flutter test --coverage --branch-coverage) shows BRDA:28 = 0 for lib/domain/storage/privacy_rule.dart: the reject path `if (!isValid) return null;` is never taken. All invalid inputs of length 10 in the test (2027-02-29, 2026-02-30, 2026-13-01, 2026-00-10, 2026-01-00) are only calendar errors; all others fail the length check. An implementation without the per-character loop (int.parse on the substrings) would accept e.g. '2026/01/01' or '2026-+1-01' and every test would stay green. The Dart-Doc documents exactly this rule ('Ziffern nur 0-9, Bindestrich an Stelle 4 und 7'), and PrivateFrom is a trust boundary (privateFrom from events from S2 on).",
+      "fix": "Extend the 'ungültig' list in the AC-059 group with inputs of exactly 10 characters: '2026/01/01', '2026-01/01', '2026-+1-01', '2026-01-0x', '20 6-01-01', and for the year lower bound '0000-01-01'; each expected PrivateFrom.tryParse(s) == null, with AC-059 S1-AC6 in the test name."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-05",
+      "file": "lib/domain/storage/privacy_rule.dart",
+      "line": 56,
+      "title": "PrivateFrom.hashCode is never run",
+      "detail": "DA:55/56 = 0. == is tested (expect(_d(...), _d(...))), consistency with hashCode is not. The thresholds (lines 29/31 = 93.5 %, branches 22/24 = 91.7 %) are met.",
+      "fix": "Optional: expect(_d('2026-12-14').hashCode, _d('2026-12-14').hashCode) in the AC-059 value-equality test."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-05",
+      "file": "lib/domain/storage/storage_item.dart",
+      "line": 199,
+      "title": "Remaining uncovered lines are unreachable defensive code",
+      "detail": "storage_item.dart:199 (null check for type promotion after _hasExactFieldSet), manifest_codec.dart:264 (JsonUnsupportedObjectError), storage_flags.dart:10 (private const constructor). No action needed.",
+      "fix": "None."
+    }
+  ],
+  "summary": "Traceability (all 37 ACs; AC-093 is the confirmed exception), Dart-Doc, FS/E-74/test-plan/ARCHITEKTUR consistency and coverage of the changed lines are in order. One test-quality gap: the per-character check in PrivateFrom.tryParse (separator/non-digit at length 10) has no negative test; a wrong implementation without that check would stay green.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Traceability (all 37 ACs; AC-093 is the confirmed exception), Dart-Doc, FS/E-74/test-plan/ARCHITEKTUR consistency and coverage of the changed lines are in order. One test-quality gap: the per-character check in PrivateFrom.tryParse (separator/non-digit at length 10) has no negative test; a wrong implementation without that check would stay green.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MAJOR",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 35,
+        "title": "No negative test for the per-character check of PrivateFrom.tryParse",
+        "detail": "Branch coverage (flutter test --coverage --branch-coverage) shows BRDA:28 = 0 for lib/domain/storage/privacy_rule.dart: the reject path `if (!isValid) return null;` is never taken. All invalid inputs of length 10 in the test (2027-02-29, 2026-02-30, 2026-13-01, 2026-00-10, 2026-01-00) are only calendar errors; all others fail the length check. An implementation without the per-character loop (int.parse on the substrings) would accept e.g. '2026/01/01' or '2026-+1-01' and every test would stay green. The Dart-Doc documents exactly this rule ('Ziffern nur 0-9, Bindestrich an Stelle 4 und 7'), and PrivateFrom is a trust boundary (privateFrom from events from S2 on).",
+        "fix": "Extend the 'ungültig' list in the AC-059 group with inputs of exactly 10 characters: '2026/01/01', '2026-01/01', '2026-+1-01', '2026-01-0x', '20 6-01-01', and for the year lower bound '0000-01-01'; each expected PrivateFrom.tryParse(s) == null, with AC-059 S1-AC6 in the test name."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-05",
+        "file": "lib/domain/storage/privacy_rule.dart",
+        "line": 56,
+        "title": "PrivateFrom.hashCode is never run",
+        "detail": "DA:55/56 = 0. == is tested (expect(_d(...), _d(...))), consistency with hashCode is not. The thresholds (lines 29/31 = 93.5 %, branches 22/24 = 91.7 %) are met.",
+        "fix": "Optional: expect(_d('2026-12-14').hashCode, _d('2026-12-14').hashCode) in the AC-059 value-equality test."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-05",
+        "file": "lib/domain/storage/storage_item.dart",
+        "line": 199,
+        "title": "Remaining uncovered lines are unreachable defensive code",
+        "detail": "storage_item.dart:199 (null check for type promotion after _hasExactFieldSet), manifest_codec.dart:264 (JsonUnsupportedObjectError), storage_flags.dart:10 (private const constructor). No action needed.",
+        "fix": "None."
+      }
+    ],
+    "evidence": [
+      "flutter test (manifest_codec, manifest_view, manifest_ops, storage_permissions, storage_key_ring, storage_quota, privacy_rule, storage_paths, architecture_storage, storage_domain_docs, storage_format_docs): 550 tests, 'All tests passed!'",
+      "flutter test --coverage --branch-coverage --coverage-path=coverage/review-2a-docs-a.info (8 domain tests + architecture_storage_test): manifest_ops 177/177, manifest_view 69/69, storage_item 58/58, storage_key_ring 19/19, storage_quota 28/28, storage_paths 41/41, manifest_codec 100/101, privacy_rule 29/31 (BRDA:28=0, hashCode uncovered), permissions.dart all new lines 66-188 covered",
+      "git grep AC-0xx in test/: AC-035 to AC-062, AC-085, AC-086, AC-088, AC-089, AC-092, AC-095, AC-096, AC-097 each in test names; AC-093 as exception comment in the header of storage_domain_docs_test.dart",
+      "git grep skip:/solo:/.only/onPlatform/@TestOn/DateTime.now/Random( in the 2a test files: only @TestOn('vm') in manifest_benchmark_test.dart (allowed by D-5)",
+      "git diff --cached -- docs/ 'User E2E Test/...': FS §5.1/5.2/5.5/6/7/9/10/11 and 5.6.6 rows create/replace match the design wording and the 5.6.7 points; E-74 addendum only adds lines, D-1 sentence verbatim; test plan row #715 and Stand line per AC-092; ARCHITEKTUR tree per AC-095",
+      "Dart-Doc read: all new public symbols in the 9 new files and the 6 permissions documented (purpose, parameters, return, ArgumentError/ManifestException); K-7 limit on apply, K-8 definition on StorageTree, one ring per area with R13 consequence on StorageKeyRing, release condition on StorageFlags, areaOwner precondition on WriteContext/ManifestView/permissions present",
+      "storage_area.dart: only comment line 4 updated; lines 11-12 still correct (no ==)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-035",
+        "status": "PASS",
+        "evidence": "architecture_storage_test.dart, 3 tests 'AC-035 S1-AC7: …' green"
+      },
+      {
+        "ac": "AC-036",
+        "status": "PASS",
+        "evidence": "architecture_storage_test.dart, 4 tests incl. self-tests green"
+      },
+      {
+        "ac": "AC-037",
+        "status": "PASS",
+        "evidence": "architecture_storage_test.dart, positive probe and permissions import probe green"
+      },
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "privacy_rule_test.dart: all AC-required valid/invalid cases green; per-character negative path missing (F-1)"
+      },
+      {
+        "ac": "AC-088",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart 'AC-088: …' (2 tests) green; read through"
+      },
+      {
+        "ac": "AC-089",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart 'AC-089: …' (6 tests) green; read through"
+      },
+      {
+        "ac": "AC-092",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart 'AC-092: …' (2 tests) green"
+      },
+      {
+        "ac": "AC-095",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart 'AC-095: …' green; read through"
+      },
+      {
+        "ac": "AC-096",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart 'AC-096: …' (2 tests) green"
+      },
+      {
+        "ac": "AC-097",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart 'AC-097: …' (3 tests) green; D-1 sentence verbatim"
+      },
+      {
+        "ac": "AC-093",
+        "status": "PASS",
+        "evidence": "Confirmed exception (Q-04); the PR text is reviewed later in the report"
+      }
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "agentId": "ab7c1151242bbe94a",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-15T15:01:29.487Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "startStand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-01",
+      "file": "lib/domain/permissions.dart",
+      "line": 67,
+      "title": "Vorbedingung der Speicherrechte steht nicht im Dart-Doc („Vorbedingung siehe oben“ zeigt auf einen //-Kommentar)",
+      "detail": "Die Vorbedingung an der Vertrauensgrenze (areaOwner, actor, actorIsJoined, actorIsModerator und family aus dem bestätigten Mitgliedszustand) steht nur im //-Block Z. 67–71. Die Dart-Docs von canWriteArea (Z. 79), canDeleteStorageItem (Z. 94), canRenameStorageItem (Z. 112), canReplaceStorageItem (Z. 131) und canReadPrivateArea (Z. 147) sagen nur „Vorbedingung siehe oben“. In dartdoc und im IDE-Hover fehlt der Bezug. Der Entwurf (Abschnitte „Dart-Doc-Vorgaben“ und „Autorisierungspunkte“: „ausgeschrieben im Dart-Doc von … den fünf Speicherrechten mit Personenbezug“) verlangt den Text im Dart-Doc; eine Begründung für die Abweichung fehlt. Bei WriteContext, ManifestView und PrivacyRule.acceptUpdate ist es korrekt umgesetzt.",
+      "fix": "In jedem der fünf Dart-Docs die Vorbedingung mit einem Satz ausschreiben (z. B. „Vorbedingung: Bei PrivateArea(p)/AttachmentArea(p) ist [areaOwner] die Matrix-ID der Person p aus dem bestätigten Mitgliedszustand, nie standardmäßig die eigene ID; [actor] und die Rollenangaben stammen aus dem bestätigten Zustand beigetretener Mitglieder.“) und „Vorbedingung siehe oben“ entfernen; den //-Block danach entfernen oder als reine Gruppenüberschrift behalten."
+    }
+  ],
+  "summary": "Doku (FS, E-74-Nachtrag, Codetestplan, ARCHITEKTUR), Doku-Tests und Dart-Doc der neuen Domänendateien sind vollständig und konsistent mit Anforderung und Entwurf; alle AC von 2a haben Tests mit AC-ID. Einziger Befund: Die fünf Speicherrechte in permissions.dart verweisen im Dart-Doc mit „Vorbedingung siehe oben“ auf einen gewöhnlichen //-Kommentar, statt die Vorbedingung an der Vertrauensgrenze wie im Entwurf gefordert im Dart-Doc auszuschreiben.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Doku (FS, E-74-Nachtrag, Codetestplan, ARCHITEKTUR), Doku-Tests und Dart-Doc der neuen Domänendateien sind vollständig und konsistent mit Anforderung und Entwurf; alle AC von 2a haben Tests mit AC-ID. Einziger Befund: Die fünf Speicherrechte in permissions.dart verweisen im Dart-Doc mit „Vorbedingung siehe oben“ auf einen gewöhnlichen //-Kommentar, statt die Vorbedingung an der Vertrauensgrenze wie im Entwurf gefordert im Dart-Doc auszuschreiben.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-01",
+        "file": "lib/domain/permissions.dart",
+        "line": 67,
+        "title": "Vorbedingung der Speicherrechte steht nicht im Dart-Doc („Vorbedingung siehe oben“ zeigt auf einen //-Kommentar)",
+        "detail": "Die Vorbedingung an der Vertrauensgrenze (areaOwner, actor, actorIsJoined, actorIsModerator und family aus dem bestätigten Mitgliedszustand) steht nur im //-Block Z. 67–71. Die Dart-Docs von canWriteArea (Z. 79), canDeleteStorageItem (Z. 94), canRenameStorageItem (Z. 112), canReplaceStorageItem (Z. 131) und canReadPrivateArea (Z. 147) sagen nur „Vorbedingung siehe oben“. In dartdoc und im IDE-Hover fehlt der Bezug. Der Entwurf (Abschnitte „Dart-Doc-Vorgaben“ und „Autorisierungspunkte“: „ausgeschrieben im Dart-Doc von … den fünf Speicherrechten mit Personenbezug“) verlangt den Text im Dart-Doc; eine Begründung für die Abweichung fehlt. Bei WriteContext, ManifestView und PrivacyRule.acceptUpdate ist es korrekt umgesetzt.",
+        "fix": "In jedem der fünf Dart-Docs die Vorbedingung mit einem Satz ausschreiben (z. B. „Vorbedingung: Bei PrivateArea(p)/AttachmentArea(p) ist [areaOwner] die Matrix-ID der Person p aus dem bestätigten Mitgliedszustand, nie standardmäßig die eigene ID; [actor] und die Rollenangaben stammen aus dem bestätigten Zustand beigetretener Mitglieder.“) und „Vorbedingung siehe oben“ entfernen; den //-Block danach entfernen oder als reine Gruppenüberschrift behalten."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 27 Dateien, darunter 9 neue unter lib/domain/storage/, permissions.dart, 4 Doku-Dateien, 11 Testdateien plus Fixture",
+      "git diff --cached -- docs, User E2E Test, storage_area.dart: FS §5.1, §5.2, §5.5, 5.6.6 (create/replace), §6, §7, §9, §10, §11, E-74-Nachtrag, Codetestplan und ARCHITEKTUR.md wortgleich zum Dokumentationsplan des Entwurfs; FS-Statuszeile und Nachtrag PR 1 unverändert",
+      "flutter test test/docs/storage_domain_docs_test.dart test/docs/storage_format_docs_test.dart: All tests passed (29)",
+      "flutter test --coverage --branch-coverage für die 8 Domänentests und test/architecture_storage_test.dart: All tests passed (521); lcov.info konnte wegen verweigertem Lesezugriff nicht ausgewertet werden",
+      "git grep AC-IDs in den neuen Tests: AC-035 bis AC-062, AC-085 (Teil), AC-086, AC-088, AC-089, AC-092, AC-095, AC-096, AC-097 je mit Tests; AC-093 bestätigte Ausnahme im Kopf von storage_domain_docs_test.dart",
+      "git grep skip/solo/.only/onPlatform/DateTime.now/Random(/@TestOn/dart:io: nur @TestOn('vm') und dart:io in manifest_benchmark_test.dart (D-5); keine Treffer in den browserfähigen Tests",
+      "git grep (AC|EN|TB)-n unter lib/domain/storage und permissions.dart: keine Treffer",
+      "git ls-files CHANGELOG.md docs/adr README.md: nur README.md; kein CHANGELOG im Projekt (E-116/E-117), ADR über E-74 – wie im Dokumentationsplan begründet",
+      "git grep 'Vorbedingung siehe oben' lib/domain/permissions.dart: Z. 112, 131, 147 (dazu umbrochen Z. 79, 94)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-088",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test.dart 'AC-088: §5.1 …' und 'AC-088: §5.2 …' grün; Durchsicht der FS-Änderungen übereinstimmend"
+      },
+      {
+        "ac": "AC-089",
+        "status": "PASS",
+        "evidence": "6 Tests 'AC-089: §5.5/§6/§7/§9/§10/§11 …' grün; Durchsicht konsistent mit PrivacyRule, Permissions und StorageQuota"
+      },
+      {
+        "ac": "AC-092",
+        "status": "PASS",
+        "evidence": "'AC-092: genau eine Zeile #715 …' und 'AC-092: Stand-Zeile …' grün; AC 029 (PR 1) grün"
+      },
+      {
+        "ac": "AC-095",
+        "status": "PASS",
+        "evidence": "'AC-095: ARCHITEKTUR.md nennt die neuen Typen der Domäne' grün; AC 027 (PR 1) grün"
+      },
+      {
+        "ac": "AC-096",
+        "status": "PASS",
+        "evidence": "'AC-096: Zeile create …' und 'AC-096: Zeile replace …' grün"
+      },
+      {
+        "ac": "AC-097",
+        "status": "PASS",
+        "evidence": "3 Tests 'AC-097: …' grün, einschließlich D-1-Satz zeichengleich; AC 026 (PR 1) grün"
+      }
+    ]
+  }
+}

@@ -1,0 +1,269 @@
+{
+  "agentId": "afb5f405d8aafb2b1",
+  "agentType": "qg-rev-docs-a-high",
+  "recordedAt": "2026-12-15T15:23:15.134Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "high",
+  "stand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "startStand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-05",
+      "file": "lib/domain/storage/",
+      "line": 0,
+      "title": "Abdeckungsbericht erzeugt, aber nicht auswertbar",
+      "detail": "flutter test --coverage über die acht Domänentests und den Architekturtest lief grün (521 Tests). Read- und Bash-Zugriff auf lcov.info wurden verweigert; die Zahlen für Lines und Branches sind darum nicht belegt. Nach der Durchsicht der Tests sind alle Zweige der Domäne geprüft; ungeprüft bleiben vermutlich nur die Rückfallzweige in ManifestCodec.encode (Uint8List.fromList, JsonUnsupportedObjectError).",
+      "fix": "Den Orchestrator lcov.info zusammenfassen lassen (LF/LH/BRF/BRH je Datei unter lib/domain/storage/ und für permissions.dart) und das Ergebnis in den Testbericht übernehmen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+      "line": 429,
+      "title": "Überholte Hinweise auf den zweiten Teil von S1 bleiben bewusst stehen",
+      "detail": "5.6.6 (letzter Punkt) und 5.6.8 („Grenze“) nennen noch „zweiter Teil von S1“, obwohl die Domänentypen mit 2a da sind. Nach AC 087 (2b) lässt 2a diese Stellen ausdrücklich unverändert; darum ist das kein Befund.",
+      "fix": "In PR 2b nach AC 087 (2b) nachziehen."
+    }
+  ],
+  "summary": "Alle 37 AC von 2a sind rückverfolgbar: Tests mit AC-ID im Namen, außer AC-085 und AC-093 (bestätigte Ausnahme nach Q-04). Die Tests prüfen Grenz-, Negativ- und Reihenfolgefälle deterministisch. Dart-Doc der neuen öffentlichen Symbole vollständig mit den Pflichtinhalten aus dem Entwurf; FS, E-74-Nachtrag, Codetestplan und ARCHITEKTUR.md stimmen mit Anforderung und Code überein. Ohne Befund in BLOCKER, MAJOR oder MINOR; die Abdeckung ist nicht in Zahlen belegt (Bericht nicht lesbar, siehe F-1).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle 37 AC von 2a sind rückverfolgbar: Tests mit AC-ID im Namen, außer AC-085 und AC-093 (bestätigte Ausnahme nach Q-04). Die Tests prüfen Grenz-, Negativ- und Reihenfolgefälle deterministisch. Dart-Doc der neuen öffentlichen Symbole vollständig mit den Pflichtinhalten aus dem Entwurf; FS, E-74-Nachtrag, Codetestplan und ARCHITEKTUR.md stimmen mit Anforderung und Code überein. Ohne Befund in BLOCKER, MAJOR oder MINOR; die Abdeckung ist nicht in Zahlen belegt (Bericht nicht lesbar, siehe F-1).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-05",
+        "file": "lib/domain/storage/",
+        "line": 0,
+        "title": "Abdeckungsbericht erzeugt, aber nicht auswertbar",
+        "detail": "flutter test --coverage über die acht Domänentests und den Architekturtest lief grün (521 Tests). Read- und Bash-Zugriff auf lcov.info wurden verweigert; die Zahlen für Lines und Branches sind darum nicht belegt. Nach der Durchsicht der Tests sind alle Zweige der Domäne geprüft; ungeprüft bleiben vermutlich nur die Rückfallzweige in ManifestCodec.encode (Uint8List.fromList, JsonUnsupportedObjectError).",
+        "fix": "Den Orchestrator lcov.info zusammenfassen lassen (LF/LH/BRF/BRH je Datei unter lib/domain/storage/ und für permissions.dart) und das Ergebnis in den Testbericht übernehmen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/NEXTCLOUD_FAMILIENSPEICHER.md",
+        "line": 429,
+        "title": "Überholte Hinweise auf den zweiten Teil von S1 bleiben bewusst stehen",
+        "detail": "5.6.6 (letzter Punkt) und 5.6.8 („Grenze“) nennen noch „zweiter Teil von S1“, obwohl die Domänentypen mit 2a da sind. Nach AC 087 (2b) lässt 2a diese Stellen ausdrücklich unverändert; darum ist das kein Befund.",
+        "fix": "In PR 2b nach AC 087 (2b) nachziehen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 27 Dateien (9 neue Dateien in lib/domain/storage, permissions.dart, storage_area.dart Z. 4, 11 neue Testdateien bzw. Fixtures, 1 geänderte Testdatei, 4 Dokumente)",
+      "git diff --cached --unified=0 -- test/architecture_storage_test.dart: entfallen sind nur die Kommentarzeilen 7 und 9; keine Zeile mit test( oder expect( entfällt (D-1)",
+      "git grep (test|group)\\(' über alle neuen Testdateien: jedes AC von AC-035 bis AC-062, AC-086, AC-088, AC-089, AC-092, AC-095, AC-096 und AC-097 hat Tests mit seiner ID im Namen; AC-085 nur in Teilen, sonst Ausnahme nach Q-04",
+      "git grep auf skip:|solo:|.only|onPlatform|DateTime.now|Random( in den neuen Tests: keine Treffer außer Selbsttest-Literalen im Architekturtest; Key-Ring-Test mit CountingStorageRandom",
+      "git grep -c Browserfähig: in allen 8 browserfähigen Testdateien und in storage_items.dart je 1 Treffer",
+      "flutter test --coverage über die 8 Domänentests und test/architecture_storage_test.dart: +521, All tests passed",
+      "flutter test test/docs/storage_domain_docs_test.dart test/docs/storage_format_docs_test.dart: +29, All tests passed (AC 026 und AC 029 von PR 1 weiter grün)",
+      "Durchsicht des Dart-Docs: storage_flags, storage_item, manifest_codec, manifest_view, manifest_ops, storage_key_ring, storage_quota, privacy_rule, storage_paths, permissions.dart (Diff)",
+      "Durchsicht der FS-Verweise gegen 5.6.2, 5.6.3, 5.6.5, 5.6.6 und 5.6.7 (Punkte 1, 2, 3, 7, 9 stimmen; 8 Versuche und 7,8 s stimmen mit 5.6.6 überein)"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-035",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: 3 Tests AC-035 (enabled == false, Muster von ContactFlags, Begriffe im Dart-Doc), grün"
+      },
+      {
+        "ac": "AC-036",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: 4 Tests AC-036, darunter Selbsttests für Positiv- und Negativmuster, grün"
+      },
+      {
+        "ac": "AC-037",
+        "status": "PASS",
+        "evidence": "architecture_storage_test: Positivprobe und Importprüfung von permissions.dart, grün"
+      },
+      {
+        "ac": "AC-038",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: Gruppe AC-038 (Rundlauf, Feldsätze, Token), grün"
+      },
+      {
+        "ac": "AC-039",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: je Zelle ein Test AC-039, grün"
+      },
+      {
+        "ac": "AC-040",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: Grenzwerte, Formen, Pflichtfelder, JSON-Typen, grün"
+      },
+      {
+        "ac": "AC-041",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: Zahlregel und Fälle ab 2^32 und 2^40 (VM grün; Chrome-Läufe laut qg checks)"
+      },
+      {
+        "ac": "AC-042",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: 10 000 größte Einträge ≤ 16 MiB, grün"
+      },
+      {
+        "ac": "AC-043",
+        "status": "PASS",
+        "evidence": "manifest_codec_test: Tabelle aus 8 Fällen, grün"
+      },
+      {
+        "ac": "AC-044",
+        "status": "PASS",
+        "evidence": "manifest_view_test: Nutzbarkeit, Ordnerfälle, Löschmarken, Wurzelregeln, Kette aus 10 000, grün"
+      },
+      {
+        "ac": "AC-045",
+        "status": "PASS",
+        "evidence": "manifest_view_test: Ketten, Zyklen 2/17/18, gelöschtes Elternteil, Einzel- gleich Gesamtberechnung, grün"
+      },
+      {
+        "ac": "AC-046",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Gruppe AC-046 (4 Tests), grün"
+      },
+      {
+        "ac": "AC-047",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Schritte 1 bis 8, Reihenfolgepaare, Wirkung, K-7, grün"
+      },
+      {
+        "ac": "AC-048",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Gruppe AC-048, grün"
+      },
+      {
+        "ac": "AC-049",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Gruppe AC-049 inkl. Ordner → notFound und K-7, grün"
+      },
+      {
+        "ac": "AC-050",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Gruppe AC-050, grün"
+      },
+      {
+        "ac": "AC-051",
+        "status": "PASS",
+        "evidence": "manifest_ops_test: Gruppe AC-051 inkl. Wiederholbarkeit und ihrer Grenze, grün"
+      },
+      {
+        "ac": "AC-052",
+        "status": "PASS",
+        "evidence": "storage_permissions_test: AC-052, grün"
+      },
+      {
+        "ac": "AC-053",
+        "status": "PASS",
+        "evidence": "storage_permissions_test: AC-053, grün"
+      },
+      {
+        "ac": "AC-054",
+        "status": "PASS",
+        "evidence": "storage_permissions_test: AC-054, grün"
+      },
+      {
+        "ac": "AC-055",
+        "status": "PASS",
+        "evidence": "storage_permissions_test: alle 9 Tabellenzeilen, grün"
+      },
+      {
+        "ac": "AC-056",
+        "status": "PASS",
+        "evidence": "storage_key_ring_test: 8 Tests; Dart-Doc zur Bereichsbindung durchgesehen"
+      },
+      {
+        "ac": "AC-057",
+        "status": "PASS",
+        "evidence": "storage_quota_test: appBytes, effectiveLimit, checkUpload, serverBelowApp inkl. ArgumentError, grün"
+      },
+      {
+        "ac": "AC-058",
+        "status": "PASS",
+        "evidence": "storage_quota_test: usageByArea, grün"
+      },
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "privacy_rule_test: gültige und ungültige Daten, readableByModerators, isPrivateReached, grün"
+      },
+      {
+        "ac": "AC-060",
+        "status": "PASS",
+        "evidence": "privacy_rule_test: Tabelle und die drei K-4-Fälle, grün"
+      },
+      {
+        "ac": "AC-061",
+        "status": "PASS",
+        "evidence": "storage_paths_test: AC-061, grün"
+      },
+      {
+        "ac": "AC-062",
+        "status": "PASS",
+        "evidence": "storage_paths_test: Pfade Zeichen für Zeichen, ungültige IDs, root und Familien-ID, grün"
+      },
+      {
+        "ac": "AC-085",
+        "status": "PASS",
+        "evidence": "Testteil im Architekturtest grün; Diff des Architekturtests mit nur 2 geänderten Kommentarzeilen; sonst per Befehl (Q-04)"
+      },
+      {
+        "ac": "AC-086",
+        "status": "PASS",
+        "evidence": "manifest_benchmark_test: 5 Tests mit Korrektheitsprüfung; Messwerte bewertet der Bericht"
+      },
+      {
+        "ac": "AC-088",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test: 2 Tests AC-088 grün; Diff von FS §5.1 und §5.2 durchgesehen"
+      },
+      {
+        "ac": "AC-089",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test: 6 Tests AC-089 grün; Diff von FS §5.5, §6, §7, §9, §10, §11 durchgesehen"
+      },
+      {
+        "ac": "AC-092",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test: 2 Tests AC-092 grün; Zeile #715 durchgesehen"
+      },
+      {
+        "ac": "AC-093",
+        "status": "PASS",
+        "evidence": "Ausnahme vom Herausgeber bestätigt; der PR-Text wird später im Bericht bewertet"
+      },
+      {
+        "ac": "AC-095",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test: AC-095 grün; Baum in ARCHITEKTUR.md durchgesehen"
+      },
+      {
+        "ac": "AC-096",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test: 2 Tests AC-096 grün; Zeilen create und replace stimmen mit dem Code überein"
+      },
+      {
+        "ac": "AC-097",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test: 3 Tests AC-097 grün, D-1-Satz zeichengleich; im Diff von ENTSCHEIDUNGEN.md nur hinzugefügte Zeilen"
+      }
+    ]
+  }
+}

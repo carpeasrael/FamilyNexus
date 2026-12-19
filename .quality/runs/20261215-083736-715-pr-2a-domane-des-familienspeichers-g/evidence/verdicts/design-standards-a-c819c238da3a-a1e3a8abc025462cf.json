@@ -1,0 +1,61 @@
+{
+  "agentId": "a1e3a8abc025462cf",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-15T17:07:20.556Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+  "startStand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 686,
+      "title": "Zeilenfolge von acceptUpdate weicht in der Darstellung von Lösung 5.5 ab",
+      "detail": "Lösung 5.5 (issue715_loesung.md Z. 423–430) nennt 'ungültiges Datum' vor 'Zurücknehmen', der Entwurf umgekehrt. Weil sich beide Bedingungen ausschließen (incoming == null bzw. incoming != null), ist das Ergebnis gleich; der Entwurf verweist trotzdem auf 'Lösung 5.5, Tabelle AC-060'.",
+      "fix": "Optional im Dart-Doc von acceptUpdate einen Halbsatz ergänzen: 'Zeilen 2 und 3 schließen sich aus; die Reihenfolge ist gleichwertig zu Lösung #715, 5.5.'"
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests erfüllen die Standards der Domäne. privacy_rule_test.dart deckt AC-059 und AC-060 vollständig ab, mit Grenz- und Negativfällen, ist lint-sauber, deterministisch und browserfähig. Die geänderte Reihenfolge bei acceptUpdate (design.md Z. 686–690) ist gleichwertig zur Tabelle in Lösung 5.5 und deckt alle Fälle ab.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und gestagte Tests erfüllen die Standards der Domäne. privacy_rule_test.dart deckt AC-059 und AC-060 vollständig ab, mit Grenz- und Negativfällen, ist lint-sauber, deterministisch und browserfähig. Die geänderte Reihenfolge bei acceptUpdate (design.md Z. 686–690) ist gleichwertig zur Tabelle in Lösung 5.5 und deckt alle Fälle ab.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 686,
+        "title": "Zeilenfolge von acceptUpdate weicht in der Darstellung von Lösung 5.5 ab",
+        "detail": "Lösung 5.5 (issue715_loesung.md Z. 423–430) nennt 'ungültiges Datum' vor 'Zurücknehmen', der Entwurf umgekehrt. Weil sich beide Bedingungen ausschließen (incoming == null bzw. incoming != null), ist das Ergebnis gleich; der Entwurf verweist trotzdem auf 'Lösung 5.5, Tabelle AC-060'.",
+        "fix": "Optional im Dart-Doc von acceptUpdate einen Halbsatz ergänzen: 'Zeilen 2 und 3 schließen sich aus; die Reihenfolge ist gleichwertig zu Lösung #715, 5.5.'"
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Testdateien gestagt, darunter test/domain/storage/privacy_rule_test.dart (255 Zeilen)",
+      "dart analyze test/domain/storage/privacy_rule_test.dart: nur uri_does_not_exist/undefined_* wegen der fehlenden Implementierung (test-first, rot wie verlangt) und zwei Folge-Warnungen unused_element; keine Lint-Meldung",
+      "dart format --set-exit-if-changed: vom QG-Guard nicht freigegeben, nicht ausgeführt; Formatierung nur per Abgleich mit dem bestehenden Stil (fnx_format_test.dart, Zeilen bis etwa 120 Zeichen) geprüft",
+      "Abgleich privacy_rule_test.dart mit requirements.md AC-059 (Z. 541–555) und AC-060 (Z. 557–575): alle 9 Tabellenzeilen, 3 K-4-Fälle, Zurücknehmen-dann-neue-Angabe abgedeckt",
+      "Abgleich design.md Z. 336–351, 680–690, 847–848 und EN-8 mit dem Test: Signaturen, == ohne Vergleichsoperatoren und Zeilenfolge passen",
+      "Abgleich mit build/qg-input/issue715_loesung.md 5.5 (Z. 414–433): Reihenfolge gleichwertig, da Zeilen 2 und 3 sich ausschließen",
+      "build/qg-input/privacy-rule-mutation/mut_privacy2.log gelesen: 53 Mutanten, 52 erkannt, überlebt nur M32 (hashCode konstant, laut Vorgabe zulässig)"
+    ],
+    "ac_results": []
+  }
+}

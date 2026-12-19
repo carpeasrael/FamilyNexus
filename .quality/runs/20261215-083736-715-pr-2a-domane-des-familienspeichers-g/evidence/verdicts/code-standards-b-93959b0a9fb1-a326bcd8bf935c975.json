@@ -1,0 +1,82 @@
+{
+  "agentId": "a326bcd8bf935c975",
+  "agentType": "qg-rev-standards-b-high",
+  "recordedAt": "2026-12-15T15:23:08.598Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "b",
+  "level": "high",
+  "stand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "startStand": "93959b0a9fb1c753bdd90d3b1ccf3827ba0c7ed395dfd116344328a81a411940",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "lib/domain/storage/storage_quota.dart",
+      "line": 30,
+      "title": "Grenzwerte als fester Text in ArgumentError-Meldungen",
+      "detail": "'1 bis 1024 erwartet' (storage_quota.dart:30) und '1 bis 4 Segmente zu 1 bis 64 Zeichen [A-Za-z0-9._-] erwartet' (storage_paths.dart:103) wiederholen die Werte von minGb/maxGb bzw. _maxRootSegments/_maxSegmentLength als Text; ändert sich eine Konstante, veraltet die Meldung.",
+      "fix": "Meldungen per Interpolation aus den Konstanten bilden, z. B. '$minGb bis $maxGb erwartet'."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 264,
+      "title": "Grenze v + 1 über maxEntryVersion nicht im Dart-Doc von apply genannt",
+      "detail": "Ein Eintrag mit v = 2 147 483 647 ergibt bei rename/replace/delete ok mit v = 2^31; das Ergebnis-Manifest verletzt hasValidStructure und fällt erst in der Selbstprüfung des Writers (2b) auf, der Eintrag ist dann dauerhaft unveränderbar. Fehlfunktion nur bei feindlichem oder extrem altem Eintrag.",
+      "fix": "Im Absatz 'Grenze' des Dart-Docs von ManifestOps.apply ergänzen, dass v + 1 nicht geprüft wird, oder für S4 vormerken."
+    }
+  ],
+  "summary": "Der gestagte Domänencode von PR 2a hält die Standards und den freigegebenen Entwurf ein: Analyzer ohne Befund, keine Unterdrückungen, Schnittstellen typsicher und minimal, vollständige switch über versiegelte Typen, D-1 eingehalten. Angriffsversuche auf Tiefe, Zyklen, Zähler, Grenzwerte und Ausnahmen fanden keinen Fehler; nur zwei INFO-Anregungen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Domänencode von PR 2a hält die Standards und den freigegebenen Entwurf ein: Analyzer ohne Befund, keine Unterdrückungen, Schnittstellen typsicher und minimal, vollständige switch über versiegelte Typen, D-1 eingehalten. Angriffsversuche auf Tiefe, Zyklen, Zähler, Grenzwerte und Ausnahmen fanden keinen Fehler; nur zwei INFO-Anregungen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "lib/domain/storage/storage_quota.dart",
+        "line": 30,
+        "title": "Grenzwerte als fester Text in ArgumentError-Meldungen",
+        "detail": "'1 bis 1024 erwartet' (storage_quota.dart:30) und '1 bis 4 Segmente zu 1 bis 64 Zeichen [A-Za-z0-9._-] erwartet' (storage_paths.dart:103) wiederholen die Werte von minGb/maxGb bzw. _maxRootSegments/_maxSegmentLength als Text; ändert sich eine Konstante, veraltet die Meldung.",
+        "fix": "Meldungen per Interpolation aus den Konstanten bilden, z. B. '$minGb bis $maxGb erwartet'."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 264,
+        "title": "Grenze v + 1 über maxEntryVersion nicht im Dart-Doc von apply genannt",
+        "detail": "Ein Eintrag mit v = 2 147 483 647 ergibt bei rename/replace/delete ok mit v = 2^31; das Ergebnis-Manifest verletzt hasValidStructure und fällt erst in der Selbstprüfung des Writers (2b) auf, der Eintrag ist dann dauerhaft unveränderbar. Fehlfunktion nur bei feindlichem oder extrem altem Eintrag.",
+        "fix": "Im Absatz 'Grenze' des Dart-Docs von ManifestOps.apply ergänzen, dass v + 1 nicht geprüft wird, oder für S4 vormerken."
+      }
+    ],
+    "evidence": [
+      "dart analyze --fatal-infos lib/domain/storage lib/domain/permissions.dart test/domain/storage test/fixtures/storage test/architecture_storage_test.dart test/data/storage/manifest_benchmark_test.dart test/docs/storage_domain_docs_test.dart → No issues found!",
+      "flutter test (8 Domänentests, architecture_storage_test, storage_domain_docs_test, storage_format_docs_test) → +550: All tests passed! (AC-042: Eintrag 1356 Byte, 10 000 Einträge 13 570 112 Byte)",
+      "git diff --cached --stat → 27 Dateien; lib nur unter lib/domain (9 neu, permissions.dart und storage_area.dart geändert)",
+      "git diff --cached -U0 -- test/architecture_storage_test.dart → nur Kommentarzeilen 7 und 9 ersetzt, sonst nur hinzugefügte Zeilen (D-1)",
+      "git diff --cached -- lib/domain/permissions.dart lib/domain/storage/storage_area.dart → nur Ergänzungen bzw. Kommentarzeile 4",
+      "git grep --cached nach ignore:/ignore_for_file/skip:/solo:/@TestOn/print(/dart:io/Isolate/dynamic → keine Unterdrückung, @TestOn/dart:io nur in D-5-Ausnahmen",
+      "Code-Review aller neun neuen Domänendateien und der Speicherrechte gegen design.md (API, Importe, Formatgrenzen, Sammlungen, Dart-Doc)",
+      "git diff --cached der Doku (FS, ARCHITEKTUR, ENTSCHEIDUNGEN, Codetestplan) gegen die Signaturen im Code abgeglichen → konsistent"
+    ],
+    "ac_results": []
+  }
+}

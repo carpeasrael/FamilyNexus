@@ -1,0 +1,71 @@
+{
+  "agentId": "a553b79f01839bdd8",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-15T17:07:40.323Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+  "startStand": "c819c238da3a60653c856411f3b166aa7480ac8594d8e5451a518b9a6e0c6a41",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 178,
+      "title": "Ungültiges Datum nur im Zustand ohne Stichtag geprüft",
+      "detail": "Die Entwurfsregel 'incoming != null und inc == null -> ignore' (design.md Z. 687-688) gilt in jedem Zustand. Getestet wird sie nur mit current null und used false. Eine falsche Umsetzung, die F9 ('nicht erreicht -> accept') vor dem Parsen prüft, bliebe grün und würde current 2027-01-01 mit incoming '2026-02-30' annehmen. Ebenso ist incoming '' (nicht null) nicht als ungültige Angabe statt Zurücknehmen abgesichert. Bei der geparkten Umsetzung verhindert die Null-Sicherheit von Dart den F9-Fall, das Risiko ist gering.",
+      "fix": "Im AC-060-Block mit Moderator als Absender ergänzen: (current '2027-01-01', incoming '2026-02-30', used true) -> ignore; (current '2026-12-01', incoming '2026-02-30', used true) -> ignore; (current null, incoming '', used false) -> ignore."
+    }
+  ],
+  "summary": "Design und gestagte Tests passen für die Domäne docs: privacy_rule_test.dart bildet AC-059 und AC-060 vollständig mit AC-IDs ab, ist ohne Umsetzung rot, deterministisch und browserfähig; die geänderte Reihenfolge in design.md Z. 686–690 ist gleichwertig, weil sich die beiden Bedingungen ausschließen. Nur ein INFO-Hinweis zu einer schmalen Testlücke bei ungültigen Angaben.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Design und gestagte Tests passen für die Domäne docs: privacy_rule_test.dart bildet AC-059 und AC-060 vollständig mit AC-IDs ab, ist ohne Umsetzung rot, deterministisch und browserfähig; die geänderte Reihenfolge in design.md Z. 686–690 ist gleichwertig, weil sich die beiden Bedingungen ausschließen. Nur ein INFO-Hinweis zu einer schmalen Testlücke bei ungültigen Angaben.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 178,
+        "title": "Ungültiges Datum nur im Zustand ohne Stichtag geprüft",
+        "detail": "Die Entwurfsregel 'incoming != null und inc == null -> ignore' (design.md Z. 687-688) gilt in jedem Zustand. Getestet wird sie nur mit current null und used false. Eine falsche Umsetzung, die F9 ('nicht erreicht -> accept') vor dem Parsen prüft, bliebe grün und würde current 2027-01-01 mit incoming '2026-02-30' annehmen. Ebenso ist incoming '' (nicht null) nicht als ungültige Angabe statt Zurücknehmen abgesichert. Bei der geparkten Umsetzung verhindert die Null-Sicherheit von Dart den F9-Fall, das Risiko ist gering.",
+        "fix": "Im AC-060-Block mit Moderator als Absender ergänzen: (current '2027-01-01', incoming '2026-02-30', used true) -> ignore; (current '2026-12-01', incoming '2026-02-30', used true) -> ignore; (current null, incoming '', used false) -> ignore."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Testdateien, privacy_rule_test.dart 255 Zeilen neu",
+      "flutter test test/domain/storage/privacy_rule_test.dart: Übersetzungsfehler, privacy_rule.dart fehlt, damit rot (STD-TEST-02)",
+      "ls lib/domain/storage: nur die vier Dateien aus PR 1, keine Umsetzung gestagt",
+      "git grep nach solo:, skip:, @Skip, DateTime.now und Random( in test/domain/storage, test/fixtures/storage und test/data/storage: nur geseedete bzw. deterministische Zufallsquellen, kein solo und kein skip",
+      "Mutationsnachweis gelesen (mut_privacy.py, mut_privacy2.log): 53 Mutanten, 52 erkannt, überlebt nur M32 (hashCode konstant, nach Vorgabe kein Befund)",
+      "Abgleich design.md Z. 334-351 (API) und Z. 680-690 (Regeln) mit dem Testinhalt und der geparkten Umsetzung build/qg-input/impl-2a-park2/lib/domain/storage/privacy_rule.dart: deckungsgleich"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-059",
+        "status": "PASS",
+        "evidence": "Gruppe 'AC-059 S1-AC6: PrivateFrom' mit allen Fällen der Anforderung und weiteren Grenzfällen; readableByModerators und isPrivateReached an Stichtag, Vortag und Folgetag; Test rot ohne Umsetzung"
+      },
+      {
+        "ac": "AC-060",
+        "status": "PASS",
+        "evidence": "Gruppe 'AC-060 S1-AC6: acceptUpdate' deckt alle 9 Tabellenzeilen, die drei K-4-Fälle einzeln und 'Zurücknehmen, dann neue Angabe' ab; Test rot ohne Umsetzung"
+      }
+    ]
+  }
+}

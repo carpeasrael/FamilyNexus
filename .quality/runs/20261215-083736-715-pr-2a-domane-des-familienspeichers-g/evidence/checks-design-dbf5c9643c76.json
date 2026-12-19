@@ -1,0 +1,155 @@
+{
+  "phase": "design",
+  "key": "dbf5c9643c7641e93f258f53aa70107845270ee097ef778fb079a956c86a253a",
+  "at": "2026-12-15T11:57:18.980Z",
+  "pass": true,
+  "results": [
+    {
+      "id": "secrets",
+      "cmd": "gitleaks protect --staged --redact --no-banner",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 61,
+      "output": "\u001b[90m12:44PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m0 commits scanned.\u001b[0m\n\u001b[90m12:44PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~173243 bytes (173.24 KB) in 41.1ms\u001b[0m\n\u001b[90m12:44PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m\n"
+    },
+    {
+      "id": "tests-red",
+      "cmd": "flutter test",
+      "required": true,
+      "expect": "fail",
+      "pass": true,
+      "exit": 1,
+      "ms": 762602,
+      "output": "geTree'.\n      final tree = StorageTree.of(chain);\n                   ^^^^^^^^^^^\ntest/domain/storage/manifest_view_test.dart:344:32: Error: 'StorageItem' isn't a type.\n      final all = _sameDepths(<StorageItem>[\n                               ^^^^^^^^^^^\ntest/domain/storage/manifest_view_test.dart:361:26: Error: 'StorageItem' isn't a type.\n        final entries = <StorageItem>[...cycle, file];\n                         ^^^^^^^^^^^\ntest/domain/storage/manifest_view_test.dart:372:32: Error: 'StorageItem' isn't a type.\n      final all = _sameDepths(<StorageItem>[top, ...chain]);\n                               ^^^^^^^^^^^\ntest/domain/storage/manifest_view_test.dart:379:24: Error: 'StorageItem' isn't a type.\n      final entries = <StorageItem>[...folderChain(10000), ...folderCycle(2)];\n                       ^^^^^^^^^^^\ntest/domain/storage/manifest_view_test.dart:395:24: Error: 'StorageItem' isn't a type.\n      final entries = <StorageItem>[_deletedTop, ...chain];\n                       ^^^^^^^^^^^\ntest/domain/storage/manifest_view_test.dart:404:41: Error: 'StorageItem' isn't a type.\n      final tree = StorageTree(<String, StorageItem>{for (final e in chain) e.id: e});\n                                        ^^^^^^^^^^^\ntest/domain/storage/manifest_view_test.dart:404:20: Error: Method not found: 'StorageTree'.\n      final tree = StorageTree(<String, StorageItem>{for (final e in chain) e.id: e});\n                   ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:43:5: Error: Method not found: 'WriteContext'.\n    WriteContext(\n    ^^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:96:13: Error: Undefined name 'StorageKind'.\n      kind: StorageKind.file,\n            ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:94:5: Error: Method not found: 'StorageItem'.\n    StorageItem(\n    ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:130:13: Error: Undefined name 'StorageKind'.\n      kind: StorageKind.dir,\n            ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:128:5: Error: Method not found: 'StorageItem'.\n    StorageItem(\n    ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:152:13: Error: Undefined name 'StorageKind'.\n      kind: StorageKind.file,\n            ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:150:5: Error: Method not found: 'StorageItem'.\n    StorageItem(\n    ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:166:13: Error: Undefined name 'StorageKind'.\n      kind: StorageKind.dir,\n            ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:164:97: Error: Method not found: 'StorageItem'.\nStorageItem dirMark({required String id, String parent = '', String owner = mem, int v = 2}) => StorageItem(\n                                                                                          ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:178:8: Error: 'StorageItem' isn't a type.\n  List<StorageItem> entries, {\n       ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:184:5: Error: Method not found: 'StorageManifest'.\n    StorageManifest(family: family, area: area, epoch: epoch, rev: rev, entries: entries);\n    ^^^^^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:187:69: Error: 'StorageItem' isn't a type.\nList<StorageItem> folderChain(int n, {String firstParent = ''}) => <StorageItem>[\n                                                                    ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:195:67: Error: 'StorageItem' isn't a type.\nList<StorageItem> folderCycle(int n, {int base = 0xc0000000}) => <StorageItem>[\n                                                                  ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:307:31: Error: 'StorageItem' isn't a type.\nMap<String, Object?> fieldsOf(StorageItem e) => <String, Object?>{\n                              ^^^^^^^^^^^\ntest/fixtures/storage/storage_items.dart:328:5: Error: Undefined name 'ManifestCodec'.\n    ManifestCodec.decode(bytes, familyId: vFamily, area: area, headerEpoch: headerEpoch);\n    ^^^^^^^^^^^^^\n"
+    },
+    {
+      "id": "traceability",
+      "required": true,
+      "pass": true,
+      "ms": 90,
+      "output": "Alle 37 AC mit Tests verknüpft",
+      "map": {
+        "AC-035": [
+          "test/architecture_storage_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-036": [
+          "test/architecture_storage_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-037": [
+          "test/architecture_storage_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-038": [
+          "test/domain/storage/manifest_codec_test.dart",
+          "test/domain/storage/manifest_ops_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-039": [
+          "test/domain/storage/manifest_codec_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-040": [
+          "test/domain/storage/manifest_codec_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-041": [
+          "test/domain/storage/manifest_codec_test.dart"
+        ],
+        "AC-042": [
+          "test/domain/storage/manifest_codec_test.dart"
+        ],
+        "AC-043": [
+          "test/domain/storage/manifest_codec_test.dart"
+        ],
+        "AC-044": [
+          "test/domain/storage/manifest_view_test.dart"
+        ],
+        "AC-045": [
+          "test/domain/storage/manifest_view_test.dart"
+        ],
+        "AC-046": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-047": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-048": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-049": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-050": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-051": [
+          "test/domain/storage/manifest_ops_test.dart"
+        ],
+        "AC-052": [
+          "test/domain/storage/storage_permissions_test.dart"
+        ],
+        "AC-053": [
+          "test/domain/storage/storage_permissions_test.dart"
+        ],
+        "AC-054": [
+          "test/domain/storage/storage_permissions_test.dart"
+        ],
+        "AC-055": [
+          "test/domain/storage/storage_permissions_test.dart"
+        ],
+        "AC-056": [
+          "test/domain/storage/storage_key_ring_test.dart"
+        ],
+        "AC-057": [
+          "test/domain/storage/storage_quota_test.dart"
+        ],
+        "AC-058": [
+          "test/domain/storage/storage_quota_test.dart"
+        ],
+        "AC-059": [
+          "test/domain/storage/privacy_rule_test.dart"
+        ],
+        "AC-060": [
+          "test/domain/storage/privacy_rule_test.dart"
+        ],
+        "AC-061": [
+          "test/domain/storage/storage_paths_test.dart"
+        ],
+        "AC-062": [
+          "test/domain/storage/storage_paths_test.dart"
+        ],
+        "AC-085": [
+          "test/architecture_storage_test.dart"
+        ],
+        "AC-086": [
+          "test/data/storage/manifest_benchmark_test.dart"
+        ],
+        "AC-088": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-089": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-092": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-093": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-095": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-096": [
+          "test/docs/storage_domain_docs_test.dart"
+        ],
+        "AC-097": [
+          "test/docs/storage_domain_docs_test.dart"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "agentId": "a5af3c2bd41765416",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-15T11:25:24.955Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "startStand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-03",
+      "file": "test/architecture_storage_test.dart",
+      "line": 274,
+      "title": "implementsStorageRandom übersieht StorageRandom mit Import-Präfix; Regex weicht vom Entwurf ab",
+      "detail": "Das Muster \\b(implements|extends)\\s+([A-Za-z0-9_$<>?.]+\\s*,\\s*)*StorageRandom\\b verlangt nach jedem Listenelement ein Komma. Darum meldet es `class W implements sc.StorageRandom {}` nicht. Präfix-Importe sind unter lib/ verbreitet (52 Stellen laut git grep, z. B. `as hash` in storage_crypto.dart). Weil StorageRandom eine `abstract interface class` ist, umgeht genau dieser Weg die Regel K-2 / TB5 (schwache Zufallsquelle). Der Entwurf (design.md Z. 708-710) legt dagegen `\\b(?:implements|extends)\\b[^{;]*\\bStorageRandom\\b` fest. Dieses Muster würde den Präfix-Fall treffen, aber die Typschranke `<T extends Object>(StorageRandom r)` melden, die der Selbsttest als nicht gemeldet erwartet. Entwurf und Test widersprechen sich also.",
+      "fix": "Muster auf `\\b(implements|extends)\\s+(?:[\\w$<>?.]+\\s*,\\s*)*(?:[\\w$]+\\s*\\.\\s*)?StorageRandom\\b` ändern. Im Selbsttest `class W implements sc.StorageRandom {}` und `class W implements Comparable<W>, sc.StorageRandom {}` als gemeldet erwarten. Die Regexe im Abschnitt „Architekturtest“ des Entwurfs auf die Testfassung angleichen (auch passesRandomArgument mit Lookbehind)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC-02",
+      "file": "design.md",
+      "line": 80,
+      "title": "Bereichsgleichheit base.area / ctx.area in apply nur als Vorbedingung",
+      "detail": "R16: apply prüft nicht, ob die Basis zum Kontext gehört. In 2a gibt es keinen Produktivaufrufer, und 2b bindet den Bereich im Writer. Eine billige Prüfung in apply wäre trotzdem eine zusätzliche Schutzschicht (fail-closed).",
+      "fix": "Optional in 2b oder S2: Bei abweichendem areaLabel alle Ergebnisse auf denied setzen, mit eigenem Test."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "test/domain/storage/storage_key_ring_test.dart",
+      "line": 1,
+      "title": "Kein Test, dass StorageKeyRing.toString() keinen Schlüssel nennt",
+      "detail": "Für StorageItem, StorageManifest, ManifestSeen, ManifestException, CreateFile und Replace gibt es Sicherheitstests zu toString. Für den Ring prüft das laut Anforderung nur das Code-Review.",
+      "fix": "Optional einen Test ergänzen: Nach add(1, K) enthält ring.toString() weder base64 noch hex von K."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-SEC-02",
+      "file": "design.md",
+      "line": 322,
+      "title": "canConfigureStorage = isModerator(f) prüft keinen Beitrittsstatus",
+      "detail": "Permissions.isModerator nutzt f.myRole und prüft den Status nicht. Ein eingeladener, nicht beigetretener Moderator ergäbe true. AC-052 schreibt das so vor (Projektmuster canConfigure), und der Server setzt Power-Levels durch.",
+      "fix": "Für S2 vormerken: Beim Verdrahten canConfigureStorage nur für beigetretene Moderatoren gelten lassen (isModeratorId(f, f.myUserId))."
+    }
+  ],
+  "summary": "Der Entwurf erfüllt die Sicherheitsanforderungen: Vertrauensgrenzen mit STRIDE, Schema-Validierung, Rechte deny-by-default je Objekt, fail-closed, keine Geheimnisse in toString und Meldungen, Pfad-Allowlist. Die Tests decken die Missbrauchsfälle breit ab. Ein MINOR-Befund: Die Prüfung der Regel K-2 (AC-036) gegen eigene StorageRandom-Implementierungen übersieht einen Typ mit Import-Präfix und weicht ohne Begründung vom Entwurf ab.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Der Entwurf erfüllt die Sicherheitsanforderungen: Vertrauensgrenzen mit STRIDE, Schema-Validierung, Rechte deny-by-default je Objekt, fail-closed, keine Geheimnisse in toString und Meldungen, Pfad-Allowlist. Die Tests decken die Missbrauchsfälle breit ab. Ein MINOR-Befund: Die Prüfung der Regel K-2 (AC-036) gegen eigene StorageRandom-Implementierungen übersieht einen Typ mit Import-Präfix und weicht ohne Begründung vom Entwurf ab.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-03",
+        "file": "test/architecture_storage_test.dart",
+        "line": 274,
+        "title": "implementsStorageRandom übersieht StorageRandom mit Import-Präfix; Regex weicht vom Entwurf ab",
+        "detail": "Das Muster \\b(implements|extends)\\s+([A-Za-z0-9_$<>?.]+\\s*,\\s*)*StorageRandom\\b verlangt nach jedem Listenelement ein Komma. Darum meldet es `class W implements sc.StorageRandom {}` nicht. Präfix-Importe sind unter lib/ verbreitet (52 Stellen laut git grep, z. B. `as hash` in storage_crypto.dart). Weil StorageRandom eine `abstract interface class` ist, umgeht genau dieser Weg die Regel K-2 / TB5 (schwache Zufallsquelle). Der Entwurf (design.md Z. 708-710) legt dagegen `\\b(?:implements|extends)\\b[^{;]*\\bStorageRandom\\b` fest. Dieses Muster würde den Präfix-Fall treffen, aber die Typschranke `<T extends Object>(StorageRandom r)` melden, die der Selbsttest als nicht gemeldet erwartet. Entwurf und Test widersprechen sich also.",
+        "fix": "Muster auf `\\b(implements|extends)\\s+(?:[\\w$<>?.]+\\s*,\\s*)*(?:[\\w$]+\\s*\\.\\s*)?StorageRandom\\b` ändern. Im Selbsttest `class W implements sc.StorageRandom {}` und `class W implements Comparable<W>, sc.StorageRandom {}` als gemeldet erwarten. Die Regexe im Abschnitt „Architekturtest“ des Entwurfs auf die Testfassung angleichen (auch passesRandomArgument mit Lookbehind)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC-02",
+        "file": "design.md",
+        "line": 80,
+        "title": "Bereichsgleichheit base.area / ctx.area in apply nur als Vorbedingung",
+        "detail": "R16: apply prüft nicht, ob die Basis zum Kontext gehört. In 2a gibt es keinen Produktivaufrufer, und 2b bindet den Bereich im Writer. Eine billige Prüfung in apply wäre trotzdem eine zusätzliche Schutzschicht (fail-closed).",
+        "fix": "Optional in 2b oder S2: Bei abweichendem areaLabel alle Ergebnisse auf denied setzen, mit eigenem Test."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "test/domain/storage/storage_key_ring_test.dart",
+        "line": 1,
+        "title": "Kein Test, dass StorageKeyRing.toString() keinen Schlüssel nennt",
+        "detail": "Für StorageItem, StorageManifest, ManifestSeen, ManifestException, CreateFile und Replace gibt es Sicherheitstests zu toString. Für den Ring prüft das laut Anforderung nur das Code-Review.",
+        "fix": "Optional einen Test ergänzen: Nach add(1, K) enthält ring.toString() weder base64 noch hex von K."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-SEC-02",
+        "file": "design.md",
+        "line": 322,
+        "title": "canConfigureStorage = isModerator(f) prüft keinen Beitrittsstatus",
+        "detail": "Permissions.isModerator nutzt f.myRole und prüft den Status nicht. Ein eingeladener, nicht beigetretener Moderator ergäbe true. AC-052 schreibt das so vor (Projektmuster canConfigure), und der Server setzt Power-Levels durch.",
+        "fix": "Für S2 vormerken: Beim Verdrahten canConfigureStorage nur für beigetretene Moderatoren gelten lassen (isModeratorId(f, f.myUserId))."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~165 KB gescannt)",
+      "git diff --cached --stat: 12 Testdateien (11 neu, architecture_storage_test.dart geändert), keine Änderung an pubspec oder lib, darum kein npm audit",
+      "git grep -E 'random\\s*:' -- lib/: keine Treffer (AC-036 auf dem Bestand grün)",
+      "git grep StorageRandom -- lib/: abstract interface class in storage_crypto.dart, einzige Implementierung _SecureStorageRandom",
+      "git grep -E '^import .* as [a-z]' -- lib/: 52 Präfix-Importe (Beleg für F-1)",
+      "Permissions.isModeratorId/roleOf prüfen MemberStatus.joined (Grundlage für AC-055), isModerator(f) nicht (F-4)",
+      "semgrep nicht ausgeführt: Prüfgegenstand sind nur Dart-Tests, die Regelsätze p/owasp-top-ten und p/typescript decken Dart nicht ab",
+      "Entwurf geprüft: TB1/TB2/TB5/TB7 mit STRIDE, Autorisierungspunkte, Vorbedingungen (R13, R14, R16), Fehlerbehandlung fail-closed, keine Protokollierung in der Domäne, keine neue Abhängigkeit"
+    ],
+    "ac_results": []
+  }
+}

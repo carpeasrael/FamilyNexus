@@ -1,0 +1,58 @@
+{
+  "agentId": "a4fa3e7286d2d5e14",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-15T16:13:16.452Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "startStand": "dee35fefac720236c1a8c09b0c04b86d87377ee6937cbe12347a2b7c16e5f009",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF",
+      "file": "test/domain/storage/privacy_rule_test.dart",
+      "line": 56,
+      "title": "Kein ausdrücklicher Fall für sehr lange Eingaben",
+      "detail": "Der Entwurf legt bei tryParse zuerst die Prüfung 'Länge genau 10' fest. Damit werden lange Rohwerte aus Ereignissen in konstanter Zeit abgelehnt. Der Fall '2026-01-01T00:00' deckt die Längenablehnung schon ab, ein sehr langer Wert wird aber nicht ausdrücklich getestet.",
+      "fix": "Optional einen Fall '2026-01-01' * 10000 mit Ergebnis isNull in die Liste der ungültigen Eingaben aufnehmen."
+    }
+  ],
+  "summary": "Die geänderten Testfälle in privacy_rule_test.dart prüfen nur die Zeichen von PrivateFrom.tryParse und die untere Grenze des Jahres. Laut Entwurf haben tryParse, compareTo und PrivacyRule konstanten Aufwand, und tryParse prüft zuerst die Länge 10. Es gibt keinen Befund zur Performance.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die geänderten Testfälle in privacy_rule_test.dart prüfen nur die Zeichen von PrivateFrom.tryParse und die untere Grenze des Jahres. Laut Entwurf haben tryParse, compareTo und PrivacyRule konstanten Aufwand, und tryParse prüft zuerst die Länge 10. Es gibt keinen Befund zur Performance.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF",
+        "file": "test/domain/storage/privacy_rule_test.dart",
+        "line": 56,
+        "title": "Kein ausdrücklicher Fall für sehr lange Eingaben",
+        "detail": "Der Entwurf legt bei tryParse zuerst die Prüfung 'Länge genau 10' fest. Damit werden lange Rohwerte aus Ereignissen in konstanter Zeit abgelehnt. Der Fall '2026-01-01T00:00' deckt die Längenablehnung schon ab, ein sehr langer Wert wird aber nicht ausdrücklich getestet.",
+        "fix": "Optional einen Fall '2026-01-01' * 10000 mit Ergebnis isNull in die Liste der ungültigen Eingaben aufnehmen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 Testdateien, Änderung dieser Runde nur in test/domain/storage/privacy_rule_test.dart",
+      "Read privacy_rule_test.dart (154 Zeilen): neue Fälle für ungültige Eingaben (Zeichenprüfung, '0000-01-01') in festen kurzen Listen",
+      "Read design.md Abschnitte 'Aufwand der öffentlichen Methoden' und 'Übrige Bausteine': tryParse prüft zuerst die Länge 10, dann jedes Zeichen einzeln, ohne RegExp; compareTo über eine Ganzzahl; PrivacyRule und tryParse mit konstantem Aufwand",
+      "flutter test test/domain/storage/privacy_rule_test.dart: rot nur wegen der fehlenden Datei lib/domain/storage/privacy_rule.dart (erwartet, Umsetzung fehlt)"
+    ],
+    "ac_results": []
+  }
+}

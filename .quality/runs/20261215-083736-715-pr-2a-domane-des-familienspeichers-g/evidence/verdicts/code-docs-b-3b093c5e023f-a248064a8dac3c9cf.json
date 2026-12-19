@@ -1,0 +1,118 @@
+{
+  "agentId": "a248064a8dac3c9cf",
+  "agentType": "qg-rev-docs-b-high",
+  "recordedAt": "2026-12-15T17:27:29.898Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "high",
+  "stand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "startStand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 199,
+      "title": "Doc of StorageOpResult.notFound leaves out the parent without depth",
+      "detail": "The value doc only names an entry or parent folder that is missing, deleted or of the wrong kind. apply also returns notFound when depthOf(parent) is null (cycle, broken chain further up). The doc of ManifestOps.apply covers this case, so it is only incomplete, not contradictory.",
+      "fix": "Optionally add 'oder ohne Tiefe (kaputte Kette, Zyklus)'."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 264,
+      "title": "The notFound claim for non-hex ids needs a structurally valid base",
+      "detail": "'eine id ..., die nicht 32 hex sind, ergeben notFound' only holds if the base has no such id. A hand-built StorageManifest with the id 'x' would give ok for Rename(id: 'x'). In 2a the base always comes from ManifestCodec.decode, so this has no effect.",
+      "fix": "Optionally extend the preconditions: 'die Basis ist strukturell gültig (wie aus ManifestCodec.decode)'."
+    }
+  ],
+  "summary": "Docs and doc comments of PR 2a match the requirements, the design and the code: every new exported symbol has a doc comment with the required preconditions, the spec sections §5.1, §5.2, §5.5, 5.6.6, §6, §7, §9, §10 and §11, the E-74 addendum, the test-plan row and the architecture tree are consistent, and every acceptance criterion except AC-093 (agreed exception) has a test. Only two INFO notes on imprecise doc comments; the changed-line coverage numbers could not be read (guard) and rest on qg checks.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Docs and doc comments of PR 2a match the requirements, the design and the code: every new exported symbol has a doc comment with the required preconditions, the spec sections §5.1, §5.2, §5.5, 5.6.6, §6, §7, §9, §10 and §11, the E-74 addendum, the test-plan row and the architecture tree are consistent, and every acceptance criterion except AC-093 (agreed exception) has a test. Only two INFO notes on imprecise doc comments; the changed-line coverage numbers could not be read (guard) and rest on qg checks.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 199,
+        "title": "Doc of StorageOpResult.notFound leaves out the parent without depth",
+        "detail": "The value doc only names an entry or parent folder that is missing, deleted or of the wrong kind. apply also returns notFound when depthOf(parent) is null (cycle, broken chain further up). The doc of ManifestOps.apply covers this case, so it is only incomplete, not contradictory.",
+        "fix": "Optionally add 'oder ohne Tiefe (kaputte Kette, Zyklus)'."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 264,
+        "title": "The notFound claim for non-hex ids needs a structurally valid base",
+        "detail": "'eine id ..., die nicht 32 hex sind, ergeben notFound' only holds if the base has no such id. A hand-built StorageManifest with the id 'x' would give ok for Rename(id: 'x'). In 2a the base always comes from ManifestCodec.decode, so this has no effect.",
+        "fix": "Optionally extend the preconditions: 'die Basis ist strukturell gültig (wie aus ManifestCodec.decode)'."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 27 files, matching the expected change areas",
+      "git diff --cached -- docs 'User E2E Test' lib/domain/storage/storage_area.dart: spec, ENTSCHEIDUNGEN (added lines only), architecture doc and test plan reviewed by hand",
+      "git diff --cached -- lib/domain/permissions.dart and test/architecture_storage_test.dart: signatures match spec §7; only comment lines changed in the PR 1 part",
+      "Read storage_flags, storage_item, manifest_codec, manifest_view, manifest_ops, storage_key_ring, storage_quota, privacy_rule, storage_paths: every exported symbol has a doc comment; content checked against the doc table in design.md",
+      "git grep for stale 'PR 2'/'zweiten Teil' references in lib/domain and the new tests: none (only the forbidden-term list in the docs test)",
+      "git grep -c for AC IDs in test/: every AC of the run except AC-093 has tests with its ID in the name",
+      "flutter test --reporter expanded test/docs/storage_domain_docs_test.dart test/docs/storage_format_docs_test.dart: 29 passed",
+      "flutter test --coverage --branch-coverage on the 8 domain tests and test/architecture_storage_test.dart: 566 passed; reading the lcov file was blocked by the guard, so coverage numbers are not checked here"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-035",
+        "status": "PASS",
+        "evidence": "architecture_storage_test AC-035 (3 tests) green; doc comment of StorageFlags contains all 8 terms"
+      },
+      {
+        "ac": "AC-088",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-088 (2) green; §5.1/§5.2 checked by hand"
+      },
+      {
+        "ac": "AC-089",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-089 (6) green; §7 signatures equal permissions.dart"
+      },
+      {
+        "ac": "AC-092",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-092 (2) green"
+      },
+      {
+        "ac": "AC-095",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-095 green; data/storage unchanged"
+      },
+      {
+        "ac": "AC-096",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-096 (2) green"
+      },
+      {
+        "ac": "AC-097",
+        "status": "PASS",
+        "evidence": "storage_domain_docs_test AC-097 (3) green; D-1 sentence word for word; only added lines in ENTSCHEIDUNGEN.md"
+      }
+    ]
+  }
+}

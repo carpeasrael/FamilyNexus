@@ -1,0 +1,105 @@
+{
+  "agentId": "ab5461c931cf19ecd",
+  "agentType": "qg-rev-security-b-high",
+  "recordedAt": "2026-12-15T15:43:57.621Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "high",
+  "stand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "startStand": "b59fe485f170d3e7dba55084cef4ed0398648ecc091578816ee8f32f734783f2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC (A06 Unsicheres Design)",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 412,
+      "title": "Ordnerzyklen lassen sich mit den Operationen nie löschen",
+      "detail": "Szenario: Ein Mitglied mit FSK schreibt ein Manifest mit dem Zyklus A↔B aus zwei lebenden Ordnern. Die Strukturregeln erlauben das, ManifestView zeigt beide an der Wurzel. _liveChildren zählt B als lebendes Kind von A und A als Kind von B, darum ergibt delete A und delete B immer notEmpty, auch für Moderatoren. Die Einträge bleiben dauerhaft. Das entspricht AC-050 wörtlich und ist keine Rechteausweitung, denn der Angreifer hat ohnehin Schreibzugriff.",
+      "fix": "Keine Änderung in 2a. Als Vormerkung für S4 (Aufräumen) aufnehmen: notEmpty nur für Kinder mit gültiger Tiefe zählen, oder eine Aufräumoperation für Einträge ohne Tiefe vorsehen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A10 Ausnahmebehandlung)",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 487,
+      "title": "v + 1 bei v = 2 147 483 647 ergibt einen strukturell ungültigen Eintrag",
+      "detail": "Szenario: Ein fremd geschriebenes Manifest enthält einen Eintrag mit v = maxEntryVersion. rename, replace und delete ergeben ok mit v = 2 147 483 648, und hasValidStructure ist dann false. Erst die Selbstprüfung des Writers (AC 073 (2b)) fängt das ab. Der Eintrag ist damit praktisch eingefroren. Die Grenze K-7 lässt das zu.",
+      "fix": "Keine Änderung in 2a. In 2b in der Selbstprüfung bzw. im Testbericht als bekannten Fall nennen, optional mit einem Testfall für v = maxEntryVersion."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-SEC (A06 Größenlimits)",
+      "file": "lib/domain/storage/manifest_codec.dart",
+      "line": 138,
+      "title": "decode begrenzt die Bytelänge nicht selbst",
+      "detail": "ManifestCodec.decode prüft nur die Eintragszahl (tooLarge) und verlässt sich für die 16 MiB auf openManifest bzw. FnxFormat aus PR 1. Ruft 2b decode ohne openManifest auf, ist die Eingabegröße unbegrenzt. Tiefe JSON-Verschachtelung kann im Browser außerdem als Nicht-FormatException nach oben gehen. Das ist fail-closed und im Dart-Doc genannt.",
+      "fix": "Optional in 2b: im Writer bzw. Remote vor decode bytes.length <= StorageFormatV1.maxManifestLength sicherstellen und Nicht-ManifestException-Fehler fail-closed behandeln."
+    }
+  ],
+  "summary": "Die Domäne von PR 2a erfüllt die Sicherheitsregeln der Anforderung und des Entwurfs. Die Rechte verweigern im Zweifel, der Codec lehnt jede Abweichung ab, Pfade entstehen nur aus geprüften Teilen, Schlüssel werden kopiert und ohne frühen Abbruch verglichen, Fehlertexte und toString enthalten keine Geheimnisse, und die Domäne protokolliert nicht. Es bleiben nur INFO-Hinweise auf Restrisiken durch einen Familienmitglied-Writer, die nach Spezifikation zulässig sind.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Domäne von PR 2a erfüllt die Sicherheitsregeln der Anforderung und des Entwurfs. Die Rechte verweigern im Zweifel, der Codec lehnt jede Abweichung ab, Pfade entstehen nur aus geprüften Teilen, Schlüssel werden kopiert und ohne frühen Abbruch verglichen, Fehlertexte und toString enthalten keine Geheimnisse, und die Domäne protokolliert nicht. Es bleiben nur INFO-Hinweise auf Restrisiken durch einen Familienmitglied-Writer, die nach Spezifikation zulässig sind.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC (A06 Unsicheres Design)",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 412,
+        "title": "Ordnerzyklen lassen sich mit den Operationen nie löschen",
+        "detail": "Szenario: Ein Mitglied mit FSK schreibt ein Manifest mit dem Zyklus A↔B aus zwei lebenden Ordnern. Die Strukturregeln erlauben das, ManifestView zeigt beide an der Wurzel. _liveChildren zählt B als lebendes Kind von A und A als Kind von B, darum ergibt delete A und delete B immer notEmpty, auch für Moderatoren. Die Einträge bleiben dauerhaft. Das entspricht AC-050 wörtlich und ist keine Rechteausweitung, denn der Angreifer hat ohnehin Schreibzugriff.",
+        "fix": "Keine Änderung in 2a. Als Vormerkung für S4 (Aufräumen) aufnehmen: notEmpty nur für Kinder mit gültiger Tiefe zählen, oder eine Aufräumoperation für Einträge ohne Tiefe vorsehen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A10 Ausnahmebehandlung)",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 487,
+        "title": "v + 1 bei v = 2 147 483 647 ergibt einen strukturell ungültigen Eintrag",
+        "detail": "Szenario: Ein fremd geschriebenes Manifest enthält einen Eintrag mit v = maxEntryVersion. rename, replace und delete ergeben ok mit v = 2 147 483 648, und hasValidStructure ist dann false. Erst die Selbstprüfung des Writers (AC 073 (2b)) fängt das ab. Der Eintrag ist damit praktisch eingefroren. Die Grenze K-7 lässt das zu.",
+        "fix": "Keine Änderung in 2a. In 2b in der Selbstprüfung bzw. im Testbericht als bekannten Fall nennen, optional mit einem Testfall für v = maxEntryVersion."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-SEC (A06 Größenlimits)",
+        "file": "lib/domain/storage/manifest_codec.dart",
+        "line": 138,
+        "title": "decode begrenzt die Bytelänge nicht selbst",
+        "detail": "ManifestCodec.decode prüft nur die Eintragszahl (tooLarge) und verlässt sich für die 16 MiB auf openManifest bzw. FnxFormat aus PR 1. Ruft 2b decode ohne openManifest auf, ist die Eingabegröße unbegrenzt. Tiefe JSON-Verschachtelung kann im Browser außerdem als Nicht-FormatException nach oben gehen. Das ist fail-closed und im Dart-Doc genannt.",
+        "fix": "Optional in 2b: im Writer bzw. Remote vor decode bytes.length <= StorageFormatV1.maxManifestLength sicherstellen und Nicht-ManifestException-Fehler fail-closed behandeln."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner --source <worktree>: 'no leaks found' (~266 KB gescannt)",
+      "semgrep scan --config p/owasp-top-ten …: nicht ausführbar, 'command not found: semgrep' (exit 127); Ersatz war eine manuelle Prüfung nach A01–A10",
+      "flutter test test/domain/storage/storage_permissions_test.dart storage_key_ring_test.dart storage_paths_test.dart manifest_codec_test.dart manifest_ops_test.dart: +396, 'All tests passed!'",
+      "npm audit: entfällt (keine geänderten Abhängigkeiten, pubspec unverändert)",
+      "Review permissions.dart: canWriteArea, _canManageItem und canReplaceStorageItem verweigern ohne areaOwner (_isAreaOwner); canReadPrivateArea verlangt isModeratorId (beigetreten) und roleOf(target) (beigetreten) und ist vor dem Stichtag wahr; Familie null ergibt falsch; erschöpfende switch-Ausdrücke über die sealed StorageArea",
+      "Review manifest_ops.dart: canWriteArea vor jeder Operation; conflict erst nach canReplaceStorageItem; sealedLength nur bei gültigem size; ein vorhandenes id mit fremdem owner ergibt exists (keine Übernahme)",
+      "Review manifest_codec.dart und storage_item.dart: strenges UTF-8 und JSON, exakte Schlüsselmengen, Zahlregel, eindeutige id; Fehler nur als ManifestException(Fehlerart); toString ohne key, Namen und IDs",
+      "Review storage_paths.dart: root-Segmente mit [A-Za-z0-9] am Anfang ('.' und '..' nicht darstellbar), IDs über isId; ArgumentError ohne Wert; manifestFor und blobFor prüfen personId",
+      "Review storage_key_ring.dart: Kopien bei add und keyFor, Vergleich über alle 32 Byte mit XOR-OR, Grenze 1 000 Epochen, toString ohne Schlüssel, Dart-Doc 'ein Ring je Bereich' mit der Folge nach R13 (A-06)",
+      "Review architecture_storage_test.dart: random:-Regel und implements/extends-StorageRandom-Regel mit Selbsttests; StorageRandom ist 'abstract interface class', 'with' bzw. extends außerhalb der Bibliothek ist darum nicht möglich",
+      "Kein print, keine Logzeile, kein Math.random, eval oder child_process in den neuen lib-Dateien (Durchsicht)"
+    ],
+    "ac_results": []
+  }
+}

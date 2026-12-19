@@ -1,0 +1,45 @@
+{
+  "agentId": "aa7c7e27bd44ffc9a",
+  "agentType": "qg-rev-security-a-high",
+  "recordedAt": "2026-12-15T17:25:36.574Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "high",
+  "stand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "startStand": "3b093c5e023fc18cd2b4e3de71c9825f8d4593a6dc6d8794c917d72db4b6dc61",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Der gestagte Domänencode von PR 2a hält die Vertrauensgrenzen ein. Der Codec ist fail-closed und gibt keine Interna nach außen. Die Rechte sind deny by default und gelten je Objekt. Pfade entstehen nur aus Allowlist-Teilen, der Schlüsselring vergleicht ohne frühen Abbruch und gibt keine Geheimnisse in toString aus. Kein Befund.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Domänencode von PR 2a hält die Vertrauensgrenzen ein. Der Codec ist fail-closed und gibt keine Interna nach außen. Die Rechte sind deny by default und gelten je Objekt. Pfade entstehen nur aus Allowlist-Teilen, der Schlüsselring vergleicht ohne frühen Abbruch und gibt keine Geheimnisse in toString aus. Kein Befund.",
+    "findings": [],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (~272 KB gescannt)",
+      "semgrep scan --config p/owasp-top-ten …: nicht ausführbar, semgrep ist in der Umgebung nicht installiert (command not found); ersetzt durch Durchsicht jedes Hunks nach Katalog A01–A10 und git grep",
+      "npm audit: entfällt, keine neue Abhängigkeit, pubspec.* unverändert",
+      "git grep 'print(|AppLog|Random|dart:io|dart:isolate|ArgumentError(' in lib/domain/storage und permissions.dart: kein Logging, kein Zufall, kein dart:io; alle ArgumentError-Meldungen ohne Wert",
+      "dart analyze lib/domain test/domain/storage test/fixtures/storage: No issues found",
+      "flutter test der 8 Dateien unter test/domain/storage (codec, ops, permissions, key_ring, paths, privacy_rule, quota, view): +537 All tests passed",
+      "flutter test test/architecture_storage_test.dart: +29 All tests passed (AC-035, AC-036 random:-Regel, AC-037)",
+      "Durchsicht manifest_codec.dart: strenges UTF-8 (Utf8Decoder ohne allowMalformed), v zuerst, exakte Schlüsselmengen, readInt ±(2^53−1), tooLarge vor dem Dekodieren der Einträge, doppelte id → invalid, nur FormatException gefangen, ManifestException nur mit Art",
+      "Durchsicht permissions.dart und manifest_ops.dart: deny by default (areaOwner null → false), canWriteArea vor jeder Operation, Rechte je Eintrag über item.owner, Löschmarke → exists bei create",
+      "Durchsicht storage_paths.dart: root je Code-Unit gegen Allowlist, erstes Zeichen alphanumerisch, IDs über isId",
+      "Durchsicht storage_key_ring.dart: Vergleich aller 32 Byte ohne frühen Abbruch, Kopien rein und raus, toString nur mit Zahl der Epochen",
+      "Durchsicht storage_quota.dart: überlauffreie Vergleiche; privacy_rule.dart: Zeilenfolge wie AC-060",
+      "git diff --cached -- docs/NEXTCLOUD_FAMILIENSPEICHER.md: Sicherheitsaussagen (Rechte §7, Kontingent §9, Aufräumen §10, Regeln v1 §11) stimmen mit dem Code überein"
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "agentId": "a8a246cc13feaa3d8",
+  "agentType": "qg-rev-performance-b-high",
+  "recordedAt": "2026-12-15T15:01:13.382Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "high",
+  "stand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "startStand": "0ce4d944fb69a1d44ec1ee27ec595196313c9acdd72c54e6e8a064d1e87ba52b",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-03",
+      "file": "lib/domain/storage/manifest_codec.dart",
+      "line": 158,
+      "title": "tooLarge greift erst nach dem vollständigen JSON-Parse (Speicherverstärkung, Entwurf R7)",
+      "detail": "Szenario: Ein Mitglied mit FSK versiegelt 16 MiB `{\"v\":1,…,\"entries\":[{},{},…]}` (~5,6 Mio. leere Objekte). JsonDecoder baut alle Maps auf, bevor entries.length > maxEntries geprüft wird; der Speicherbedarf liegt beim Vielfachen der 16 MiB. Im Entwurf als R7 benannt, Gegenmaßnahme (zählender Parser bzw. Isolate mit Speichergrenze) als Vormerkung S2; in 2a ohne Produktivaufrufer.",
+      "fix": "Keine Änderung in 2a. Den zählenden Parser bzw. das Isolate mit Speichergrenze aus der S2-Vormerkung umsetzen, bevor decode einen Produktivaufrufer bekommt; die Vormerkung im PR-Text von 2b nennen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-02",
+      "file": "lib/domain/storage/manifest_ops.dart",
+      "line": 434,
+      "title": "k create unter einer feindlichen langen Kette kosten O(k·n) (Entwurf R12)",
+      "detail": "Szenario: Kette aus 10 000 lebenden Ordnern im gemeinsamen Manifest; eine Liste mit k CreateFolder unter D10 000 ruft k-mal depthOf, je 10 000 Nachschläge (gemessen 1 create: max 3,3 ms, also k=100 etwa 0,3 s, je Writer-Versuch erneut). Jedes create endet mit invalidDepth. Im Entwurf als R12 benannt, Vormerkung S2 (Tiefen-Cache je apply oder Obergrenze der Operationen).",
+      "fix": "Keine Änderung in 2a. Den Tiefen-Cache je apply oder die Obergrenze der Operationen je Liste aus der S2-Vormerkung umsetzen und das Szenario im PR-Text nennen (wie im Entwurf vorgesehen)."
+    }
+  ],
+  "summary": "Alle Messwerte aus AC-086 liegen um zwei Größenordnungen unter dem Budget; apply, StorageTree, ManifestView und der Codec arbeiten linear über Map/Set, ohne Rekursion und ohne quadratische Durchläufe. Übrig bleiben nur die im Entwurf benannten und nach S2 vorgemerkten Grenzen R7 und R12 (INFO).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle Messwerte aus AC-086 liegen um zwei Größenordnungen unter dem Budget; apply, StorageTree, ManifestView und der Codec arbeiten linear über Map/Set, ohne Rekursion und ohne quadratische Durchläufe. Übrig bleiben nur die im Entwurf benannten und nach S2 vorgemerkten Grenzen R7 und R12 (INFO).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-03",
+        "file": "lib/domain/storage/manifest_codec.dart",
+        "line": 158,
+        "title": "tooLarge greift erst nach dem vollständigen JSON-Parse (Speicherverstärkung, Entwurf R7)",
+        "detail": "Szenario: Ein Mitglied mit FSK versiegelt 16 MiB `{\"v\":1,…,\"entries\":[{},{},…]}` (~5,6 Mio. leere Objekte). JsonDecoder baut alle Maps auf, bevor entries.length > maxEntries geprüft wird; der Speicherbedarf liegt beim Vielfachen der 16 MiB. Im Entwurf als R7 benannt, Gegenmaßnahme (zählender Parser bzw. Isolate mit Speichergrenze) als Vormerkung S2; in 2a ohne Produktivaufrufer.",
+        "fix": "Keine Änderung in 2a. Den zählenden Parser bzw. das Isolate mit Speichergrenze aus der S2-Vormerkung umsetzen, bevor decode einen Produktivaufrufer bekommt; die Vormerkung im PR-Text von 2b nennen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-02",
+        "file": "lib/domain/storage/manifest_ops.dart",
+        "line": 434,
+        "title": "k create unter einer feindlichen langen Kette kosten O(k·n) (Entwurf R12)",
+        "detail": "Szenario: Kette aus 10 000 lebenden Ordnern im gemeinsamen Manifest; eine Liste mit k CreateFolder unter D10 000 ruft k-mal depthOf, je 10 000 Nachschläge (gemessen 1 create: max 3,3 ms, also k=100 etwa 0,3 s, je Writer-Versuch erneut). Jedes create endet mit invalidDepth. Im Entwurf als R12 benannt, Vormerkung S2 (Tiefen-Cache je apply oder Obergrenze der Operationen).",
+        "fix": "Keine Änderung in 2a. Den Tiefen-Cache je apply oder die Obergrenze der Operationen je Liste aus der S2-Vormerkung umsetzen und das Szenario im PR-Text nennen (wie im Entwurf vorgesehen)."
+      }
+    ],
+    "evidence": [
+      "flutter test test/data/storage/manifest_benchmark_test.dart -r expanded (Einzellauf): Dart 3.14.0 macos_arm64; apply 1000: [0.7, 0.5, 0.8, 0.3, 0.2] ms, max 0.8 (Budget 100); apply 9999: max 1.1 (Budget 1000); create unter D10 000: max 3.3 (Budget 100); ManifestView 10 000 typische: max 7.3 (Budget 100); ManifestView Kette 10 000: max 4.2 (Budget 100); 5/5 Tests grün",
+      "flutter test test/domain/storage/manifest_codec_test.dart --plain-name AC-042: 10 000 größte ehrliche Einträge 13 570 112 Byte, Kodieren und Dekodieren in unter 1 s, grün",
+      "flutter test manifest_view_test.dart, manifest_ops_test.dart, manifest_codec_test.dart (VM, github-Reporter): alle bestanden",
+      "Code-Review: manifest_ops.dart (Arbeits-Map O(n), Kinderzähler O(1), canWriteArea einmal je Lauf, depthOf einmal je create), manifest_view.dart (allDepths iterativ mit Zwischenergebnissen O(n), depthOf iterativ mit visited-Set, Layout über Map), manifest_codec.dart (Set für eindeutige id, JsonUtf8Encoder mit Puffer), storage_item.dart (hasValidStructure O(1)), storage_key_ring.dart (höchstens 1 000 Epochen, Vergleich der 32 Byte ohne frühen Abbruch), storage_quota.dart, permissions.dart (O(1) bzw. O(m))",
+      "design.md abgeglichen: Budgettabelle, Abschnitt Algorithmen, R5/R7/R12, Vormerkungen S2"
+    ],
+    "ac_results": []
+  }
+}

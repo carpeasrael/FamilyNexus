@@ -1,0 +1,123 @@
+{
+  "agentId": "a1527601908dbf9ac",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-15T12:02:42.854Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "startStand": "21d25de64d5cef5cae66e1b425f982e9b53150b0de3f6efc51e6c2e83b2bfe51",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-10",
+      "file": "design.md",
+      "line": 187,
+      "title": "API-Fläche uneinheitlich begründet: StorageItem.fieldSet neben fieldSetFor, StorageTree.of ohne Produktivaufrufer",
+      "detail": "Der Entwurf verwirft einen label-Getter mit „kein Aufrufer in 2a (STD-CODE-10)“, sieht aber StorageItem.fieldSet (reiner Alias von fieldSetFor(kind, del:)) und die Fabrik StorageTree.of vor. ManifestView und ManifestOps bauen ihre Map selbst und nutzen StorageTree(map); StorageTree.of nutzen nur die Tests.",
+      "fix": "Im CODE-Schritt fieldSet weglassen und im Codec fieldSetFor nutzen, oder beide Ergänzungen im Entwurf so begründen wie den Verzicht auf label (z. B. StorageTree.of als Einstieg für 2b)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-04",
+      "file": "design.md",
+      "line": 551,
+      "title": "Kognitive Komplexität von allDepths und isValidRoot nicht vorab aufgeteilt",
+      "detail": "allDepths hat eine äußere Schleife, einen Lauf nach oben mit drei Abbruchfällen über einen Zustand und einen Rücklauf über den Stapel; isValidRoot prüft Segmente und Zeichen in verschachtelten Schleifen. Für hasValidStructure und apply nennt der Entwurf Hilfsfunktionen und die Grenze ≤ 15, für diese beiden nicht.",
+      "fix": "Bei der Umsetzung private Hilfen vorsehen (z. B. _walkUp/_unwind bzw. _isValidSegment/_isSegmentChar), damit je Funktion die kognitive Komplexität ≤ 15 bleibt."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "design.md",
+      "line": 265,
+      "title": "Sehr allgemeine öffentliche Typnamen Rename, Replace, Delete",
+      "detail": "Unter lib/ gibt es heute keine Kollision (geprüft per git grep). Beim späteren Import in App oder Features sind die Namen aber ohne Kontext und kollisionsanfällig.",
+      "fix": "Optional: Namen mit Bezug wählen (z. B. RenameItem/ReplaceContent/DeleteItem) oder im Dart-Doc empfehlen, mit Präfix zu importieren; kein Pflichtpunkt."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "test/domain/storage/manifest_ops_test.dart",
+      "line": 1,
+      "title": "Lint-Freiheit der Tests nur teilweise belegbar",
+      "detail": "Vor der Implementierung meldet der Analyzer bei 5 von 12 Dateien keine Lint-Hinweise. Bei manifest_ops_test, manifest_view_test, privacy_rule_test, storage_quota_test, storage_permissions_test, manifest_benchmark_test und der Fixture war die Ausgabe zu lang und wurde abgeschnitten.",
+      "fix": "Im CODE-Gate flutter analyze über alle geänderten Dateien ohne Befund belegen."
+    }
+  ],
+  "summary": "Der Entwurf passt zu Schichtgrenzen und Mustern (Domäne als reines Dart, Konstanten aus PR 1, Permissions-Muster, erschöpfende switch über die sealed-Typen) und hat ein vollständiges Fehlerkonzept (ManifestException ohne cause nach A-05, ArgumentError ohne Wert, fail-closed). Die Tests folgen den Projektkonventionen, sind mit dem Entwurf abgeglichen und halten D-1 und D-5 ein; Analyzer-Hinweise gibt es nur wegen der fehlenden Implementierung. Nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf passt zu Schichtgrenzen und Mustern (Domäne als reines Dart, Konstanten aus PR 1, Permissions-Muster, erschöpfende switch über die sealed-Typen) und hat ein vollständiges Fehlerkonzept (ManifestException ohne cause nach A-05, ArgumentError ohne Wert, fail-closed). Die Tests folgen den Projektkonventionen, sind mit dem Entwurf abgeglichen und halten D-1 und D-5 ein; Analyzer-Hinweise gibt es nur wegen der fehlenden Implementierung. Nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-10",
+        "file": "design.md",
+        "line": 187,
+        "title": "API-Fläche uneinheitlich begründet: StorageItem.fieldSet neben fieldSetFor, StorageTree.of ohne Produktivaufrufer",
+        "detail": "Der Entwurf verwirft einen label-Getter mit „kein Aufrufer in 2a (STD-CODE-10)“, sieht aber StorageItem.fieldSet (reiner Alias von fieldSetFor(kind, del:)) und die Fabrik StorageTree.of vor. ManifestView und ManifestOps bauen ihre Map selbst und nutzen StorageTree(map); StorageTree.of nutzen nur die Tests.",
+        "fix": "Im CODE-Schritt fieldSet weglassen und im Codec fieldSetFor nutzen, oder beide Ergänzungen im Entwurf so begründen wie den Verzicht auf label (z. B. StorageTree.of als Einstieg für 2b)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-04",
+        "file": "design.md",
+        "line": 551,
+        "title": "Kognitive Komplexität von allDepths und isValidRoot nicht vorab aufgeteilt",
+        "detail": "allDepths hat eine äußere Schleife, einen Lauf nach oben mit drei Abbruchfällen über einen Zustand und einen Rücklauf über den Stapel; isValidRoot prüft Segmente und Zeichen in verschachtelten Schleifen. Für hasValidStructure und apply nennt der Entwurf Hilfsfunktionen und die Grenze ≤ 15, für diese beiden nicht.",
+        "fix": "Bei der Umsetzung private Hilfen vorsehen (z. B. _walkUp/_unwind bzw. _isValidSegment/_isSegmentChar), damit je Funktion die kognitive Komplexität ≤ 15 bleibt."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "design.md",
+        "line": 265,
+        "title": "Sehr allgemeine öffentliche Typnamen Rename, Replace, Delete",
+        "detail": "Unter lib/ gibt es heute keine Kollision (geprüft per git grep). Beim späteren Import in App oder Features sind die Namen aber ohne Kontext und kollisionsanfällig.",
+        "fix": "Optional: Namen mit Bezug wählen (z. B. RenameItem/ReplaceContent/DeleteItem) oder im Dart-Doc empfehlen, mit Präfix zu importieren; kein Pflichtpunkt."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "test/domain/storage/manifest_ops_test.dart",
+        "line": 1,
+        "title": "Lint-Freiheit der Tests nur teilweise belegbar",
+        "detail": "Vor der Implementierung meldet der Analyzer bei 5 von 12 Dateien keine Lint-Hinweise. Bei manifest_ops_test, manifest_view_test, privacy_rule_test, storage_quota_test, storage_permissions_test, manifest_benchmark_test und der Fixture war die Ausgabe zu lang und wurde abgeschnitten.",
+        "fix": "Im CODE-Gate flutter analyze über alle geänderten Dateien ohne Befund belegen."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md (936 Z.), design.md (1140 Z.), STANDARDS.md, analysis_options.yaml, .github/workflows/dart.yml (CI: nur flutter analyze, kein dart format)",
+      "git diff --cached --stat: 12 Dateien, +3697/−2; architecture_storage_test.dart nur Kommentarzeilen 8–12 geändert, sonst nur hinzugefügt (D-1)",
+      "flutter analyze test/docs/storage_domain_docs_test.dart: 0 Befunde (in Kombination mit der Fixture nur deren fehlende Typen)",
+      "dart analyze --format=machine test/architecture_storage_test.dart test/docs/storage_domain_docs_test.dart: nur 2 Fehler (fehlendes storage_flags.dart, StorageFlags), keine Lint-Hinweise",
+      "dart analyze --format=machine manifest_codec_test.dart / storage_paths_test.dart / storage_key_ring_test.dart: nur fehlende Typen (test-first rot), keine Lint-Hinweise; bei den übrigen Dateien wurde die Ausgabe abgeschnitten",
+      "dart format, grep und Lesen von Dateien im Scratchpad: für Prüfer gesperrt",
+      "git grep lib: kein 'random:' außerhalb von Kommentaren (Vorbedingung AC-036); keine Kollision von Delete/Rename/Replace/CreateFile/StorageItem/StorageTree/PrivateFrom u. a.",
+      "git grep: readInt/isId/isMime/isMatrixId sowie min-/max-Konstanten in StorageFormatV1 und FnxFormat vorhanden (L-3); WriteRules(name:, type:) const; isModeratorId/roleOf in Permissions vorhanden",
+      "Fixture-Bausteine aus PR 1 vorhanden: CountingStorageRandom, byteRange, vFamily, vPerson, otherId, vAreaKeyEpoch3, vManifestPlain"
+    ],
+    "ac_results": []
+  }
+}

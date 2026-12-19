@@ -1,0 +1,23 @@
+{
+  "agentId": "a98a60c89ba2cbd54",
+  "agentType": "qg-tiercheck",
+  "recordedAt": "2026-12-15T08:38:04.462Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "valid": true,
+  "tier": "high",
+  "reasons": [
+    "Autorisierung: Speicherrechte kommen neu in lib/domain/permissions.dart (canWriteArea, Moderator, Mitglied, Besitzer; Abschnitt 5.4). Jede Operation in ManifestOps.apply prüft zuerst denied (AC-047 ff.). Dazu kommt die Regel unter 14 in privacy_rule.dart, eine Zugriffsregel für den privaten Bereich von Kindern.",
+    "Kryptografie und Schlüssel: Neu ist lib/domain/storage/storage_key_ring.dart mit den Epochen je Bereich. Der Ring ist laut A-06 an den Bereich gebunden. Die Einträge im Manifest tragen key, sha256 und enc, und enc muss zu FnxFormat.sealedLength passen.",
+    "Sicherheitsfix und Integrität: ManifestGuard.accept wehrt Replay, Rollback und Gabelung von Manifesten ab (AC-043, Vormerkung R14 aus PR 1).",
+    "Datenmodell: Neu ist das persistente Remote-Format Manifest-Codec v1 (manifest_codec.dart, storage_item.dart) mit Feldsätzen, Strukturregeln, Zahlregel, Kontextbindung (family/area/epoch) und Fehlerarten (AC-038 bis AC-042).",
+    "Große Datenmengen und performancekritischer Pfad: 10 000 Einträge und 16 MiB müssen passen. StorageTree.depthOf muss linear laufen, mit Zykluserkennung und ohne Stapelüberlauf auch in DDC und Wasm (K-8, AC-044, AC-045). Die Laufzeit wird in test/data/storage/manifest_benchmark_test.dart gemessen (AC-086).",
+    "Umfang über 15 Dateien und über 600 Zeilen: 9 neue Dateien unter lib/domain/storage/, geändert werden permissions.dart, storage_area.dart und test/architecture_storage_test.dart. Dazu kommen 8 Domänentests, die schon als Entwurf rund 250 test()/group()-Aufrufe haben, sowie Fixture, Doku-Test, Benchmark und 4 Doku-Dateien. Die Anforderung allein hat 935 Zeilen."
+  ],
+  "invalidReason": null
+}

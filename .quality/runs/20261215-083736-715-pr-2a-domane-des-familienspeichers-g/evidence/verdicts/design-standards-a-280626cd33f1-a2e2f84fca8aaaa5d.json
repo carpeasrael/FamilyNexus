@@ -1,0 +1,163 @@
+{
+  "agentId": "a2e2f84fca8aaaa5d",
+  "agentType": "qg-rev-standards-a-high",
+  "recordedAt": "2026-12-15T11:27:40.769Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "high",
+  "stand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "startStand": "280626cd33f1670374c15401a37a9ace2ac10fd8bdcbdac4fb9982acd73922b7",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-CODE-09",
+      "file": "design.md",
+      "line": 707,
+      "title": "Design section 'Architekturtest' contradicts the staged architecture test",
+      "detail": "Design lines 707-709 give passesRandomArgument = RegExp(r'\\brandom\\s*:') and implementsStorageRandom = RegExp(r'\\b(?:implements|extends)\\b[^{;]*\\bStorageRandom\\b'), plus new constants _flagsFile and _permissionsFile. The staged test/architecture_storage_test.dart (lines 268, 274) uses different regexes: a lookbehind instead of \\b, and a type-list pattern. Its self-test (around line 597) requires that 'void f<T extends Object>(StorageRandom r) {}' is NOT flagged; the design regex matches it via '[^{;]*'. The design also does not mention the new AC-085 group in this file (_ac085*, signature and == checks). Its AC table names only commands and removed_paths_test for AC-085, and the section 'Abstimmung mit den Tests' claims 'Abweichungen sind nicht bekannt'.",
+      "fix": "Align the 'Architekturtest' section in design.md with the staged test: use both regexes verbatim as in lines 268 and 274, add the self-test cases (implements list, type bound, comment), drop the constant names that are not used, and describe the AC-085 group (content check for the five removed paths, storage_area signatures, no ==). Add this test file to the AC-085 row."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-TEST-01",
+      "file": "design.md",
+      "line": 857,
+      "title": "Planned E-74 addendum fails the docs test T-097a ('folgen mit PR 2b')",
+      "detail": "The test 'AC-097: Nachtrag PR 2a nennt Dateien, Schalter, ManifestGuard, Teilung, D/K-Punkte und A-05' (test/docs/storage_domain_docs_test.dart line 213) uses a case-sensitive search for 'folgen mit PR 2b'. The planned addendum text in design.md writes item 6 as '**Folgen mit PR 2b:**' (capital F) and contains the phrase nowhere else; item 5 has only 'folgt mit PR 2b'. Implemented verbatim, the AC-097 test would fail. AC-097 also asks for D-3, K-1, K-5 and K-6 'als „folgen mit PR 2b“'.",
+      "fix": "Change item 6 of the planned addendum, e.g. to '6. **PR 2b:** D-3 (Download-Puffer), K-1 (Löschen nach `conflict`), K-5 (Protokoll nur mit der Fehlerart) und K-6 (Testnaht der Selbstprüfung) folgen mit PR 2b.'. Then update the statement 'Der Punkt enthält die 20 Begriffe …' to cover the extra terms the test checks."
+    },
+    {
+      "id": "F-3",
+      "severity": "MINOR",
+      "rule": "STD-CODE-08",
+      "file": "design.md",
+      "line": 117,
+      "title": "Existing format constants (StorageFormatV1.maxDepth/maxEntries) are not reused; depth limit hard-coded in manifest_view",
+      "detail": "StorageFormatV1 (PR 1) already defines maxDepth = 16, maxEntries = 10000, maxRev, maxContentLength, the timestamp limits and the name/MIME lengths. The design writes the limits as numbers ('Tiefe > 16' at line 516, 'tree.depthOf(parent)! >= 16' at 546, 'working.length >= 10 000' at 551, '> 10 000' at 473). The import table (line 117) lists no storage_format_v1.dart for manifest_view.dart, so ManifestView can only hard-code the depth limit 16. The same rule then exists twice: in ManifestView and in ManifestOps.",
+      "fix": "Add storage_format_v1.dart to the imports of manifest_view.dart in the import table. State in the design that every format limit (depth, entry count, rev, size, timestamps, lengths) comes only from the StorageFormatV1/FnxFormat constants, in the codec, StorageItem.hasValidStructure, ManifestView and ManifestOps."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-CODE-10",
+      "file": "design.md",
+      "line": 181,
+      "title": "ManifestSeen ==/hashCode with no caller and no test",
+      "detail": "Neither 2a nor its tests compare ManifestSeen by value; ManifestGuard compares fields. The added public behaviour stays untested (coverage).",
+      "fix": "Drop ==/hashCode, or justify them with a test and a named caller in 2b."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-CODE-04",
+      "file": "design.md",
+      "line": 544,
+      "title": "create step 3/4: depthOf(parent) called twice, the second time with '!'",
+      "detail": "Step 3 checks 'tree.depthOf(parent) == null'; step 4 calls 'tree.depthOf(parent)! >= 16' again. That doubles the O(depth) cost and relies on a null assertion that flow analysis does not secure.",
+      "fix": "Compute once: 'final parentDepth = tree.depthOf(parent); if (parentDepth == null) return notFound; if (parentDepth >= StorageFormatV1.maxDepth) return invalidDepth;'."
+    },
+    {
+      "id": "F-6",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "test/fixtures/storage/storage_items.dart",
+      "line": 115,
+      "title": "Name 'hostileMime' contradicts its use (largest honest entry)",
+      "detail": "Its doc comment and AC-042 describe the longest permitted MIME type of an honest writer, but the name says 'hostile'. 2^53−1 is also written out separately in the codec and in StorageQuota (_maxExact).",
+      "fix": "Rename to e.g. 'longestMime'. Define 2^53−1 in one place."
+    }
+  ],
+  "summary": "Layering, interfaces, the error-handling concept and test conventions are sound. Three MINOR findings remain. The design and the staged tests disagree in two places: the regex helpers in the architecture test, and the wording of the E-74 addendum, which would turn the AC-097 test red. The design also hard-codes the format limits instead of reusing the existing StorageFormatV1 constants.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Layering, interfaces, the error-handling concept and test conventions are sound. Three MINOR findings remain. The design and the staged tests disagree in two places: the regex helpers in the architecture test, and the wording of the E-74 addendum, which would turn the AC-097 test red. The design also hard-codes the format limits instead of reusing the existing StorageFormatV1 constants.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-CODE-09",
+        "file": "design.md",
+        "line": 707,
+        "title": "Design section 'Architekturtest' contradicts the staged architecture test",
+        "detail": "Design lines 707-709 give passesRandomArgument = RegExp(r'\\brandom\\s*:') and implementsStorageRandom = RegExp(r'\\b(?:implements|extends)\\b[^{;]*\\bStorageRandom\\b'), plus new constants _flagsFile and _permissionsFile. The staged test/architecture_storage_test.dart (lines 268, 274) uses different regexes: a lookbehind instead of \\b, and a type-list pattern. Its self-test (around line 597) requires that 'void f<T extends Object>(StorageRandom r) {}' is NOT flagged; the design regex matches it via '[^{;]*'. The design also does not mention the new AC-085 group in this file (_ac085*, signature and == checks). Its AC table names only commands and removed_paths_test for AC-085, and the section 'Abstimmung mit den Tests' claims 'Abweichungen sind nicht bekannt'.",
+        "fix": "Align the 'Architekturtest' section in design.md with the staged test: use both regexes verbatim as in lines 268 and 274, add the self-test cases (implements list, type bound, comment), drop the constant names that are not used, and describe the AC-085 group (content check for the five removed paths, storage_area signatures, no ==). Add this test file to the AC-085 row."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-TEST-01",
+        "file": "design.md",
+        "line": 857,
+        "title": "Planned E-74 addendum fails the docs test T-097a ('folgen mit PR 2b')",
+        "detail": "The test 'AC-097: Nachtrag PR 2a nennt Dateien, Schalter, ManifestGuard, Teilung, D/K-Punkte und A-05' (test/docs/storage_domain_docs_test.dart line 213) uses a case-sensitive search for 'folgen mit PR 2b'. The planned addendum text in design.md writes item 6 as '**Folgen mit PR 2b:**' (capital F) and contains the phrase nowhere else; item 5 has only 'folgt mit PR 2b'. Implemented verbatim, the AC-097 test would fail. AC-097 also asks for D-3, K-1, K-5 and K-6 'als „folgen mit PR 2b“'.",
+        "fix": "Change item 6 of the planned addendum, e.g. to '6. **PR 2b:** D-3 (Download-Puffer), K-1 (Löschen nach `conflict`), K-5 (Protokoll nur mit der Fehlerart) und K-6 (Testnaht der Selbstprüfung) folgen mit PR 2b.'. Then update the statement 'Der Punkt enthält die 20 Begriffe …' to cover the extra terms the test checks."
+      },
+      {
+        "id": "F-3",
+        "severity": "MINOR",
+        "rule": "STD-CODE-08",
+        "file": "design.md",
+        "line": 117,
+        "title": "Existing format constants (StorageFormatV1.maxDepth/maxEntries) are not reused; depth limit hard-coded in manifest_view",
+        "detail": "StorageFormatV1 (PR 1) already defines maxDepth = 16, maxEntries = 10000, maxRev, maxContentLength, the timestamp limits and the name/MIME lengths. The design writes the limits as numbers ('Tiefe > 16' at line 516, 'tree.depthOf(parent)! >= 16' at 546, 'working.length >= 10 000' at 551, '> 10 000' at 473). The import table (line 117) lists no storage_format_v1.dart for manifest_view.dart, so ManifestView can only hard-code the depth limit 16. The same rule then exists twice: in ManifestView and in ManifestOps.",
+        "fix": "Add storage_format_v1.dart to the imports of manifest_view.dart in the import table. State in the design that every format limit (depth, entry count, rev, size, timestamps, lengths) comes only from the StorageFormatV1/FnxFormat constants, in the codec, StorageItem.hasValidStructure, ManifestView and ManifestOps."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-CODE-10",
+        "file": "design.md",
+        "line": 181,
+        "title": "ManifestSeen ==/hashCode with no caller and no test",
+        "detail": "Neither 2a nor its tests compare ManifestSeen by value; ManifestGuard compares fields. The added public behaviour stays untested (coverage).",
+        "fix": "Drop ==/hashCode, or justify them with a test and a named caller in 2b."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-CODE-04",
+        "file": "design.md",
+        "line": 544,
+        "title": "create step 3/4: depthOf(parent) called twice, the second time with '!'",
+        "detail": "Step 3 checks 'tree.depthOf(parent) == null'; step 4 calls 'tree.depthOf(parent)! >= 16' again. That doubles the O(depth) cost and relies on a null assertion that flow analysis does not secure.",
+        "fix": "Compute once: 'final parentDepth = tree.depthOf(parent); if (parentDepth == null) return notFound; if (parentDepth >= StorageFormatV1.maxDepth) return invalidDepth;'."
+      },
+      {
+        "id": "F-6",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "test/fixtures/storage/storage_items.dart",
+        "line": 115,
+        "title": "Name 'hostileMime' contradicts its use (largest honest entry)",
+        "detail": "Its doc comment and AC-042 describe the longest permitted MIME type of an honest writer, but the name says 'hostile'. 2^53−1 is also written out separately in the codec and in StorageQuota (_maxExact).",
+        "fix": "Rename to e.g. 'longestMime'. Define 2^53−1 in one place."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 12 test files, 3568+/2-; only test/architecture_storage_test.dart modified (M), the rest new",
+      "git diff --cached test/architecture_storage_test.dart: only comment lines changed, new tests and helpers added; no test(/expect( line removed",
+      "Read: requirements.md (all AC), design.md (950 lines), STANDARDS.md, all 12 staged test files, lib/domain/storage/{storage_names,storage_format_v1,storage_area}.dart, lib/domain/permissions.dart",
+      "dart analyze test/docs/storage_domain_docs_test.dart: No issues found",
+      "dart analyze (other test files): only expected errors from missing lib files (test-first); tail of manifest_codec_test showed one warning (unused_element 'largest', a follow-on error) and no lint hint",
+      "git grep 'random\\s*:' in lib: no hits (AC-036 can pass)",
+      "git grep imports of lib/domain/family.dart: none, so no cycle permissions -> storage -> permissions",
+      "git grep fixture symbols (otherId, byteRange, vAreaKeyEpoch3, vManifestPlain, CountingStorageRandom): present",
+      "Not executable (blocked by the reviewer allowlist): dart format --set-exit-if-changed; CI (.github/workflows/dart.yml) does not check formatting"
+    ],
+    "ac_results": []
+  }
+}
