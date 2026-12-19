@@ -18,8 +18,8 @@ Release 1.3 liefert damit:
 - Milestone „Release v1.3“: **56 geschlossen, 52 offen** (am 13.12. waren es 27 offen; dazu kamen 25 Issues aus v1.3.1, v1.4 und ohne Milestone). „Release v1.3.1“ und „Release v1.4“ haben keine offenen Issues mehr.
 - **`main` ist grün:** CI auf `766cf3ef` mit allen fünf Jobs (`build`, `android`, `linux`, `windows`, `apple`), dazu `quality-gate`.
 - **Seit dem 13.12. gemergt:** #715 PR 1 von 2 (PR #751, 14.12.): Speicherformat FNX1, `StorageCrypto` mit `webcrypto` 0.6.4 (R6). Seit dem 14.12. gab es weder Commit noch PR. Der Freeze am 18.12. ist verfehlt.
-- **#563 ist blockiert** (13.12.): STD-SEC-09 für `cryptography` 2.9.0 ist negativ. Das Paket wird nicht gepflegt, und Argon2id hat einen offenen Absturzfehler mit den Parametern der Lösung (dint-dev/cryptography#177). Die Bibliothek entscheidet der Herausgeber neu (E13), danach geht die Lösung zurück zu Schritt 2.
-- **Orchestrator:** Der Run zu #701 Stufe 1 (`20261213-061106-701-…`) steht seit dem 13.12. in Phase `req` (E14).
+- **#563 ist blockiert** (13.12.): STD-SEC-09 für `cryptography` 2.9.0 ist negativ. Das Paket wird nicht gepflegt, und Argon2id hat einen offenen Absturzfehler mit den Parametern der Lösung (dint-dev/cryptography#177). Am 19.12. hat der Herausgeber neu entschieden (E13, Weg B): AES-256-GCM über `webcrypto`, Argon2id über `hashlib`. Die Lösung geht zurück zu Schritt 2, vorher kommen STD-SEC-09 für `hashlib`, die Testvektoren aus RFC 9106 und eine Messung (Kommentar in #563).
+- **Orchestrator:** Der Run zu #701 Stufe 1 (`20261213-061106-701-…`) steht seit dem 13.12. in Phase `req`. Er wird nicht fortgesetzt, Stufe 1 bekommt einen neuen Run (E14, Kommentar in #701). Ab jetzt laufen zwei Spuren parallel (E15).
 - **Ohne Lösungsvorschlag** sind noch: S3 bis S5 (#717 bis #719), C2 bis C6 (#722 bis #726; blockiert durch C0 #720), #714 und die Folge-Issues #731 bis #738. Ihre Aufwände sind grob geschätzt.
 - **Projekt „FamilyNexus 1.3“:** Alle 52 offenen Issues haben seit dem 19.12. ein Start- und ein Zieldatum (Felder „Start date“, „Target date“) nach der Tabelle unten. #701 und #715 stehen auf „In progress“, alle anderen auf „Todo“.
 - **Release-Stand:** Tag `v1.3.0` → `b9a33aa6` (`1.3.0+33`), Pre-Release vom 07.12. nur mit Android; APK/AAB seit 08.12. aus `b6e1d1ba` (`1.3.0+34`); iOS und macOS `1.3.0 (34)` am 10.12. an Transporter übergeben. Nach R1 werden Tag und Pre-Release beim endgültigen Release neu gesetzt (#636).
@@ -37,7 +37,7 @@ Release 1.3 liefert damit:
 
 | Spätestens | Meilenstein |
 |---|---|
-| 22.12.2026 | Entscheidungen E13 (Bibliothek #563), E14 (Run #701), E15 (Spuren) |
+| 19.12.2026 | Entscheidungen E13 (Bibliothek #563), E14 (Run #701), E15 (Spuren): **erledigt** |
 | 30.12.2026 | Texte zu Kontakten (#686 → #685 → #727 → #728 → #729), #681, #702, #715 PR 2 gemergt |
 | 05.01.2027 | #701 und #710 gemergt; `tool/e2e.sh` stabil |
 | 08.01.2027 | Produktentscheidung Push für #273 (E16) |
@@ -87,7 +87,7 @@ Spur A/B: Orchestrator-Spur, H: Herausgeber, „-“: Sammel-Issue. Die Daten si
 | #725 | WhatsApp Weg C, C5: Status | A | 11.02.27 | 17.02.27 | C5 |
 | #273 | Android: Keine Meldungen im Hintergrund – Netz nach 5 s g… | A | 17.02.27 | 24.02.27 | nur nach Produktentscheidung (E16) |
 | #626 | Chat / picture upload | B | 18.02.27 | 19.02.27 |  |
-| #563 | Backups and Exports | B | 22.02.27 | 26.02.27 | neue Lösung nach E13, dann Umsetzung |
+| #563 | Backups and Exports | B | 22.02.27 | 26.02.27 | neue Lösung mit `webcrypto` und `hashlib` (E13), dann Umsetzung |
 | #726 | WhatsApp Weg C, C6: Abschluss, Pen-Test, Freigabe | A | 24.02.27 | 03.03.27 | C6, Pen-Test (extern?) |
 | #604 | Kalender Ferien  und Urlaub | B | 01.03.27 | 04.03.27 | Migration v12 |
 | #730 | Verschlüsslung | A | 03.03.27 | 05.03.27 | schließt erst mit #731 |
@@ -131,7 +131,7 @@ Was bis zum Freeze daran nicht schließbar ist, behält einen Stand-Kommentar un
 
 | Nr. | Voraussetzung | Stand |
 |---|---|---|
-| V1 | Entscheidungen E13 bis E17 | offen |
+| V1 | Entscheidungen E16 und E17 | offen (E13 bis E15 entschieden am 19.12.) |
 | V2 | `main` als Basis aller Branches, CI grün | **erfüllt:** CI auf `766cf3ef` grün |
 | V3 | Android-Werkzeuge auf dem Mac (JDK 17, Android SDK, Emulator, Rust) | nicht geprüft; bis zum Freeze |
 | V4 | Docker Desktop läuft (`tool/e2e.sh`) | **erfüllt 12.12.:** `tool/e2e.sh` auf `4c9678b6` grün (`+126`) |
@@ -157,9 +157,9 @@ Was bis zum Freeze daran nicht schließbar ist, behält einen Stand-Kommentar un
 | R5 | #681 | **entschieden 11.12.:** in 1.3.0, Migration v11, kein Downgrade auf Builds vor 1.3.0 |
 | R6 | Bibliothek für #715 | **entschieden 13.12.:** `webcrypto` 0.6.4 |
 | R7 | Umfang 1.3 | **entschieden 19.12.:** alles im Milestone „Release v1.3“; Release-Ende anpassbar; Fälligkeit 09.04.2027 |
-| E13 | Bibliothek für Argon2id und AES-GCM in #563 | **offen:** denkbar (nicht geprüft) sind AES-GCM über `webcrypto` und PBKDF2-SHA256 (wie der Browser-Tresor, E-53) oder eine gepflegte Argon2id-Umsetzung |
-| E14 | Run zu #701 Stufe 1 (seit 13.12. in `req`) | **offen:** fortsetzen oder neu anlegen |
-| E15 | Zwei Orchestrator-Spuren parallel | **offen:** Voraussetzung dieses Plans; mit einer Spur verdoppelt sich die Dauer bis zum Freeze (etwa Ende Juni 2027) |
+| E13 | Bibliothek für Argon2id und AES-GCM in #563 | **entschieden 19.12.:** Weg B, AES-256-GCM über `webcrypto`, Argon2id über `hashlib` (BSD-3-Clause). Alle Komponenten Open Source; rein symmetrisch, also kein Ansatzpunkt für Shor; STD-SEC-05 eingehalten. Verworfen: PBKDF2 nur über `webcrypto`, libsodium, `pointycastle`, `cryptography_plus`. Offen: Passphrase-Vorschlag und Mindestlänge |
+| E14 | Run zu #701 Stufe 1 (seit 13.12. in `req`) | **entschieden 19.12.:** neu anlegen |
+| E15 | Zwei Orchestrator-Spuren parallel | **entschieden 19.12.:** ja, in getrennten Worktrees außerhalb von `Documents/` (V6) |
 | E16 | #273: Push (UnifiedPush, Drittinfrastruktur) oder kurzer Vordergrunddienst | **offen**, bis 08.01.2027 |
 | E17 | Umgang mit Issues, die bis zum Freeze nicht schließbar sind (#731, #732, #734, ggf. #730, #273) | **offen:** Vorschlag: Stand-Kommentar, dann in den nächsten Milestone |
 
