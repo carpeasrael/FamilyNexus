@@ -1,0 +1,41 @@
+{
+  "agentId": "ad2f4f5dc202bff62",
+  "agentType": "qg-rev-security-b-medium",
+  "recordedAt": "2026-12-19T19:46:26.315Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "medium",
+  "stand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+  "startStand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Die Änderung tauscht nur die Beschriftung `accountUsername` gegen `accountUserId` an drei Stellen. Sie führt keine neue Eingabe, Vertrauensgrenze, Abhängigkeit, Datenklasse oder Ausgabekodierung ein. Gitleaks meldet keine Geheimnisse. Ich habe keinen sicherheitsrelevanten Befund gefunden. Semgrep war nicht installiert und lief deshalb nicht.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Änderung tauscht nur die Beschriftung `accountUsername` gegen `accountUserId` an drei Stellen. Sie führt keine neue Eingabe, Vertrauensgrenze, Abhängigkeit, Datenklasse oder Ausgabekodierung ein. Gitleaks meldet keine Geheimnisse. Ich habe keinen sicherheitsrelevanten Befund gefunden. Semgrep war nicht installiert und lief deshalb nicht.",
+    "findings": [],
+    "evidence": [
+      "git diff --cached --stat: 14 Dateien, 238 Einfügungen und 14 Löschungen, deckungsgleich mit dem Umfang in DoD-07. `git status --short` zeigt außer dem Run-Ordner `.quality/runs/...` (ungestaged, ohne Bezug zum Fix) nichts Fremdes.",
+      "gitleaks protect --staged --redact --no-banner: \"no leaks found\" (18,83 KB gescannt).",
+      "semgrep scan --config p/owasp-top-ten --config p/typescript ...: nicht ausführbar, \"command not found\" (Exit 127). Ersatz war manuelle Durchsicht des gesamten Diffs auf A01 bis A10: kein `eval`, keine Shell, kein HTML, SQL oder Dateischreiben, keine Regex auf untrusted Eingaben, keine Netzwerkzugriffe. Die Regex `\\.accountUsername\\b` in Test 7 arbeitet nur auf Projektquelltext und ist nicht ReDoS-anfällig (festes Präfix, keine Quantorenschachtelung).",
+      "Keine Änderung an pubspec.yaml, pubspec.lock, .github, tool/ oder login_parts.dart. Es gibt keine neue Abhängigkeit, also kein Lieferketten-Risiko und kein `npm audit`.",
+      "git grep accountUsername -- lib: außerhalb der ARB-Dateien und von lib/l10n/gen/ nur noch lib/features/onboarding/widgets/login_parts.dart:88 (Anmeldefeld). Die drei Stellen mit der vollen ID nutzen `accountUserId`. Wert, Reihenfolge und Zusatz `(deviceId)` sind unverändert. Dieselbe Matrix-ID erscheint an denselben Stellen wie bisher (Konto-Kachel, Datenübersicht), es gibt keine neue Offenlegung.",
+      "Diff der erzeugten l10n-Dateien: +6, +3 und +3 Zeilen, nur der Schlüssel `accountUserId`. Das stimmt mit DoD-02 überein, es gibt keine stillen Zusatzänderungen.",
+      "Secret-Muster-Suche über die hinzugefügten Zeilen: nichts Auffälliges. Testdaten sind die Fake-Konten `@anna:fake.test` und `@ida:fake.test` mit Geräte-ID `GERAET`. `@fnt-MMTT-n1:matrix.chaostribunal.de` und die Anbieter-Adresse in B-22 standen schon vorher im Plan.",
+      "flutter test --no-pub test/l10n/terminology_test.dart test/features/data_report_event_types_test.dart test/features/settings_account_label_test.dart: 21 Tests, \"All tests passed!\". Dazu gehören Test 3, 7 und 8 sowie AC-002 (de und en), AC-003 und AC-004.",
+      "Test 7 liest `Directory('lib')` mit `followLinks: false` und schlägt bei falschem Arbeitsverzeichnis geschlossen fehl (`PathNotFoundException` und Zählschutz über 200 Dateien). Die Negativprüfung in der Konto-Kachel nutzt `skipOffstage: false` und steht hinter den Positivprüfungen, ist also fail-closed."
+    ],
+    "ac_results": []
+  }
+}

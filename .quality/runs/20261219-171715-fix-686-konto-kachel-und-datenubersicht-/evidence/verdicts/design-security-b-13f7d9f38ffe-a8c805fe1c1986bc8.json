@@ -1,0 +1,82 @@
+{
+  "agentId": "a8c805fe1c1986bc8",
+  "agentType": "qg-rev-security-b-medium",
+  "recordedAt": "2026-12-19T19:10:26.314Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "medium",
+  "stand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "startStand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "design.md",
+      "line": 0,
+      "title": "semgrep ist im Prüfumfeld nicht installiert",
+      "detail": "`semgrep scan ...` endete mit `command not found` (Exit 127). Der Diff enthält nur Tests und Doku und keinen Produktionscode mit Eingaben. Das Fehlen des Werkzeugs ändert die Bewertung nicht. Der CODE-Prüfer sollte semgrep auf den beiden geänderten Quelltextdateien laufen lassen, falls es dort verfügbar ist.",
+      "fix": "Keine Korrektur im Entwurf nötig."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-SEC (A09, Transparenz)",
+      "file": "design.md",
+      "line": 466,
+      "title": "Datenschutzerklärung nennt die ID weiter anders, ausdrücklich außerhalb des Umfangs",
+      "detail": "Die Datenschutzerklärung führt die ID weiter als „Kennungen anderer Konten“ / “contact IDs of other accounts”. Der Entwurf benennt das im Nachtrag in `docs/ENTSCHEIDUNGEN.md`. Er verweist auf die Übergabe an #636 und hält fest, dass die veröffentlichte Erklärung nicht geprüft ist. Das ist ein Hinweis zur Nachverfolgung und kein Fehler dieses Entwurfs.",
+      "fix": "Keine. Der Hinweis „nicht geprüft“ bleibt wörtlich im Nachtrag stehen."
+    }
+  ],
+  "summary": "Die Änderung tauscht nur eine Beschriftung. Sie bringt keine neue Eingabe, Vertrauensgrenze, Abhängigkeit oder Datenklasse. Die Tests nutzen nur Fake-Konten und lesen nur Projektquelltext. Ich habe keinen sicherheitsrelevanten Befund belegen können. Die acht neu oder geänderten Testfälle sind vor der Implementierung an der Assertion rot, nicht an einem Compilerfehler.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Änderung tauscht nur eine Beschriftung. Sie bringt keine neue Eingabe, Vertrauensgrenze, Abhängigkeit oder Datenklasse. Die Tests nutzen nur Fake-Konten und lesen nur Projektquelltext. Ich habe keinen sicherheitsrelevanten Befund belegen können. Die acht neu oder geänderten Testfälle sind vor der Implementierung an der Assertion rot, nicht an einem Compilerfehler.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "design.md",
+        "line": 0,
+        "title": "semgrep ist im Prüfumfeld nicht installiert",
+        "detail": "`semgrep scan ...` endete mit `command not found` (Exit 127). Der Diff enthält nur Tests und Doku und keinen Produktionscode mit Eingaben. Das Fehlen des Werkzeugs ändert die Bewertung nicht. Der CODE-Prüfer sollte semgrep auf den beiden geänderten Quelltextdateien laufen lassen, falls es dort verfügbar ist.",
+        "fix": "Keine Korrektur im Entwurf nötig."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-SEC (A09, Transparenz)",
+        "file": "design.md",
+        "line": 466,
+        "title": "Datenschutzerklärung nennt die ID weiter anders, ausdrücklich außerhalb des Umfangs",
+        "detail": "Die Datenschutzerklärung führt die ID weiter als „Kennungen anderer Konten“ / “contact IDs of other accounts”. Der Entwurf benennt das im Nachtrag in `docs/ENTSCHEIDUNGEN.md`. Er verweist auf die Übergabe an #636 und hält fest, dass die veröffentlichte Erklärung nicht geprüft ist. Das ist ein Hinweis zur Nachverfolgung und kein Fehler dieses Entwurfs.",
+        "fix": "Keine. Der Hinweis „nicht geprüft“ bleibt wörtlich im Nachtrag stehen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: no leaks found (gestagte Tests, Fake-Konten @anna:fake.test / @ida:fake.test)",
+      "semgrep scan --config p/owasp-top-ten --config p/typescript ...: command not found (Exit 127), nicht ausführbar; Befund F-1 (INFO)",
+      "npm audit nicht nötig: keine Änderung an Abhängigkeiten (kein pubspec.*, kein package.json im Entwurf)",
+      "flutter test --no-pub data_report_event_types_test.dart terminology_test.dart: 14 grün, 5 rot an der Assertion (Test 3 'de:accountUserId, en:accountUserId' fehlt; Test 7 vier Fundstellen in drei Dateien mit Expected ['lib/features/onboarding/widgets/login_parts.dart']; Test 8 accountUserId null; AC-003 und AC-004 zeigen 'Benutzername: …')",
+      "flutter test --no-pub removed_paths_test.dart ap4e_settings_structure_test.dart settings_account_label_test.dart: removed_paths_test 4/4 grün; Schnappschuss und beide Konto-Kachel-Tests rot an der Assertion ('Benutzername | @anna:fake.test' statt 'Benutzer-ID', 'Username | @anna:fake.test' statt 'User ID')",
+      "Insgesamt 8 rote Testfälle vor der Implementierung, wie in Gegenprobe 0 des Entwurfs vorhergesagt; kein Compilerfehler, kein Getter in den Tests genannt",
+      "Lesen von settings_account_parts.dart:12 und data_report.dart:196/232: reiner Bezeichnertausch; Wert (`gateway.userId`, `matrix.userId`, `inventory.userId`) und Ausgabeform bleiben, keine neue Weitergabe der ID",
+      "Der Fundstellen-Test liest nur `Directory('lib')` mit followLinks:false (keine Eingabe von außen, keine Symlink-Verfolgung). Ein falsches Arbeitsverzeichnis oder eine nicht lesbare Datei lässt den Test scheitern (fail-closed)."
+    ],
+    "ac_results": []
+  }
+}

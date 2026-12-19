@@ -1,0 +1,129 @@
+{
+  "agentId": "a74c1a9d21ee214ad",
+  "agentType": "qg-reqcheck-medium",
+  "recordedAt": "2026-12-19T17:33:26.451Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "medium",
+  "stand": "22ee50d3d230ce0b8b4fd816a76a8e1d67d78ece4dc63116047f5d0145a5a9ff",
+  "startStand": "22ee50d3d230ce0b8b4fd816a76a8e1d67d78ece4dc63116047f5d0145a5a9ff",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-002: Darstellungsgröße für den Konto-Abschnitt nicht genannt",
+      "detail": "Der Abschnitt Konto steht im Einstellungsbildschirm hinter rund 20 Zeilen des Abschnitts Darstellung. In der Standardfläche des Widget-Tests (800x600) liegt er außerhalb des gebauten Bereichs der Liste; find.widgetWithText fände die ListTile nicht. Die Teststrategie verweist nur für die Navigation auf settings_recommend_test.dart.",
+      "fix": "In der Teststrategie ergänzen: Ansicht wie in settings_recommend_test.dart (1200x6000, devicePixelRatio 1) oder scrollUntilVisible bis zur ListTile."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-003/AC-004: 'im Abschnitt' wird von einem reinen contains-Test nicht geprüft",
+      "detail": "Ein contains('Benutzer-ID: @ida:fake.test') belegt nicht, dass die Zeile unter der Überschrift Matrix-Datenbank (Zwischenspeicher) bzw. Konto steht. Das Verhalten ist durch den unveränderten Code gegeben, aber das Dann-Kriterium ist enger formuliert als der vorgesehene Test.",
+      "fix": "Entweder die Lage der Zeile zwischen Überschrift und nächster Überschrift prüfen oder 'im Abschnitt …' im Kriterium als Erläuterung kennzeichnen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "DoD-04: 'keinen Pfad unter store/' vs. beibehaltener Teilsatz",
+      "detail": "Die Zeile Wächter behält den Teilsatz mit `store/metadata/**` (mit dem Zusatz 'seit #709 entfallen'). Der Satz 'Der neue Text enthält keinen Pfad unter store/' bezieht sich erkennbar nur auf den neuen Satz zur Datenschutzerklärung, ist aber nicht eindeutig. test/tool/removed_paths_test.dart prüft nur *.dart, die Doku ist nicht betroffen.",
+      "fix": "Klarstellen: 'Der neu ergänzte Satz enthält ...; der vorhandene Teilsatz mit store/metadata/** bleibt, nur mit dem Zusatz.'"
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "REQ-COMPLETE",
+      "file": "requirements.md",
+      "title": "Festes Datum 19.12.2026 in DoD-05/DoD-06",
+      "detail": "Planversion 1.68 (19.12.2026) und 'Stand: 2026-12-19' sind fest vorgegeben, während Versions- und P-Nummer 'am Stand der Umsetzung' vergeben werden. Wird in einem anderen Kalendertag umgesetzt, passt das Datum nicht zum Tag der Änderung.",
+      "fix": "Datum als 'Tag der Umsetzung (heute: 19.12.2026)' formulieren."
+    }
+  ],
+  "summary": "Anforderung deckt den Auftrag (Lösung vom 04.12., Neubewertung und Stand-Kommentar vom 11.12.2026) vollständig ab. Ursache und alle vier Fundstellen sind am Stand 766cf3ef belegt, die AC-001 bis AC-006 sind einzeln testbar mit konkreten Werten, die Rot-/Grün-Gegenproben sind widerspruchsfrei, die Abweichungen von der Lösung (Test 7/8, Planversion 1.68/P-113, Build 34) sind als Entscheidungen Q-01 bis Q-05 offengelegt, keine stillen Annahmen. Nur INFO-Anmerkungen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Anforderung deckt den Auftrag (Lösung vom 04.12., Neubewertung und Stand-Kommentar vom 11.12.2026) vollständig ab. Ursache und alle vier Fundstellen sind am Stand 766cf3ef belegt, die AC-001 bis AC-006 sind einzeln testbar mit konkreten Werten, die Rot-/Grün-Gegenproben sind widerspruchsfrei, die Abweichungen von der Lösung (Test 7/8, Planversion 1.68/P-113, Build 34) sind als Entscheidungen Q-01 bis Q-05 offengelegt, keine stillen Annahmen. Nur INFO-Anmerkungen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-002: Darstellungsgröße für den Konto-Abschnitt nicht genannt",
+        "detail": "Der Abschnitt Konto steht im Einstellungsbildschirm hinter rund 20 Zeilen des Abschnitts Darstellung. In der Standardfläche des Widget-Tests (800x600) liegt er außerhalb des gebauten Bereichs der Liste; find.widgetWithText fände die ListTile nicht. Die Teststrategie verweist nur für die Navigation auf settings_recommend_test.dart.",
+        "fix": "In der Teststrategie ergänzen: Ansicht wie in settings_recommend_test.dart (1200x6000, devicePixelRatio 1) oder scrollUntilVisible bis zur ListTile."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-003/AC-004: 'im Abschnitt' wird von einem reinen contains-Test nicht geprüft",
+        "detail": "Ein contains('Benutzer-ID: @ida:fake.test') belegt nicht, dass die Zeile unter der Überschrift Matrix-Datenbank (Zwischenspeicher) bzw. Konto steht. Das Verhalten ist durch den unveränderten Code gegeben, aber das Dann-Kriterium ist enger formuliert als der vorgesehene Test.",
+        "fix": "Entweder die Lage der Zeile zwischen Überschrift und nächster Überschrift prüfen oder 'im Abschnitt …' im Kriterium als Erläuterung kennzeichnen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "DoD-04: 'keinen Pfad unter store/' vs. beibehaltener Teilsatz",
+        "detail": "Die Zeile Wächter behält den Teilsatz mit `store/metadata/**` (mit dem Zusatz 'seit #709 entfallen'). Der Satz 'Der neue Text enthält keinen Pfad unter store/' bezieht sich erkennbar nur auf den neuen Satz zur Datenschutzerklärung, ist aber nicht eindeutig. test/tool/removed_paths_test.dart prüft nur *.dart, die Doku ist nicht betroffen.",
+        "fix": "Klarstellen: 'Der neu ergänzte Satz enthält ...; der vorhandene Teilsatz mit store/metadata/** bleibt, nur mit dem Zusatz.'"
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "REQ-COMPLETE",
+        "file": "requirements.md",
+        "title": "Festes Datum 19.12.2026 in DoD-05/DoD-06",
+        "detail": "Planversion 1.68 (19.12.2026) und 'Stand: 2026-12-19' sind fest vorgegeben, während Versions- und P-Nummer 'am Stand der Umsetzung' vergeben werden. Wird in einem anderen Kalendertag umgesetzt, passt das Datum nicht zum Tag der Änderung.",
+        "fix": "Datum als 'Tag der Umsetzung (heute: 19.12.2026)' formulieren."
+      }
+    ],
+    "evidence": [
+      "build/qg-input/issue-686.md",
+      ".quality/runs/20261219-171715-fix-686-konto-kachel-und-datenubersicht-/requirements.md",
+      ".quality/standards/STANDARDS.md",
+      "lib/features/settings/widgets/settings_account_parts.dart",
+      "lib/features/settings/data_report.dart",
+      "lib/l10n/app_de.arb",
+      "lib/l10n/app_en.arb",
+      "l10n.yaml",
+      "test/l10n/terminology_test.dart",
+      "test/features/ap4e_settings_structure_test.dart",
+      "test/features/data_report_event_types_test.dart",
+      "test/features/settings_recommend_test.dart",
+      "test/features/expansion_tile_structure.snapshot.txt",
+      "test/support/nav.dart",
+      "test/support/test_app.dart",
+      "test/tool/removed_paths_test.dart",
+      "test/docs/testplan_1_56_test.dart",
+      "test/docs/storage_format_docs_test.dart",
+      "docs/ENTSCHEIDUNGEN.md",
+      "User E2E Test/Testplan_FamilyNexus.md",
+      "User E2E Test/Codetestplan_Offene_Issues.md",
+      "Sprint/sprint_1.3.md",
+      "git grep accountUsername/Benutzername in lib, test, docs, tool",
+      "git grep 650d7aa8^ store/privacy (Wortlaut der Datenschutzerklärung)"
+    ]
+  }
+}

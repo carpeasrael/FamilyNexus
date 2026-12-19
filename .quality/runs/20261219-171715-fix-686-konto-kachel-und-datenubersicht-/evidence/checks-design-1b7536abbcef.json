@@ -1,0 +1,75 @@
+{
+  "phase": "design",
+  "key": "1b7536abbcef5ba2a1be0cd98c8ae3cdb4e5467b7bc6433c753a2c8b2c1d362b",
+  "at": "2026-12-19T18:42:02.159Z",
+  "pass": true,
+  "results": [
+    {
+      "id": "secrets",
+      "cmd": "gitleaks protect --staged --redact --no-banner",
+      "required": true,
+      "expect": "pass",
+      "pass": true,
+      "exit": 0,
+      "ms": 169,
+      "output": "\u001b[90m7:29PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1m0 commits scanned.\u001b[0m\n\u001b[90m7:29PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mscanned ~11653 bytes (11.65 KB) in 29.5ms\u001b[0m\n\u001b[90m7:29PM\u001b[0m \u001b[32mINF\u001b[0m \u001b[1mno leaks found\u001b[0m\n"
+    },
+    {
+      "id": "tests-red",
+      "cmd": "flutter test",
+      "required": true,
+      "expect": "fail",
+      "pass": true,
+      "exit": 1,
+      "ms": 757087,
+      "output": "4: der Familienwechsel behält „verlassen“ (left überlebt clearRooms)\n12:23 +5247 ~152 -8: /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/data/book_gateway_sync_test.dart: Gruppen (#119, K4-2a) Testlücken aus dem Testbericht (K4-2a) L-F / N44: in Gruppen nie eine öffentliche Lesebestätigung (nur privat und fully_read), auch bei eingeschalteter Einstellung\n12:25 +5248 ~152 -8: /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed nach 5000 und mehr anderen Signalen erhält ein neuer Zuhörer die Sperre noch (kein fail-open durch Verdrängung)\n12:26 +5249 ~152 -8: /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed je (Raum, Absender, Ziel) nur die neueste Fassung; eine ältere ersetzt nichts\n12:26 +5250 ~152 -8: /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed ein älteres Signal desselben (Absender, Ziel) überschreibt das neuere nie, weder nach ver noch nach Zeit\n12:28 +5251 ~152 -8: /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy prüft canSet im Gateway: Ziel Moderator und Ziel ich ⇒ notAllowed, nichts gesendet; ein Mitglied als Ziel wird nicht abgewiesen\n12:29 +5252 ~152 -8: /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed R1: ein Moderator mit 30 gesperrten Mitgliedern verliert keine Sperre; die Absender-Grenze lässt fremde Einträge unberührt\n12:30 +5253 ~152 -8: /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Raumgrenze: es fällt nur beim Absender mit den meisten Einträgen, nie bei einem mit wenigen\n12:30 +5254 ~152 -8: /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed Leerung beim Familienwechsel und beim Abmelden\n12:31 +5255 ~152 -8: /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed noFamilyConfirmed = keine Familie gebaut und „keine Familie“ gesichert\n12:33 +5256 ~152 -8: /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/data/book_gateway_sync_test.dart: Sperre durch Moderatoren (#119, K5): eigener Verlauf, Kappung, Leerung, noFamilyConfirmed publishMemberPolicy: ohne Verschlüsselung nie senden\n12:33 +5257 ~152 -8: /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/data/book_gateway_sync_test.dart: (tearDownAll)\n12:33 +5257 ~152 -8: Some tests failed.\n\nFailing tests:\n  /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/features/ap4e_settings_structure_test.dart: Einstellungen: alle Abschnitte in der Standardausstattung\n  /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/features/data_report_event_types_test.dart: #686 AC-003: lokale Datenübersicht nennt die volle Matrix-ID „Benutzer-ID“ / “User ID” (de und en)\n  /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/features/data_report_event_types_test.dart: #686 AC-004: Online-Datenübersicht nennt die volle Matrix-ID „Benutzer-ID“ / “User ID” (de und en)\n  /private/tmp/claude-501/s/350656989987/scratchpad/wt686/test/features/settings_account_label_test.dart: #686 AC-002: Konto-Kachel nennt die volle ID “User ID” (en)\n  ... and 4 more\n"
+    },
+    {
+      "id": "traceability",
+      "required": true,
+      "pass": true,
+      "ms": 36,
+      "output": "Alle 6 AC mit Tests verknüpft",
+      "map": {
+        "AC-001": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/docs/storage_format_docs_test.dart",
+          "test/l10n/terminology_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-002": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/docs/storage_format_docs_test.dart",
+          "test/features/settings_account_label_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-003": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/features/data_report_event_types_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-004": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/features/data_report_event_types_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-005": [
+          "test/data/gateway_dispose_refresh_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/l10n/terminology_test.dart",
+          "test/tool/removed_paths_test.dart"
+        ],
+        "AC-006": [
+          "test/data/storage/storage_crypto_vectors_test.dart",
+          "test/docs/storage_format_docs_test.dart",
+          "test/domain/storage/fnx_format_test.dart",
+          "test/fixtures/storage/storage_vectors.dart",
+          "test/l10n/notifications_claim_test.dart",
+          "test/l10n/terminology_test.dart"
+        ]
+      }
+    }
+  ]
+}

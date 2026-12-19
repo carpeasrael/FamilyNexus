@@ -1,0 +1,31 @@
+{
+  "phase": "design",
+  "pass": true,
+  "complete": true,
+  "reasons": [],
+  "domains": {
+    "standards": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "security": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "performance": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "docs": {
+      "a": "PASS",
+      "b": "PASS"
+    }
+  },
+  "stand": "13f7d9f38ffe101b1f2d438937cbf08c54b44958fe63a05095167316c29a1eca",
+  "level": "medium",
+  "stagedHash": "b8126677695919df85e2461c1a4e6bb448718a86763f2cb672454a407d8afc27",
+  "testsHash": "4a8e50cc05a830bc17669e806fc1321a71b07c41fc6220c96fe73a5fb12345c9",
+  "designHash": "14114b4a0f16c0368c21d8fe52dc1cb54200763b3088429b26d1f2fb6bb60456",
+  "at": "2026-12-19T19:12:59.887Z",
+  "evaluatedAt": "2026-12-19T19:12:59.887Z"
+}

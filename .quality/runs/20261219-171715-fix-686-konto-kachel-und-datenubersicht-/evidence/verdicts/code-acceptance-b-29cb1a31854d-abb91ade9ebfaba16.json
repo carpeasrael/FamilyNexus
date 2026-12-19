@@ -1,0 +1,97 @@
+{
+  "agentId": "abb91ade9ebfaba16",
+  "agentType": "qg-rev-acceptance-b-medium",
+  "recordedAt": "2026-12-19T19:49:07.349Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "acceptance",
+  "slot": "b",
+  "level": "medium",
+  "stand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+  "startStand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-02",
+      "file": "test/features/settings_account_label_test.dart",
+      "line": 45,
+      "title": "Konto-Kachel-Test hängt am Vorfahren GlassCard und an genau einem Treffer für den Titel „Konto“ / “Account”",
+      "detail": "openSettings verlangt findsOneWidget für find.ancestor(of: find.text(heading), matching: find.byType(GlassCard)). Würde der Abschnitt später in eine zweite GlassCard verschachtelt oder gäbe es einen zweiten Text „Konto“ auf der Seite, schlüge der Test an der Navigation fehl und nicht am Label. Aktuell ist das korrekt, und der Test scheitert geschlossen. Keine Korrektur nötig.",
+      "fix": "Keine."
+    }
+  ],
+  "summary": "Die Konto-Kachel und beide Datenübersichten nennen die volle Matrix-ID jetzt „Benutzer-ID“ / “User ID”. Der Schlüssel accountUserId steht in beiden ARB-Dateien unmittelbar hinter accountUsername, und login_parts.dart ist unberührt. Die vier geänderten Testdateien und alle thematisch benachbarten Testläufe sind grün, flutter analyze meldet nichts, und der Diff umfasst genau die 14 Dateien aus DoD-07. Ich habe keine Gegenproben im Arbeitsbaum ausgeführt; dass die Tests ohne den Fix rot wären, habe ich am Code hergeleitet.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Konto-Kachel und beide Datenübersichten nennen die volle Matrix-ID jetzt „Benutzer-ID“ / “User ID”. Der Schlüssel accountUserId steht in beiden ARB-Dateien unmittelbar hinter accountUsername, und login_parts.dart ist unberührt. Die vier geänderten Testdateien und alle thematisch benachbarten Testläufe sind grün, flutter analyze meldet nichts, und der Diff umfasst genau die 14 Dateien aus DoD-07. Ich habe keine Gegenproben im Arbeitsbaum ausgeführt; dass die Tests ohne den Fix rot wären, habe ich am Code hergeleitet.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-02",
+        "file": "test/features/settings_account_label_test.dart",
+        "line": 45,
+        "title": "Konto-Kachel-Test hängt am Vorfahren GlassCard und an genau einem Treffer für den Titel „Konto“ / “Account”",
+        "detail": "openSettings verlangt findsOneWidget für find.ancestor(of: find.text(heading), matching: find.byType(GlassCard)). Würde der Abschnitt später in eine zweite GlassCard verschachtelt oder gäbe es einen zweiten Text „Konto“ auf der Seite, schlüge der Test an der Navigation fehl und nicht am Label. Aktuell ist das korrekt, und der Test scheitert geschlossen. Keine Korrektur nötig.",
+        "fix": "Keine."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: genau die 14 Dateien aus DoD-07. git status --short: keine unstaged Änderungen, nur das Run-Verzeichnis ist untracked. git diff --cached --check: ohne Befund.",
+      "flutter test --no-pub test/l10n/terminology_test.dart test/features/settings_account_label_test.dart test/features/data_report_event_types_test.dart test/features/ap4e_settings_structure_test.dart: '+22: All tests passed!'.",
+      "flutter test --no-pub --reporter expanded test/l10n/terminology_test.dart: Tests 1, 2, 3 (19 Texte, #686 AC-006), 4, 6, 7 (#686 AC-005) und 8 (#686 AC-001) laufen einzeln grün (+10).",
+      "flutter test --no-pub --reporter failures-only test/docs test/tool test/l10n test/store test/architecture_contacts_test.dart: '+291: All tests passed!'. Darunter removed_paths_test und removed_paths_state_test, l10n_test, storage_format_docs_test und testplan_1_56_test.",
+      "flutter test --no-pub --reporter failures-only auf expansion_tile_structure, ap4e_login_structure, account_create_structure, sql_data_inventory, settings_recommend, data_report_event_types, ap4e_settings_structure und settings_account_label: '+65: All tests passed!'.",
+      "flutter test --no-pub --reporter failures-only auf data_report_copy, data_report_rooms, data_report_save, settings_actions, settings_controller, settings_delete_hint, settings_secure_screen_hint, account_deletion, password_change, ui/settings_screen, architecture, architecture_i3, key_store_text, read_receipts_settings und activity_settings: '+125: All tests passed!'.",
+      "flutter analyze --no-pub auf die vier Testdateien, lib/features/settings und lib/l10n: 'No issues found!'.",
+      "git grep accountUsername: in lib/ nur login_parts.dart:88 (Zugriff), ARB-Zeile 113 und die erzeugten Dateien. Keine weitere Nutzung in lib, tool oder integration_test.",
+      "git grep Benutzername|Username in test, tool, integration_test und den Plattformordnern: kein bestehender Test und kein Skript erwartet das alte Label der Konto-Kachel. Die Treffer betreffen nur Anmelde- und Kontoanlagefelder.",
+      "git grep Folge-Issue in test und lib: kein Treffer mehr. In terminology_test.dart steht der ersetzte Grenzen-Kommentar (Zeilen 46 bis 49).",
+      "pubspec.yaml: version 1.3.0+34, passend zu 'bis einschließlich 1.3.0 (34)' in B-22 und P-113.",
+      "Nicht ausgeführt: flutter gen-l10n (für Prüfer nicht freigegeben) und die Gegenproben aus DoD-01 (der Arbeitsbaum ist für mich schreibgeschützt). Der gestagte gen-Diff entspricht dem Entwurf (+6, +3, +3 Zeilen, nur accountUserId, Position folgt der ARB-Reihenfolge). Die rote Wirkung der Tests ist am Code hergeleitet: Titel 'Benutzername' ergibt 0 statt 1 Treffer; ein zweiter oder verschobener Zugriff auf .accountUsername verändert die Liste der Fundstellen; fehlender Schlüssel ergibt null statt 'Benutzer-ID' und Index -1 statt at+1."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '8 #686 AC-001: accountUserId steht in beiden ARB-Dateien unmittelbar hinter accountUsername' ist grün. Diff: app_de.arb und app_en.arb haben je eine neue Zeile direkt hinter Zeile 113 ('Benutzer-ID' bzw. 'User ID'), accountUsername bleibt 'Benutzername' bzw. 'Username'. Der Test liest nur die ARB-Dateien und prüft Wert, Position (at+1) und den Wert von accountUsername. Tests 1, 2, 4 und 6 sind grün."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "settings_account_label_test.dart: '#686 AC-002: Konto-Kachel nennt die volle ID „Benutzer-ID“ (de)' und '… “User ID” (en)' sind grün. Sie prüfen genau eine ListTile 'Benutzer-ID | @anna:fake.test' bzw. 'User ID | @anna:fake.test' im GlassCard-Abschnitt. Sie prüfen außerdem, dass „Benutzername“ / „Username“ auf SettingsScreen nirgends vorkommt (skipOffstage: false). Quelltext: settings_account_parts.dart nutzt l.accountUserId. ap4e_settings_structure_test.dart ist grün; geändert wurde nur die Zeile 'L=Benutzer-ID | @anna:fake.test'."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "data_report_event_types_test.dart: '#686 AC-003: lokale Datenübersicht nennt die volle Matrix-ID …' ist grün. Im Abschnitt 'Matrix-Datenbank (Zwischenspeicher)' steht die Zeile 'Benutzer-ID: @ida:fake.test (GERAET)', im Abschnitt 'Matrix database (cache)' die Zeile 'User ID: @ida:fake.test (GERAET)'. Weder 'Benutzername:' noch 'Username:' kommt im Bericht vor. Quelltext: data_report.dart nutzt in DataReport.local l.accountUserId."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "data_report_event_types_test.dart: '#686 AC-004: Online-Datenübersicht nennt die volle Matrix-ID …' ist grün. Im Abschnitt 'Konto' steht die Zeile 'Benutzer-ID: @ida:fake.test', im Abschnitt 'Account' die Zeile 'User ID: @ida:fake.test'. Der Bericht enthält weder 'Benutzername:' noch 'Username:'. Quelltext: data_report.dart nutzt in DataReport.online l.accountUserId."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Test '7 #686 AC-005: accountUsername beschriftet nur das Anmeldefeld (Fundstellen, absichtlich streng)' ist grün. Seine sechs Selbstprüfungen decken Zeilennummer, .accountUserId, Wortgrenze, den Ausschluss von lib/l10n/gen/ und Pfade mit Rückwärtsschrägstrich ab. Der Scan über lib/ (Schutz: mehr als 200 Dateien) ergibt genau ['lib/features/onboarding/widgets/login_parts.dart']. Das deckt sich mit git grep (nur login_parts.dart:88). Kommentar und Testname nennen Strenge und Grenzen, die Fehlermeldung nennt Erwartung und Fundstellen."
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "Test '3 Positivliste: die 19 Texte mit der Matrix-ID einer Person nennen den Begriff (#686, AC-006)' ist grün. hasLength(19), accountUserId ist der neue letzte Eintrag, der Kommentar 'Titel, kein Satz' steht über der Liste, und die Prüflogik (de enthält 'Benutzer-ID', en klein 'user id') ist unverändert."
+      }
+    ]
+  }
+}

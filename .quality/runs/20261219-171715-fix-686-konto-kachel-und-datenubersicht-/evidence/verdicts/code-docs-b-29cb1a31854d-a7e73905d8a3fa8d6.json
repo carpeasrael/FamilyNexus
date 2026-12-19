@@ -1,0 +1,73 @@
+{
+  "agentId": "a7e73905d8a3fa8d6",
+  "agentType": "qg-rev-docs-b-medium",
+  "recordedAt": "2026-12-19T19:48:40.971Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "medium",
+  "stand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+  "startStand": "29cb1a31854d6f8dde90b287456513855f79d863638427164c736a5cc9784193",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Alle sechs AC sind durch Tests mit AC-ID im Namen belegt, und die Tests prüfen die Aussage selbst, nicht nur, dass Code läuft. Die vier geänderten Testdateien und die Ordner test/docs, test/tool, test/l10n sowie architecture_contacts_test.dart laufen grün, `flutter analyze` ist für die geänderten Dateien ohne Befund. Die Doku (ENTSCHEIDUNGEN, Testplan 1.68/P-113, Codetestplan) stimmt mit Code und Anforderungen überein. Ich habe keine veralteten Verweise gefunden.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle sechs AC sind durch Tests mit AC-ID im Namen belegt, und die Tests prüfen die Aussage selbst, nicht nur, dass Code läuft. Die vier geänderten Testdateien und die Ordner test/docs, test/tool, test/l10n sowie architecture_contacts_test.dart laufen grün, `flutter analyze` ist für die geänderten Dateien ohne Befund. Die Doku (ENTSCHEIDUNGEN, Testplan 1.68/P-113, Codetestplan) stimmt mit Code und Anforderungen überein. Ich habe keine veralteten Verweise gefunden.",
+    "findings": [],
+    "evidence": [
+      "git diff --cached --stat: genau die 14 Dateien aus DoD-07 (2 ARB, 3 gen, 2 Quelltext, 4 Test inkl. 1 neue, 3 Doku); git diff --cached --check ohne Beanstandung; git status: keine ungestagten Änderungen an lib/l10n/gen",
+      "flutter test --no-pub test/l10n/terminology_test.dart test/features/settings_account_label_test.dart test/features/data_report_event_types_test.dart test/features/ap4e_settings_structure_test.dart: +22 All tests passed (Tests 3, 7, 8 und beide Konto-Kachel-Tests namentlich gelaufen)",
+      "flutter test --no-pub --reporter failures-only test/docs test/tool test/l10n test/architecture_contacts_test.dart: +258 All tests passed (testplan_1_56_test, storage_format_docs_test, removed_paths_test, removed_paths_state_test grün)",
+      "flutter analyze --no-pub über alle geänderten Dateien und lib/l10n/gen: No issues found",
+      "git grep accountUsername in lib und test: einziger Zugriff mit Punkt ist lib/features/onboarding/widgets/login_parts.dart:88; accountUserId kommt je einmal pro ARB und gen-Datei vor (kein Schlüssel doppelt)",
+      "gen-Diff: +6 / +3 / +3 Zeilen, nur der neue Schlüssel, direkt hinter accountUsername, wie DoD-02 es erwartet",
+      "git grep nach 18 Texten, hasLength(18) und Folge-Issue #686 in docs, test und lib: keine veralteten Stellen; P-110 behält den Verlaufstext, wie in DoD-05 vorgesehen",
+      "pubspec.yaml: version 1.3.0+34, passend zum Hinweis in B-22 und P-113 (Q-03); Testplan: Planversion 1.68 und P-113 jeweils einmal vergeben",
+      "Es gibt kein CHANGELOG und kein docs/adr; die Entscheidung steht in docs/ENTSCHEIDUNGEN.md, wie in den Anforderungen festgelegt (STD-DOC-03/04 nicht [M])",
+      "Rot-Nachweis der Gegenproben (DoD-01) nicht selbst wiederholt, weil ich schreibgeschützt prüfe. Ich habe die Aussagekraft durch Lesen der Assertions bewertet: gleichheitsbasierte Zeilen- und Abschnittsvergleiche, eine Negativprüfung mit skipOffstage:false hinter den Positivprüfungen, und die Selbstprüfung von usernameHits"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '8 #686 AC-001: accountUserId steht in beiden ARB-Dateien unmittelbar hinter accountUsername' grün; liest nur die ARB-Dateien und prüft Wert, Position+1 und unverändertes accountUsername je Sprache; Tests 1 und 2 der Gruppe bleiben grün"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "settings_account_label_test.dart: '#686 AC-002 ... (de)' und '(en)' grün; genau eine Zeile 'Benutzer-ID | @anna:fake.test' bzw. 'User ID | @anna:fake.test' im GlassCard-Abschnitt, keine zweite Kachel mit diesem Präfix, 'Benutzername'/'Username' auf SettingsScreen nicht vorhanden; Schnappschuss ap4e_settings_structure_test mit 'L=Benutzer-ID | @anna:fake.test' grün"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "data_report_event_types_test: '#686 AC-003 ...' grün; ganze Zeile 'Benutzer-ID: @ida:fake.test (GERAET)' bzw. 'User ID: ...' im Abschnitt Matrix-Datenbank (Zwischenspeicher) / Matrix database (cache), kein 'Benutzername:' oder 'Username:' im Bericht"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "data_report_event_types_test: '#686 AC-004 ...' grün; ganze Zeile 'Benutzer-ID: @ida:fake.test' bzw. 'User ID: @ida:fake.test' im Abschnitt Konto / Account, gleiche Negativprüfung"
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Test '7 #686 AC-005: accountUsername beschriftet nur das Anmeldefeld (Fundstellen, absichtlich streng)' grün; sechs Selbstprüfungsfälle zu usernameHits (Wortgrenze, .accountUserId, gen-Ausnahme, Rückwärtsschrägstrich); über 200 Dateien unter lib/ gelesen; genau eine Fundstelle in login_parts.dart, was git grep bestätigt; reason nennt Regel, Erwartung und Pfad:Zeile; Kommentar nennt Strenge und Grenzen"
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "Test '3 Positivliste: die 19 Texte ... (#686, AC-006)' grün; hasLength(19), accountUserId als letzter Eintrag, Kommentar 'Titel, kein Satz' steht über der Liste"
+      }
+    ]
+  }
+}

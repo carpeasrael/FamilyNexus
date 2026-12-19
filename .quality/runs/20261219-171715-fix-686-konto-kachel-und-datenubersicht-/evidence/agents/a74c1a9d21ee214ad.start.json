@@ -1,0 +1,9 @@
+{
+  "agentId": "a74c1a9d21ee214ad",
+  "agentType": "qg-reqcheck-medium",
+  "phase": "req",
+  "startStand": "22ee50d3d230ce0b8b4fd816a76a8e1d67d78ece4dc63116047f5d0145a5a9ff",
+  "levelAtStart": "medium",
+  "effort": null,
+  "at": "2026-12-19T17:28:55.281Z"
+}

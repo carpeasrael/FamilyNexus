@@ -193,7 +193,7 @@ class DataReport {
     if (matrix == null) {
       b.writeln(l.reportMatrixUnavailable);
     } else {
-      b.writeln('${l.accountUsername}: ${matrix.userId} (${matrix.deviceId})');
+      b.writeln('${l.accountUserId}: ${matrix.userId} (${matrix.deviceId})');
       b.writeln('${l.reportDisplayName}: ${matrix.displayName ?? l.reportNotSet}');
       b.writeln('${l.reportSectionAccountData}: ${matrix.accountDataTypes.isEmpty ? l.reportNone : matrix.accountDataTypes.join(', ')}');
       _rooms(b, l, matrix.rooms, withMembers: false);
@@ -229,7 +229,7 @@ class DataReport {
       b.writeln('${l.reportHomeserver}: $homeserver');
     }
     b
-      ..writeln('${l.accountUsername}: ${inventory.userId}')
+      ..writeln('${l.accountUserId}: ${inventory.userId}')
       ..writeln('${l.reportDisplayName}: ${inventory.displayName ?? l.reportNotSet}')
       ..writeln('${l.reportAvatar}: ${inventory.hasAvatar ? l.reportYes : l.reportNo}');
 

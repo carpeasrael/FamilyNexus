@@ -1,0 +1,94 @@
+{
+  "agentId": "a20eaddd6c486bb21",
+  "agentType": "qg-rev-docs-b-medium",
+  "recordedAt": "2026-12-19T18:46:19.170Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "medium",
+  "stand": "453ee4d408ba3cc0656a25e44e05c65409d4a05658057d3820e676852c8e29d2",
+  "startStand": "453ee4d408ba3cc0656a25e44e05c65409d4a05658057d3820e676852c8e29d2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": null,
+      "title": "Entwurf (Abschnitt „Tests“, Testdateien A bis D) widerspricht den gestageten Tests",
+      "detail": "Belegte Abweichungen zwischen design.md und `git diff --cached`: (1) Testdatei C: Entwurf sagt 'Kein scrollUntilVisible, kein ensureVisible: Beides wäre … wirkungslos', der Test ruft `tester.ensureVisible(section)` auf; Entwurf verlangt `find.text(old)` exakt ('nicht „enthält“'), der Test nutzt `find.textContaining(username)` mit skipOffstage:false; Entwurf: eine Schleife je Sprache und ListTile-Prädikat mit Muster-Matching, Test: zwei ausgeschriebene Tests, Abschnittssuche über `find.ancestor(find.text(heading), GlassCard)` (Import `ui/widgets/glass.dart` steht nicht im Entwurf) und `tiles()` mit `as Text?`. (2) Testdatei B: Entwurf `labels`-Tabelle plus `sectionLines` mit `expect` in `main`, `DateTime(2026, 11, 4)`, `'1.2.2'`; Test: Top-Level-`_sectionLines` mit `fail`, `DateTime(2026, 12, 19)`, `'1.3.0'`; beide Testnamen weichen ab. (3) Testdatei A: Entwurf nennt `posix` (Import `../support/text_norm.dart`), `accessor`/`scanned`, `located`, die Selbstprüfungsfälle `String get accountUsername;` und `scanned('lib/l10n/app_de.arb')` sowie die Namen von Test 7 und 8; Test hat `usernameHits` ohne diese Fälle, keinen Import, andere Namen und anderen Aufbau von Test 8 (Record-Destrukturierung im Entwurf, `.entries`-Schleife im Test); Kommentar zu `accountUserId` steht am Testanfang statt am Listeneintrag. (4) Testdatei D: Entwurf verlangt über der geänderten Zeile den Kommentar '// #686: die volle ID heißt „Benutzer-ID“ …', der Diff enthält nur die Zeilenänderung. Im CODE-Modus würden Prüfer das als Abweichung vom freigegebenen Entwurf ohne Begründung werten.",
+      "fix": "design.md in den Abschnitten Testdatei A bis D (und in 'Gegenproben', soweit Namen genannt) auf den tatsächlichen Stand der gestageten Tests bringen, oder die Abweichungen ausdrücklich als bewusst begründen. Insbesondere: ensureVisible und textContaining begründen, den Kommentar über der Schnappschuss-Zeile entweder ergänzen oder aus dem Entwurf streichen."
+    }
+  ],
+  "summary": "Tests sind inhaltlich stark und ohne Implementierung rot (8 rote Testfälle, alle an der Assertion, nicht an einem fehlenden Getter); der Dokumentationsplan ist stimmig. design.md beschreibt die gestageten Tests aber an mehreren Stellen anders, als sie im Diff stehen (u. a. 'kein ensureVisible', Testnamen, Hilfsfunktionen, Testdaten, Kommentar im Schnappschuss).",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Tests sind inhaltlich stark und ohne Implementierung rot (8 rote Testfälle, alle an der Assertion, nicht an einem fehlenden Getter); der Dokumentationsplan ist stimmig. design.md beschreibt die gestageten Tests aber an mehreren Stellen anders, als sie im Diff stehen (u. a. 'kein ensureVisible', Testnamen, Hilfsfunktionen, Testdaten, Kommentar im Schnappschuss).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": null,
+        "title": "Entwurf (Abschnitt „Tests“, Testdateien A bis D) widerspricht den gestageten Tests",
+        "detail": "Belegte Abweichungen zwischen design.md und `git diff --cached`: (1) Testdatei C: Entwurf sagt 'Kein scrollUntilVisible, kein ensureVisible: Beides wäre … wirkungslos', der Test ruft `tester.ensureVisible(section)` auf; Entwurf verlangt `find.text(old)` exakt ('nicht „enthält“'), der Test nutzt `find.textContaining(username)` mit skipOffstage:false; Entwurf: eine Schleife je Sprache und ListTile-Prädikat mit Muster-Matching, Test: zwei ausgeschriebene Tests, Abschnittssuche über `find.ancestor(find.text(heading), GlassCard)` (Import `ui/widgets/glass.dart` steht nicht im Entwurf) und `tiles()` mit `as Text?`. (2) Testdatei B: Entwurf `labels`-Tabelle plus `sectionLines` mit `expect` in `main`, `DateTime(2026, 11, 4)`, `'1.2.2'`; Test: Top-Level-`_sectionLines` mit `fail`, `DateTime(2026, 12, 19)`, `'1.3.0'`; beide Testnamen weichen ab. (3) Testdatei A: Entwurf nennt `posix` (Import `../support/text_norm.dart`), `accessor`/`scanned`, `located`, die Selbstprüfungsfälle `String get accountUsername;` und `scanned('lib/l10n/app_de.arb')` sowie die Namen von Test 7 und 8; Test hat `usernameHits` ohne diese Fälle, keinen Import, andere Namen und anderen Aufbau von Test 8 (Record-Destrukturierung im Entwurf, `.entries`-Schleife im Test); Kommentar zu `accountUserId` steht am Testanfang statt am Listeneintrag. (4) Testdatei D: Entwurf verlangt über der geänderten Zeile den Kommentar '// #686: die volle ID heißt „Benutzer-ID“ …', der Diff enthält nur die Zeilenänderung. Im CODE-Modus würden Prüfer das als Abweichung vom freigegebenen Entwurf ohne Begründung werten.",
+        "fix": "design.md in den Abschnitten Testdatei A bis D (und in 'Gegenproben', soweit Namen genannt) auf den tatsächlichen Stand der gestageten Tests bringen, oder die Abweichungen ausdrücklich als bewusst begründen. Insbesondere: ensureVisible und textContaining begründen, den Kommentar über der Schnappschuss-Zeile entweder ergänzen oder aus dem Entwurf streichen."
+      }
+    ],
+    "evidence": [
+      "flutter test --no-pub test/l10n/terminology_test.dart test/features/settings_account_label_test.dart test/features/data_report_event_types_test.dart test/features/ap4e_settings_structure_test.dart -> 8 rot, alle an der Assertion: Test 3 (Expected: empty, Actual: [de:accountUserId, en:accountUserId]), Test 7 (Expected: ['lib/features/onboarding/widgets/login_parts.dart'], vier Fundstellen :88, data_report.dart:196/:232, settings_account_parts.dart:12), Test 8 (Expected 'Benutzer-ID', Actual null), AC-002 de und en (Zeile 64: hasLength 1, Ist: 'Username | @anna:fake.test'), AC-003 (Bericht zeigt 'Benutzername: @ida:fake.test (GERAET)'), AC-004 (zeigt 'Benutzername: @ida:fake.test'), Schnappschuss (Zeile 21 ist 'L=Benutzername | @anna:fake.test').",
+      "flutter test --no-pub test/features/data_report_event_types_test.dart -> bestehende 7 Tests grün, 2 neue rot; Abschnittsüberschriften 'Matrix-Datenbank (Zwischenspeicher)' und 'Konto' tatsächlich im Bericht vorhanden.",
+      "flutter analyze --no-pub (vier Testdateien) -> No issues found.",
+      "flutter test --no-pub test/tool test/l10n/l10n_test.dart -> All tests passed (removed_paths_test grün, Testtexte treffen die Ordnersperre nicht).",
+      "git grep accountUsername -- lib -> genau vier Zugriffe (login_parts.dart:88, data_report.dart:196/:232, settings_account_parts.dart:12); accountUserId existiert noch nicht.",
+      "git grep Benutzername/Username in test/ und integration_test/ -> alle anderen Treffer betreffen Anmeldefeld bzw. Kontoanlage, kein bestehender Test erwartet die Konto-Kachel oder den Bericht mit 'Benutzername'.",
+      "git grep (ARB) -> 'Matrix database (cache)', 'Account', 'Konto' stimmen mit den Überschriften in den Tests überein.",
+      "git grep Doku-Anker (ENTSCHEIDUNGEN Z. 663/664, Testplan Z. 3/164/501/732/734/925, Codetestplan Z. 3/77) -> Anker und Spaltenzahl stimmen mit dem Dokumentationsplan überein; keine CHANGELOG-Datei, kein docs/adr (Entwurf zutreffend).",
+      "git status --short -> lib/l10n/gen unverändert nach den Testläufen."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '8 #686 AC-001 …' in terminology_test.dart liest nur die ARB-Dateien; rot ohne Fix (Expected 'Benutzer-ID', Actual null); prüft Wert, Position +1 und unverändertes accountUsername."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Zwei testWidgets '#686 AC-002 …' (de, en) in settings_account_label_test.dart plus angepasster Schnappschuss; ohne Fix rot (Ist: 'Username | @anna:fake.test'); prüft genau eine Kachel und Negativprüfung."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#686 AC-003 …' in data_report_event_types_test.dart prüft ganze Zeile im richtigen Abschnitt und Negativprüfung; ohne Fix rot."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#686 AC-004 …' ebenda, Abschnitt 'Konto'/'Account'; ohne Fix rot."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Test '7 #686 AC-005 …' mit Selbstprüfung (Wortgrenze, Generierte Dateien, Pfadform) und Zählschutz >200 Dateien; ohne Fix rot mit Meldung zu Erwartung und vier Fundstellen."
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "Test '3 Positivliste: die 19 Texte … (#686, AC-006)' mit hasLength(19) und accountUserId; ohne Fix rot (de:accountUserId, en:accountUserId fehlen)."
+      }
+    ]
+  }
+}

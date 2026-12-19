@@ -1,0 +1,113 @@
+{
+  "agentId": "ad8e73b8cd595b719",
+  "agentType": "qg-rev-docs-a-medium",
+  "recordedAt": "2026-12-19T18:45:20.599Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "medium",
+  "stand": "453ee4d408ba3cc0656a25e44e05c65409d4a05658057d3820e676852c8e29d2",
+  "startStand": "453ee4d408ba3cc0656a25e44e05c65409d4a05658057d3820e676852c8e29d2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md (Abschnitt „Tests“, Testdateien A bis D)",
+      "line": 87,
+      "title": "Entwurf beschreibt die Tests anders, als sie gestaged sind",
+      "detail": "Belegte Abweichungen zwischen design.md und `git diff --cached`: (1) Testdatei C: Der Entwurf verbietet `ensureVisible` ausdrücklich (Z. 198: „Kein scrollUntilVisible, kein ensureVisible“), beschreibt eine `for`-Schleife und den Finder `byWidgetPredicate` mit `find.text(old)` (exakt). Der gestagte Test `test/features/settings_account_label_test.dart` benutzt `ensureVisible`, den Abschnittsfinder `GlassCard`-Vorfahre von `find.text(heading)`, die Hilfe `tiles()`, zwei einzelne `testWidgets` und `find.textContaining(...)` mit `skipOffstage: false`. Außerdem importiert er `ui/widgets/glass.dart`, das im Entwurf fehlt. Die Namen enthalten “User ID” statt „User ID“. (2) Testdatei A: Der Entwurf nennt den Test-7-Namen '7 accountUsername beschriftet … (#686, AC-005)', die Bausteine `accessor`/`scanned`, den Import `../support/text_norm.dart` (`posix`) und die Selbstprüfung `String get accountUsername;`. Gestaged sind der Name '7 #686 AC-005: …', `usernameAccess`/`usernameHits` mit `replaceAll(r'\\','/')`, kein neuer Import und keine Selbstprüfung ohne Punkt. Der Name von Test 8 weicht ebenfalls ab. Der Kommentar „Titel, kein Satz“ steht im Test-Rumpf vor der Liste, nicht an der Liste. (3) Testdatei B: Der Entwurf nennt `labels`-Tabelle, `sectionLines` mit `expect` und `DateTime(2026, 11, 4)`/'1.2.2'. Gestaged sind explizite de/en-Zeilen, `_sectionLines` mit `fail` und `DateTime(2026, 12, 19)`/'1.3.0'. Die Testnamen sind kürzer als im Entwurf. (4) Testdatei D: Der Entwurf verlangt einen Ein-Zeilen-Kommentar „// #686: …“ über der geänderten Zeile. Er fehlt im Diff. Die Anforderungen sind erfüllt, aber in der CODE-Phase würden diese Abweichungen als „Abweichung vom Entwurf ohne Begründung“ auffallen.",
+      "fix": "design.md an die gestagten Tests angleichen (Namen, Helfer, Imports, `ensureVisible` erlaubt und begründet, Datum und Version, Kommentar am Schnappschuss) oder die Tests auf den Entwurf zurückführen. Der Schnappschuss-Kommentar gehört entweder in den Test oder aus dem Entwurf gestrichen. Danach ist der Entwurf die verlässliche Referenz für den Code-Review."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/features/settings_account_label_test.dart",
+      "line": 54,
+      "title": "Test belegt Rot vor und Grün nach dem Fix nur indirekt für „Username“ in en",
+      "detail": "`expectNoUsername` prüft per `textContaining` auf dem ganzen `SettingsScreen`. Die Prüfung ist streng, aber im grünen Zustand nicht live nachweisbar, weil der Entwurf noch nicht umgesetzt ist. Nach der Lage der ARB-Dateien enthalten die Einstellungen weder „Benutzername“ noch „Username“ außer in `accountUsername`; die Semantik-Zeilen aus `ap4e_settings_structure_test.dart` bestätigen das für de. Beim Code-Review das Grün der beiden Tests ausdrücklich prüfen.",
+      "fix": "Keine Änderung nötig. Im Code-Review `flutter test --no-pub test/features/settings_account_label_test.dart` mit dem Fix ausführen."
+    }
+  ],
+  "summary": "Die vorab geschriebenen Tests sind inhaltlich gut und rot (8 Testfälle scheitern an der Assertion, nicht am Compiler, `flutter analyze` ist sauber). Jedes AC hat einen Test mit AC-ID im Namen, und die Dokumentationsplanung ist vollständig. Es gibt einen kleinen, aber belegbaren Widerspruch: Der Abschnitt „Tests“ in design.md beschreibt die vier Testdateien anders, als sie gestaged sind.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Die vorab geschriebenen Tests sind inhaltlich gut und rot (8 Testfälle scheitern an der Assertion, nicht am Compiler, `flutter analyze` ist sauber). Jedes AC hat einen Test mit AC-ID im Namen, und die Dokumentationsplanung ist vollständig. Es gibt einen kleinen, aber belegbaren Widerspruch: Der Abschnitt „Tests“ in design.md beschreibt die vier Testdateien anders, als sie gestaged sind.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md (Abschnitt „Tests“, Testdateien A bis D)",
+        "line": 87,
+        "title": "Entwurf beschreibt die Tests anders, als sie gestaged sind",
+        "detail": "Belegte Abweichungen zwischen design.md und `git diff --cached`: (1) Testdatei C: Der Entwurf verbietet `ensureVisible` ausdrücklich (Z. 198: „Kein scrollUntilVisible, kein ensureVisible“), beschreibt eine `for`-Schleife und den Finder `byWidgetPredicate` mit `find.text(old)` (exakt). Der gestagte Test `test/features/settings_account_label_test.dart` benutzt `ensureVisible`, den Abschnittsfinder `GlassCard`-Vorfahre von `find.text(heading)`, die Hilfe `tiles()`, zwei einzelne `testWidgets` und `find.textContaining(...)` mit `skipOffstage: false`. Außerdem importiert er `ui/widgets/glass.dart`, das im Entwurf fehlt. Die Namen enthalten “User ID” statt „User ID“. (2) Testdatei A: Der Entwurf nennt den Test-7-Namen '7 accountUsername beschriftet … (#686, AC-005)', die Bausteine `accessor`/`scanned`, den Import `../support/text_norm.dart` (`posix`) und die Selbstprüfung `String get accountUsername;`. Gestaged sind der Name '7 #686 AC-005: …', `usernameAccess`/`usernameHits` mit `replaceAll(r'\\','/')`, kein neuer Import und keine Selbstprüfung ohne Punkt. Der Name von Test 8 weicht ebenfalls ab. Der Kommentar „Titel, kein Satz“ steht im Test-Rumpf vor der Liste, nicht an der Liste. (3) Testdatei B: Der Entwurf nennt `labels`-Tabelle, `sectionLines` mit `expect` und `DateTime(2026, 11, 4)`/'1.2.2'. Gestaged sind explizite de/en-Zeilen, `_sectionLines` mit `fail` und `DateTime(2026, 12, 19)`/'1.3.0'. Die Testnamen sind kürzer als im Entwurf. (4) Testdatei D: Der Entwurf verlangt einen Ein-Zeilen-Kommentar „// #686: …“ über der geänderten Zeile. Er fehlt im Diff. Die Anforderungen sind erfüllt, aber in der CODE-Phase würden diese Abweichungen als „Abweichung vom Entwurf ohne Begründung“ auffallen.",
+        "fix": "design.md an die gestagten Tests angleichen (Namen, Helfer, Imports, `ensureVisible` erlaubt und begründet, Datum und Version, Kommentar am Schnappschuss) oder die Tests auf den Entwurf zurückführen. Der Schnappschuss-Kommentar gehört entweder in den Test oder aus dem Entwurf gestrichen. Danach ist der Entwurf die verlässliche Referenz für den Code-Review."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/features/settings_account_label_test.dart",
+        "line": 54,
+        "title": "Test belegt Rot vor und Grün nach dem Fix nur indirekt für „Username“ in en",
+        "detail": "`expectNoUsername` prüft per `textContaining` auf dem ganzen `SettingsScreen`. Die Prüfung ist streng, aber im grünen Zustand nicht live nachweisbar, weil der Entwurf noch nicht umgesetzt ist. Nach der Lage der ARB-Dateien enthalten die Einstellungen weder „Benutzername“ noch „Username“ außer in `accountUsername`; die Semantik-Zeilen aus `ap4e_settings_structure_test.dart` bestätigen das für de. Beim Code-Review das Grün der beiden Tests ausdrücklich prüfen.",
+        "fix": "Keine Änderung nötig. Im Code-Review `flutter test --no-pub test/features/settings_account_label_test.dart` mit dem Fix ausführen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached: 4 Testdateien (3 geändert, 1 neu), keine Produktivdateien gestaged; Run-Ordner untracked.",
+      "flutter test --no-pub terminology_test, settings_account_label_test, data_report_event_types_test, ap4e_settings_structure_test: 8 Testfälle rot (Test 3 `de:accountUserId, en:accountUserId` fehlen; Test 7 `Expected: ['lib/features/onboarding/widgets/login_parts.dart']` mit vier Fundstellen :88, data_report.dart :196 und :232, settings_account_parts.dart :12; Test 8 `Expected 'Benutzer-ID' Actual null`; AC-002 de und en; AC-003; AC-004; Schnappschuss `L=Benutzername` statt `L=Benutzer-ID`). Alle Fehler sitzen an Assertions, keiner an einem fehlenden Getter. Tests 1, 2, 4, 6 und die bestehenden Berichtstests sind grün. Das entspricht der Gegenprobe 0 im Entwurf.",
+      "flutter analyze --no-pub (4 Testdateien): No issues found.",
+      "flutter test --no-pub test/tool/removed_paths_test.dart removed_paths_state_test.dart: All tests passed (DoD-03 eingehalten).",
+      "Abschnittsüberschriften geprüft: app_de.arb:2024 „Matrix-Datenbank (Zwischenspeicher)“, :2029 „Konto“; app_en.arb:2014 „Matrix database (cache)“, :2019 „Account“. Sie stimmen mit den Literalen in den Berichtstests überein. Die de-Berichtstests laufen an der Positiv-Assertion rot, nicht an „Abschnitt fehlt“.",
+      "Kein .only/.skip in den vier Testdateien (git grep). Keine echte Zeit, kein Netz (festes Datum, FakeMatrixServer).",
+      "Doku-Anker verifiziert: ENTSCHEIDUNGEN.md Z. 663/664, Testplan Z. 3/164/499/501/734/925 (1.67, P-112, 1.68/P-113/`| #686` frei), Codetestplan Z. 3 und 77. Kein CHANGELOG im Repo (git ls-files), daher entfällt STD-DOC-03 zu Recht. Weitere Doku mit „Benutzername“ zur Konto-Kachel: keine in README/docs.",
+      "Ich habe keine Datei im Repository verändert und nicht die ganze Suite gestartet."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '8 #686 AC-001: …' in test/l10n/terminology_test.dart, rot ohne Schlüssel (`Expected 'Benutzer-ID' Actual null`). Prüft Wert, Position und `accountUsername` unverändert."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Zwei Tests '#686 AC-002: Konto-Kachel …' (de, en) in test/features/settings_account_label_test.dart, rot (Zeilen `Benutzername | @anna:fake.test` / `Username | …`); dazu angepasster Schnappschuss in ap4e_settings_structure_test.dart, rot."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#686 AC-003: …' in data_report_event_types_test.dart, rot: Abschnitt „Matrix-Datenbank (Zwischenspeicher)“ zeigt `Benutzername: @ida:fake.test (GERAET)`."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#686 AC-004: …' in data_report_event_types_test.dart, rot: Abschnitt „Konto“ zeigt `Benutzername: @ida:fake.test`."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Test '7 #686 AC-005: …' (absichtlich streng) mit Selbstprüfung von Wortgrenze, `lib/l10n/gen/` und Windows-Pfad; rot mit vier Fundstellen in drei Dateien."
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "Test '3 Positivliste: die 19 Texte … (#686, AC-006)', `hasLength(19)`, rot mit `de:accountUserId`, `en:accountUserId`."
+      }
+    ]
+  }
+}

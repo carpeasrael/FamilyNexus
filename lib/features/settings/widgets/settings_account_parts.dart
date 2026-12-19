@@ -9,7 +9,7 @@ class _AccountSection extends StatelessWidget {
       listenable: gateway,
       builder: (context, _) => _Section(title: l.settingsAccount, children: <Widget>[
         ListTile(title: Text(l.settingsServer), subtitle: Text(gateway.server?.host ?? '–')),
-        ListTile(title: Text(l.accountUsername), subtitle: Text(gateway.userId ?? '–')),
+        ListTile(title: Text(l.accountUserId), subtitle: Text(gateway.userId ?? '–')),
         ListTile(
           leading: const Icon(Icons.password),
           title: Text(l.passwordChangeTitle),

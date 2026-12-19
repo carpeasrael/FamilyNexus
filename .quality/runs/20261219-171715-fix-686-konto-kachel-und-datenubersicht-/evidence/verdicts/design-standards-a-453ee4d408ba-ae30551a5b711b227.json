@@ -1,0 +1,141 @@
+{
+  "agentId": "ae30551a5b711b227",
+  "agentType": "qg-rev-standards-a-medium",
+  "recordedAt": "2026-12-19T18:44:52.774Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "medium",
+  "stand": "453ee4d408ba3cc0656a25e44e05c65409d4a05658057d3820e676852c8e29d2",
+  "startStand": "453ee4d408ba3cc0656a25e44e05c65409d4a05658057d3820e676852c8e29d2",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-CODE-08",
+      "file": "test/features/settings_account_label_test.dart",
+      "line": 45,
+      "title": "Toter Parameter `tester` in `expectNoUsername`",
+      "detail": "`void expectNoUsername(WidgetTester tester, String username)` benutzt `tester` im Rumpf nicht. Er sucht nur mit `find.descendant(...)`. Beide Aufrufe (Zeilen 57 und 65) reichen `tester` trotzdem durch.",
+      "fix": "Parameter entfernen: `void expectNoUsername(String username)`, Aufrufe `expectNoUsername('Benutzername')` und `expectNoUsername('Username')`."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-CODE-01",
+      "file": "test/features/settings_account_label_test.dart",
+      "line": 42,
+      "title": "Ungeprüfte Casts `tile.title as Text?` und `tile.subtitle as Text?`",
+      "detail": "Ist der Titel oder Untertitel einer Kachel im Abschnitt kein `Text`, bricht der Test mit einem `TypeError` ab statt mit einer lesbaren Assertion. Der Entwurf sieht für diesen Fall einen typsicheren Musterabgleich vor (`ListTile(title: Text(data: final t), subtitle: Text(data: final s))`). Auch `e.widget as ListTile` in Zeile 41 ist ein Cast, wo ein Musterabgleich möglich wäre.",
+      "fix": "Text per Muster lesen, z. B. `String? textOf(Widget? w) => switch (w) { Text(:final data) => data, _ => null };`, und `whereType<ListTile>()` statt `as ListTile` verwenden. Oder den Prädikat-Finder aus dem Entwurf übernehmen."
+    },
+    {
+      "id": "F-3",
+      "severity": "MINOR",
+      "rule": "STD-CODE-09",
+      "file": "test/l10n/terminology_test.dart",
+      "line": 191,
+      "title": "Vorhandener Helfer `posix` wird nachgebaut statt wiederverwendet",
+      "detail": "`final p = path.replaceAll(r'\\\\', '/');` dupliziert `String posix(String path) => path.replaceAll(r'\\\\', '/');` aus `test/support/text_norm.dart:7` (per `git grep` belegt). Der Entwurf verlangt ausdrücklich den Import `../support/text_norm.dart` und die Nutzung von `posix` (Testdatei A). Der Import fehlt in der Datei.",
+      "fix": "`import '../support/text_norm.dart';` ergänzen (nach den `package:`-Importen, `directives_ordering`) und `final p = posix(path);` schreiben."
+    },
+    {
+      "id": "F-4",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 194,
+      "title": "Entwurf beschreibt Tests, die so nicht geschrieben wurden (Entwurf und Test widersprechen sich)",
+      "detail": "(a) Testdatei C: Der Entwurf (Abschnitt „Festlegung H1“) schließt `ensureVisible` ausdrücklich aus und findet die Kachel über ein `ListTile`-Prädikat auf `SettingsScreen`. Der Test nutzt `GlassCard`-Vorfahr, `tester.ensureVisible` und Casts. (b) Testdatei A: `scanned(path)`, `posix` und der Import fehlen, stattdessen steht `usernameHits(path, text)`. (c) Testdatei B: Der Entwurf nennt die Tabelle `labels`, `sectionLines` mit Zeilenvergleich, `reason: c.locale` und `DateTime(2026, 11, 4)` / `'1.2.2'`. Im Test steht ein Textsuch-`_sectionLines`, es gibt kein `reason` mit Sprache, und `DateTime(2026, 12, 19)` / `'1.3.0'` stehen dort. (d) Testdatei D: Der im Entwurf zugesagte Ein-Zeilen-Kommentar `// #686: …` über der geänderten Zeile fehlt. In der CODE-Phase gilt jede Abweichung vom freigegebenen Entwurf ohne Begründung als Befund.",
+      "fix": "Entweder die Tests an den Entwurf angleichen (F-1 bis F-3 erledigen dies teilweise, dazu den Kommentar in Datei D ergänzen). Oder den Abschnitt „Tests“ in design.md auf den tatsächlichen Stand setzen und die Abweichungen begründen, vor allem `ensureVisible` und `GlassCard` statt Prädikat."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "test/features/data_report_event_types_test.dart",
+      "line": 207,
+      "title": "Schleifenvariable `report` verdeckt den Helfer `report(String)` aus `main`",
+      "detail": "Im AC-003-Test heißt die Schleifenvariable `report`, im selben Scope gibt es die lokale Funktion `report(locale)`. Im AC-004-Test heißt sie `text`. Der Analyzer meldet nichts, die Benennung ist aber uneinheitlich. Die Fehlermeldungen der `expect`-Aufrufe nennen die Sprache nicht, anders als im Entwurf mit `reason: c.locale` vorgesehen. Der Inventaraufbau dupliziert den aus dem Test zu #261, im Entwurf ausdrücklich so gewollt.",
+      "fix": "Schleifenvariable in `text` umbenennen. Optional `reason: 'de'` / `reason: 'en'` an die `expect`-Aufrufe setzen."
+    }
+  ],
+  "summary": "Der Entwurf passt zu Architektur und Mustern: ein neuer Schlüssel, ein Bezeichnertausch an drei Stellen, keine neue Abhängigkeit, kein Breaking Change, Fehlerbehandlung beschrieben. Die vorab geschriebenen Tests laufen test-first rot und sind analyze-clean. Es bleiben vier kleine Standardverstöße: ein toter Parameter, ein ungeprüfter Cast, ein nachgebauter Hilfsbaustein und eine Abweichung der Tests vom Entwurf. Sie sollten vor der Freigabe zur Implementierung behoben werden.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Der Entwurf passt zu Architektur und Mustern: ein neuer Schlüssel, ein Bezeichnertausch an drei Stellen, keine neue Abhängigkeit, kein Breaking Change, Fehlerbehandlung beschrieben. Die vorab geschriebenen Tests laufen test-first rot und sind analyze-clean. Es bleiben vier kleine Standardverstöße: ein toter Parameter, ein ungeprüfter Cast, ein nachgebauter Hilfsbaustein und eine Abweichung der Tests vom Entwurf. Sie sollten vor der Freigabe zur Implementierung behoben werden.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-CODE-08",
+        "file": "test/features/settings_account_label_test.dart",
+        "line": 45,
+        "title": "Toter Parameter `tester` in `expectNoUsername`",
+        "detail": "`void expectNoUsername(WidgetTester tester, String username)` benutzt `tester` im Rumpf nicht. Er sucht nur mit `find.descendant(...)`. Beide Aufrufe (Zeilen 57 und 65) reichen `tester` trotzdem durch.",
+        "fix": "Parameter entfernen: `void expectNoUsername(String username)`, Aufrufe `expectNoUsername('Benutzername')` und `expectNoUsername('Username')`."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-CODE-01",
+        "file": "test/features/settings_account_label_test.dart",
+        "line": 42,
+        "title": "Ungeprüfte Casts `tile.title as Text?` und `tile.subtitle as Text?`",
+        "detail": "Ist der Titel oder Untertitel einer Kachel im Abschnitt kein `Text`, bricht der Test mit einem `TypeError` ab statt mit einer lesbaren Assertion. Der Entwurf sieht für diesen Fall einen typsicheren Musterabgleich vor (`ListTile(title: Text(data: final t), subtitle: Text(data: final s))`). Auch `e.widget as ListTile` in Zeile 41 ist ein Cast, wo ein Musterabgleich möglich wäre.",
+        "fix": "Text per Muster lesen, z. B. `String? textOf(Widget? w) => switch (w) { Text(:final data) => data, _ => null };`, und `whereType<ListTile>()` statt `as ListTile` verwenden. Oder den Prädikat-Finder aus dem Entwurf übernehmen."
+      },
+      {
+        "id": "F-3",
+        "severity": "MINOR",
+        "rule": "STD-CODE-09",
+        "file": "test/l10n/terminology_test.dart",
+        "line": 191,
+        "title": "Vorhandener Helfer `posix` wird nachgebaut statt wiederverwendet",
+        "detail": "`final p = path.replaceAll(r'\\\\', '/');` dupliziert `String posix(String path) => path.replaceAll(r'\\\\', '/');` aus `test/support/text_norm.dart:7` (per `git grep` belegt). Der Entwurf verlangt ausdrücklich den Import `../support/text_norm.dart` und die Nutzung von `posix` (Testdatei A). Der Import fehlt in der Datei.",
+        "fix": "`import '../support/text_norm.dart';` ergänzen (nach den `package:`-Importen, `directives_ordering`) und `final p = posix(path);` schreiben."
+      },
+      {
+        "id": "F-4",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 194,
+        "title": "Entwurf beschreibt Tests, die so nicht geschrieben wurden (Entwurf und Test widersprechen sich)",
+        "detail": "(a) Testdatei C: Der Entwurf (Abschnitt „Festlegung H1“) schließt `ensureVisible` ausdrücklich aus und findet die Kachel über ein `ListTile`-Prädikat auf `SettingsScreen`. Der Test nutzt `GlassCard`-Vorfahr, `tester.ensureVisible` und Casts. (b) Testdatei A: `scanned(path)`, `posix` und der Import fehlen, stattdessen steht `usernameHits(path, text)`. (c) Testdatei B: Der Entwurf nennt die Tabelle `labels`, `sectionLines` mit Zeilenvergleich, `reason: c.locale` und `DateTime(2026, 11, 4)` / `'1.2.2'`. Im Test steht ein Textsuch-`_sectionLines`, es gibt kein `reason` mit Sprache, und `DateTime(2026, 12, 19)` / `'1.3.0'` stehen dort. (d) Testdatei D: Der im Entwurf zugesagte Ein-Zeilen-Kommentar `// #686: …` über der geänderten Zeile fehlt. In der CODE-Phase gilt jede Abweichung vom freigegebenen Entwurf ohne Begründung als Befund.",
+        "fix": "Entweder die Tests an den Entwurf angleichen (F-1 bis F-3 erledigen dies teilweise, dazu den Kommentar in Datei D ergänzen). Oder den Abschnitt „Tests“ in design.md auf den tatsächlichen Stand setzen und die Abweichungen begründen, vor allem `ensureVisible` und `GlassCard` statt Prädikat."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "test/features/data_report_event_types_test.dart",
+        "line": 207,
+        "title": "Schleifenvariable `report` verdeckt den Helfer `report(String)` aus `main`",
+        "detail": "Im AC-003-Test heißt die Schleifenvariable `report`, im selben Scope gibt es die lokale Funktion `report(locale)`. Im AC-004-Test heißt sie `text`. Der Analyzer meldet nichts, die Benennung ist aber uneinheitlich. Die Fehlermeldungen der `expect`-Aufrufe nennen die Sprache nicht, anders als im Entwurf mit `reason: c.locale` vorgesehen. Der Inventaraufbau dupliziert den aus dem Test zu #261, im Entwurf ausdrücklich so gewollt.",
+        "fix": "Schleifenvariable in `text` umbenennen. Optional `reason: 'de'` / `reason: 'en'` an die `expect`-Aufrufe setzen."
+      }
+    ],
+    "evidence": [
+      "dart analyze (4 Testdateien): No issues found!",
+      "flutter test --no-pub terminology_test, settings_account_label_test, data_report_event_types_test, ap4e_settings_structure_test: 8 Fehlschläge, alle an der Assertion und nicht an der Übersetzung. Das sind Test 3 (`de:accountUserId`, `en:accountUserId` fehlen), Test 7 (Expected ['lib/features/onboarding/widgets/login_parts.dart'], Actual: vier Pfade), Test 8 (`accountUserId` ist null), Schnappschuss (`L=Benutzername` statt `L=Benutzer-ID`), AC-003, AC-004 sowie Konto-Kachel de und en (Zeilen 'Benutzername | @anna:fake.test' bzw. 'Username | @anna:fake.test'). Die übrigen Tests der Dateien bleiben grün.",
+      "flutter test --no-pub test/features/settings_account_label_test.dart: 2 Fehlschläge an `rows.where(...)` (Zeile 56 und 64), die Kachel wird also gefunden und der Test ist nicht durch Nichtfinden grün.",
+      "flutter test --no-pub test/tool: All tests passed! (Sperre von removed_paths_test durch die neuen Testtexte nicht verletzt).",
+      "git diff --cached --check: keine Whitespace-Fehler. git status --short nach den Läufen: unverändert, keine Drift in lib/l10n/gen.",
+      "git grep: reportSectionMatrixDb = „Matrix-Datenbank (Zwischenspeicher)“ / “Matrix database (cache)”, reportSectionAccount = „Konto“ / “Account” (Abschnittsüberschriften der Berichtstests stimmen). Kein Text mit „Benutzername“ / “Username” auf SettingsScreen außer accountUsername (negative Prüfung tragfähig). `Folge-Issue` steht nicht mehr in terminology_test.dart. `posix` existiert in test/support/text_norm.dart:7 und wird nicht genutzt.",
+      "dart format und grep über die Hook-Allowlist nicht ausführbar. Formatierung nicht geprüft, Suchen per git grep ersetzt."
+    ],
+    "ac_results": []
+  }
+}
