@@ -45,7 +45,7 @@ void main() {
       await E2e.until(() => b.family?.member(c.userId!)?.status == MemberStatus.requested, what: 'B sieht die Anfrage');
 
       // B kennt den Link nur über den verschlüsselten Vermerk im Familienraum.
-      await E2e.until(() => b.family!.member(c.userId!)!.request == RequestCheck.valid, what: 'B erkennt den Link von A als gültig');
+      await E2e.until(() => b.family?.member(c.userId!)?.request == RequestCheck.valid, what: 'B erkennt den Link von A als gültig');
       await b.approveRequest(c.userId!);
       await E2e.until(() => c.invitations.isNotEmpty, what: 'C erhält die Einladung');
       await c.acceptInvitation(c.invitations.single.roomId);
@@ -56,9 +56,62 @@ void main() {
       final d = await _login('invd');
       await d.requestToJoin(link);
       await E2e.until(() => b.family?.member(d.userId!)?.status == MemberStatus.requested, what: 'B sieht die zweite Anfrage');
-      await E2e.until(() => b.family!.member(d.userId!)!.request == RequestCheck.unknown, what: 'verbrauchter Link gilt nicht mehr');
-      await E2e.until(() => a.family!.member(d.userId!)!.request == RequestCheck.unknown, what: 'A sieht den verbrauchten Link ebenso');
+      await E2e.until(() => b.family?.member(d.userId!)?.request == RequestCheck.unknown, what: 'verbrauchter Link gilt nicht mehr');
+      await E2e.until(() => a.family?.member(d.userId!)?.request == RequestCheck.unknown, what: 'A sieht den verbrauchten Link ebenso');
     });
+
+    test(
+      '#701: A sieht die zweite Anfrage später als B; die Wartebedingung auf A übersteht das (AC-007)',
+      skip: 'Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)',
+      () async {
+        // Auf Anweisung des Herausgebers (2026-12-21, #701) deaktiviert: Der Test bleibt als Entwurf im Baum und gilt als nicht getestet. Er
+        // schreibt jede Bedingung null-sicher und wäre deshalb auch gegen den Stand vor #701 grün; die sieben Bedingungen der Datei schützt er
+        // nicht, er zeigt nur, dass die Bedingung auf A in dieser Lage wartet, statt zu werfen. Reaktivieren heißt: die Angabe zum Überspringen
+        // entfernen und die zurückgestellten Belege nachholen (Lauf gegen den lokalen Synapse, Rot-Gegenprobe mit der letzten Bedingung im alten Wortlaut).
+
+        // Aufbau wie im Test davor: A gründet, B wird zweiter Moderator, C verbraucht den Link von A.
+        final a = await _login('insa');
+        await a.createFamily('Spät-Familie');
+        await E2e.until(() => a.family != null, what: 'Familie bei A');
+        final b = await _login('insb');
+        await _join(a, b);
+        await a.promote(b.userId!);
+        await E2e.until(() => b.family?.myRole == Role.moderator, what: 'B ist Moderator');
+        final link = InviteLink.tryParse(await a.createInviteLink(), now: DateTime.now(), ownHost: 'localhost')!;
+        final c = await _login('insc');
+        await c.requestToJoin(link);
+        await E2e.until(() => b.family?.member(c.userId!)?.status == MemberStatus.requested, what: 'B sieht die Anfrage');
+        await E2e.until(() => b.family?.member(c.userId!)?.request == RequestCheck.valid, what: 'B erkennt den Link von A als gültig');
+        await b.approveRequest(c.userId!);
+        await E2e.until(() => c.invitations.isNotEmpty, what: 'C erhält die Einladung');
+        await c.acceptInvitation(c.invitations.single.roomId);
+        await E2e.until(() => c.family != null, what: 'C ist in der Familie');
+
+        // D meldet sich an, bevor A's Sync angehalten wird: Nur die Anfrage selbst soll an A vorbeigehen, nicht die Anmeldung.
+        final d = await _login('insd');
+
+        // Die Lage „A kennt D noch nicht, B schon“ entsteht durch den angehaltenen Sync von A, nicht durch eine Wartezeit; so ist sie
+        // unabhängig von Last und Zeit. Das Teardown schaltet den Sync nur ein, solange er noch angehalten ist (Abbruch zwischen Anhalten und
+        // Wiedereinschalten); danach tut es nichts, damit nie zweimal eingeschaltet wird (die Wirkung eines zweiten `true` ist am SDK nicht belegt).
+        final client = a.sdkClient!;
+        var syncPaused = false;
+        addTearDown(() {
+          if (syncPaused) client.backgroundSync = true;
+        });
+        client.backgroundSync = false;
+        syncPaused = true;
+        await client.abortSync();
+        await d.requestToJoin(link);
+        await E2e.until(() => b.family?.member(d.userId!)?.status == MemberStatus.requested, what: 'B sieht die zweite Anfrage');
+        await E2e.until(() => b.family?.member(d.userId!)?.request == RequestCheck.unknown, what: 'verbrauchter Link gilt nicht mehr');
+        expect(a.family!.member(d.userId!), isNull, reason: 'Voraussetzung: A synchronisiert nicht und kennt die Anfrage von D noch nicht, B schon');
+
+        // A holt auf, ohne dass der Test darauf wartet: Die Bedingung trifft zuerst auf ein fehlendes Mitglied und muss warten, nicht werfen.
+        client.backgroundSync = true;
+        syncPaused = false;
+        await E2e.until(() => a.family?.member(d.userId!)?.request == RequestCheck.unknown, what: 'A sieht den verbrauchten Link ebenso');
+      },
+    );
 
     test('E-78: Anfrage mit gültigem Link wartet auf den Moderator, obwohl dessen App online ist', () async {
       final a = await _login('inaa');
@@ -86,7 +139,7 @@ void main() {
       final d = await _login('inad');
       await d.requestToJoin(link);
       await E2e.until(() => a.family?.member(d.userId!)?.status == MemberStatus.requested, what: 'A sieht die zweite Anfrage');
-      await E2e.until(() => a.family!.member(d.userId!)!.request == RequestCheck.unknown, what: 'verbrauchter Link gilt nicht mehr');
+      await E2e.until(() => a.family?.member(d.userId!)?.request == RequestCheck.unknown, what: 'verbrauchter Link gilt nicht mehr');
       expect(d.invitations, isEmpty);
     });
 
@@ -127,7 +180,7 @@ void main() {
       await Future<void>.delayed(const Duration(seconds: 6));
 
       final fresh = InviteLink.tryParse(await a.createInviteLink(), now: DateTime.now(), ownHost: 'localhost')!;
-      await E2e.until(() => a.family!.member(c.userId!)!.request == RequestCheck.expired, what: 'A sieht den abgelaufenen Link');
+      await E2e.until(() => a.family?.member(c.userId!)?.request == RequestCheck.expired, what: 'A sieht den abgelaufenen Link');
       await expectLater(a.approveRequest(c.userId!), throwsA(isA<GatewayException>()));
       expect(c.invitations, isEmpty);
 
@@ -172,7 +225,7 @@ void main() {
       final invited = results.first ? c : d;
       final other = results.first ? d : c;
       await E2e.until(() => invited.invitations.isNotEmpty, what: 'eine Einladung');
-      await E2e.until(() => a.family!.member(other.userId!)!.request == RequestCheck.unknown, what: 'Link verbraucht');
+      await E2e.until(() => a.family?.member(other.userId!)?.request == RequestCheck.unknown, what: 'Link verbraucht');
       await expectLater(a.approveRequest(other.userId!), throwsA(isA<GatewayException>()));
       expect(other.invitations, isEmpty);
     });
@@ -185,7 +238,7 @@ void main() {
       await expectLater(c.requestToJoinByCode('kein code'), throwsA(isA<GatewayException>()));
       await c.requestToJoinByCode(a.family!.roomId);
       await E2e.until(() => a.family?.member(c.userId!)?.status == MemberStatus.requested, what: 'A sieht die Anfrage');
-      await E2e.until(() => a.family!.member(c.userId!)!.request == RequestCheck.code, what: 'Anfrage per Code erkannt');
+      await E2e.until(() => a.family?.member(c.userId!)?.request == RequestCheck.code, what: 'Anfrage per Code erkannt');
       await Future<void>.delayed(const Duration(seconds: 3));
       expect(c.invitations, isEmpty, reason: 'keine automatische Bestätigung ohne Link');
       await a.approveRequest(c.userId!);

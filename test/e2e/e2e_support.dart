@@ -127,21 +127,85 @@ class E2e {
     return g;
   }
 
-  /// Wartet, bis [cond] wahr ist (Sync läuft im Hintergrund).
-  static Future<void> until(bool Function() cond, {Duration timeout = const Duration(seconds: 30), String? what}) async {
+  /// Standard-Frist von [until] und [untilAsync]: höchstens 30 s je Aufruf, also je Wartebedingung und nicht je Test. Ein einzelner
+  /// Aufruf setzt mit `timeout:` eine andere Frist (60 s etwa bei langsamen Abläufen).
+  ///
+  /// Zwei Fehlerfälle beenden einen Aufruf:
+  /// - Die Bedingung wird in der Frist nicht wahr: `StateError('Zeitüberschreitung: <what>')`, ohne `what` `StateError('Zeitüberschreitung')`.
+  /// - Die Bedingung wirft selbst: `StateError('Wartebedingung wirft (<what>): <Fehler>')`, ohne `what`
+  ///   `StateError('Wartebedingung wirft: <Fehler>')`.
+  ///
+  /// Die Testuhr des Test-Runners läuft davon unabhängig und kann vor dieser Frist greifen (siehe E-36 in `docs/ENTSCHEIDUNGEN.md`).
+  static const Duration waitTimeout = Duration(seconds: 30);
+
+  /// Wartet, bis [cond] wahr ist (Sync läuft im Hintergrund). Fragt sofort und dann alle 150 ms.
+  ///
+  /// [cond] ist die Bedingung; `true` beendet das Warten. [timeout] ist die Frist dieses Aufrufs, Standard ist [waitTimeout] (30 s je
+  /// Aufruf, nicht je Test). [what] benennt die Wartebedingung und steht in beiden Fehlermeldungen; ohne `what` entfällt der Name.
+  ///
+  /// Wird [cond] wahr, endet der Aufruf ohne Fehler und ohne weitere Abfrage; er liefert keinen Wert (`Future<void>`).
+  ///
+  /// Fehlerfälle:
+  /// - Nach der Frist `StateError('Zeitüberschreitung: <what>')`, ohne `what` `StateError('Zeitüberschreitung')`. Die Frist wird
+  ///   zwischen den Abfragen geprüft; eine Bedingung, die selbst hängt, wird nicht abgebrochen.
+  /// - Wirft [cond], gleich welchen Fehler, endet der Aufruf sofort mit `StateError('Wartebedingung wirft (<what>): <Fehler>')`, ohne
+  ///   `what` mit `StateError('Wartebedingung wirft: <Fehler>')`, und mit dem ursprünglichen Stack. Es wird weder weitergewartet noch
+  ///   der Fehler verschluckt.
+  ///
+  /// Eine Bedingung, die auf noch nicht synchronisierten Zustand wartet, schreibt man null-sicher (`x?.y == z` statt `x!.y == z`), damit
+  /// sie wartet, statt zu werfen.
+  static Future<void> until(bool Function() cond, {Duration timeout = waitTimeout, String? what}) async {
     final end = DateTime.now().add(timeout);
-    while (!cond()) {
+    while (!_checked(cond, what)) {
       if (DateTime.now().isAfter(end)) throw StateError('Zeitüberschreitung${what == null ? '' : ': $what'}');
       await Future<void>.delayed(const Duration(milliseconds: 150));
     }
   }
 
-  /// [until] für eine Bedingung, die erst den Server oder die Ablage fragen muss.
-  static Future<void> untilAsync(Future<bool> Function() cond, {Duration timeout = const Duration(seconds: 30), String? what}) async {
+  /// [until] für eine Bedingung, die erst den Server oder die Ablage fragen muss. Fragt sofort und dann alle 150 ms.
+  ///
+  /// [cond] liefert ein `Future<bool>`; `true` beendet das Warten. [timeout] ist die Frist dieses Aufrufs, Standard ist [waitTimeout]
+  /// (30 s je Aufruf, nicht je Test). [what] benennt die Wartebedingung und steht in beiden Fehlermeldungen; ohne `what` entfällt der Name.
+  ///
+  /// Wird [cond] wahr, endet der Aufruf ohne Fehler und ohne weitere Abfrage; er liefert keinen Wert (`Future<void>`).
+  ///
+  /// Fehlerfälle:
+  /// - Nach der Frist `StateError('Zeitüberschreitung: <what>')`, ohne `what` `StateError('Zeitüberschreitung')`. Die Frist wird
+  ///   zwischen den Abfragen geprüft; eine Bedingung, die selbst hängt, wird nicht abgebrochen.
+  /// - Wirft [cond], gleich welchen Fehler, im `Future` oder (bei einer Bedingung ohne `async`) schon beim Aufruf, endet der Aufruf sofort
+  ///   mit `StateError('Wartebedingung wirft (<what>): <Fehler>')`, ohne `what` mit `StateError('Wartebedingung wirft: <Fehler>')`, und
+  ///   mit dem ursprünglichen Stack. Es wird weder weitergewartet noch der Fehler verschluckt.
+  ///
+  /// Eine Bedingung, die auf noch nicht synchronisierten Zustand wartet, schreibt man null-sicher (`x?.y == z` statt `x!.y == z`), damit
+  /// sie wartet, statt zu werfen.
+  static Future<void> untilAsync(Future<bool> Function() cond, {Duration timeout = waitTimeout, String? what}) async {
     final end = DateTime.now().add(timeout);
-    while (!await cond()) {
+    while (!await _checkedAsync(cond, what)) {
       if (DateTime.now().isAfter(end)) throw StateError('Zeitüberschreitung${what == null ? '' : ': $what'}');
       await Future<void>.delayed(const Duration(milliseconds: 150));
     }
   }
+
+  /// Ruft [cond] auf und benennt jeden Fehler mit [what]. Der ursprüngliche Stack bleibt erhalten: Er führt zur Zeile der Bedingung im Test.
+  static bool _checked(bool Function() cond, String? what) {
+    try {
+      return cond();
+    } catch (e, st) {
+      Error.throwWithStackTrace(_conditionError(e, what), st);
+    }
+  }
+
+  /// Wie [_checked] für eine asynchrone Bedingung. Aufruf und `await` stehen beide im `try`: Eine Bedingung ohne `async` wirft schon beim
+  /// Aufruf, ein Fehler im `Future` erst beim `await`; beide sollen hier benannt werden.
+  static Future<bool> _checkedAsync(Future<bool> Function() cond, String? what) async {
+    try {
+      return await cond();
+    } catch (e, st) {
+      Error.throwWithStackTrace(_conditionError(e, what), st);
+    }
+  }
+
+  /// Der Fehler einer werfenden Wartebedingung: `Wartebedingung wirft (<what>): <Fehler>`, ohne [what] `Wartebedingung wirft: <Fehler>`.
+  static StateError _conditionError(Object error, String? what) =>
+      StateError('Wartebedingung wirft${what == null ? '' : ' ($what)'}: $error');
 }
