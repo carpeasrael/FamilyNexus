@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-19T21:35:31.317Z",
-  "configHash": "4df5b9bde62d0821973e84f899ecf2fee6fee140f4b6ed127b98bf4888569ddc",
+  "generatedAt": "2026-12-21T23:24:30.390Z",
+  "configHash": "0fc870a588f45f85b18653f706b8638ab6e7b1f82b47b5abe37c8dbd8df41d2a",
   "agents": [
     "qg-orchestrator",
     "qg-req-low",
