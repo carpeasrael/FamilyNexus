@@ -166,7 +166,7 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway, _Cont
   }
 
   /// Lädt eine Person ein. **Reihenfolge verbindlich:** (a) Gesundheit (Verschlüsselung, Regel `invite`, Verlauf `invited`;
-  /// eine sendegesperrte Element-Gruppe lädt niemanden ein), (b) Recht, (c) Ziel (bestätigter Kontakt oder Familienmitglied,
+  /// eine sendegesperrte Element-Gruppe lädt niemanden ein), (b) Recht, (c) Ziel (bestätigter Kontakt oder beigetretenes Familienmitglied,
   /// nicht ich, nicht blockiert, nicht schon dabei), (d) Größe **zuerst** ohne Netz (unbekannt ⇒ `serverUnreachable`, G ≥ 50 ⇒
   /// `groupFull`, jeweils ohne Abruf), nur bei bekanntem G ≤ 49 eine frische Liste, (e) frische Erreichbarkeit, (f) `invite`.
   /// Kein Datensatz, kein Pin (der Pin entsteht erst beim Beitritt).
@@ -192,8 +192,11 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway, _Cont
       ));
       // (b) Recht aus dem Raumzustand.
       if (!_localRights(room, me).canInvite) throw const GatewayException(GatewayError.notAllowed);
-      // (c) Ziel: nur bestätigter Kontakt oder Familienmitglied.
+      // (c) Ziel: nur bestätigter Kontakt oder beigetretenes Familienmitglied. Wer im Familienraum steht, ohne beigetreten
+      // zu sein (angeklopft, eingeladen), ist kein Ziel, auch nicht mit bestätigtem Kontakt-Datensatz (#675, wie die
+      // Oberfläche: `inviteCandidates`).
       if (userId == me || _contactPolicy.blocked.contains(userId)) throw const GatewayException(GatewayError.notAllowed);
+      if (_isFamilyId(userId) && !_isJoinedFamilyId(userId)) throw const GatewayException(GatewayError.notAllowed);
       if (!_isFamilyId(userId) && _contactPolicy.contacts[userId] != ContactState.accepted) throw const GatewayException(GatewayError.notAllowed);
       bool already() {
         final m = room.getState(EventTypes.RoomMember, userId)?.content['membership'];

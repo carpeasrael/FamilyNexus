@@ -73,7 +73,7 @@ class _ThreadRowTile extends StatelessWidget {
     // Ohne Nachricht: Online-Status (Einzelchat) bzw. „Noch keine Nachrichten“ (Familienchat).
     final second = isGroup ? (thread.memberCount > 0 ? l.chatGroupMembers(thread.memberCount) : l.emptyChat) : (hasPreview ? preview : (status ?? l.emptyChat));
     // Namensgleichheit mit einem Familienmitglied (§9.1): Warnung in der Zeile, live berechnet.
-    final collides = thread.kind == ThreadKind.contact && (services.contacts?.controller.collides(thread.peerName) ?? false);
+    final collides = thread.kind == ThreadKind.contact && (services.contacts?.controller.collides(thread.peerId ?? '', thread.peerName) ?? false);
     final label = thread.isFamily
         ? l.chatThreadFamily(thread.title)
         : isGroup

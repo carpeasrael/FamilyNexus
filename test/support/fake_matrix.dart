@@ -2485,7 +2485,10 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     final me = _userId!;
     if (!_myRights(r).canInvite) throw const GatewayException(GatewayError.notAllowed);
     if (userId == me || contactPolicy.blocked.contains(userId)) throw const GatewayException(GatewayError.notAllowed);
-    if (family?.member(userId) == null && contactPolicy.contacts[userId] != ContactState.accepted) throw const GatewayException(GatewayError.notAllowed);
+    final fm = family?.member(userId);
+    // #675: wie das Gateway; wer im Familienraum steht, ohne beigetreten zu sein, ist kein Ziel (auch mit Kontakt-Datensatz).
+    if (fm != null && fm.status != MemberStatus.joined) throw const GatewayException(GatewayError.notAllowed);
+    if (fm == null && contactPolicy.contacts[userId] != ContactState.accepted) throw const GatewayException(GatewayError.notAllowed);
     if (r.dmMembers.contains(userId)) throw const GatewayException(GatewayError.alreadyExists);
     if (r.dmMembers.length >= ContactGroupSpec.maxMembers) throw const GatewayException(GatewayError.groupFull);
     final reach = fake.identityChangedUsers.contains(userId) ? ContactReachability.identityChanged : _reachOf(userId);

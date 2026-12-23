@@ -603,6 +603,45 @@ void main() {
       expect(invites(hs), 1);
     });
 
+    test('#675: Kennung im Familienraum ohne Beitritt (angeklopft, eingeladen) ⇒ notAllowed, auch mit bestätigtem Kontakt-Datensatz; nach dem Beitritt geht die Einladung', () async {
+      const klopf = '@klopf:hs.example';
+      const geladen = '@geladen:hs.example';
+      Map<String, Object?> familyState(List<Object?> events) => <String, Object?>{
+            'rooms': <String, Object?>{
+              'join': <String, Object?>{
+                _familyRoom: <String, Object?>{
+                  'state': <String, Object?>{'events': events},
+                },
+              },
+            },
+          };
+      final family = <Object?>[_memberEvent(klopf, 'knock'), _memberEvent(geladen, 'invite', sender: _me)];
+
+      // 1. Ohne Kontakt-Datensatz.
+      final (hs, g, _) = await ready();
+      await settle(g, familyState(family));
+      await expectLater(g.inviteToGroup(_gr, klopf), _error(GatewayError.notAllowed), reason: 'angeklopft');
+      await expectLater(g.inviteToGroup(_gr, geladen), _error(GatewayError.notAllowed), reason: 'eingeladen');
+      expect(invites(hs), 0);
+      expect(g.debugAdminOps, isEmpty, reason: 'Verwaltungssperre freigegeben');
+
+      // 2. Mit bestätigtem Kontakt-Datensatz: der Status im Familienraum geht vor.
+      final (hs2, g2, _) = await ready(
+        policy: const ContactPolicy(enabled: true, contacts: <String, ContactState>{klopf: ContactState.accepted, geladen: ContactState.accepted}, groups: <String>{_gr}),
+      );
+      await settle(g2, familyState(family));
+      await expectLater(g2.inviteToGroup(_gr, klopf), _error(GatewayError.notAllowed), reason: 'angeklopft mit accepted-Datensatz');
+      await expectLater(g2.inviteToGroup(_gr, geladen), _error(GatewayError.notAllowed), reason: 'eingeladen mit accepted-Datensatz');
+      expect(invites(hs2), 0);
+      expect(g2.debugAdminOps, isEmpty);
+
+      // 3. Nach dem Beitritt geht die Einladung.
+      await settle(g, familyState(<Object?>[_memberEvent(klopf, 'join')]));
+      await g.inviteToGroup(_gr, klopf);
+      expect(invites(hs), 1);
+      expect(hs.where('POST', '$_gr/invite').single.$3, contains(klopf));
+    });
+
     test('Größe: G = 49 ok; G = 50 (40 + 10 eingeladen) und G > 50 ⇒ groupFull ohne Abruf (Aufrufzähler); unbekannte Größe ⇒ serverUnreachable ohne Abruf', () async {
       final (hs1, g1, _) = await ready(update: _groupJoined(_gr, members: many(49)), serverMembers: many(49));
       await g1.inviteToGroup(_gr, _caro);

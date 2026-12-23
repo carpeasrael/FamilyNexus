@@ -836,7 +836,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                         _OutsideBanner(
                           name: ContactNames.title(current.peerName, current.peerId ?? ''),
                           userId: current.peerId ?? '',
-                          collides: cc?.collides(current.peerName) ?? false,
+                          collides: cc?.collides(current.peerId ?? '', current.peerName) ?? false,
                           onBlock: () => _blockContact(
                             current.peerId ?? '',
                             ContactNames.title(current.peerName, current.peerId ?? ''),

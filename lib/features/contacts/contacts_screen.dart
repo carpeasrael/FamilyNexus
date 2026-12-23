@@ -126,7 +126,14 @@ class _ContactsScreenState extends State<ContactsScreen> {
 
   Future<void> _block(ContactEntry e) async {
     final l = AppLocalizations.of(context);
-    if (await _confirm(title: l.contactsBlockTitle, body: l.contactsBlockBody(isolateText(e.title), isolateText(e.id)), action: l.contactsBlock)) {
+    var body = l.contactsBlockBody(isolateText(e.title), isolateText(e.id));
+    // Familien-Weiche (#119 K4-4, #653): Wer im Familienraum steht, landet nur auf der lokalen, app-weiten Liste (#675).
+    if (c.isJoinedFamily(e.id)) {
+      body = '$body\n\n${l.groupBlockFamilyHint(isolateText(e.title))}';
+    } else if (c.isFamily(e.id)) {
+      body = '$body\n\n${l.groupBlockLocalHint}';
+    }
+    if (await _confirm(title: l.contactsBlockTitle, body: body, action: l.contactsBlock)) {
       await _run(() => c.block(e.id));
     }
   }
