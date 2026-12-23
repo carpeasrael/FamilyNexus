@@ -4,6 +4,7 @@ part of '../sdk_matrix_gateway.dart';
 /// (`familyAccountData`, `maxFamilyNameLength`, `roomSyncTimeout`) bleiben in der Klasse (alle Module nutzen sie).
 mixin _FamilyModule on ChangeNotifier implements MatrixGateway {
   _AppClient? get _client;
+  Duration get _roomSyncTimeout;
   Room? _familyRoomAnyState();
   GatewayException _map(Object e);
   Future<void> _refresh();
@@ -22,6 +23,8 @@ mixin _FamilyModule on ChangeNotifier implements MatrixGateway {
     if (existing != null && existing.membership != Membership.leave && existing.membership != Membership.ban) {
       throw const GatewayException(GatewayError.alreadyExists);
     }
+    // Vor der Anfrage zuhören (#710): Ein Sync, der vor der Antwort des Servers kommt, geht sonst verloren.
+    final watch = _RoomWatch(client);
     try {
       final me = client.userID!;
       final roomId = await client.createRoom(
@@ -44,15 +47,20 @@ mixin _FamilyModule on ChangeNotifier implements MatrixGateway {
           if (attempt >= 1) rethrow;
         }
       }
-      try {
-        await client.waitForRoomInSync(roomId, join: true).timeout(SdkMatrixGateway.roomSyncTimeout);
-      } on TimeoutException {
-        AppLog.w('gateway', 'Raum noch nicht im Sync; Anzeige folgt beim nächsten Abgleich');
-      }
+      final inSync = await watch.ready(
+        roomId,
+        timeout: _roomSyncTimeout,
+        ready: (room) =>
+            _carriesInitialState(room, FamilyRoomSpec.initialState()) &&
+            client.accountData[SdkMatrixGateway.familyAccountData]?.content['room_id'] == roomId,
+      );
+      if (!inSync) AppLog.w('gateway', 'Raum noch nicht im Sync; Anzeige folgt beim nächsten Abgleich');
       await _refresh();
     } catch (e) {
       AppLog.e('gateway', 'Familie konnte nicht angelegt werden', e);
       throw _map(e);
+    } finally {
+      watch.cancel();
     }
   }
 }

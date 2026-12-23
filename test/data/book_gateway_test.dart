@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:family_nexus/core/app_log.dart';
 import 'package:family_nexus/data/matrix/matrix_gateway.dart' show GatewayError, GatewayException;
 import 'package:family_nexus/data/matrix/sdk_matrix_gateway.dart';
 import 'package:family_nexus/data/matrix/server_probe.dart';
@@ -148,6 +149,14 @@ class _Hs {
   Completer<void> release = Completer<void>();
   int _syncs = 0;
   void Function(String room)? onJoin;
+
+  /// Hält die Antwort auf `createRoom` bzw. `POST …/join`, bis die Zukunft endet (Sync vor der Antwort, #710).
+  Completer<void>? holdCreate;
+  Completer<void>? holdJoin;
+
+  /// Zahl der beantworteten `createRoom` bzw. `POST …/join` (die Antwort ist hinausgegangen).
+  int createAnswered = 0;
+  int joinAnswered = 0;
   List<String> members = <String>[];
   Set<String> left = <String>{};
   String createdRoom = _book;
@@ -187,10 +196,16 @@ class _Hs {
           if (_syncs++ > 0) await release.future;
           return _json(<String, Object?>{'next_batch': 's$_syncs'});
         }
-        if (path == '/_matrix/client/v3/createRoom') return _json(<String, Object?>{'room_id': createdRoom});
+        if (path == '/_matrix/client/v3/createRoom') {
+          await holdCreate?.future;
+          createAnswered++;
+          return _json(<String, Object?>{'room_id': createdRoom});
+        }
         final join = RegExp(r'/rooms/([^/]+)/join$').firstMatch(path);
         if (join != null) {
+          await holdJoin?.future;
           onJoin?.call(join.group(1)!);
+          joinAnswered++;
           return _json(<String, Object?>{'room_id': join.group(1)});
         }
         if (path.endsWith('/members')) {
@@ -228,6 +243,7 @@ Future<(_Hs, SdkMatrixGateway)> _signedIn({
   bool familySynced = true,
   bool familyMembersFail = false,
   bool requireEncryption = false,
+  Duration roomSyncTimeout = SdkMatrixGateway.roomSyncTimeout,
 }) async {
   final hs = _Hs()..familyMembersFail = familyMembersFail;
   final dir = await Directory.systemTemp.createTemp('fn_bookgw');
@@ -242,6 +258,7 @@ Future<(_Hs, SdkMatrixGateway)> _signedIn({
           joinOpTimeout: const Duration(milliseconds: 800),
           joinPollInterval: const Duration(hours: 1),
           requireEncryptionForBooks: requireEncryption,
+          roomSyncTimeout: roomSyncTimeout,
         )
       : SdkMatrixGateway(
           keyStore: MemoryKeyStore(),
@@ -253,6 +270,7 @@ Future<(_Hs, SdkMatrixGateway)> _signedIn({
           joinPollInterval: const Duration(hours: 1),
           cashBooksEnabled: flag,
           requireEncryptionForBooks: requireEncryption,
+          roomSyncTimeout: roomSyncTimeout,
         );
   final g = make(flag: enabled);
   addTearDown(() async {
@@ -295,6 +313,51 @@ Future<void> _inviteAndDeliver(SdkMatrixGateway g, String room, String user) asy
   });
   await done;
 }
+
+/// Buchraum nur mit `m.room.create` und eigenem Beitritt: so liefert Synapse einen eben angelegten Raum im ersten Sync.
+Map<String, Object?> _bookJoinHalf(String room, {String creator = _me, bool marker = true}) {
+  final u = _bookJoin(room, creator: creator, marker: marker);
+  final state = (((u['rooms']! as Map)['join']! as Map)[room]! as Map)['state']! as Map;
+  const dropped = <String>{'m.room.encryption', 'm.room.history_visibility', 'm.room.join_rules', 'm.room.power_levels'};
+  (state['events']! as List).removeWhere((e) => dropped.contains((e as Map)['type']));
+  return u;
+}
+
+/// Stellt einen Sync zu und lässt ihn verarbeiten: `onSync`, dann `finished` (ohne feste Wartezeit).
+Future<void> _deliverProcessed(SdkMatrixGateway g, Map<String, Object?> update) async {
+  await _sync(g, update);
+  await pumpEventQueue();
+  g.sdkClient!.onSyncStatus.add(const SyncStatusUpdate(SyncStatus.finished));
+  await pumpEventQueue();
+}
+
+/// Wartet, bis die Bedingung gilt (z. B. eine Anfrage bei der Attrappe eingetroffen ist). Keine Zusicherung über Dauer.
+Future<void> _waitUntilRequestArrived(bool Function() arrived, String what) async {
+  for (var i = 0; i < 1000 && !arrived(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+  expect(arrived(), isTrue, reason: '$what ist bei der Attrappe nicht eingetroffen');
+}
+
+/// Ein laufender Aufruf: der Merker [returned] zeigt, ob er zurück ist (nicht die Uhr).
+class _Run<T> {
+  _Run(Future<T> Function() body) {
+    finished = body().then<void>((v) {
+      value = v;
+      returned = true;
+    }, onError: (Object e) {
+      error = e;
+      returned = true;
+    });
+  }
+  bool returned = false;
+  T? value;
+  Object? error;
+  late final Future<void> finished;
+}
+
+const Duration _noTimeout = Duration(seconds: 20);
+const Duration _shortTimeout = Duration(milliseconds: 400);
 
 Matcher _notAllowed() => throwsA(isA<GatewayException>().having((e) => e.error, 'error', GatewayError.notAllowed));
 
@@ -676,6 +739,139 @@ void main() {
       expect(await g.reconcileBook(_book), isEmpty);
       expect(await g.reconcileBook(_book), isEmpty);
       expect(hs.where('POST', '/kick'), isEmpty);
+    });
+  });
+  group('Anlegen und Beitreten eines Buchs warten auf den Raum im verlangten Zustand (#710)', () {
+    setUp(() {
+      AppLog.captured.clear();
+      AppLog.capture = true;
+    });
+    tearDown(() => AppLog.capture = false);
+
+    bool warned(String text) => AppLog.captured.any((l) => l.contains(text));
+    const createWarning = 'Buch noch nicht im Sync; Anzeige';
+    const joinWarning = 'Beitritt zum Buch noch nicht im Sync';
+
+    Future<(_Hs, _Run<String>)> creating(SdkMatrixGateway g, _Hs hs) async {
+      hs.holdCreate = Completer<void>();
+      final run = _Run<String>(g.createBook);
+      await _waitUntilRequestArrived(() => hs.where('POST', '/createRoom').isNotEmpty, 'createRoom');
+      return (hs, run);
+    }
+
+    Future<void> answerCreate(_Hs hs) async {
+      hs.holdCreate!.complete();
+      await _waitUntilRequestArrived(() => hs.createAnswered > 0, 'die Antwort auf createRoom');
+      await pumpEventQueue();
+    }
+
+    test('AC-013 B1 createBook, Sync vor der Antwort: Rückkehr ohne weiteren Sync, stumm, Megolm', () async {
+      final (hs0, g) = await _signedIn(roomSyncTimeout: _noTimeout);
+      final (hs, run) = await creating(g, hs0);
+      await _deliverProcessed(g, _bookJoin(_book));
+      hs.holdCreate!.complete();
+      await run.finished;
+      expect(run.error, isNull);
+      expect(run.value, _book);
+      expect(warned(createWarning), isFalse, reason: 'kein Zeitablauf');
+      expect(hs.where('PUT', '/pushrules/'), isNotEmpty, reason: 'Raum stumm geschaltet');
+      expect(g.sdkClient!.getRoomById(_book)!.encryptionAlgorithm, 'm.megolm.v1.aes-sha2');
+    });
+
+    test('AC-014 B2 createBook: der halbe Raum genügt nicht, erst der volle', () async {
+      final (hs0, g) = await _signedIn(roomSyncTimeout: _noTimeout);
+      final (hs, run) = await creating(g, hs0);
+      await answerCreate(hs);
+      await _deliverProcessed(g, _bookJoinHalf(_book));
+      expect(run.returned, isFalse, reason: 'nur m.room.create und Beitritt');
+      await _deliverProcessed(g, _bookJoin(_book));
+      await run.finished;
+      expect(run.error, isNull);
+      expect(run.value, _book);
+      expect(warned(createWarning), isFalse);
+    });
+
+    test('AC-014 B3 createBook, Gegenrichtung: Antwort zuerst, danach der volle Raum', () async {
+      final (hs0, g) = await _signedIn(roomSyncTimeout: _noTimeout);
+      final (hs, run) = await creating(g, hs0);
+      await answerCreate(hs);
+      expect(run.returned, isFalse, reason: 'noch kein Sync mit dem Raum');
+      await _deliverProcessed(g, _bookJoin(_book));
+      await run.finished;
+      expect(run.value, _book);
+      expect(warned(createWarning), isFalse);
+    });
+
+    test('AC-020 B4 createBook, Zeitablauf: Warnung, die Raum-ID kommt zurück', () async {
+      final (_, g) = await _signedIn(roomSyncTimeout: _shortTimeout);
+      expect(await g.createBook(), _book);
+      expect(warned(createWarning), isTrue);
+    });
+
+    Future<(_Hs, SdkMatrixGateway)> invitedBook(Duration timeout, {bool serve = true}) async {
+      final (hs, g) = await _signedIn(roomSyncTimeout: timeout);
+      await _sync(g, _bookInvite('!gut:hs.example'));
+      if (serve) hs.serveBook('!gut:hs.example', _cara);
+      return (hs, g);
+    }
+
+    Future<_Run<void>> accepting(SdkMatrixGateway g, _Hs hs) async {
+      hs.holdJoin = Completer<void>();
+      final run = _Run<void>(() => g.acceptBookInvitation('!gut:hs.example'));
+      await _waitUntilRequestArrived(() => hs.where('POST', '/join').isNotEmpty, 'POST …/join');
+      return run;
+    }
+
+    test('AC-016 B5 acceptBookInvitation, Sync vor der Antwort: Rückkehr ohne weiteren Sync, Nachprüfung besteht, kein Austritt', () async {
+      final (hs, g) = await invitedBook(_noTimeout);
+      final run = await accepting(g, hs);
+      await _deliverProcessed(g, _bookJoin('!gut:hs.example', creator: _cara, members: <String>[_cara]));
+      hs.holdJoin!.complete();
+      await run.finished;
+      expect(run.error, isNull);
+      expect(warned(joinWarning), isFalse);
+      expect(hs.where('GET', '/state/'), isNotEmpty, reason: 'Nachprüfung vom Server');
+      expect(hs.where('POST', '/leave'), isEmpty);
+    });
+
+    test('AC-016 B6 acceptBookInvitation, Raum ohne Buch-Kennzeichen: Austritt über die Raum-ID, notAllowed', () async {
+      final (hs, g) = await invitedBook(_noTimeout);
+      final run = await accepting(g, hs);
+      await _deliverProcessed(g, _bookJoin('!gut:hs.example', creator: _cara, marker: false, members: <String>[_cara]));
+      hs.holdJoin!.complete();
+      await run.finished;
+      expect(run.error, isA<GatewayException>().having((e) => e.error, 'error', GatewayError.notAllowed));
+      expect(hs.where('POST', '!gut:hs.example/leave'), isNotEmpty);
+    });
+
+    test('AC-022 B7 acceptBookInvitation, Zeitablauf: Warnung, die Nachprüfung vom Server besteht, kein Austritt', () async {
+      final (hs, g) = await invitedBook(_shortTimeout);
+      await g.acceptBookInvitation('!gut:hs.example');
+      expect(warned(joinWarning), isTrue);
+      expect(hs.where('POST', '/leave'), isEmpty);
+    });
+
+    test('AC-022 B8 acceptBookInvitation, Zeitablauf, kein Zustand vom Server: Austritt, notAllowed', () async {
+      final (hs, g) = await invitedBook(_shortTimeout, serve: false);
+      await expectLater(g.acceptBookInvitation('!gut:hs.example'), _notAllowed());
+      expect(warned(joinWarning), isTrue);
+      expect(hs.where('POST', '!gut:hs.example/leave'), isNotEmpty);
+    });
+
+    test('AC-015 B9 createBook: vollständiger Zustand, aber kein finished genügt nicht; nach finished zurück', () async {
+      final (hs0, g) = await _signedIn(roomSyncTimeout: _noTimeout);
+      final (hs, run) = await creating(g, hs0);
+      await _sync(g, _bookJoin(_book));
+      await pumpEventQueue();
+      g.sdkClient!.onSyncStatus.add(const SyncStatusUpdate(SyncStatus.cleaningUp));
+      await pumpEventQueue();
+      await answerCreate(hs);
+      expect(run.returned, isFalse, reason: 'der Zustand ist vollständig, der Sync aber nicht verarbeitet');
+      g.sdkClient!.onSyncStatus.add(const SyncStatusUpdate(SyncStatus.finished));
+      await run.finished;
+      expect(run.error, isNull);
+      expect(run.value, _book);
+      expect(warned(createWarning), isFalse);
     });
   });
 }

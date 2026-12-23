@@ -106,6 +106,7 @@ part 'gateway/presence.dart';
 part 'gateway/invitations.dart';
 part 'gateway/join_diagnostic.dart';
 part 'gateway/registration_session.dart';
+part 'gateway/room_ready.dart';
 part 'gateway/security_verification.dart';
 
 /// Hat der Server die Sitzung beendet (und nicht die Person oder die App selbst)? `unknownToken`: Token ungültig, kein Weg
@@ -141,6 +142,8 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     @visibleForTesting this._databaseOpener,
     @visibleForTesting http.Client? httpClient,
     @visibleForTesting this._joinOpTimeout = roomOpTimeout,
+    // Zeitlimit des Wartens auf den Raum im Sync nach `createRoom` und `joinRoomById` (#710); nur Tests kürzen es.
+    @visibleForTesting this._roomSyncTimeout = SdkMatrixGateway.roomSyncTimeout,
     @visibleForTesting this._joinPollInterval = rejectionPollInterval,
     @visibleForTesting this._participantsRetryBase = participantsRetryDelay,
     @visibleForTesting this._contactRow2Delay = contactRow2Wait,
@@ -228,6 +231,11 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   static const int maxRetriesPerEvent = 5;
   static const int maxPlaintextWarnings = 2000;
   static const Duration roomSyncTimeout = Duration(seconds: 30);
+
+  /// Wirksames Zeitlimit der sieben Stellen, die auf den Raum im Sync warten (#710). Ohne Überschreibung des
+  /// Konstruktorparameters `roomSyncTimeout` ist es [roomSyncTimeout].
+  @visibleForTesting
+  Duration get effectiveRoomSyncTimeout => _roomSyncTimeout;
 
   final KeyStore _keyStore;
   @override
@@ -1505,6 +1513,8 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
 
   @override
   final Duration _joinOpTimeout;
+  @override
+  final Duration _roomSyncTimeout;
 
   @override
   final Duration _joinPollInterval;

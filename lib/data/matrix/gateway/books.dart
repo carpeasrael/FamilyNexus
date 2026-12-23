@@ -5,6 +5,7 @@ part of '../sdk_matrix_gateway.dart';
 /// Aktionen werfen `notAllowed`, es entsteht keine Anfrage an den Server.
 mixin _BooksModule on ChangeNotifier implements MatrixGateway {
   _AppClient? get _client;
+  Duration get _roomSyncTimeout;
   Family? get _family;
   bool get _cashBooksEnabled;
   bool get _requireEncryptionForBooks;
@@ -84,6 +85,8 @@ mixin _BooksModule on ChangeNotifier implements MatrixGateway {
     if (!Permissions.isModerator(family)) throw const GatewayException(GatewayError.notAllowed);
     if (_requireEncryptionForBooks && !client.encryptionEnabled) throw const GatewayException(GatewayError.encryptionUnavailable);
     if (books.length >= CashBookLimits.maxBooksPerFamily) throw const GatewayException(GatewayError.invalidInput);
+    // Vor der Anfrage zuhören (#710).
+    final watch = _RoomWatch(client);
     try {
       final me = client.userID!;
       final roomId = await client.createRoom(
@@ -97,17 +100,20 @@ mixin _BooksModule on ChangeNotifier implements MatrixGateway {
         ],
         powerLevelContentOverride: BookRoomSpec.powerLevels(me),
       );
-      try {
-        await client.waitForRoomInSync(roomId, join: true).timeout(SdkMatrixGateway.roomSyncTimeout);
-      } on TimeoutException {
-        AppLog.w('gateway', 'Buch noch nicht im Sync; Anzeige folgt beim nächsten Abgleich');
-      }
+      final inSync = await watch.ready(
+        roomId,
+        timeout: _roomSyncTimeout,
+        ready: (room) => _carriesInitialState(room, BookRoomSpec.initialState()),
+      );
+      if (!inSync) AppLog.w('gateway', 'Buch noch nicht im Sync; Anzeige folgt beim nächsten Abgleich');
       await _muteBook(roomId);
       _scheduleRefresh();
       return roomId;
     } catch (e) {
       AppLog.e('gateway', 'Buch konnte nicht angelegt werden', e);
       throw _map(e);
+    } finally {
+      watch.cancel();
     }
   }
 
@@ -197,12 +203,12 @@ mixin _BooksModule on ChangeNotifier implements MatrixGateway {
       throw const GatewayException(GatewayError.notAllowed);
     }
     var joined = false;
+    // Vor der Anfrage zuhören (#710); zwischen der Prüfung auf `Membership.invite` oben und hier liegt kein `await`.
+    final watch = _RoomWatch(client);
     try {
       await client.joinRoomById(roomId).timeout(SdkMatrixGateway.roomOpTimeout);
       joined = true;
-      try {
-        await client.waitForRoomInSync(roomId, join: true).timeout(SdkMatrixGateway.roomSyncTimeout);
-      } on TimeoutException {
+      if (!await watch.ready(roomId, timeout: _roomSyncTimeout, ready: _hasCreate)) {
         AppLog.w('gateway', 'Beitritt zum Buch noch nicht im Sync');
       }
       final joinedRoom = client.getRoomById(roomId);
@@ -243,6 +249,8 @@ mixin _BooksModule on ChangeNotifier implements MatrixGateway {
         }
       }
       throw _map(e);
+    } finally {
+      watch.cancel();
     }
   }
 

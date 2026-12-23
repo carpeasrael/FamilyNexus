@@ -4,6 +4,7 @@ part of '../sdk_matrix_gateway.dart';
 /// `_privateRoomIdCache` und `_privateVerified` liegen hier, die Klasse setzt sie in `_resetLocal` zurück.
 mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
   _AppClient? get _client;
+  Duration get _roomSyncTimeout;
   bool? get _encryptionOverride;
   Future<void>? get _creatingPrivateRoom;
   set _creatingPrivateRoom(Future<void>? value);
@@ -167,7 +168,18 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
     AppLog.w('gateway', 'Klartext-Ereignis eines App-Typs verworfen');
   }
 
+  /// Anfangszustand des privaten Raums (Verschlüsselung, Verlauf): `createRoom` übernimmt ihn, das Warten vergleicht ihn.
+  static const List<({String type, Map<String, Object?> content})> _privateRoomInitialState =
+      <({String type, Map<String, Object?> content})>[
+    (type: 'm.room.encryption', content: <String, Object?>{'algorithm': FamilyRoomSpec.megolm}),
+    (type: 'm.room.history_visibility', content: <String, Object?>{'history_visibility': 'shared'}),
+  ];
+
   Future<void> _ensurePrivateRoom() async {
+    // Zuerst ein laufender Anlegevorgang samt seinem Warten (N1): Die gemerkte ID macht `_privateRoom()` schon vor dem
+    // vollständigen Sync des Raums wahr, ein zweiter Aufrufer liefe sonst am Warten vorbei.
+    final creating = _creatingPrivateRoom;
+    if (creating != null) return creating;
     if (_privateRoom() != null) return;
     final client = _client;
     if (client == null || !client.isLogged()) throw const GatewayException(GatewayError.notAllowed);
@@ -175,6 +187,7 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
     if (!_syncedOnce) throw const GatewayException(GatewayError.serverUnreachable);
     // Nur ein gleichzeitiger Anlegevorgang pro Gerät.
     return _creatingPrivateRoom ??= () async {
+      final watch = _RoomWatch(client);
       try {
         final me = client.userID!;
         final roomId = await client.createRoom(
@@ -183,26 +196,19 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
           preset: CreateRoomPreset.privateChat,
           visibility: Visibility.private,
           initialState: <StateEvent>[
-            StateEvent(
-              type: 'm.room.encryption',
-              stateKey: '',
-              content: <String, Object?>{'algorithm': FamilyRoomSpec.megolm},
-            ),
-            StateEvent(
-              type: 'm.room.history_visibility',
-              stateKey: '',
-              content: <String, Object?>{'history_visibility': 'shared'},
-            ),
+            for (final s in _privateRoomInitialState) StateEvent(type: s.type, stateKey: '', content: s.content),
           ],
         );
         await client.setAccountData(me, SdkMatrixGateway.privateAccountData, <String, Object?>{'room_id': roomId});
         _privateRoomIdCache = roomId;
-        try {
-          await client.waitForRoomInSync(roomId, join: true).timeout(SdkMatrixGateway.roomSyncTimeout);
-        } on TimeoutException {
-          AppLog.w('gateway', 'Privater Raum noch nicht im Sync');
-        }
+        final inSync = await watch.ready(
+          roomId,
+          timeout: _roomSyncTimeout,
+          ready: (room) => _carriesInitialState(room, _privateRoomInitialState),
+        );
+        if (!inSync) AppLog.w('gateway', 'Privater Raum noch nicht im Sync');
       } finally {
+        watch.cancel();
         _creatingPrivateRoom = null;
       }
     }();
