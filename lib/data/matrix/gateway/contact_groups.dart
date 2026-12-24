@@ -173,7 +173,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
   LocalSends get _localSends;
   bool get _showReadBy;
   GatewayException _map(Object e);
-  bool _isFamilyId(String userId);
+  bool _isJoinedFamilyId(String userId);
   Map<String, String> get _contactSessionPins;
   LocalIdentityPins get _localPins;
   Map<String, String> _pins();
@@ -506,9 +506,9 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
 
   // ------------------------------------------------------------ Identität in Gruppen (K4-3, §8.5)
 
-  /// Wertet die Identität der fremden Mitglieder aus (`!isMe`, `!_isFamilyId`) **einmal je eindeutiger Kennung**, mit einmal
+  /// Wertet die Identität der fremden Mitglieder aus (`!isMe`, `!_isJoinedFamilyId`) **einmal je eindeutiger Kennung**, mit einmal
   /// gelesenen Pins und einem einmal berechneten, fortgezählten Pin-Bestand. **Obergrenze 500** zählt den realen Bestand
-  /// `|Schlüssel(_localPins.pins) ∪ Schlüssel(_contactSessionPins)|` ohne Familienmitglieder (richtig nach einem Neustart; bei
+  /// `|Schlüssel(_localPins.pins) ∪ Schlüssel(_contactSessionPins)|` ohne **beigetretene** Familienmitglieder; Kennungen im Familienraum ohne Beitritt (angeklopft, eingeladen) zählen als Fremde (#703) (richtig nach einem Neustart; bei
   /// inaktiver Ablage zählen die Sitzungs-Pins); darüber wird für **neue** Fremde kein Pin angelegt (Status `unknown`), bestehende
   /// Pins werden immer ausgewertet (ein Wechsel sperrt die Geräte wie bei Kontakten). Pins werden nie gelöscht.
   Map<String, IdentityStatus> _evaluateStrangers(Iterable<String> uids) {
@@ -521,13 +521,13 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
     final local = _localPins.pins;
     final pinned = <String>{
       for (final k in local.keys)
-        if (!_isFamilyId(k)) k,
+        if (!_isJoinedFamilyId(k)) k,
       for (final k in _contactSessionPins.keys)
-        if (!_isFamilyId(k)) k,
+        if (!_isJoinedFamilyId(k)) k,
     };
     var count = pinned.length;
     for (final uid in uids) {
-      if (uid == me || out.containsKey(uid) || _isFamilyId(uid)) continue;
+      if (uid == me || out.containsKey(uid) || _isJoinedFamilyId(uid)) continue;
       final had = pinned.contains(uid);
       debugGroupIdentityEvals++;
       out[uid] = _identityOfWith(uid, me, mirror: false, allowNewPin: count < ContactLimits.maxGroupPins, accountPins: accountPins, local: local);

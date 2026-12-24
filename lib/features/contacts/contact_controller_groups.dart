@@ -52,8 +52,8 @@ extension ContactControllerGroups on ContactController {
     }
   }
 
-  /// Akzeptiert den Schlüsselwechsel eines Gruppenmitglieds (bestehende Gateway-Methode; bei einem Familienmitglied schreibt sie
-  /// den Konto-Pin).
+  /// Akzeptiert den Schlüsselwechsel eines Gruppenmitglieds (bestehende Gateway-Methode; bei einem **beigetretenen** Familienmitglied
+  /// schreibt sie den Konto-Pin).
   Future<void> acceptMemberChange(String userId) async {
     try {
       await gateway.acceptIdentityChange(userId);

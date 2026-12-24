@@ -4686,10 +4686,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'For family members your confirmation applies on all your devices.';
 
   @override
-  String get contactsGroupAcceptChangeAllDevicesNote =>
-      'Your confirmation applies on all your devices.';
-
-  @override
   String get contactsGroupLoadFailed => 'The members could not be loaded.';
 
   @override

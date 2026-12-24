@@ -326,4 +326,40 @@ void main() {
       expect(s.hs.pinPuts, isEmpty);
     });
   });
+
+  group('#703: Spiegel für beigetretene Mitglieder ohne Kontodaten-Eintrag', () {
+    test('lokaler Vermerk ohne Kontodaten-Eintrag wird einmal je Sitzung gespiegelt', () async {
+      final s = await start(localPins: <String, String>{_ben: _keyOld}, accountPins: const <String, String>{});
+      s.master(_ben, _keyOld);
+      await s.refresh('Ben 1');
+      await _until(() => s.hs.pinPuts.isNotEmpty, what: 'Spiegel geschrieben');
+      expect(s.hs.pinPuts.single.body, <String, Object?>{_ben: _keyOld});
+      await s.refresh('Ben 2');
+      await s.refresh('Ben 3');
+      expect(s.hs.pinPuts, hasLength(1), reason: 'einmal je Sitzung und Mitglied');
+    });
+
+    test('Akzeptieren ohne Kontodaten-Eintrag: genau ein Schreiben, der Spiegel schreibt nicht noch einmal', () async {
+      final s = await start(localPins: <String, String>{_ben: _keyOld}, accountPins: const <String, String>{});
+      s.master(_ben, _keyNew);
+      await s.refresh('Ben 1');
+      expect(s.status(_ben), IdentityStatus.changed);
+      expect(s.hs.pinPuts, isEmpty, reason: 'geänderter Schlüssel wird nicht gespiegelt');
+      await s.g.acceptIdentityChange(_ben);
+      expect(s.hs.pinPuts, hasLength(1));
+      await s.refresh('Ben 2');
+      await s.refresh('Ben 3');
+      expect(s.status(_ben), IdentityStatus.pinned);
+      expect(s.hs.pinPuts, hasLength(1), reason: 'die Kontodaten zeigen den Wert erst mit dem nächsten Sync');
+    });
+
+    test('Gegenprobe: Kontodaten-Eintrag vorhanden: nichts wird geschrieben', () async {
+      final s = await start(localPins: <String, String>{_ben: _keyOld}, accountPins: <String, String>{_ben: _keyOld});
+      s.master(_ben, _keyOld);
+      await s.refresh('Ben 1');
+      await s.refresh('Ben 2');
+      expect(s.status(_ben), IdentityStatus.pinned);
+      expect(s.hs.pinPuts, isEmpty);
+    });
+  });
 }

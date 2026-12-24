@@ -204,6 +204,57 @@ void main() {
       expect(c.messagesIn(group).any((m) => m.body == 'Nach dem Entfernen'), isFalse, reason: 'C ist nicht mehr im Raum, die Sitzung wurde erneuert');
     });
 
+    test('#703: Gruppenmitglied klopft an der Familie an: Pin nur lokal; nach der Freigabe und dem Beitritt steht er im Spiegel', () async {
+      const pinsType = SdkMatrixGateway.pinsAccountData;
+      final a = await _login('p703a');
+      await a.createFamily('Pin-Familie');
+      await E2e.until(() => a.family != null, what: 'Familie bei A');
+      final c = await _login('p703c');
+      final idc = c.userId!;
+      // C ist Mitglied einer Gruppe von A (Aufbau wie im Gruppen-Test) und bekommt dabei einen Gruppen-Pin bei A.
+      a.setContactPolicy(const ContactPolicy(enabled: true));
+      final group = await a.createGroup('Pin-Gruppe');
+      a.setContactPolicy(ContactPolicy(enabled: true, contacts: <String, ContactState>{idc: ContactState.accepted}, groups: <String>{group}));
+      await E2e.until(() => a.threads.any((t) => t.id == group && t.kind == ThreadKind.group), what: 'Gruppe bei A');
+      c.setContactPolicy(_on);
+      await a.inviteToGroup(group, idc);
+      await E2e.until(() => c.contactRequests.any((r) => r.roomId == group && r.isGroup), what: 'Gruppenanfrage bei C');
+      await c.acceptGroupInvite(group);
+      c.setContactPolicy(ContactPolicy(enabled: true, groups: <String>{group}));
+      await E2e.until(() => c.threads.any((t) => t.id == group), what: 'Gruppe bei C');
+      await E2e.until(() => a.debugContactSessionPinIds.contains(idc), what: 'Gruppen-Pin für C bei A', timeout: const Duration(seconds: 60));
+
+      // C klopft mit dem Link an der Familie an: bleibt ein Gruppenmitglied mit Pin, der Pin steht nicht in den Kontodaten.
+      final link = InviteLink.tryParse(await a.createInviteLink(), now: DateTime.now(), ownHost: 'localhost')!;
+      await c.requestToJoin(link);
+      await E2e.until(() => a.family?.member(idc)?.status == MemberStatus.requested, what: 'A sieht die Anfrage');
+      expect(a.debugContactSessionPinIds, contains(idc), reason: 'der Gruppen-Pin bleibt, auch als Anklopfender');
+      // Regel #703: Ein Anklopfender wird in der Gruppe wie ein Fremder ausgewertet (vorher `unknown`: Familienzweig ohne Grundlinie).
+      await E2e.untilAsync(
+        () async {
+          final m = (await a.groupMembers(group)).where((x) => x.userId == idc).firstOrNull;
+          return m != null && m.inFamilyRoom && (m.identity == IdentityStatus.pinned || m.identity == IdentityStatus.verified);
+        },
+        what: 'Gruppen-Pin des Anklopfenden in der Gruppenliste',
+        timeout: const Duration(seconds: 15),
+      );
+      Map<String, Object?> pins() => a.sdkClient!.accountData[pinsType]?.content ?? const <String, Object?>{};
+      expect(pins().containsKey(idc), isFalse, reason: 'ein Pin eines Anklopfenden gehört nicht in die Kontodaten');
+
+      // Freigabe und Beitritt: C ist Familienmitglied, sein Pin steht im Spiegel.
+      await a.approveRequest(idc);
+      await E2e.until(() => c.invitations.isNotEmpty, what: 'Einladung bei C');
+      await c.acceptInvitation(c.invitations.single.roomId);
+      await E2e.until(() => a.family?.member(idc)?.status == MemberStatus.joined, what: 'C beigetreten');
+      await E2e.until(
+        () => <IdentityStatus>[IdentityStatus.pinned, IdentityStatus.verified].contains(a.family?.member(idc)?.identity),
+        what: 'Identität von C im Familienzweig',
+        timeout: const Duration(seconds: 60),
+      );
+      await E2e.until(() => pins().containsKey(idc), what: 'Pin von C im Spiegel der Kontodaten', timeout: const Duration(seconds: 60));
+      expect(pins()[idc], isA<String>());
+    });
+
     test('Sperre durch Moderatoren (Abnahme 10): das gesperrte Mitglied erhält den Datensatz, ein Mitglied ohne Sperre nicht fälschlich', () async {
       final mod = await _login('ktmod');
       await mod.createFamily('Sperr-Familie');

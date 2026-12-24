@@ -206,4 +206,47 @@ void main() {
     expect(r.decision, IdentityDecision.ok);
     expect(resolvePin(accepted: 'K2', local: 'K1', account: 'K0', pub: 'K1', anyBlocked: false).decision, IdentityDecision.changed);
   });
+
+  group('#703: Spiegel, Räumen und Berichtigen im Pin-Buch', () {
+    test('#703: mirrorOnce merkt einmal je Mitglied vor, nach remember nicht erneut, nie über einen Kontodaten-Eintrag; clear setzt zurück', () {
+      final book = IdentityPinBook();
+      expect(book.mirrorOnce(ben, k1), isTrue);
+      expect(book.pending(ben), k1);
+      expect(book.mirrorOnce(ben, k1), isFalse, reason: 'einmal je Sitzung');
+      book.remember(cara, k2);
+      expect(book.mirrorOnce(cara, k2), isFalse, reason: 'nach remember schon zum Schreiben vorgemerkt');
+      // Rang wie remember: ein Kontodaten-Eintrag steht in merged vor dem vorgemerkten Pin.
+      expect(book.merged(<String, String>{ben: 'SERVER'})[ben], 'SERVER');
+      book.clear();
+      expect(book.pending(ben), isNull);
+      expect(book.mirrorOnce(ben, k1), isTrue, reason: 'clear gibt den Spiegel wieder frei');
+    });
+
+    test('#703: forgetPending entfernt nur den vorgemerkten Pin; der akzeptierte bleibt bis zum Echo, der Spiegel bleibt verbraucht', () {
+      final book = IdentityPinBook()
+        ..remember(ben, k1)
+        ..accept(cara, k2, base: k1)
+        ..remember(cara, k3);
+      book.forgetPending(ben);
+      expect(book.pending(ben), isNull);
+      book.forgetPending(cara);
+      expect(book.accepted(cara), k2, reason: 'ein akzeptierter, noch nicht bestätigter Pin bleibt');
+      expect(book.merged(const <String, String>{})[cara], k2);
+      expect(book.mirrorOnce(ben, k1), isFalse, reason: 'der Spiegel bleibt verbraucht');
+    });
+
+    test('#703: reaccept ersetzt einen zum Schreiben anstehenden akzeptierten Pin und bleibt bis zum eigenen Echo; ohne anstehenden Pin entsteht keiner', () {
+      final book = IdentityPinBook()..accept(ben, k2, base: k1);
+      book.reaccept(ben, k3);
+      expect(book.accepted(ben), k3);
+      // Das Echo des eigenen, überholten Schreibens (k2) räumt den Eintrag nicht.
+      book.synced(<String, String>{ben: k2});
+      expect(book.accepted(ben), k3, reason: 'eigener überholter Wert gilt nicht als Entscheidung eines anderen Geräts');
+      // Das Echo des neuen Werts räumt ihn.
+      book.synced(<String, String>{ben: k3});
+      expect(book.accepted(ben), isNull);
+      book.reaccept(cara, k1);
+      expect(book.accepted(cara), isNull, reason: 'ohne anstehenden Pin entsteht keiner');
+    });
+  });
 }

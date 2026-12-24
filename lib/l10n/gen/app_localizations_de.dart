@@ -4720,10 +4720,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Für Familienmitglieder gilt deine Bestätigung auf allen deinen Geräten.';
 
   @override
-  String get contactsGroupAcceptChangeAllDevicesNote =>
-      'Deine Bestätigung gilt auf allen deinen Geräten.';
-
-  @override
   String get contactsGroupLoadFailed =>
       'Die Mitglieder konnten nicht geladen werden.';
 
