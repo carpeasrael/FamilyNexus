@@ -4532,7 +4532,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String contactsGroupAcceptBody(String name, String id) {
-    return 'You are joining the group $name, invited by $id. All members (up to 50) can see your display name and your user ID. Messages from now on are end-to-end encrypted; you cannot read earlier messages.';
+    return 'You are joining the group $name, invited by $id. All members (up to 50) can see your display name and your user ID. Messages in the group are end-to-end encrypted. You cannot read messages from before you were invited, but you can read later ones.';
   }
 
   @override

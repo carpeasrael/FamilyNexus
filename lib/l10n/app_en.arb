@@ -2494,7 +2494,7 @@
   "contactsGroupInviterPending": "This contact is not confirmed yet.",
   "contactsGroupInviterUnknown": "You have no contact with this person yet.",
   "contactsGroupAcceptTitle": "Join the group?",
-  "contactsGroupAcceptBody": "You are joining the group {name}, invited by {id}. All members (up to 50) can see your display name and your user ID. Messages from now on are end-to-end encrypted; you cannot read earlier messages.",
+  "contactsGroupAcceptBody": "You are joining the group {name}, invited by {id}. All members (up to 50) can see your display name and your user ID. Messages in the group are end-to-end encrypted. You cannot read messages from before you were invited, but you can read later ones.",
   "@contactsGroupAcceptBody": {
     "placeholders": {
       "name": {"type": "String"},

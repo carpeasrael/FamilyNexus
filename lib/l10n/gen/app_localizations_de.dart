@@ -4564,7 +4564,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String contactsGroupAcceptBody(String name, String id) {
-    return 'Du trittst der Gruppe $name bei, eingeladen von $id. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Benutzer-ID. Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt, frühere Nachrichten kannst du nicht lesen.';
+    return 'Du trittst der Gruppe $name bei, eingeladen von $id. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Benutzer-ID. Nachrichten in der Gruppe sind Ende-zu-Ende-verschlüsselt. Nachrichten aus der Zeit vor deiner Einladung kannst du nicht lesen, spätere schon.';
   }
 
   @override
