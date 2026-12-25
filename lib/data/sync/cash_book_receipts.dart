@@ -125,12 +125,23 @@ class CashBookReceipts {
     if (!enabled || _jobs.isEmpty || _flushing || !_canRun) return;
     _flushing = true;
     try {
-      final me = service.myUserId;
-      final waiting = <(String, String)>{for (final p in await store.pending(me)) (p.roomId, p.entry.id)};
       final now = _clock();
-      for (final job in List<_Job>.of(_jobs)) {
-        final due = job.nextTry;
-        if (due != null && now.isBefore(due)) continue;
+      final dueJobs = <_Job>[
+        for (final job in _jobs)
+          if (!(job.nextTry?.isAfter(now) ?? false)) job,
+      ];
+      if (dueJobs.isEmpty) return;
+      final me = service.myUserId;
+      final waiting = await store.pendingKeys(me);
+      // Je Buch die zuletzt gelesenen Verweise. Sie gelten nur, solange seit dem Lesen nicht gewartet wurde, und es
+      // folgt daraus nur „die Datei bleibt“. Vor jedem Warten wird der Stand verworfen.
+      final referenced = <String, Set<String>>{};
+      for (final job in dueJobs) {
+        if (referenced[job.roomId]?.contains(job.eventId) ?? false) {
+          _jobs.remove(job);
+          continue;
+        }
+        referenced.clear();
         final entryId = job.entryId;
         if (entryId != null) {
           // Buch lokal entfernt: der Auftrag entfällt. Neue Fassung noch nicht veröffentlicht: warten (kein Fehlversuch).
@@ -140,11 +151,17 @@ class CashBookReceipts {
           }
           if (waiting.contains((job.roomId, entryId))) continue;
         }
-        // Gegenlesen: Verweist noch ein Eintrag auf die Datei, bleibt sie.
-        if ((await store.entries(job.roomId)).any((e) => e.receipt?.eventId == job.eventId)) {
+        // Gegenlesen: Verweist noch ein Eintrag auf die Datei, bleibt sie. Zwischen frischem Lesen und Schwärzen liegt
+        // kein weiteres Warten.
+        referenced[job.roomId] = <String>{
+          for (final e in await store.entries(job.roomId))
+            if (e.receipt != null) e.receipt!.eventId,
+        };
+        if (referenced[job.roomId]!.contains(job.eventId)) {
           _jobs.remove(job);
           continue;
         }
+        referenced.clear();
         try {
           await gateway.redactBookReceipt(job.roomId, job.eventId);
           _jobs.remove(job);

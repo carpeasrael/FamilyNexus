@@ -14,12 +14,49 @@ import '../support/cash_books.dart';
 import '../support/fake_matrix.dart';
 import '../support/memory_cash_book_store.dart';
 
+/// Ablage, die die Lesezugriffe des Aufräumens zählt (#681).
+class _ReadStore extends MemoryCashBookStore {
+  int entries_ = 0, pending_ = 0, keys = 0, gets = 0;
+
+  /// Läuft während des nächsten passenden `getEntry` (Änderung, während das Aufräumen wartet).
+  void Function(String id)? onGet;
+
+  int get reads => entries_ + pending_ + keys + gets;
+
+  void reset() => entries_ = pending_ = keys = gets = 0;
+
+  @override
+  Future<List<CashEntry>> entries(String roomId) {
+    entries_++;
+    return super.entries(roomId);
+  }
+
+  @override
+  Future<List<({String roomId, CashEntry entry})>> pending(String author) {
+    pending_++;
+    return super.pending(author);
+  }
+
+  @override
+  Future<Set<(String, String)>> pendingKeys(String author) {
+    keys++;
+    return super.pendingKeys(author);
+  }
+
+  @override
+  Future<CashEntry?> getEntry(String roomId, String author, String id) {
+    gets++;
+    onGet?.call(id);
+    return super.getEntry(roomId, author, id);
+  }
+}
+
 /// #311, E-113 (Teil 3b): `CashBookReceipts` gegen den Gateway-Fake: Datei vor Eintrag, Aufräumen nach der
 /// Veröffentlichung, Gegenlesen, Terminierung, Laden, Sperre.
 void main() {
   late FakeMatrixServer server;
   late FakeMatrixGateway gw;
-  late MemoryCashBookStore store;
+  late _ReadStore store;
   late CashBookService service;
   late CashBookReceipts receipts;
   var now = DateTime.utc(2026, 11, 22, 12);
@@ -31,7 +68,7 @@ void main() {
     gw = server.newDevice();
     await gw.login(server: ServerUrl.tryParse(server.host)!, username: 'anna', password: 'pw1');
     await gw.createFamily('Familie');
-    store = MemoryCashBookStore();
+    store = _ReadStore();
     service = CashBookService(store: store, myUserId: kBookOwner, clock: () => now);
     receipts = CashBookReceipts(gateway: gw, service: service, store: store, enabled: enabled, clock: () => now);
     await store.putBook(bookMeta());
@@ -402,4 +439,94 @@ void main() {
       sync.dispose();
     });
   });
+  group('#681: Aufräumen liest nur bei fälligem Auftrag', () {
+    Future<CashEntry> add(String name, String event) => service.create(kBookRoom, date: now, store: name, amountCents: 1, receipt: rcpt(event));
+
+    test('kein fälliger Auftrag: kein Zugriff auf die Ablage', () async {
+      final a = await add('A', r'$A');
+      await publishAll();
+      await service.update(kBookRoom, a.copyWith(clearReceipt: true));
+      await publishAll();
+      gw.redactReceiptHandler = (_, _) => const GatewayException(GatewayError.serverUnreachable);
+      await receipts.flushCleanup();
+      expect(receipts.jobCount, 1, reason: 'der Auftrag wartet auf seinen nächsten Versuch');
+      store.reset();
+      await receipts.flushCleanup();
+      expect(store.reads, 0);
+    });
+
+    test('zwei Aufträge im selben Buch mit noch verwendeten Dateien: einmal gelesen, nie dekodiert gewartet', () async {
+      final a = await add('A', r'$X');
+      final b = await add('B', r'$Y');
+      await add('C', r'$X');
+      await add('D', r'$Y');
+      await publishAll();
+      await service.update(kBookRoom, a.copyWith(clearReceipt: true));
+      await service.update(kBookRoom, b.copyWith(clearReceipt: true));
+      await publishAll();
+      store.reset();
+      await receipts.flushCleanup();
+      expect((store.entries_, store.pending_, store.keys), (1, 0, 1));
+      expect(redacted(), isEmpty);
+      expect(receipts.jobCount, 0);
+    });
+
+    test('während des Schwärzens fällt der letzte Verweis auf die zweite Datei: sie wird geschwärzt', () async {
+      final a = await add('A', r'$X');
+      final b = await add('B', r'$Y');
+      final keeper = await add('Halter', r'$Y');
+      await publishAll();
+      await service.update(kBookRoom, a.copyWith(clearReceipt: true));
+      await service.update(kBookRoom, b.copyWith(clearReceipt: true));
+      await publishAll();
+      gw.redactReceiptHandler = (_, event) {
+        if (event == r'$X') {
+          store.putEntry(kBookRoom, keeper.copyWith(clearReceipt: true, version: 2), publishedVersion: 2).ignore();
+        }
+        return null;
+      };
+      await receipts.flushCleanup();
+      expect(redacted(), <String>[r'$X', r'$Y']);
+    });
+
+    test('während ein anderer Auftrag wartet, fällt ein Verweis: der alte Stand entscheidet nicht', () async {
+      final a = await add('A', r'$X');
+      final b = await add('B', r'$Z');
+      final c = await add('C', r'$Y');
+      await add('Halter X', r'$X');
+      final keeperY = await add('Halter Y', r'$Y');
+      await publishAll();
+      await service.update(kBookRoom, a.copyWith(clearReceipt: true));
+      await publishAll();
+      await service.update(kBookRoom, b.copyWith(clearReceipt: true)); // bleibt unveröffentlicht und wartet
+      final changed = await service.update(kBookRoom, c.copyWith(clearReceipt: true));
+      await store.markPublished(kBookRoom, kBookOwner, changed.id, changed.version);
+      // Reihenfolge der Aufträge: X (liest, bleibt), Z (wartet), Y.
+      store.onGet = (id) {
+        if (id == b.id) {
+          store.putEntry(kBookRoom, keeperY.copyWith(clearReceipt: true, version: 2), publishedVersion: 2).ignore();
+        }
+      };
+      await receipts.flushCleanup();
+      expect(redacted(), <String>[r'$Y']);
+      expect(receipts.jobCount, 1);
+    });
+
+    test('während des Schwärzens wird die zweite Datei wieder verwendet: sie bleibt', () async {
+      final a = await add('A', r'$X');
+      final b = await add('B', r'$Y');
+      await publishAll();
+      await service.update(kBookRoom, a.copyWith(clearReceipt: true));
+      await service.update(kBookRoom, b.copyWith(clearReceipt: true));
+      await publishAll();
+      gw.redactReceiptHandler = (_, event) {
+        if (event == r'$X') store.putEntry(kBookRoom, cashEntry(id: kEntryId2, receipt: rcpt(r'$Y')), publishedVersion: 1).ignore();
+        return null;
+      };
+      await receipts.flushCleanup();
+      expect(redacted(), <String>[r'$X']);
+      expect(receipts.jobCount, 0);
+    });
+  });
+
 }

@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:path/path.dart' as p;
 import 'package:sqflite_sqlcipher/sqflite.dart';
 
+import '../../domain/cash_book.dart';
 import '../platform/key_store.dart';
 import 'encrypted_db.dart';
 
@@ -222,7 +225,48 @@ class AppDatabase {
           PRIMARY KEY (room_id, target)
         )''');
     },
+    // v11: Kassenbuch (#681, E-113): Datum und Betrag je Eintrag als Spalten, damit Summen ohne Dekodierung entstehen,
+    // dazu Indizes für Summen und Warteschlange. `day` ist `YYYY-MM-DD`; `''` heißt „nicht auswertbar“.
+    (db) async {
+      await db.execute("ALTER TABLE cash_entries ADD COLUMN day TEXT NOT NULL DEFAULT ''");
+      await db.execute('ALTER TABLE cash_entries ADD COLUMN amount_cents INTEGER NOT NULL DEFAULT 0');
+      await _fillCashColumns(db);
+      await db.execute('CREATE INDEX cash_entries_day ON cash_entries (room_id, deleted, day, amount_cents)');
+      await db.execute('CREATE INDEX cash_entries_pending ON cash_entries (author, room_id) WHERE version > published');
+    },
   ];
+
+  /// Rückfüllung zu v11, seitenweise. Eine nicht auswertbare Zeile behält `''`/`0` und darf die Migration nie
+  /// abbrechen: Ein Wurf rollte das Update zurück, und die Datenbank ließe sich bei keinem Start mehr öffnen.
+  static Future<void> _fillCashColumns(Database db) async {
+    const page = 500;
+    var after = 0;
+    while (true) {
+      final rows = await db.rawQuery(
+        'SELECT rowid AS r, author, data FROM cash_entries WHERE rowid > ? ORDER BY rowid LIMIT $page',
+        <Object?>[after],
+      );
+      if (rows.isEmpty) return;
+      final batch = db.batch();
+      for (final row in rows) {
+        after = row['r']! as int;
+        try {
+          final data = json.decode(row['data']! as String);
+          if (data is! Map<String, Object?>) continue;
+          final entry = CashBookCodec.decodeEntry(data, sender: row['author']! as String);
+          if (entry == null) continue;
+          final stored = CashBookCodec.encodeStored(entry);
+          batch.rawUpdate(
+            'UPDATE cash_entries SET day = ?, amount_cents = ? WHERE rowid = ?',
+            <Object?>[stored['date'], stored['amount_cents'], after],
+          );
+        } catch (_) {
+          // Nicht auswertbar: wie beim Lesen zählt die Zeile nirgends.
+        }
+      }
+      await batch.commit(noResult: true);
+    }
+  }
 
   static int get schemaVersion => migrations.length;
 

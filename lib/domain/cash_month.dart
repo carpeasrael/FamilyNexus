@@ -16,7 +16,8 @@ class CashMonth {
   /// Liegt der Tag [day] (als UTC-Kalendertag) in diesem Monat?
   bool contains(DateTime day) => day.year == year && day.month == month;
 
-  /// Nicht gelöschte Einträge des Monats: Datum absteigend, dann Zeitstempel absteigend, dann `id` (feste Reihenfolge).
+  /// Nicht gelöschte Einträge des Monats: Datum absteigend, dann Zeitstempel absteigend, dann `id` und Autor (feste
+  /// Reihenfolge, unabhängig von der Eingabe).
   List<CashEntry> entriesOf(Iterable<CashEntry> entries) {
     final list = <CashEntry>[
       for (final e in entries)
@@ -26,7 +27,9 @@ class CashMonth {
       final d = b.date.compareTo(a.date);
       if (d != 0) return d;
       final u = b.updatedAt.compareTo(a.updatedAt);
-      return u != 0 ? u : a.id.compareTo(b.id);
+      if (u != 0) return u;
+      final i = a.id.compareTo(b.id);
+      return i != 0 ? i : a.author.compareTo(b.author);
     });
     return list;
   }

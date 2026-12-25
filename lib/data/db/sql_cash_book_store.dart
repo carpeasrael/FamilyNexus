@@ -108,6 +108,41 @@ class SqlCashBookStore implements CashBookStore {
     return <CashEntry>[for (final r in rows) ?_entry(r)];
   }
 
+  static String _firstDay(int year, int month) => '${year.toString().padLeft(4, '0')}-${month.toString().padLeft(2, '0')}-01';
+
+  /// Grenzen `[von, bis)` eines Monats im Format der Spalte `day`; `null` bei ungültigem Monat.
+  static (String, String)? _monthRange(int year, int month) => month < 1 || month > 12
+      ? null
+      : (_firstDay(year, month), month == 12 ? _firstDay(year + 1, 1) : _firstDay(year, month + 1));
+
+  @override
+  Future<List<CashEntry>> entriesInMonth(String roomId, int year, int month) async {
+    final range = _monthRange(year, month);
+    if (range == null) return const <CashEntry>[];
+    final rows = await _db.query(
+      'cash_entries',
+      where: 'room_id = ? AND deleted = 0 AND day >= ? AND day < ?',
+      whereArgs: <Object?>[roomId, range.$1, range.$2],
+    );
+    return <CashEntry>[for (final r in rows) ?_entry(r)];
+  }
+
+  Future<int> _sum(String roomId, (String, String) range) async =>
+      Sqflite.firstIntValue(await _db.rawQuery(
+        'SELECT COALESCE(SUM(amount_cents), 0) FROM cash_entries WHERE room_id = ? AND deleted = 0 AND day >= ? AND day < ?',
+        <Object?>[roomId, range.$1, range.$2],
+      )) ??
+      0;
+
+  @override
+  Future<int> monthTotal(String roomId, int year, int month) async {
+    final range = _monthRange(year, month);
+    return range == null ? 0 : _sum(roomId, range);
+  }
+
+  @override
+  Future<int> yearTotal(String roomId, int year) => _sum(roomId, (_firstDay(year, 1), _firstDay(year + 1, 1)));
+
   @override
   Future<int> countByAuthor(String roomId, String author) async =>
       Sqflite.firstIntValue(await _db.rawQuery(
@@ -118,13 +153,16 @@ class SqlCashBookStore implements CashBookStore {
 
   @override
   Future<void> putEntry(String roomId, CashEntry entry, {int? publishedVersion}) => _db.transaction((txn) async {
+        final stored = CashBookCodec.encodeStored(entry);
         final row = <String, Object?>{
           'room_id': roomId,
           'author': entry.author,
           'id': entry.id,
           'version': entry.version,
           'deleted': entry.deleted ? 1 : 0,
-          'data': json.encode(CashBookCodec.encodeStored(entry)),
+          'data': json.encode(stored),
+          'day': stored['date'],
+          'amount_cents': stored['amount_cents'],
         };
         final exists = Sqflite.firstIntValue(await txn.rawQuery(
               'SELECT COUNT(*) FROM cash_entries WHERE room_id = ? AND author = ? AND id = ?',
@@ -158,11 +196,39 @@ class SqlCashBookStore implements CashBookStore {
         <Object?>[version, roomId, author, id, version],
       ).then((_) {});
 
+  /// Bedingung der Warteschlange; `version > published` steht wörtlich so im Teilindex `cash_entries_pending`.
+  /// `day <> ''` lässt wie [pending] die nicht auswertbaren Zeilen aus.
+  static const String _waiting = "author = ? AND version > published AND day <> ''";
+
   @override
-  Future<void> requeueOwn(String roomId, String author) => _db.rawUpdate(
-        'UPDATE cash_entries SET published = 0 WHERE room_id = ? AND author = ? AND deleted = 0',
-        <Object?>[roomId, author],
-      ).then((_) {});
+  Future<Map<String, int>> pendingCounts(String author) async => <String, int>{
+        for (final r in await _db.rawQuery(
+          'SELECT room_id, COUNT(*) AS n FROM cash_entries WHERE $_waiting GROUP BY room_id',
+          <Object?>[author],
+        ))
+          r['room_id']! as String: r['n']! as int,
+      };
+
+  @override
+  Future<Set<(String, String)>> pendingKeys(String author) async => <(String, String)>{
+        for (final r in await _db.rawQuery('SELECT room_id, id FROM cash_entries WHERE $_waiting', <Object?>[author]))
+          (r['room_id']! as String, r['id']! as String),
+      };
+
+  @override
+  Future<int> requeueOwn(String roomId, String author) => _db.transaction((txn) async {
+        final added = Sqflite.firstIntValue(await txn.rawQuery(
+              'SELECT COUNT(*) FROM cash_entries '
+              "WHERE room_id = ? AND author = ? AND deleted = 0 AND published >= version AND day <> ''",
+              <Object?>[roomId, author],
+            )) ??
+            0;
+        await txn.rawUpdate(
+          'UPDATE cash_entries SET published = 0 WHERE room_id = ? AND author = ? AND deleted = 0',
+          <Object?>[roomId, author],
+        );
+        return added;
+      });
 
   @override
   Future<void> wipe() => _db.transaction((txn) async {

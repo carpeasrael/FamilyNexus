@@ -28,6 +28,9 @@ class _CashBookScreenState extends State<CashBookScreen> {
   late CashMonth _month = widget.controller.books.where((b) => b.roomId == widget.roomId).firstOrNull?.month ?? CashMonth.of(DateTime.now());
   Future<List<CashEntry>>? _entries;
 
+  /// Stand des Controllers, zu dem [_entries] geladen wurde (#681).
+  late int _loaded;
+
   CashBookController get _c => widget.controller;
 
   CashBookView? get _view {
@@ -40,18 +43,30 @@ class _CashBookScreenState extends State<CashBookScreen> {
   @override
   void initState() {
     super.initState();
-    _c.addListener(_reload);
+    _c.addListener(_onChanged);
+    _loaded = _c.revision;
     _entries = _c.entriesOf(widget.roomId, _month);
   }
 
   @override
   void dispose() {
-    _c.removeListener(_reload);
+    _c.removeListener(_onChanged);
     super.dispose();
+  }
+
+  /// Ohne neuen Aufbau (Meldungen zu `busy`) wird nur neu gezeichnet, nicht gelesen.
+  void _onChanged() {
+    if (!mounted) return;
+    if (_c.revision == _loaded) {
+      setState(() {});
+    } else {
+      _reload();
+    }
   }
 
   void _reload() {
     if (!mounted) return;
+    _loaded = _c.revision;
     final f = _c.entriesOf(widget.roomId, _month);
     setState(() {
       _entries = f;

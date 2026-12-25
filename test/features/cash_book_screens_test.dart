@@ -44,7 +44,7 @@ const String _ben = '@ben:fake.test';
 void main() {
   late FakeMatrixServer server;
   late FakeMatrixGateway gw;
-  late MemoryCashBookStore store;
+  late _ListStore store;
   late CashBookService service;
   late CashBookReceipts receipts;
   late CashBookSync sync;
@@ -76,7 +76,7 @@ void main() {
       gw.attachFamilyRoom(fr.id);
     }
     me = gw.userId!;
-    store = MemoryCashBookStore();
+    store = _ListStore();
     service = CashBookService(store: store, myUserId: me, clock: () => DateTime.utc(2026, 11, 22, 12));
     receipts = CashBookReceipts(gateway: gw, service: service, store: store, enabled: enabled);
     sync = CashBookSync(gateway: gw, service: service, store: store, familyRoom: fr.id, enabled: enabled, receipts: receipts, retryInterval: const Duration(hours: 1));
@@ -1236,6 +1236,36 @@ void main() {
     expect(CashBookFlags.enabled, isTrue);
     expect(CashMonth.of(today), const CashMonth(2026, 11));
   });
+  ui('#681: Erstimport bei offener Buchansicht liest nie das ganze Buch', (tester) async {
+    await show(tester, CashBookScreen(controller: c, roomId: room));
+    store.fullReads = 0;
+    final lists = store.listCalls;
+    final revision = c.revision;
+    for (var i = 0; i < 20; i++) {
+      await store.putEntry(room, own(id: '50000000-0000-4000-8000-${i.toString().padLeft(12, '0')}', cents: 1), publishedVersion: 1);
+      sync.onChanged!();
+      await tester.pumpAndSettle();
+    }
+    expect(c.books.single.monthTotalCents, 20);
+    expect(store.fullReads, 0);
+    expect(store.listCalls - lists, c.revision - revision);
+  });
+
+  ui('#681: in der offenen Buchansicht genau ein Listenabruf je Aufbau, keiner für busy', (tester) async {
+    await store.putEntry(room, own(), publishedVersion: 1);
+    await show(tester, CashBookScreen(controller: c, roomId: room));
+    final lists = store.listCalls;
+    final revision = c.revision;
+    var notified = 0;
+    c.addListener(() => notified++);
+    await c.deleteEntry(room, kEntryId1);
+    await tester.pumpAndSettle();
+    expect(c.revision, greaterThan(revision));
+    expect(notified, greaterThan(c.revision - revision), reason: 'dazu kommen die Meldungen zu busy');
+    expect(store.listCalls - lists, c.revision - revision);
+    expect(find.text('Edeka'), findsNothing);
+  });
+
 }
 
 /// Controller, der zu jedem Zustand eine Vorschau liefert (Test: die Anzeige darf das Bild nur bei „ok“ zeigen).
@@ -1254,4 +1284,22 @@ class _LyingController extends CashBookController {
   @override
   Future<CashReceiptView> loadReceipt(String roomId, CashEntry entry) async =>
       CashReceiptView(status, ReceiptPreview(width: 2, height: 2, rgba: Uint8List.fromList(List<int>.filled(16, 200))));
+}
+
+/// Zählt die Abrufe von Eintragslisten (#681).
+class _ListStore extends MemoryCashBookStore {
+  int listCalls = 0, fullReads = 0;
+
+  @override
+  Future<List<CashEntry>> entries(String roomId) {
+    listCalls++;
+    fullReads++;
+    return super.entries(roomId);
+  }
+
+  @override
+  Future<List<CashEntry>> entriesInMonth(String roomId, int year, int month) {
+    listCalls++;
+    return super.entriesInMonth(roomId, year, month);
+  }
 }

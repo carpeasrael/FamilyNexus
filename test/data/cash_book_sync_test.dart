@@ -21,6 +21,25 @@ class _StaleStore extends MemoryCashBookStore {
   Future<List<({String roomId, CashEntry entry})>> pending(String author) async => snapshot;
 }
 
+/// Ablage, die Vermerke zur Vollständigkeit und Lesezugriffe zählt (#681).
+class _SpyStore extends MemoryCashBookStore {
+  int entriesCalls = 0, monthCalls = 0, completeWrites = 0;
+  bool failComplete = false;
+
+  @override
+  Future<void> setComplete(String roomId, bool complete) async {
+    completeWrites++;
+    if (failComplete) throw StateError('Ablage nicht schreibbar');
+    await super.setComplete(roomId, complete);
+  }
+
+  @override
+  Future<List<CashEntry>> entries(String roomId) {
+    entriesCalls++;
+    return super.entries(roomId);
+  }
+}
+
 /// #311, E-113 (Teil 2c): `CashBookSync` gegen den Gateway-Fake: Annahmeregel, Warten, Rückfall, Senden, Resync,
 /// Aufräumen, Abgleich, Sperre.
 void main() {
@@ -33,13 +52,13 @@ void main() {
 
   BookRoomInfo book([String room = kBookRoom, String creator = kBookOwner]) => BookRoomInfo(roomId: room, creatorId: creator);
 
-  Future<void> build({bool enabled = true, String? familyRoom, String me = kBookOwner}) async {
+  Future<void> build({bool enabled = true, String? familyRoom, String me = kBookOwner, MemoryCashBookStore? using}) async {
     server = FakeMatrixServer();
     server.addAccount('anna', 'pw1', displayName: 'Anna');
     gw = server.newDevice();
     await gw.login(server: ServerUrl.tryParse(server.host)!, username: 'anna', password: 'pw1');
     await gw.createFamily('Familie');
-    store = MemoryCashBookStore();
+    store = using ?? MemoryCashBookStore();
     service = CashBookService(store: store, myUserId: me, clock: () => now);
     sync = CashBookSync(
       gateway: gw,
@@ -793,4 +812,86 @@ void main() {
       expect(gw.bookPublished, isEmpty);
     });
   });
+  group('#681: Überlauf und Beitritt melden sparsam', () {
+    late _SpyStore spy;
+    var changed = 0;
+
+    String id(int i) => '40000000-0000-4000-8000-${i.toString().padLeft(12, '0')}';
+
+    setUp(() async {
+      sync.dispose();
+      spy = _SpyStore();
+      await build(using: spy);
+      gw.fakeBooks = <BookRoomInfo>[book()];
+      gw.knownMembers[kBookRoom] = <String>{kBookOwner, kBookMember};
+      changed = 0;
+      sync.onChanged = () => changed++;
+      await store.putBook(bookMeta());
+    });
+
+    BookSignal joined(String sender) =>
+        BookSignal(roomId: kBookRoom, creatorId: kBookOwner, kind: BookSignalKind.memberJoined, sender: sender, timestamp: now);
+
+    Future<void> overflow(int from, int count) async {
+      await feed(<BookSignal>[for (var i = from; i < from + count; i++) entrySignal(fresh(id: id(i), author: kBookMember))]);
+      await pumpEventQueue();
+    }
+
+    test('viele verdrängte Einträge: ein Vermerk und eine Meldung je Episode', () async {
+      await store.setComplete(kBookRoom, true);
+      spy.completeWrites = 0;
+      gw.knownMembersError = const GatewayException(GatewayError.serverUnreachable);
+      await overflow(0, CashBookSync.maxHeld + 50);
+      expect(spy.completeWrites, 1);
+      expect(changed, 1);
+      // Neue Episode: Der Zeitgeberlauf setzt das Buch wieder auf vollständig, danach vermerkt ein Überlauf erneut.
+      gw.knownMembersError = null;
+      gw.completeBooks.add(kBookRoom);
+      now = now.add(const Duration(hours: 1));
+      await sync.tick();
+      await pumpEventQueue();
+      expect(await store.isComplete(kBookRoom), isTrue);
+      expect(sync.heldCount, 0);
+      spy.completeWrites = 0;
+      now = now.add(const Duration(hours: 1)); // nächster Mitgliederabruf erlaubt
+      gw.knownMembersError = const GatewayException(GatewayError.serverUnreachable);
+      await feed(<BookSignal>[
+        for (var i = 0; i < CashBookSync.maxHeld + 50; i++) entrySignal(fresh(id: id(10000 + i), author: '@fremd:fake.test')),
+      ]);
+      await pumpEventQueue();
+      expect(spy.completeWrites, 1);
+      expect(await store.isComplete(kBookRoom), isFalse);
+    });
+
+    test('scheitert der Vermerk, versucht ihn der nächste Überlauf erneut', () async {
+      spy.failComplete = true;
+      gw.knownMembersError = const GatewayException(GatewayError.serverUnreachable);
+      await overflow(0, CashBookSync.maxHeld + 1);
+      expect(spy.completeWrites, greaterThanOrEqualTo(1));
+      final tries = spy.completeWrites;
+      spy.failComplete = false;
+      await overflow(CashBookSync.maxHeld + 1, 3);
+      expect(spy.completeWrites, tries + 1);
+      expect(changed, 1);
+    });
+
+    test('Beitritt ohne eigene Einträge meldet nicht; mit gesendeten einmal, vor dem Senden nicht noch einmal', () async {
+      await feed(<BookSignal>[joined('@neu:fake.test')]);
+      expect(changed, 0);
+      await store.putEntry(kBookRoom, fresh(), publishedVersion: 1);
+      gw.publishHandler = (_, events) => <BookSendResult>[for (final _ in events) BookSendResult.failed];
+      await feed(<BookSignal>[joined('@neu2:fake.test')]);
+      expect(changed, 1);
+      await feed(<BookSignal>[joined('@neu3:fake.test')]);
+      expect(changed, 1);
+    });
+
+    test('Erstimport: der Sync liest das Buch nie als Ganzes', () async {
+      spy.entriesCalls = 0;
+      await feed(<BookSignal>[for (var i = 0; i < 500; i++) entrySignal(fresh(id: id(i), author: kBookMember))]);
+      expect(changed, 500);
+      expect(spy.entriesCalls, 0);
+    });
+  });
+
 }

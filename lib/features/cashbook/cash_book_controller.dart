@@ -141,6 +141,12 @@ class CashBookController extends ChangeNotifier {
   final Set<String> _leaving = <String>{};
   Future<void> _tail = Future<void>.value();
 
+  int _revision = 0;
+
+  /// Zählt die gelungenen Aufbauten. Die offene Buchansicht lädt ihre Liste nur, wenn er sich geändert hat (#681);
+  /// Meldungen zu [busy] ändern ihn nicht.
+  int get revision => _revision;
+
   List<CashBookView> get books => _books;
   List<BookInvitationInfo> get invitations => _invitations;
 
@@ -253,19 +259,18 @@ class CashBookController extends ChangeNotifier {
     final invitations = List<BookInvitationInfo>.of(gateway.bookInvitations);
     _leaving.removeWhere((id) => !present.containsKey(id));
     final month = CashMonth.of(_today());
-    final pending = await store.pending(me);
+    final pending = await store.pendingCounts(me);
     final out = <CashBookView>[];
     for (final meta in await store.books()) {
       if (!present.containsKey(meta.roomId) || _leaving.contains(meta.roomId)) continue;
-      final entries = await store.entries(meta.roomId);
       out.add(CashBookView(
         meta: meta,
         mine: present[meta.roomId]!.creatorId == me,
         isPlaceholder: meta.version == 0,
         complete: await store.isComplete(meta.roomId),
         blocked: sync.blockedRooms.contains(meta.roomId),
-        pendingOwn: pending.where((p) => p.roomId == meta.roomId).length,
-        monthTotalCents: CashTotals.month(entries, month.year, month.month),
+        pendingOwn: pending[meta.roomId] ?? 0,
+        monthTotalCents: await store.monthTotal(meta.roomId, month.year, month.month),
         month: month,
       ));
     }
@@ -278,18 +283,19 @@ class CashBookController extends ChangeNotifier {
     _books = books;
     _invitations = invitations;
     _builtSig = sig; // erst nach gelungenem Aufbau
-    notifyListeners(); // bewusst immer: die offene Buchansicht lädt ihre Liste nur auf diese Meldung (#645)
+    _revision++; // bewusst auch bei gleicher Übersicht: die offene Buchansicht lädt ihre Liste nur dann neu (#645)
+    notifyListeners();
   }
 
   /// Nicht gelöschte Einträge des Buchs im Monat [month], neueste zuerst.
   Future<List<CashEntry>> entriesOf(String roomId, CashMonth month) async {
     if (!available) return const <CashEntry>[];
-    return month.entriesOf(await store.entries(roomId));
+    return month.entriesOf(await store.entriesInMonth(roomId, month.year, month.month));
   }
 
   /// Summe des Monats in Cent (nur dieses Buch, nie über Währungen addiert).
   Future<int> monthTotal(String roomId, CashMonth month) async =>
-      available ? CashTotals.month(await store.entries(roomId), month.year, month.month) : 0;
+      available ? await store.monthTotal(roomId, month.year, month.month) : 0;
 
   /// Mitglieder des Buchs (frisch vom Server) mit Namen aus der Familie.
   Future<List<CashBookMemberView>> members(CashBookView book) async {

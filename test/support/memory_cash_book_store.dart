@@ -62,6 +62,38 @@ class MemoryCashBookStore implements CashBookStore {
           if (en.key.$1 == roomId) en.value,
       ];
 
+  // Die folgenden Methoden rechnen auf dem internen Bestand, nicht über `entries()`/`pending()`: Zählende Unterklassen
+  // zählten sonst Selbstaufrufe mit.
+  Iterable<CashEntry> _of(String roomId) => _entries.entries.where((en) => en.key.$1 == roomId).map((en) => en.value);
+
+  Iterable<(String, String)> _waiting(String author) => _entries.entries
+      .where((en) => en.key.$2 == author && en.value.version > (_published[en.key] ?? 0))
+      .map((en) => (en.key.$1, en.key.$3));
+
+  @override
+  Future<List<CashEntry>> entriesInMonth(String roomId, int year, int month) async => <CashEntry>[
+        for (final e in _of(roomId))
+          if (!e.deleted && e.date.year == year && e.date.month == month) e,
+      ];
+
+  @override
+  Future<int> monthTotal(String roomId, int year, int month) async => CashTotals.month(_of(roomId), year, month);
+
+  @override
+  Future<int> yearTotal(String roomId, int year) async => CashTotals.year(_of(roomId), year);
+
+  @override
+  Future<Map<String, int>> pendingCounts(String author) async {
+    final counts = <String, int>{};
+    for (final (room, _) in _waiting(author)) {
+      counts[room] = (counts[room] ?? 0) + 1;
+    }
+    return counts;
+  }
+
+  @override
+  Future<Set<(String, String)>> pendingKeys(String author) async => _waiting(author).toSet();
+
   @override
   Future<int> countByAuthor(String roomId, String author) async =>
       _entries.keys.where((k) => k.$1 == roomId && k.$2 == author).length;
@@ -86,10 +118,15 @@ class MemoryCashBookStore implements CashBookStore {
   }
 
   @override
-  Future<void> requeueOwn(String roomId, String author) async {
+  Future<int> requeueOwn(String roomId, String author) async {
+    var added = 0;
     for (final en in _entries.entries) {
-      if (en.key.$1 == roomId && en.key.$2 == author && !en.value.deleted) _published[en.key] = 0;
+      if (en.key.$1 == roomId && en.key.$2 == author && !en.value.deleted) {
+        if ((_published[en.key] ?? 0) >= en.value.version) added++;
+        _published[en.key] = 0;
+      }
     }
+    return added;
   }
 
   @override

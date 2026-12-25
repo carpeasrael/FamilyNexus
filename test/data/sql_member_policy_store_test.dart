@@ -26,7 +26,7 @@ void main() {
   tearDown(() => db.close());
 
   test('Migration 10: Tabelle, Schlüssel (room_id, target); Bestand der Version 9 bleibt', () async {
-    expect(AppDatabase.schemaVersion, 10);
+    expect(AppDatabase.schemaVersion, 11);
     final info = await db.rawQuery('PRAGMA table_info(member_policies)');
     final pk = <String>[
       for (final col in info.where((x) => (x['pk']! as int) > 0).toList()..sort((a, b) => (a['pk']! as int).compareTo(b['pk']! as int))) col['name']! as String,

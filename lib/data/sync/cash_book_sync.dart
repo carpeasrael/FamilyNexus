@@ -83,6 +83,9 @@ class CashBookSync {
   final Map<String, Set<String>> _members = <String, Set<String>>{};
   final Map<String, DateTime> _lastFetch = <String, DateTime>{};
   final Map<(String, String, String), _Held> _held = <(String, String, String), _Held>{};
+
+  /// Räume, für die der Überlauf der Wartenden schon vermerkt und gemeldet ist (#681): einmal je Überlauf-Episode.
+  final Set<String> _overflowMarked = <String>{};
   final Map<String, int> _undecryptableSeen = <String, int>{};
   final Set<String> _seenInBooks = <String>{};
   final Map<String, ({DateTime first, int ticks})> _gone = <String, ({DateTime first, int ticks})>{};
@@ -151,6 +154,7 @@ class CashBookSync {
   void dispose() {
     _disposed = true;
     _stale.clear();
+    _overflowMarked.clear();
     _sub?.cancel().ignore();
     _sub = null;
     _timer?.cancel();
@@ -192,9 +196,9 @@ class CashBookSync {
         case BookSignalKind.memberJoined:
           if (s.sender == _me) return;
           _members.remove(s.roomId);
-          await store.requeueOwn(s.roomId, _me);
+          final added = await store.requeueOwn(s.roomId, _me);
           if (s.creatorId == _me) await store.requeueBook(s.roomId);
-          _notify(); // „n Einträge noch nicht gesendet“ steigt (#645)
+          if (added > 0) _notify(); // „n Einträge noch nicht gesendet“ steigt (#645, #681)
           kick();
       }
     } catch (e) {
@@ -258,7 +262,13 @@ class CashBookSync {
     if (_held.length > maxHeld) {
       final dropped = _held.remove(_held.keys.first)!;
       AppLog.w('cashbook', 'Wartende Einträge über der Grenze: ältester verworfen');
-      store.setComplete(dropped.roomId, false).then((_) => _notify()).ignore();
+      final room = dropped.roomId;
+      if (_overflowMarked.add(room)) {
+        store.setComplete(room, false).then((_) => _notify(), onError: (Object e) {
+          _overflowMarked.remove(room); // der nächste Überlauf versucht es erneut
+          AppLog.e('cashbook', 'Buch konnte nicht als unvollständig vermerkt werden', e);
+        }).ignore();
+      }
     }
   }
 
@@ -448,6 +458,7 @@ class CashBookSync {
         _undecryptableSeen[b.roomId] = count;
       }
       if (count == 0 && await store.getBook(b.roomId) != null && !await store.isComplete(b.roomId)) {
+        _overflowMarked.remove(b.roomId); // vor dem Schreiben: ein Überlauf dazwischen vermerkt erneut
         await store.setComplete(b.roomId, true);
         _notify();
       }
@@ -480,6 +491,7 @@ class CashBookSync {
         _members.remove(room);
         _lastFetch.remove(room);
         _held.removeWhere((k, _) => k.$1 == room);
+        _overflowMarked.remove(room);
         blockedRooms.remove(room);
         AppLog.w('cashbook', 'Verlassenes Buch lokal entfernt');
         _notify();

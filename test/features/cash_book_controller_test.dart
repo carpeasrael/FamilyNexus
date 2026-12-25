@@ -215,7 +215,7 @@ void main() {
       server.notifyAll();
       await pumpEventQueue();
       expect(viewOf(room)!.monthTotalCents, 1250, reason: 'ohne Meldung des Syncs kein Aufbau');
-      expect(store.entriesCalls, 0);
+      expect(store.reads, 0);
       sync.onChanged!();
       await pumpEventQueue();
       expect(viewOf(room)!.monthTotalCents, 1300);
@@ -743,9 +743,7 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await gatewayReports();
       }
-      expect(store.entriesCalls, 0);
-      expect(store.booksCalls, 0);
-      expect(store.pendingCalls, 0);
+      expect(store.reads, 0);
       expect(notified, 0);
       expect(viewOf(room)!.monthTotalCents, 2100, reason: 'die Ansicht steht unverändert');
     });
@@ -860,7 +858,7 @@ void main() {
       await pumpEventQueue();
       expect(viewOf(room)!.monthTotalCents, 1250);
       expect(notified, 1, reason: 'die offene Buchansicht lädt ihre Liste nur auf diese Meldung');
-      expect(store.entriesCalls, 1);
+      expect(store.monthTotalCalls, 1);
     });
 
     test('12: nach dem Senden sinkt „noch nicht gesendet“ ohne Meldung des Gateways', () async {
@@ -1031,6 +1029,59 @@ void main() {
       expect(notified, 1);
     });
   });
+  group('#681: Aufbau ohne Dekodierung', () {
+    test('ein Aufbau liest weder entries noch pending, entriesInMonth oder getEntry', () async {
+      await store.putEntry(room, own(), publishedVersion: 0);
+      store.reset();
+      await c.load();
+      expect((viewOf(room)!.monthTotalCents, viewOf(room)!.pendingOwn), (1250, 1));
+      expect(store.entriesCalls, 0);
+      expect(store.pendingCalls, 0);
+      expect(store.entriesInMonthCalls, 0);
+      expect(store.getEntryCalls, 0);
+    });
+
+    test('Budget bei zehn großen Büchern: höchstens 22 Zugriffe, keiner liefert Einträge', () async {
+      final rooms = <String>[for (var b = 0; b < 10; b++) '!buch$b:fake.test'];
+      gw.fakeBooks = <BookRoomInfo>[for (final r in rooms) BookRoomInfo(roomId: r, creatorId: me)];
+      await store.deleteBook(room);
+      for (final r in rooms) {
+        await store.putBook(bookMeta(room: r, owner: me));
+        for (var i = 0; i < 3000; i++) {
+          await store.putEntry(r, own(id: '30000000-0000-4000-8000-${i.toString().padLeft(12, '0')}', cents: 1), publishedVersion: 1);
+        }
+      }
+      store.reset();
+      await c.load();
+      expect(c.books, hasLength(10));
+      expect(c.books.map((b) => b.monthTotalCents), everyElement(3000));
+      expect(store.reads, lessThanOrEqualTo(22));
+      expect(store.entriesCalls + store.pendingCalls + store.entriesInMonthCalls, 0);
+    });
+
+    test('entriesOf liest nur den Monat, monthTotal nur die Summe', () async {
+      await store.putEntry(room, own(), publishedVersion: 1);
+      store.reset();
+      expect(await c.entriesOf(room, CashMonth.of(today)), hasLength(1));
+      expect(await c.monthTotal(room, CashMonth.of(today)), 1250);
+      expect((store.entriesCalls, store.entriesInMonthCalls, store.monthTotalCalls), (0, 1, 1));
+    });
+
+    test('revision steigt je Aufbau um eins; Meldungen zu busy ändern sie nicht', () async {
+      await c.load();
+      final before = c.revision;
+      await c.load();
+      expect(c.revision, before + 1);
+      final busy = <(bool, int)>[];
+      c.addListener(() => busy.add((c.busy, c.revision)));
+      await c.pickPhoto();
+      expect(c.revision, before + 1);
+      final e = await c.addEntry(room, date: today, store: 'x', amountCents: 5);
+      expect(e.amountCents, 5);
+      expect(busy.first, (true, before + 1), reason: 'die Meldung beim Start der Aktion baut nichts neu auf');
+    });
+  });
+
 }
 
 /// Gateway, dessen `leaveBook` an einem Tor wartet (Test #645: ein Aufbau während des Verlassens).
@@ -1054,11 +1105,53 @@ class _HangingLeaveGateway extends FakeMatrixGateway {
 /// Ablage, die Lesezugriffe zählt (#645): ohne relevante Änderung darf keiner stattfinden.
 class _CountingStore extends MemoryCashBookStore {
   int booksCalls = 0, entriesCalls = 0, pendingCalls = 0;
+  int monthTotalCalls = 0, pendingCountCalls = 0, entriesInMonthCalls = 0, pendingKeyCalls = 0, getEntryCalls = 0, completeCalls = 0;
+
+  /// Alle Lesezugriffe, die der Controller auslösen kann.
+  int get reads =>
+      booksCalls + entriesCalls + pendingCalls + monthTotalCalls + pendingCountCalls + entriesInMonthCalls + pendingKeyCalls + getEntryCalls + completeCalls;
 
   /// Der nächste Aufruf von `books()` wirft (Test: gescheiterter Aufbau).
   bool failBooksOnce = false;
 
-  void reset() => booksCalls = entriesCalls = pendingCalls = 0;
+  void reset() => booksCalls = entriesCalls =
+      pendingCalls = monthTotalCalls = pendingCountCalls = entriesInMonthCalls = pendingKeyCalls = getEntryCalls = completeCalls = 0;
+
+  @override
+  Future<int> monthTotal(String roomId, int year, int month) async {
+    monthTotalCalls++;
+    return super.monthTotal(roomId, year, month);
+  }
+
+  @override
+  Future<Map<String, int>> pendingCounts(String author) async {
+    pendingCountCalls++;
+    return super.pendingCounts(author);
+  }
+
+  @override
+  Future<List<CashEntry>> entriesInMonth(String roomId, int year, int month) async {
+    entriesInMonthCalls++;
+    return super.entriesInMonth(roomId, year, month);
+  }
+
+  @override
+  Future<Set<(String, String)>> pendingKeys(String author) async {
+    pendingKeyCalls++;
+    return super.pendingKeys(author);
+  }
+
+  @override
+  Future<CashEntry?> getEntry(String roomId, String author, String id) async {
+    getEntryCalls++;
+    return super.getEntry(roomId, author, id);
+  }
+
+  @override
+  Future<bool> isComplete(String roomId) async {
+    completeCalls++;
+    return super.isComplete(roomId);
+  }
 
   @override
   Future<List<CashBookMeta>> books() async {

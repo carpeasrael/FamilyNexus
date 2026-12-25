@@ -180,9 +180,9 @@ class CashBookService {
 
   // ----------------------------------------------------------------- Summen
 
-  Future<int> monthTotal(String roomId, int year, int month) async => CashTotals.month(await store.entries(roomId), year, month);
+  Future<int> monthTotal(String roomId, int year, int month) => store.monthTotal(roomId, year, month);
 
-  Future<int> yearTotal(String roomId, int year) async => CashTotals.year(await store.entries(roomId), year);
+  Future<int> yearTotal(String roomId, int year) => store.yearTotal(roomId, year);
 
   void _check(CashEntry e) {
     if (e.validate().isNotEmpty) throw const CashBookException(CashBookError.invalid);

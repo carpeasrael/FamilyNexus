@@ -33,6 +33,13 @@ abstract class CashBookStore {
   /// Aktuelle Fassungen aller Einträge des Buchs (auch Löschmarken).
   Future<List<CashEntry>> entries(String roomId);
 
+  /// Nicht gelöschte Einträge eines Monats (ungültiger Monat: keine).
+  Future<List<CashEntry>> entriesInMonth(String roomId, int year, int month);
+
+  /// Summe der nicht gelöschten Einträge des Monats bzw. Jahres in Cent, ohne die Einträge zu dekodieren.
+  Future<int> monthTotal(String roomId, int year, int month);
+  Future<int> yearTotal(String roomId, int year);
+
   Future<int> countByAuthor(String roomId, String author);
 
   /// Speichert die aktuelle Fassung. [publishedVersion]: dem Server bereits bekannte Version (eingehend: die eigene;
@@ -43,8 +50,15 @@ abstract class CashBookStore {
   Future<List<({String roomId, CashEntry entry})>> pending(String author);
   Future<void> markPublished(String roomId, String author, String id, int version);
 
+  /// Zahl der wartenden eigenen Fassungen je Buch, ohne sie zu dekodieren. Bücher ohne wartende Fassung fehlen.
+  Future<Map<String, int>> pendingCounts(String author);
+
+  /// `(Raum, ID)` der wartenden eigenen Fassungen, ohne sie zu dekodieren.
+  Future<Set<(String, String)>> pendingKeys(String author);
+
   /// Merkt alle eigenen (nicht gelöschten) Einträge des Buchs erneut zum Senden vor (Resync für neue Mitglieder).
-  Future<void> requeueOwn(String roomId, String author);
+  /// Liefert die Zahl der Einträge, die dadurch **neu** warten.
+  Future<int> requeueOwn(String roomId, String author);
 
   /// Entfernt endgültig alle Daten.
   Future<void> wipe();
