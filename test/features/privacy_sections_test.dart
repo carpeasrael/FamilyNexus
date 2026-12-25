@@ -98,7 +98,8 @@ void main() {
     });
 
     // #119, K6 (E-114): Kontakte in der In-App-Datenschutzerklärung. Aus: wortgleich wie vor K6; ein: neue Sektion und neue
-    // Fassung von „Melden und Blockieren“ (Blockierungen liegen dann auch im privaten Raum, nicht „nur auf diesem Gerät“).
+    // Fassung von „Melden und Blockieren“ (Blockierungen im Bereich Kontakte von Personen, die beim Blockieren nicht im
+    // Familienraum stehen, liegen dann auch im privaten Raum; die Wendung „nur auf diesem Gerät“ bleibt verboten, #728).
     group('$lang: Kontakte (K6)', () {
       final stale = RegExp('nur auf diesem Gerät|only on this device', caseSensitive: false);
 
