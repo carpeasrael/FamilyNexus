@@ -55,11 +55,16 @@ bool canAccept({required bool identityChanged, required bool anyBlocked}) => ide
 /// Gemerkte Identitätsschlüssel der Mitglieder (TOFU, E-37) mit lokalem Vorrang vor noch nicht synchronisierten
 /// Kontodaten. Das SDK aktualisiert `accountData` erst mit dem nächsten Sync, `setAccountData` überschreibt es
 /// nicht: Ohne diesen Vorrang läse ein Abgleich direkt nach dem Akzeptieren noch den alten Pin und sperrte neu.
+///
+/// Seit #703 ist das Pin-Buch das Schreib-Buch des Spiegels; die Entscheidung trifft die gemeinsame Quelle „in dieser Sitzung
+/// akzeptiert“ im Gateway (`_contactAcceptedPins`, beide Zweige).
 class IdentityPinBook {
-  final Map<String, ({String pub, String? base})> _accepted = <String, ({String pub, String? base})>{};
+  final Map<String, ({String pub, String? base, String? own})> _accepted = <String, ({String pub, String? base, String? own})>{};
   final Map<String, String> _pending = <String, String>{};
+  final Set<String> _mirrored = <String>{};
 
-  /// Ausdrücklich akzeptierter Pin, solange die Kontodaten ihn noch nicht zeigen.
+  /// Ausdrücklich akzeptierter Pin, solange die Kontodaten ihn noch nicht zeigen. Das Gateway liest ihn nur noch für die
+  /// Bedingung des Spiegels (#703); die Entscheidung nimmt die gemeinsame Quelle.
   String? accepted(String uid) => _accepted[uid]?.pub;
 
   /// Noch nicht gespeicherter erster Pin.
@@ -72,8 +77,9 @@ class IdentityPinBook {
 
   /// Der Nutzer hat [pub] akzeptiert. [base] ist der Kontodaten-Pin zu diesem Zeitpunkt. Erst nach erfolgreichem
   /// Schreiben der Kontodaten aufrufen.
-  void accept(String uid, String pub, {required String? base}) {
-    _accepted[uid] = (pub: pub, base: base);
+  /// [own] ist ein von diesem Gerät geschriebener, überholter Wert (#703): Sein Echo gilt nicht als Entscheidung eines anderen Geräts.
+  void accept(String uid, String pub, {required String? base, String? own}) {
+    _accepted[uid] = (pub: pub, base: base, own: own);
     _pending.remove(uid);
   }
 
@@ -82,12 +88,35 @@ class IdentityPinBook {
   void synced(Map<String, String> accountPins) {
     _accepted.removeWhere((uid, a) {
       final cur = accountPins[uid];
-      return cur != null && (cur == a.pub || cur != a.base);
+      return cur != null && (cur == a.pub || (cur != a.base && cur != a.own));
     });
   }
 
   /// Merkt den ersten Pin eines Mitglieds, bis er in den Kontodaten steht.
-  void remember(String uid, String pub) => _pending[uid] = pub;
+  void remember(String uid, String pub) {
+    _pending[uid] = pub;
+    _mirrored.add(uid); // schon zum Schreiben vorgemerkt: kein zweites Schreiben durch den Spiegel (#703)
+  }
+
+  /// Merkt [pub] einmal je Sitzung zum Schreiben vor, wenn der Pin eines Mitglieds im Spiegel fehlt (#703). Gibt zurück, ob
+  /// vorgemerkt wurde. Rang wie [remember]: nie über einen vorhandenen Kontodaten-Eintrag.
+  bool mirrorOnce(String uid, String pub) {
+    if (!_mirrored.add(uid)) return false;
+    _pending[uid] = pub;
+    return true;
+  }
+
+  /// #703: Die Kennung wird nicht mehr im Familienzweig geführt: ein noch nicht geschriebener Pin entfällt. Ein akzeptierter,
+  /// von den Kontodaten noch nicht gezeigter Pin bleibt (sonst trüge ein Schreiben vor dem Echo den alten Wert zurück).
+  void forgetPending(String uid) => _pending.remove(uid);
+
+  /// #703: Außerhalb des Familienzweigs wurde [pub] akzeptiert. Steht für die Kennung noch ein akzeptierter Pin zum Schreiben
+  /// an, trägt das nächste Schreiben den neuen statt des ersetzten; der selbst geschriebene frühere Wert gilt als eigener.
+  void reaccept(String uid, String pub) {
+    final a = _accepted[uid];
+    if (a != null && a.pub != pub) _accepted[uid] = (pub: pub, base: a.base, own: a.own ?? a.pub);
+    _pending.remove(uid);
+  }
 
   /// Zu schreibende Kontodaten (der Spiegel): akzeptierte Pins vor den lokalen, diese vor den Kontodaten (#142: ein
   /// vom Server geänderter Wert wird beim nächsten Schreiben überschrieben), ungespeicherte erste Pins nur ohne anderen.
@@ -108,5 +137,6 @@ class IdentityPinBook {
   void clear() {
     _accepted.clear();
     _pending.clear();
+    _mirrored.clear();
   }
 }

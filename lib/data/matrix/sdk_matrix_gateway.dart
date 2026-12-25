@@ -343,6 +343,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   /// aus). Gesetzt als erste Anweisung im Listener, zurückgesetzt in [_resetLocal] und beim Anlegen eines Clients, **nicht**
   /// beim Familienwechsel (Kontodaten gehören dem Konto). Bewusst weder `syncNeedsRefresh` (filtert leere Antworten) noch
   /// `_syncedOnce` (auch nach Zeitüberschreitung und für lokale Daten wahr).
+  @override
   bool _accountDataFresh = false;
 
   /// Epoche des Kontaktpfads: steigt nur beim Abmelden und Kontowechsel ([_resetLocal]). Ein Familienwechsel bricht keine
@@ -457,7 +458,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   bool _isFamilyId(String userId) => _family?.member(userId) != null;
 
   /// Nur **beigetretene** Familienmitglieder (#653): Grundlage der Anzeige „Familie“ (Vertrauensmerkmal). Eingeladene und
-  /// Anklopfende stehen zwar im Familienraum ([_isFamilyId], Weiche und Ausschluss), gelten in der Anzeige aber nicht als Familie.
+  /// Anklopfende stehen zwar im Familienraum ([_isFamilyId], Weiche und Ausschluss), gelten in der Anzeige aber nicht als Familie. Seit #703 gilt dasselbe für den Familienzweig der Identitätsauswertung.
   @override
   bool _isJoinedFamilyId(String userId) => _family?.member(userId)?.status == MemberStatus.joined;
 
@@ -1435,6 +1436,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     _identityChanged.clear();
     _contactSessionPins.clear();
     _contactAcceptedPins.clear();
+    _acceptTickets.clear();
     _pinBook.clear();
     _participantsLoaded = false;
     _participantsRequested = false;
@@ -1959,11 +1961,17 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   final IdentityPinBook _pinBook = IdentityPinBook();
 
   /// Kontakte außerhalb der Familie (K3b-2b): erster gesehener Schlüssel (Sitzungs-Pin) und ausdrücklich akzeptierter
-  /// Schlüssel, nur im Speicher, nie in den Kontodaten; geleert in [_resetLocal].
+  /// Schlüssel, nur im Speicher, nie in den Kontodaten; geleert in [_resetLocal]. Seit #703 für beide Zweige:
+  /// `_contactAcceptedPins` ist die gemeinsame Quelle für den in dieser Sitzung akzeptierten Schlüssel.
   @override
   final Map<String, String> _contactSessionPins = <String, String>{};
   @override
   final Map<String, String> _contactAcceptedPins = <String, String>{};
+
+  /// #703: Zähler je Kennung, der bei jedem Akzeptieren steigt (nur Speicher, geleert in [_resetLocal]); ein auf den Server
+  /// wartendes Akzeptieren im Familienzweig erkennt daran, dass inzwischen erneut akzeptiert wurde.
+  @override
+  final Map<String, int> _acceptTickets = <String, int>{};
 
   /// Lokale Kopie der Vermerke mit Vorrang vor den Kontodaten (#142); überlebt [_resetLocal].
   @override

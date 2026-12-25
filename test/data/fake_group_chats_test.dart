@@ -105,6 +105,29 @@ void main() {
     expect({for (final m in await gw.groupMembers(grp.id)) m.userId: m}[klopf]!.isFamily, isTrue);
   });
 
+  test('#703: Test-Double: angeklopft oder eingeladen nimmt beim Akzeptieren den Fremden-Zweig; der Familienzustand zählt in der Gruppenliste nur bei Beigetretenen', () async {
+    const klopf = '@klopf:fake.test';
+    const geladen = '@geladen:fake.test';
+    app.server.addAccount('klopf', 'pw-klopf', displayName: 'Klopf');
+    app.server.addAccount('geladen', 'pw-geladen', displayName: 'Geladen');
+    app.gateway.familyRoom!.membership[klopf] = MemberStatus.requested;
+    app.gateway.familyRoom!.membership[geladen] = MemberStatus.invited;
+    final grp = app.server.createGroupRoom(carla, 'Runde', joined: <String>[me, emil, klopf, geladen]);
+    gw.setContactPolicy(policy(groups: <String>{grp.id}));
+    Future<Map<String, GroupMember>> members() async => {for (final m in await gw.groupMembers(grp.id)) m.userId: m};
+    app.server.identityChangedUsers.addAll(<String>[klopf, geladen]);
+    expect((await members())[klopf]!.identity, IdentityStatus.changed);
+    await gw.acceptIdentityChange(klopf);
+    await gw.acceptIdentityChange(geladen);
+    expect(app.server.identityChangedUsers, isNot(contains(klopf)));
+    expect(app.server.identityChangedUsers, isNot(contains(geladen)));
+    // Der Familienzustand allein ergibt für Nicht-Beigetretene kein „geändert“, nach dem Beitritt schon.
+    app.gateway.familyRoom!.identityChanged.add(klopf);
+    expect((await members())[klopf]!.identity, isNot(IdentityStatus.changed));
+    app.gateway.familyRoom!.membership[klopf] = MemberStatus.joined;
+    expect((await members())[klopf]!.identity, IdentityStatus.changed);
+  });
+
   test('acceptGroupInvite: Beitritt mit Nachprüfung; Verstoß verlässt den Raum (notAllowed); idempotent', () async {
     final ok = app.server.createGroupRoom(carla, 'Skat', invited: <String>[me], inviter: carla);
     final bad = app.server.createGroupRoom(carla, 'Offen', invited: <String>[me], inviter: carla)..history = 'shared';

@@ -131,8 +131,8 @@ class GroupMember {
   /// Beigetretenes Familienmitglied (Kennzeichen „Familie“, #653). Eingeladene und Anklopfende zählen nicht.
   final bool isFamily;
 
-  /// Die Kennung steht im Familienraum, in irgendeinem Status (beigetreten, eingeladen, angeklopft). Steuert nur Hinweise, die
-  /// der Wirkung des Familienzweigs folgen (z. B. kontoweiter Pin beim Akzeptieren einer Änderung), nie das Kennzeichen (#653).
+  /// Die Kennung steht im Familienraum, in irgendeinem Status (beigetreten, eingeladen, angeklopft). Seit #703 hat das Feld in
+  /// `lib/` keinen Leser mehr (Angeklopfte und Eingeladene werden wie Fremde ausgewertet); es bleibt für die Tests (#653).
   final bool inFamilyRoom;
   final bool isMe;
 }

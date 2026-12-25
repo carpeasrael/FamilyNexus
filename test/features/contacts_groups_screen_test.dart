@@ -360,25 +360,35 @@ void main() {
       expect(members.firstWhere((m) => m.userId == klopf).isFamily, isFalse);
     });
 
+    // #703: Angeklopfte und Eingeladene werden wie Fremde ausgewertet; der Dialog hat keinen Geräte-Hinweis mehr.
     for (final (lang, note, familyNote) in <(String, String, String)>[
-      ('de', 'Deine Bestätigung gilt auf allen deinen Geräten.', 'Für Familienmitglieder'),
-      ('en', 'Your confirmation applies on all your devices.', 'For family members'),
+      ('de', 'auf allen deinen Geräten', 'Für Familienmitglieder'),
+      ('en', 'on all your devices', 'For family members'),
     ]) {
-      ctest('„Änderung akzeptieren“ für einen Anklopfenden ($lang): neutraler Hinweis auf alle Geräte, nicht der Familienhinweis', (tester) async {
-        member(MemberStatus.requested);
-        c.start();
-        await c.setEnabled(true);
-        await tester.pumpWidget(host(const SizedBox(), lang: lang));
-        final id = await joined(tester, power: 100, members: <String>[klopf]);
-        server.identityChangedUsers.add(klopf);
-        server.notifyAll();
-        await tester.pumpWidget(host(GroupInfoScreen(controller: c, roomId: id), lang: lang));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text(lang == 'de' ? 'Änderung akzeptieren' : AppLocalizationsEn().contactAcceptChangeAction));
-        await tester.pumpAndSettle();
-        expect(find.textContaining(note), findsOneWidget);
-        expect(find.textContaining(familyNote), findsNothing);
-      });
+      for (final (label, status) in <(String, MemberStatus)>[('Anklopfenden', MemberStatus.requested), ('Eingeladenen', MemberStatus.invited)]) {
+        ctest('#703: „Änderung akzeptieren“ für einen $label ($lang): wie bei Fremden ohne Geräte-Hinweis; die Bestätigung wirkt, ohne den Familienzweig', (tester) async {
+          member(status);
+          c.start();
+          await c.setEnabled(true);
+          await tester.pumpWidget(host(const SizedBox(), lang: lang));
+          final id = await joined(tester, power: 100, members: <String>[klopf]);
+          server.identityChangedUsers.add(klopf);
+          server.notifyAll();
+          await tester.pumpWidget(host(GroupInfoScreen(controller: c, roomId: id), lang: lang));
+          await tester.pumpAndSettle();
+          final action = lang == 'de' ? 'Änderung akzeptieren' : AppLocalizationsEn().contactAcceptChangeAction;
+          await tester.tap(find.text(action));
+          await tester.pumpAndSettle();
+          final l = lang == 'de' ? AppLocalizationsDe() : AppLocalizationsEn();
+          expect(find.textContaining(l.contactAcceptChangeConfirm), findsOneWidget);
+          expect(find.textContaining(note), findsNothing);
+          expect(find.textContaining(familyNote), findsNothing);
+          await tester.tap(find.text(action).last);
+          await tester.pumpAndSettle();
+          expect(server.identityChangedUsers, isNot(contains(klopf)), reason: 'Fremden-Zweig: die Bestätigung wirkt');
+          expect(find.text(action), findsNothing, reason: 'die Aktion ist verschwunden');
+        });
+      }
     }
   });
 

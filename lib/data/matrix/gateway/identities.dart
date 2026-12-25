@@ -8,10 +8,16 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
   Set<String> get _identityChanged;
 
   /// Kontakte außerhalb der Familie (K3b-2b, E-114): Sitzungs-Pin (erster gesehener Schlüssel) und ausdrücklich akzeptierter
-  /// Schlüssel, **nur im Speicher**; sie gelangen nie in die Kontodaten.
+  /// Schlüssel, **nur im Speicher**; sie gelangen nie in die Kontodaten. Seit #703 für beide Zweige: `_contactAcceptedPins` ist
+  /// die gemeinsame Quelle für den in dieser Sitzung akzeptierten Schlüssel (höchster Rang in beiden Zweigen).
   Map<String, String> get _contactSessionPins;
   Map<String, String> get _contactAcceptedPins;
   _ContactState get _contacts;
+  Map<String, int> get _acceptTickets;
+  int get _contactEpoch;
+  bool get _disposed;
+  bool get _accountDataFresh;
+  bool _isJoinedFamilyId(String userId);
   Family? get _family;
   ContactPolicy get _contactPolicy;
   bool _contactMembersComplete();
@@ -53,7 +59,7 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
     return anyBlocked(list.deviceKeys.values.map((d) => (blocked: d.blocked, selfSigned: d.selfSigned)));
   }
 
-  /// [mirror] `false` für Kontakte außerhalb der Familie: kein Eintrag im Spiegel der Kontodaten (`_pinBook.remember`,
+  /// [mirror] `false` für Kontakte außerhalb der Familie und für Kennungen im Familienraum ohne Beitritt (#703): kein Eintrag im Spiegel der Kontodaten (`_pinBook.remember`,
   /// `_persistPins`), kein Konfliktvermerk; der erste Schlüssel gilt lokal ([_localPins]) und als Sitzungs-Pin (auch bei
   /// inaktiver lokaler Ablage), ein ausdrücklich akzeptierter Schlüssel hat Vorrang.
   IdentityStatus _identityOf(String uid, String me, {bool mirror = true}) =>
@@ -75,11 +81,14 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
     final accountPinMap = accountPins ?? _pins();
     if (mirror) _pinBook.synced(accountPinMap);
     final localMap = local ?? _localPins.pins;
+    if (!mirror) _toStrangerBranch(uid);
     final r = resolvePin(
-      accepted: mirror ? _pinBook.accepted(uid) : _contactAcceptedPins[uid],
+      // #703: eine Quelle für „in dieser Sitzung akzeptiert“, in beiden Zweigen mit dem höchsten Rang.
+      accepted: _contactAcceptedPins[uid],
       local: localMap[uid],
       account: accountPinMap[uid],
-      pending: mirror ? _pinBook.pending(uid) : _contactSessionPins[uid],
+      // Sitzungs-Pin vor dem vorgemerkten ersten Pin des Familienzweigs; beide mit dem niedrigsten Rang.
+      pending: _contactSessionPins[uid] ?? (mirror ? _pinBook.pending(uid) : null),
       pub: pub,
       anyBlocked: _anyDeviceBlocked(uid),
     );
@@ -114,6 +123,11 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
         status = IdentityStatus.changed;
       case IdentityDecision.ok:
         _identityChanged.remove(uid);
+        // #703: Der Pin eines beigetretenen Mitglieds fehlt im Spiegel (z. B. als Gruppen-Pin vor dem Beitritt entstanden):
+        // einmal je Sitzung vormerken und schreiben. Nur mit frischen Kontodaten, nie über einen vorhandenen Eintrag.
+        if (mirror && _accountDataFresh && !_pinsPersisting && accountPin == null && _pinBook.accepted(uid) == null && _pinBook.mirrorOnce(uid, pub)) {
+          _persistPins().ignore();
+        }
         status = master.verified ? IdentityStatus.verified : IdentityStatus.pinned;
     }
     if (adopt) _localPins.adopt(uid, pub);
@@ -121,15 +135,29 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
     return status;
   }
 
-  /// Lokale Pins der **aktuellen Mitglieder**: Kontakt-Pins gelangen nie in den Spiegel der Kontodaten (K3b-2b);
-  /// Einträge ehemaliger Mitglieder bleiben über die Kontodaten erhalten (`merged` führt sie weiter).
+  /// #703: [uid] wird im Fremden-Zweig geführt (nicht beigetreten). Ein noch nicht geschriebener erster Pin des Familienzweigs
+  /// wird Sitzungs-Pin (bewusst auch über der Obergrenze der Gruppen-Pins: es ist ein bestehender Pin, kein neuer) und entfällt
+  /// im Pin-Buch (kein neuer Kontodaten-Eintrag für ein Nicht-Mitglied). Ein akzeptierter, noch nicht bestätigter Wert bleibt.
+  void _toStrangerBranch(String uid) {
+    final p = _pinBook.pending(uid);
+    if (p != null) _contactSessionPins.putIfAbsent(uid, () => p);
+    _pinBook.forgetPending(uid);
+  }
+
+  /// #703: Zähler je Kennung, der bei **jedem** Akzeptieren (beide Zweige) steigt. Ein Akzeptieren, das auf den Server wartet,
+  /// erkennt daran, dass inzwischen erneut akzeptiert wurde.
+  int _nextAcceptTicket(String userId) => _acceptTickets[userId] = (_acceptTickets[userId] ?? 0) + 1;
+
+  /// Lokale Pins der **beigetretenen** Mitglieder: Kontakt-Pins und Pins von Kennungen im Familienraum ohne Beitritt gelangen
+  /// nie in den Spiegel der Kontodaten (K3b-2b, #703); Einträge ehemaliger Mitglieder bleiben über die Kontodaten erhalten
+  /// (`merged` führt sie weiter).
   Map<String, String> _memberPins() {
     final f = _family;
     final local = _localPins.pins;
     if (f == null) return const <String, String>{};
     return <String, String>{
       for (final e in local.entries)
-        if (f.member(e.key) != null) e.key: e.value,
+        if (f.member(e.key)?.status == MemberStatus.joined) e.key: e.value,
     };
   }
 
@@ -137,10 +165,12 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
     final c = _client;
     if (_pinsPersisting || c == null || !c.isLogged() || !_pinBook.hasPending) return;
     _pinsPersisting = true;
+    final epoch = _contactEpoch;
     try {
       final merged = _pinBook.merged(_pins(), local: _memberPins());
       await c.setAccountData(c.userID!, SdkMatrixGateway.pinsAccountData, <String, Object?>{...merged});
-      _pinBook.persisted(merged);
+      // Nur in derselben Sitzung: Die Antwort eines alten Schreibens ändert nicht das Pin-Buch einer neuen Sitzung.
+      if (!_disposed && _client == c && epoch == _contactEpoch) _pinBook.persisted(merged);
     } catch (e) {
       AppLog.w('gateway', 'Identitätsvermerke nicht gespeichert');
     } finally {
@@ -150,9 +180,10 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
 
   @override
   Future<void> acceptIdentityChange(String userId) async {
-    // Ohne Familie (K3c-1) gibt es nur Kontakte; die Richtlinie ohne Raumbindung entscheidet.
+    // Ohne Familie (K3c-1) gibt es nur Kontakte; die Richtlinie ohne Raumbindung entscheidet. Der Familienzweig gilt nur für
+    // beigetretene Mitglieder; angeklopft und eingeladen nehmen den Fremden-Zweig (#703).
     final f = _family;
-    if (f == null || f.member(userId) == null) {
+    if (f == null || f.member(userId)?.status != MemberStatus.joined) {
       _acceptContactIdentityChange(userId);
       return;
     }
@@ -163,14 +194,31 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
       throw const GatewayException(GatewayError.notFound);
     }
     final accountPins = _pins();
+    final epoch = _contactEpoch;
+    final ticket = _nextAcceptTicket(userId);
     try {
       await c.setAccountData(c.userID!, SdkMatrixGateway.pinsAccountData, <String, Object?>{..._pinBook.merged(accountPins, local: _memberPins()), userId: pub});
     } catch (e) {
       throw _map(e);
     }
+    // #703: Nach dem Warten gilt nichts mehr als geprüft. Andere Sitzung (Abmelden, Kontowechsel): nichts anfassen.
+    if (_disposed || _client != c || !c.isLogged() || epoch != _contactEpoch) throw const GatewayException(GatewayError.notFound);
+    // Inzwischen wurde für die Kennung erneut akzeptiert, sie ist nicht mehr beigetreten oder ihr Schlüssel ist ein anderer:
+    // keine Karte setzen, nicht entsperren (fail-closed). Das abgeschickte Schreiben hat [pub] in die Kontodaten gebracht;
+    // das nächste Schreiben trägt wieder den zuletzt hier akzeptierten Schlüssel, wenn es einen gibt.
+    if (_acceptTickets[userId] != ticket || !_isJoinedFamilyId(userId) || c.userDeviceKeys[userId]?.masterKey?.publicKey != pub) {
+      final last = _contactAcceptedPins[userId];
+      if (last != null && last != pub) _pinBook.accept(userId, last, base: accountPins[userId], own: pub);
+      _scheduleRefresh();
+      throw const GatewayException(GatewayError.notFound);
+    }
     // Erst nach erfolgreichem Schreiben: Bis der Sync die Kontodaten bringt, gilt der akzeptierte Pin lokal.
     _pinBook.accept(userId, pub, base: accountPins[userId]);
     _localPins.accept(userId, pub);
+    // #703: gemeinsame Quelle „in dieser Sitzung akzeptiert“ (beide Zweige lesen sie mit dem höchsten Rang); der Sitzungs-Pin
+    // folgt wie beim Akzeptieren im Fremden-Zweig.
+    _contactAcceptedPins[userId] = pub;
+    _contactSessionPins[userId] = pub;
     _localPins.flushIfDirty().ignore();
     _identityChanged.remove(userId);
     _setBlocked(userId, false);
@@ -187,13 +235,17 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
       _groupMemberAcceptable(userId);
 
   /// Akzeptieren für einen **Kontakt**: kein `setAccountData`, kein `await` (keine Race zwischen Prüfung und Wirkung);
-  /// der Schlüssel gilt nur im Speicher ([_contactAcceptedPins], höchster Vorrang) und lokal ([_localPins], wenn aktiv).
+  /// der Schlüssel gilt nur im Speicher ([_contactAcceptedPins], seit #703 höchster Vorrang in beiden Zweigen) und lokal
+  /// ([_localPins], wenn aktiv).
   void _acceptContactIdentityChange(String userId) {
     final c = _client;
     final pub = c?.userDeviceKeys[userId]?.masterKey?.publicKey;
     if (c == null || pub == null || !_contactAcceptable(userId) || !canAccept(identityChanged: _identityChanged.contains(userId), anyBlocked: _anyDeviceBlocked(userId))) {
       throw const GatewayException(GatewayError.notFound);
     }
+    _nextAcceptTicket(userId);
+    _toStrangerBranch(userId);
+    _pinBook.reaccept(userId, pub);
     _contactAcceptedPins[userId] = pub;
     _contactSessionPins[userId] = pub;
     _localPins.accept(userId, pub);

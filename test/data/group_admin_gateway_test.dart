@@ -514,7 +514,7 @@ void main() {
       expect(list.indexWhere((m) => m.userId == _anna), lessThan(list.indexWhere((m) => m.userId == _fremd)), reason: 'Admin vor Mitglied');
     });
 
-    test('#653: Familie nur für Beigetretene; angeklopft und eingeladen ohne Kennzeichen, aber im Familienraum, Identität unverändert', () async {
+    test('#653: Familie nur für Beigetretene; angeklopft und eingeladen ohne Kennzeichen, aber im Familienraum, Identität wie Fremde (#703)', () async {
       const klopf = '@klopf:hs.example';
       const geladen = '@geladen:hs.example';
       final (_, g, _) = await ready(
@@ -532,8 +532,8 @@ void main() {
           },
         },
       });
-      // Schlüssel für alle drei Kennungen: Fremde bekommen einen Gruppen-Pin, Kennungen im Familienraum bleiben aus der
-      // Auswertung der Gruppe heraus (unveränderter Identitätszweig).
+      // Schlüssel für alle drei Kennungen: Fremde und (seit #703) Kennungen im Familienraum ohne Beitritt bekommen einen
+      // Gruppen-Pin.
       master(g, klopf, k1);
       master(g, geladen, k1);
       master(g, _fremd, k1);
@@ -549,8 +549,8 @@ void main() {
       expect(byId[_fremd]!.inFamilyRoom, isFalse);
       expect(byId[_me]!.isFamily, isFalse);
       expect(byId[_me]!.inFamilyRoom, isFalse);
-      expect(byId[klopf]!.identity, IdentityStatus.unknown, reason: 'Familienzweig: kein Gruppen-Pin (wie vor dem Fix)');
-      expect(byId[geladen]!.identity, IdentityStatus.unknown, reason: 'Familienzweig: kein Gruppen-Pin (wie vor dem Fix)');
+      expect(byId[klopf]!.identity, IdentityStatus.pinned, reason: '#703: wie Fremde, Gruppen-Pin');
+      expect(byId[geladen]!.identity, IdentityStatus.pinned, reason: '#703: wie Fremde, Gruppen-Pin');
       expect(byId[_fremd]!.identity, IdentityStatus.pinned, reason: 'Gegenprobe: ein Fremder bekommt den Gruppen-Pin');
     });
 

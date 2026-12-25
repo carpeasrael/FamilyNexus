@@ -201,6 +201,16 @@ void main() {
     expect(g, contains('_contactAcceptedPins.clear();'));
   });
 
+  test('#703: Kennungen im Familienraum ohne Beitritt laufen durch den Fremden-Zweig (Textwächter, ergänzt die Verhaltenstests)', () {
+    final i = code(File('lib/data/matrix/gateway/identities.dart').readAsStringSync());
+    expect(i, contains('f.member(e.key)?.status == MemberStatus.joined'), reason: 'der Spiegel nur für Beigetretene');
+    expect(i, contains('f.member(userId)?.status != MemberStatus.joined'), reason: 'Akzeptieren: Familienzweig nur für Beigetretene');
+    final g = code(File('lib/data/matrix/gateway/contact_groups.dart').readAsStringSync());
+    expect(g, isNot(contains('_isFamilyId(')), reason: 'nur beigetretene Mitglieder sind von der Auswertung der Gruppe ausgenommen');
+    final a = code(File('lib/data/matrix/gateway/contact_add.dart').readAsStringSync());
+    expect(a, contains('mirror: _isJoinedFamilyId(id)'));
+  });
+
   test('Kontakt-Räume werden nur über ConversationPolicy eingestuft; die Test-Naht des Mitgliedszustands liegt nur dort', () {
     final t = code(File('lib/data/matrix/gateway/contact_chats.dart').readAsStringSync());
     expect(t, contains('RoomClass.contactDirect'));
