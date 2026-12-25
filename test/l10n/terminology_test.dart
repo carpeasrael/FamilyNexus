@@ -74,6 +74,8 @@ void main() {
       'privacy11Body': 'message ID',
       'privacy11BodyContacts': 'message ID',
       'privacy2Body': 'ID of one of the twelve built-in avatars',
+      // #727: die Raumkennung (Matrix-Raum-ID) der Kontaktliste, keine Personenkennung; deutsch „Raumkennung“.
+      'privacyContactsBody': 'room ID',
     };
 
     /// Verstöße eines Textes: Platzhalter (`{id}`) und die erlaubte Wendung werden vor der Prüfung entfernt. Fehlt
