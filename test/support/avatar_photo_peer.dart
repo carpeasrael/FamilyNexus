@@ -59,6 +59,8 @@ class AvatarPhotoPeer {
       store: store,
       enabled: enabled,
       retryInterval: const Duration(hours: 1),
+      // Der Peer sendet nur, wenn der Test publishPending() oder flush aufruft (#688).
+      kickDelay: const Duration(hours: 1),
     );
     sync.start();
     return AvatarPhotoPeer._(gw, db, store, svc, sync);

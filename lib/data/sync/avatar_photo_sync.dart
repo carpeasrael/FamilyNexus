@@ -28,6 +28,7 @@ class AvatarPhotoSync {
     required this.store,
     this.enabled = AvatarPhotoFlags.enabled,
     this.retryInterval = const Duration(seconds: 60),
+    this.kickDelay = const Duration(milliseconds: 200),
     DateTime Function()? clock,
     Duration backoffBase = const Duration(seconds: 5),
     Duration backoffMax = const Duration(seconds: 60),
@@ -38,6 +39,9 @@ class AvatarPhotoSync {
   final AvatarPhotoStore store;
   final bool enabled;
   final Duration retryInterval;
+
+  /// Entprellzeit zwischen einem Anstoß ([kick]) und dem Sendedurchlauf. Tests setzen sie hoch, damit nur der Test sendet.
+  final Duration kickDelay;
   final SendBackoff _backoff;
 
   /// Wird nach jeder Änderung des lokalen Bestands aufgerufen (Anzeige neu aufbauen).
@@ -115,7 +119,7 @@ class AvatarPhotoSync {
     if (!enabled) return;
     if (_disposed) return; // nach dispose entsteht kein neuer Timer mehr (#671)
     _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 200), () => publishPending().ignore());
+    _debounce = Timer(kickDelay, () => publishPending().ignore());
   }
 
   Future<void> _onSignal(CalendarSignal s) async {
