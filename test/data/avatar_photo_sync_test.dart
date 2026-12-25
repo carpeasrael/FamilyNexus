@@ -95,6 +95,72 @@ void main() {
     expect(await ben.store.redactQueue(ben.roomId), isEmpty);
   });
 
+  // Negativaussage über einen Timer: Es gibt keine Bedingung zum Abwarten, deshalb echte Zeit. Längeres Warten unter Last
+  // macht den Test nicht rot.
+  test('#688: ein Peer sendet nur auf Anforderung des Tests (kein Durchlauf aus dem Entprell-Timer)', () async {
+    await ben.service.setOwn(jpegBytes());
+    ben.sync.kick();
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    expect(sent(AvatarPhotoCodec.type), 0);
+    expect(await ben.store.pendingPhotos(ben.roomId), hasLength(1));
+    await ben.flush(others(ben));
+    expect(await anna.service.visible(_ben), isNotNull);
+  });
+
+  test('#688: kick() entprellt mit kickDelay und sendet danach', () async {
+    final room = anna.gateway.familyRoom!;
+    server.addMember(room, '@dora:fake.test');
+    final gw = server.newDevice();
+    await gw.login(server: ServerUrl.tryParse(server.host)!, username: 'dora', password: 'pw4');
+    gw.attachFamilyRoom(room.id);
+    final db = await databaseFactoryFfi.openDatabase(
+      inMemoryDatabasePath,
+      options: OpenDatabaseOptions(singleInstance: false),
+    );
+    addTearDown(db.close);
+    for (final m in AppDatabase.migrations) {
+      await m(db);
+    }
+    final store = SqlAvatarPhotoStore(db);
+    final service = AvatarPhotoService(
+      store: store,
+      roomId: room.id,
+      myUserId: gw.userId!,
+      isModerator: (_) => false,
+      isMember: (_) => true,
+    );
+    AvatarPhotoSync syncWith(Duration kickDelay) {
+      final sync = AvatarPhotoSync(
+        gateway: gw,
+        service: service,
+        store: store,
+        retryInterval: const Duration(hours: 1),
+        kickDelay: kickDelay,
+      );
+      addTearDown(sync.dispose);
+      return sync;
+    }
+
+    final held = syncWith(const Duration(hours: 1))..start();
+    await service.setOwn(jpegBytes());
+    final before = gw.publishAttempts;
+    held.kick();
+    // Negativaussage wie oben: echte Zeit.
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    expect(gw.publishAttempts, before, reason: 'die lange Entprellzeit hält den Durchlauf zurück');
+    held.dispose();
+
+    final quick = syncWith(const Duration(milliseconds: 20));
+    quick.kick();
+    final deadline = DateTime.now().add(const Duration(seconds: 10));
+    while (gw.publishAttempts == before && DateTime.now().isBefore(deadline)) {
+      await Future<void>.delayed(const Duration(milliseconds: 5));
+    }
+    expect(gw.publishAttempts, greaterThan(before), reason: 'Anstoß, Timer, Senden');
+    await quick.idle();
+    await AvatarPhotoPeer.pumpAll(<AvatarPhotoPeer>[anna, ben, cara]);
+  });
+
   group('#650: Foto während des Sendens ersetzt oder entfernt', () {
     /// Hält das Senden des ersten Fotos an, lässt [change] laufen und gibt das Senden dann frei.
     Future<void> changeWhileSending(Future<void> Function() change) async {
@@ -332,7 +398,13 @@ void main() {
       isMember: (_) => true,
     );
     // Absichtlich ohne `enabled`: es gilt die Voreinstellung der Sperre.
-    final sync = AvatarPhotoSync(gateway: gw, service: service, store: store);
+    final sync = AvatarPhotoSync(
+      gateway: gw,
+      service: service,
+      store: store,
+      retryInterval: const Duration(hours: 1),
+      kickDelay: const Duration(hours: 1),
+    );
     expect(sync.enabled, AvatarPhotoFlags.enabled);
     expect(sync.enabled, isTrue);
     sync.start();
