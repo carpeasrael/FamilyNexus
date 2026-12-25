@@ -8,7 +8,12 @@
 #   ## android
 #   - Testlauf: 2026-11-15_31_Release-1.2.3_main-531981a      (Ordner unter "User E2E Test Report/")
 #   - Ergebnis: bestanden
+#   - Bilder gesichtet: ja                                    (jedes Bild angesehen, zeigt den Schritt; #702)
 #   - Screenshot: screenshots/RT3-V-02_And.png                (relativ zum Testlauf, mindestens 3 Zeilen)
+#
+# Jede Bilddatei zählt nur einmal: Zwei bytegleiche Dateien (auch unter verschiedenen Namen oder in zwei Abschnitten
+# desselben Aufrufs) sperren, ebenso eine Datei ohne PNG- bzw. JPEG-Kennung (#702). Ob ein Bild den Schritt zeigt,
+# kann das Skript nicht prüfen; dafür steht die Zeile "Bilder gesichtet" (docs/release-e2e/README.md).
 #
 # Aufruf:  tool/check_release_e2e.sh android            (eine oder mehrere Plattformen)
 #          Plattformen: android ios macos linux windows web
@@ -37,7 +42,11 @@ if [ "$reviewed" != "$fingerprint" ]; then
   exit 1
 fi
 
+# Ohne od gälte jedes Bild als ungültig; dann lieber klar abbrechen.
+command -v od >/dev/null || { echo "::error::od fehlt, die Bildkennung lässt sich nicht prüfen." >&2; exit 2; }
+
 fail=0
+seen="" # "<Prüfsumme> <Plattform>: <Pfad>" je gezähltem Bild, über alle Plattformen des Aufrufs
 for platform in "$@"; do
   case "$platform" in
     android|ios|macos|linux|windows|web) ;;
@@ -75,6 +84,13 @@ for platform in "$@"; do
     continue
   fi
 
+  viewed=$(printf '%s\n' "$section" | sed -n 's/^- Bilder gesichtet: *//p' | head -n 1)
+  if [ "$viewed" != "ja" ]; then
+    echo "::error::$platform: \"Bilder gesichtet\" ist \"${viewed:-leer}\", verlangt ist \"ja\". Jedes Bild ansehen: Es muss den Schritt zeigen (docs/release-e2e/README.md)." >&2
+    fail=1
+    continue
+  fi
+
   count=0
   missing=0
   while IFS= read -r shot; do
@@ -86,12 +102,32 @@ for platform in "$@"; do
       *.png|*.PNG|*.jpg|*.jpeg|*.JPG|*.JPEG) ;;
       *) echo "::error::$platform: kein Bild: $shot" >&2; missing=1; continue ;;
     esac
-    if [ -s "$dir/$shot" ]; then
-      count=$((count + 1))
-    else
+    if [ ! -s "$dir/$shot" ]; then
       echo "::error::$platform: Screenshot fehlt oder ist leer: $dir/$shot" >&2
       missing=1
+      continue
     fi
+    # Kennung der Datei: PNG beginnt mit 89 50 4E 47 0D 0A 1A 0A, JPEG mit FF D8 FF.
+    case "$shot" in
+      *.png|*.PNG) magic=89504e470d0a1a0a ;;
+      *) magic=ffd8ff ;;
+    esac
+    head_hex=$(od -An -tx1 -N8 "$dir/$shot" 2>/dev/null | tr -d ' \r\n') || head_hex=""
+    case "$head_hex" in
+      "$magic"*) ;;
+      *) echo "::error::$platform: keine gültige Bilddatei (Kennung passt nicht zur Endung): $dir/$shot" >&2; missing=1; continue ;;
+    esac
+    sum=$(git hash-object --no-filters -- "$dir/$shot") ||
+      { echo "::error::$platform: Prüfsumme nicht berechenbar: $dir/$shot" >&2; missing=1; continue; }
+    twin=$(printf '%s' "$seen" | sed -n "s/^$sum //p" | head -n 1)
+    if [ -n "$twin" ]; then
+      echo "::error::$platform: Screenshot ist bytegleich mit einem schon gezählten Bild ($twin): $shot. Jedes Bild zählt einmal: eines der beiden aus dem Beleg nehmen." >&2
+      missing=1
+      continue
+    fi
+    seen="$seen$sum $platform: $shot
+"
+    count=$((count + 1))
   done < <(printf '%s\n' "$section" | sed -n 's/^- Screenshot: *//p' | tr -d '\r')
 
   if [ "$missing" -ne 0 ]; then
