@@ -478,6 +478,11 @@ bleibt Ende-zu-Ende-verschlüsselt, die Familie selbst bleibt unsichtbar.
 Mitglieder der Familie blockiert man weiter nur auf dem jeweiligen Gerät wie bisher (Ausnahme: Wurde die Person schon vor dem Eintritt als Kontakt
 blockiert, stellt `reconcileBlocked` die lokale Blockierung auf allen Geräten mit dem Datensatz wieder her, siehe Stand #653 und #728).
 
+**Stand #728:** Blockierungen aus Familienchat, Familien-Einzelchats und Familienansicht (`ModerationActions.block`) sind unabhängig
+vom Status der Person nur lokal. Im Bereich Kontakte entscheidet der Stand im Moment des Blockierens. Wer dort blockiert wurde
+und später in den Familienraum kommt, behält den Datensatz im privaten Raum, bis er in der Kontaktliste entsperrt wird; die
+lokale Blockierung bleibt dann bestehen und wird je Gerät unter „Blockierte Mitglieder“ aufgehoben.
+
 **Stand K4-4 (Blockieren in Gruppen):** Gemeint ist der **Absender** (je Nachricht, Meldedialog oder Anfragekarte), nicht die Gruppe: man bleibt in der
 Gruppe, Nachrichten der Person werden ausgeblendet, sie erfährt nichts. Ein **Familienmitglied** bekommt dabei nie einen Kontakt-Datensatz, es steht
 nur in der lokalen Blockierliste; sie gilt **app-weit** (auch im Familienchat und in Einzelchats) und wird unter Einstellungen → Blockierte
@@ -520,6 +525,8 @@ wirkt nur auf Geräten mit gespeicherter Zeile weiter. Einzelheiten: `docs/ENTSC
 - Anzeigenamen stehen nicht in `contact_records` und nicht im privaten Raum; sie liegen als Mitgliedszustand der Kontakt-
   und Gruppenräume in der Datenbank des Matrix-SDK. Frühere Fassungen der Liste können dort als Ereignisse des privaten
   Raums liegen (#727).
+- Anzeigenamen stammen auch aus dem Einladungszustand offener Anfragen; das SDK entfernt sie bei `leave` (Verlassen,
+  Ablehnen, Zurückziehen durch die Gegenseite) und beim Abmelden (#728).
 - `AppSettings.blockedUsers` bleibt Quelle für die Anzeige; `ContactSync` trägt `blocked`-Datensätze dort ein. Die Grenze von
   200 Einträgen wird geprüft (E-48). Reicht sie nicht, wird sie angehoben.
 - Abmelden und „Alle lokalen Daten löschen“: `SqlContactStore.wipe` in `wipeAccountDataIn` und `bootstrap.dart`.
