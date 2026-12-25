@@ -1,6 +1,6 @@
 # Testplan FamilyNexus (Gesamtplan)
 
-**Planversion: 1.72** (25.12.2026) · Dokument-ID `TP-FN-001` · Änderungen siehe „Versionshistorie“ am Ende und Anhang E. Reports und Issues nennen Planversion und Git-Commit (z. B. „TP-FN-001 v1.0 @ 4abf400“).
+**Planversion: 1.73** (25.12.2026) · Dokument-ID `TP-FN-001` · Änderungen siehe „Versionshistorie“ am Ende und Anhang E. Reports und Issues nennen Planversion und Git-Commit (z. B. „TP-FN-001 v1.0 @ 4abf400“).
 
 Ersetzt: `Testplan_Nutzeranlage.md`, `Testplan_Pruefanleitung.md`, `Testplan_Einladung_Zweiter_Nutzer.md`, `Testdaten_Stammdaten.md` (Zuordnung der alten IDs: Anhang C)
 Bezug: `Massnahmenplan_App_Store_Review.md` (Maßnahme 6), Issues #10–#14, Nachtest #15
@@ -61,6 +61,8 @@ Vor dem Lauf wird für **beide Geräte** festgelegt und im Report eingetragen, a
 | Web | Bildschirmfoto-Werkzeug des Browsers |
 
 **Dateinamen:** `<Schritt-ID>-<Gerät>.png` (z. B. `E-14-G2.png`); bei mehreren Bildern ein Buchstabe (`E-14a-G1.png`). Ablage: `User E2E Test Report/<Lauf-Ordner>/screenshots/` (Lauf-Ordner siehe `User E2E Test Report/README.md`). Notfall-Schlüssel und Passwörter werden vor der Weitergabe geschwärzt.
+
+**Bilder ansehen (#702):** Jeder Screenshot wird unmittelbar nach der Aufnahme angesehen und muss den erwarteten Inhalt des Schritts zeigen. Zeigt er nur den Hintergrund oder einen anderen Bildschirm, ist das ein Befund des Schritts; der Schritt ist dann nicht bestanden, auch wenn Widget-Baum oder Log das Ergebnis melden. Ist ein Bild bytegleich mit einem früheren, wird es geprüft: Erwartet der Schritt eine Änderung, ist es ein Befund; erwartet er denselben Bildschirm, steht das im Testreport, und der Release-Beleg nennt nur eines der Bilder.
 
 ## 3. Testserver, Konten und Stammdaten
 
@@ -593,6 +595,7 @@ Hinweis (#268, E-91): Die Anmeldung mit dem Prüfkonto läuft in der App, seit E
 - **Eingabe:** Zeichen einzeln als Tastendrücke senden; Umlaute und `ß` gehen so nicht → Ersatzschreibung (ae, oe, ue, ss) zulässig. Großbuchstaben mit Umschalttaste, `!` und `:` mit Umschalttaste auf der entsprechenden Taste. Felder vor dem Eintippen leeren (Cursor ans Ende, viele Rückschritte). Lange Werte (Notfall-Schlüssel, Code, Link): Zwischenablage (Simulator: `xcrun simctl pbcopy booted`) und Menü Bearbeiten → „Einsetzen“.
 - **Klicken:** Schaltflächen im Simulator reagieren teils erst auf einen längeren Klick; Ergebnis immer per Screenshot bestätigen, ein Dialog ohne Reaktion ist kein App-Fehler, bevor ein zweiter Versuch fehlschlug.
 - **Geheimnisse:** Passwörter und Schlüssel nur in Dateien mit Rechten 600 im Sitzungsverzeichnis halten, nie im Report; Screenshots vor der Ablage schwärzen.
+- **Ergebnis am Bild feststellen (#702):** nicht allein am Widget-Baum; jedes Bild nach der Aufnahme ansehen (Regel in Abschnitt 2). In Lauf 40 meldete der Treiber Schritte als bestanden, deren Bilder leer waren.
 
 - **iOS-Simulator unter „Device Hub“ (Xcode 27):** Klicks mit Bildschirmkoordinaten auf das Gerätefenster (Fenster fest platzieren, Skalierung des Bildes beachten), Screenshots mit `xcrun simctl io booted screenshot`. Texte nur über Tastenereignisse oder Zwischenablage (Menü Bearbeiten → „Einsetzen“; iOS fragt einmalig „Einsetzen erlauben?“). Mehrzeilige Felder (Notfall-Schlüssel) leeren: Zeiger ans Ende (Pfeil rechts), dann viele Rückschritte; Cmd+A funktioniert im Simulator nicht zuverlässig, Menü Bearbeiten → „Alles auswählen“ schon.
 - **Langes Drücken** (Nachricht melden/blockieren) am Mac: Maustaste ca. 1 s halten; Schaltflächen im Simulator brauchen teils einen längeren Klick.
@@ -746,6 +749,7 @@ Quelle (Planversion 1.6 → 1.7): Lauf vom 28.10.2026 mit Build 1.2.1 (19) (macO
 | P-115 | I-34 | Der Plan prüfte im Abschnitt „Kontakte und Gruppen“ nicht, was die App speichert; der App-Text nannte Anzeigenamen als Teil der Kontaktliste im privaten Raum | I-34 erwartet Raumkennung und Zeitpunkt der letzten Änderung und dass Anzeigenamen nicht in der Kontaktliste stehen |
 | P-116 | B-19, I-34 | Der Plan zitierte „ein Vermerk jeder Blockierung“; der Vermerk entsteht nur im Bereich Kontakte für Personen außerhalb des Familienraums | Neuer Wortlaut zitiert; I-34 erwartet Lesebestätigungen, Gruppenverlauf und Sicherheitsschlüssel-Vermerk |
 | P-117 | I-25, I-29 | Der Plan erwartete „ab dem Beitritt“; lesbar ist ab der Einladung | Neuer Dialogwortlaut in I-25, Erwartung in I-29 angepasst |
+| P-118 | Abschnitt 2 (Screenshots), Anhang D | Keine Regel, jedes Bild anzusehen; in Lauf 40 zeigten acht iOS-Bilder ihren Schritt nicht, fünf der Schritte standen als bestanden | Regel „Bilder ansehen“; der Release-Beleg braucht `Bilder gesichtet: ja`, doppelte Bilder sperren (#702) |
 
 ## Anhang F: Hilfsbefehle für Abschnitt H
 
@@ -942,5 +946,6 @@ Regel: Änderungen an Schritten, erwarteten Ergebnissen oder Reihenfolge erhöhe
 | 1.70 | 25.12.2026 | Basis `main` @ `5b217ed3` + #727 | Datenschutztext Kontakte nennt die gespeicherten Felder statt Anzeigenamen im privaten Raum (#727, P-115): I-34 |
 | 1.71 | 25.12.2026 | Basis `main` @ `5b217ed3` + #727 + #728 | Datenschutztexte Kontakte ergänzt, Aussage zum Blockieren berichtigt (#728, P-116): B-19, I-34 |
 | 1.72 | 25.12.2026 | Basis `main` @ `5b217ed3` + #727 + #728 + #729 | Annahmedialog der Gruppe nennt den Verlauf ab der Einladung (#729, P-117): I-25, I-29 |
+| 1.73 | 25.12.2026 | Basis `main` @ `86f7c88c` + #702 | Regel „Bilder ansehen“ in Abschnitt 2 und Anhang D (#702, P-118) |
 
 **Zuordnung Issues zur Planversion:** #23 bis #27 (Lauf 1) beziehen sich auf v1.0 (`4abf400`), #28 bis #30 (Lauf 2) auf v1.2 (`d6cecbf`), #31 bis #40 (Lauf 3, Linux/Android) auf v1.0 (`4abf400`); die Plantexte dazu stehen seit v1.1, v1.3 bzw. v1.4 im Plan. Seit v1.5 beschreibt der Plan das Verhalten nach den Fixes aus PR #41 (#23 bereits durch PR #22). #75 bis #78 (Lauf mit Build 19) beziehen sich auf v1.6 (`f4c358c`); #43 bis #46 und #56 bis #69 beziehen sich auf v1.5 (`bb7f347` bzw. `423a3db`); seit v1.6 beschreibt der Plan das Verhalten nach den Fixes vom 28.10.2026.
