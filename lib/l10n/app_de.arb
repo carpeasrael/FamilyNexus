@@ -851,7 +851,7 @@
   "deleteDataConfirm": "Endgültig löschen",
   "privacyTitle": "Datenschutzerklärung",
   "privacy1Title": "Wer verarbeitet deine Daten?",
-  "privacy1Body": "FamilyNexus ist freie Software (AGPL-3.0). Die App sendet keine Daten an die Entwickler und enthält keine Telemetrie, Werbung oder Analyse. Für die Verarbeitung auf dem Server ist der Betreiber des von dir gewählten Anbieters (Matrix-Server) verantwortlich; du siehst ihn bei der Einrichtung im Schritt „Anbieter wählen“ und unter „Erweitert“. Legst du in der App ein Konto an, gehen Name, Benutzername, Passwort und – falls der Anbieter sie verlangt – deine E-Mail-Adresse nur an diesen Anbieter. Bei Anbietern mit eigener Anmeldeseite (z. B. matrix.org) gibst du diese Angaben direkt auf dessen Seite ein. Die App zeigt diese Seite in einer eingebetteten Ansicht (iOS, macOS, Android) oder im Browser (Linux, Windows); die Seite läuft dann im Prozess der App.",
+  "privacy1Body": "FamilyNexus ist freie Software (AGPL-3.0). Die App sendet keine Daten an den Herausgeber und enthält keine Telemetrie, Werbung oder Analyse. Für die Verarbeitung auf dem Server ist der Betreiber des von dir gewählten Anbieters (Matrix-Server) verantwortlich; du siehst ihn bei der Einrichtung im Schritt „Anbieter wählen“ und unter „Erweitert“. Legst du in der App ein Konto an, gehen Name, Benutzername, Passwort und – falls der Anbieter sie verlangt – deine E-Mail-Adresse nur an diesen Anbieter. Bei Anbietern mit eigener Anmeldeseite (z. B. matrix.org) gibst du diese Angaben direkt auf dessen Seite ein. Die App zeigt diese Seite in einer eingebetteten Ansicht (iOS, macOS, Android) oder im Browser (Linux, Windows); die Seite läuft dann im Prozess der App. Einladungslinks können eine Seite bei GitHub Pages öffnen (carpeasrael.github.io); öffnest du einen solchen Link im Browser, erhält GitHub als Hoster deine IP-Adresse.",
   "privacy2Title": "Welche Daten gibt es?",
   "privacy2Body": "Chatnachrichten, Dateien, geteilte und private Termine, Zusagen, Einkaufszettel, Aufgabenlisten mit ihrem Verlauf, Kalender-Themen (Name und Farbe), Geburts- und Gedenktage (Name und Datum, auch von Dritten und Verstorbenen), Kassenbücher (Datum, Geschäft, Betrag, Währung, Notiz und optional ein Foto des Bons, verschlüsselt in einem eigenen Raum je Buch), Familienmitglieder samt der Wahl ihres Avatars (nur die Kennung eines der zwölf eingebauten Avatare) und, wenn gesetzt, ihr Avatar-Foto (quadratisch zugeschnitten und klein, verschlüsselt im Familienraum), den Lesestand der Mitglieder (bis zu welcher Nachricht jemand gelesen hat), das zuletzt geöffnete Gespräch (nur wenn eingeschaltet) und deine Einstellungen. Termine und Nachrichten liegen verschlüsselt ({cipher}) auf deinem Gerät. Der Schlüssel dafür liegt hier: {keyStore} – nicht in der Datenbankdatei.",
   "@privacy2Body": {
@@ -883,8 +883,10 @@
   "privacy7BackupAndroid": "Android-Backups sind ausgeschaltet.",
   "privacy7BackupIos": "Die Daten der App sind von Backups ausgenommen.",
   "privacy7BackupMacos": "Die Daten der App sind von Sicherungen (z. B. Time Machine) ausgenommen.",
-  "privacy7BackupOther": "Die App legt selbst keine Sicherung deiner Daten an.",
-  "privacy7Save": "Speicherst du einen Anhang bewusst über „Speichern“, liegt die entschlüsselte Datei außerhalb der App in dem von dir gewählten Ordner.",
+  "privacy7BackupOther": "Die App legt selbst keine Sicherung deiner Daten auf dem Gerät an.",
+  "privacy7KeyBackup": "Unabhängig davon legt die App bei der Einrichtung beim Anbieter eine verschlüsselte Schlüsselsicherung (Schlüssel-Backup) an, mit deinem Notfall-Schlüssel verschlüsselt, mit der du deine Schlüssel auf weiteren oder neuen Geräten wiederherstellst.",
+  "privacy7Save": "Speicherst du einen Anhang bewusst über „Speichern“, liegt die entschlüsselte Datei außerhalb der App in dem von dir gewählten Ordner. Auch gespeicherte Datenübersichten liegen unverschlüsselt in dem gewählten Ordner. Kopierst du eine Datenübersicht, versucht die App, die Zwischenablage nach einer Minute zu leeren.",
+  "privacy7Logout": "Beim Abmelden (Einstellungen → Konto) entfernt die App die Familiendaten dieses Kontos vom Gerät, etwa Termine, Einkaufszettel, Aufgaben, Geburts- und Gedenktage, Avatar-Fotos und Kassenbücher, außerdem Kontakte und die Liste blockierter Mitglieder; App-Einstellungen wie Sprache und Darstellung bleiben erhalten.",
   "privacy7Wipe": "Mit „Alle lokalen Daten löschen“ entfernst du alle Daten, Schlüssel und Erinnerungen von diesem Gerät.",
   "privacy7WipeWeb": "Mit „Alle lokalen Daten löschen“ entfernst du alle Daten und Schlüssel aus diesem Browser.",
   "@privacy7WipeWeb": {
@@ -1217,7 +1219,7 @@
     }
   },
   "reportTitle": "Nachricht melden",
-  "reportIntro": "Die Meldung geht an den Betreiber deines Servers ({server}). Er kann den verschlüsselten Inhalt nicht lesen. Übertragen werden die Kennung der Nachricht, der gewählte Grund und dein optionaler Text – dieser Text ist für den Betreiber lesbar.",
+  "reportIntro": "Die Meldung geht an den Betreiber deines Servers ({server}). Er kann den verschlüsselten Inhalt nicht lesen. Übertragen werden die Kennung der Nachricht und die des Raums, der gewählte Grund und dein optionaler Text; die Meldung ist deinem Konto zuordenbar. Dein Text ist für den Betreiber lesbar.",
   "@reportIntro": {
     "placeholders": {
       "server": {
@@ -2025,7 +2027,7 @@
   "reportSectionMatrixDb": "Matrix-Datenbank (Zwischenspeicher)",
   "reportMatrixSecrets": "Außerdem gespeichert, aber aus Sicherheitsgründen nicht angezeigt: Zugangstoken der Sitzung, Geräteschlüssel und Schlüssel der verschlüsselten Gespräche.",
   "reportMatrixUnavailable": "Nicht verfügbar (nicht angemeldet oder Fehler beim Lesen).",
-  "reportMemoryOnly": "Nie gespeichert, nur im Arbeitsspeicher: Online-Status der Familienmitglieder.",
+  "reportMemoryOnly": "Nicht auf dem Gerät gespeichert, nur im Arbeitsspeicher: Online-Status der Familienmitglieder.",
   "reportOsReminders": "Geplante Erinnerungen liegen zusätzlich beim Betriebssystem.",
   "reportSectionAccount": "Konto",
   "reportHomeserver": "Homeserver (über .well-known ermittelt)",

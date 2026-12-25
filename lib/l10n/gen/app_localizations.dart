@@ -3011,7 +3011,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacy1Body.
   ///
   /// In de, this message translates to:
-  /// **'FamilyNexus ist freie Software (AGPL-3.0). Die App sendet keine Daten an die Entwickler und enthält keine Telemetrie, Werbung oder Analyse. Für die Verarbeitung auf dem Server ist der Betreiber des von dir gewählten Anbieters (Matrix-Server) verantwortlich; du siehst ihn bei der Einrichtung im Schritt „Anbieter wählen“ und unter „Erweitert“. Legst du in der App ein Konto an, gehen Name, Benutzername, Passwort und – falls der Anbieter sie verlangt – deine E-Mail-Adresse nur an diesen Anbieter. Bei Anbietern mit eigener Anmeldeseite (z. B. matrix.org) gibst du diese Angaben direkt auf dessen Seite ein. Die App zeigt diese Seite in einer eingebetteten Ansicht (iOS, macOS, Android) oder im Browser (Linux, Windows); die Seite läuft dann im Prozess der App.'**
+  /// **'FamilyNexus ist freie Software (AGPL-3.0). Die App sendet keine Daten an den Herausgeber und enthält keine Telemetrie, Werbung oder Analyse. Für die Verarbeitung auf dem Server ist der Betreiber des von dir gewählten Anbieters (Matrix-Server) verantwortlich; du siehst ihn bei der Einrichtung im Schritt „Anbieter wählen“ und unter „Erweitert“. Legst du in der App ein Konto an, gehen Name, Benutzername, Passwort und – falls der Anbieter sie verlangt – deine E-Mail-Adresse nur an diesen Anbieter. Bei Anbietern mit eigener Anmeldeseite (z. B. matrix.org) gibst du diese Angaben direkt auf dessen Seite ein. Die App zeigt diese Seite in einer eingebetteten Ansicht (iOS, macOS, Android) oder im Browser (Linux, Windows); die Seite läuft dann im Prozess der App. Einladungslinks können eine Seite bei GitHub Pages öffnen (carpeasrael.github.io); öffnest du einen solchen Link im Browser, erhält GitHub als Hoster deine IP-Adresse.'**
   String get privacy1Body;
 
   /// No description provided for @privacy2Title.
@@ -3137,14 +3137,26 @@ abstract class AppLocalizations {
   /// No description provided for @privacy7BackupOther.
   ///
   /// In de, this message translates to:
-  /// **'Die App legt selbst keine Sicherung deiner Daten an.'**
+  /// **'Die App legt selbst keine Sicherung deiner Daten auf dem Gerät an.'**
   String get privacy7BackupOther;
+
+  /// No description provided for @privacy7KeyBackup.
+  ///
+  /// In de, this message translates to:
+  /// **'Unabhängig davon legt die App bei der Einrichtung beim Anbieter eine verschlüsselte Schlüsselsicherung (Schlüssel-Backup) an, mit deinem Notfall-Schlüssel verschlüsselt, mit der du deine Schlüssel auf weiteren oder neuen Geräten wiederherstellst.'**
+  String get privacy7KeyBackup;
 
   /// No description provided for @privacy7Save.
   ///
   /// In de, this message translates to:
-  /// **'Speicherst du einen Anhang bewusst über „Speichern“, liegt die entschlüsselte Datei außerhalb der App in dem von dir gewählten Ordner.'**
+  /// **'Speicherst du einen Anhang bewusst über „Speichern“, liegt die entschlüsselte Datei außerhalb der App in dem von dir gewählten Ordner. Auch gespeicherte Datenübersichten liegen unverschlüsselt in dem gewählten Ordner. Kopierst du eine Datenübersicht, versucht die App, die Zwischenablage nach einer Minute zu leeren.'**
   String get privacy7Save;
+
+  /// No description provided for @privacy7Logout.
+  ///
+  /// In de, this message translates to:
+  /// **'Beim Abmelden (Einstellungen → Konto) entfernt die App die Familiendaten dieses Kontos vom Gerät, etwa Termine, Einkaufszettel, Aufgaben, Geburts- und Gedenktage, Avatar-Fotos und Kassenbücher, außerdem Kontakte und die Liste blockierter Mitglieder; App-Einstellungen wie Sprache und Darstellung bleiben erhalten.'**
+  String get privacy7Logout;
 
   /// No description provided for @privacy7Wipe.
   ///
@@ -3785,7 +3797,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportIntro.
   ///
   /// In de, this message translates to:
-  /// **'Die Meldung geht an den Betreiber deines Servers ({server}). Er kann den verschlüsselten Inhalt nicht lesen. Übertragen werden die Kennung der Nachricht, der gewählte Grund und dein optionaler Text – dieser Text ist für den Betreiber lesbar.'**
+  /// **'Die Meldung geht an den Betreiber deines Servers ({server}). Er kann den verschlüsselten Inhalt nicht lesen. Übertragen werden die Kennung der Nachricht und die des Raums, der gewählte Grund und dein optionaler Text; die Meldung ist deinem Konto zuordenbar. Dein Text ist für den Betreiber lesbar.'**
   String reportIntro(String server);
 
   /// No description provided for @reportCategorySpam.
@@ -5789,7 +5801,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportMemoryOnly.
   ///
   /// In de, this message translates to:
-  /// **'Nie gespeichert, nur im Arbeitsspeicher: Online-Status der Familienmitglieder.'**
+  /// **'Nicht auf dem Gerät gespeichert, nur im Arbeitsspeicher: Online-Status der Familienmitglieder.'**
   String get reportMemoryOnly;
 
   /// No description provided for @reportOsReminders.

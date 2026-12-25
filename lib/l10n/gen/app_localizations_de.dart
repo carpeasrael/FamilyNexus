@@ -1763,7 +1763,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacy1Body =>
-      'FamilyNexus ist freie Software (AGPL-3.0). Die App sendet keine Daten an die Entwickler und enthält keine Telemetrie, Werbung oder Analyse. Für die Verarbeitung auf dem Server ist der Betreiber des von dir gewählten Anbieters (Matrix-Server) verantwortlich; du siehst ihn bei der Einrichtung im Schritt „Anbieter wählen“ und unter „Erweitert“. Legst du in der App ein Konto an, gehen Name, Benutzername, Passwort und – falls der Anbieter sie verlangt – deine E-Mail-Adresse nur an diesen Anbieter. Bei Anbietern mit eigener Anmeldeseite (z. B. matrix.org) gibst du diese Angaben direkt auf dessen Seite ein. Die App zeigt diese Seite in einer eingebetteten Ansicht (iOS, macOS, Android) oder im Browser (Linux, Windows); die Seite läuft dann im Prozess der App.';
+      'FamilyNexus ist freie Software (AGPL-3.0). Die App sendet keine Daten an den Herausgeber und enthält keine Telemetrie, Werbung oder Analyse. Für die Verarbeitung auf dem Server ist der Betreiber des von dir gewählten Anbieters (Matrix-Server) verantwortlich; du siehst ihn bei der Einrichtung im Schritt „Anbieter wählen“ und unter „Erweitert“. Legst du in der App ein Konto an, gehen Name, Benutzername, Passwort und – falls der Anbieter sie verlangt – deine E-Mail-Adresse nur an diesen Anbieter. Bei Anbietern mit eigener Anmeldeseite (z. B. matrix.org) gibst du diese Angaben direkt auf dessen Seite ein. Die App zeigt diese Seite in einer eingebetteten Ansicht (iOS, macOS, Android) oder im Browser (Linux, Windows); die Seite läuft dann im Prozess der App. Einladungslinks können eine Seite bei GitHub Pages öffnen (carpeasrael.github.io); öffnest du einen solchen Link im Browser, erhält GitHub als Hoster deine IP-Adresse.';
 
   @override
   String get privacy2Title => 'Welche Daten gibt es?';
@@ -1839,11 +1839,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacy7BackupOther =>
-      'Die App legt selbst keine Sicherung deiner Daten an.';
+      'Die App legt selbst keine Sicherung deiner Daten auf dem Gerät an.';
+
+  @override
+  String get privacy7KeyBackup =>
+      'Unabhängig davon legt die App bei der Einrichtung beim Anbieter eine verschlüsselte Schlüsselsicherung (Schlüssel-Backup) an, mit deinem Notfall-Schlüssel verschlüsselt, mit der du deine Schlüssel auf weiteren oder neuen Geräten wiederherstellst.';
 
   @override
   String get privacy7Save =>
-      'Speicherst du einen Anhang bewusst über „Speichern“, liegt die entschlüsselte Datei außerhalb der App in dem von dir gewählten Ordner.';
+      'Speicherst du einen Anhang bewusst über „Speichern“, liegt die entschlüsselte Datei außerhalb der App in dem von dir gewählten Ordner. Auch gespeicherte Datenübersichten liegen unverschlüsselt in dem gewählten Ordner. Kopierst du eine Datenübersicht, versucht die App, die Zwischenablage nach einer Minute zu leeren.';
+
+  @override
+  String get privacy7Logout =>
+      'Beim Abmelden (Einstellungen → Konto) entfernt die App die Familiendaten dieses Kontos vom Gerät, etwa Termine, Einkaufszettel, Aufgaben, Geburts- und Gedenktage, Avatar-Fotos und Kassenbücher, außerdem Kontakte und die Liste blockierter Mitglieder; App-Einstellungen wie Sprache und Darstellung bleiben erhalten.';
 
   @override
   String get privacy7Wipe =>
@@ -2262,7 +2270,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String reportIntro(String server) {
-    return 'Die Meldung geht an den Betreiber deines Servers ($server). Er kann den verschlüsselten Inhalt nicht lesen. Übertragen werden die Kennung der Nachricht, der gewählte Grund und dein optionaler Text – dieser Text ist für den Betreiber lesbar.';
+    return 'Die Meldung geht an den Betreiber deines Servers ($server). Er kann den verschlüsselten Inhalt nicht lesen. Übertragen werden die Kennung der Nachricht und die des Raums, der gewählte Grund und dein optionaler Text; die Meldung ist deinem Konto zuordenbar. Dein Text ist für den Betreiber lesbar.';
   }
 
   @override
@@ -3502,7 +3510,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reportMemoryOnly =>
-      'Nie gespeichert, nur im Arbeitsspeicher: Online-Status der Familienmitglieder.';
+      'Nicht auf dem Gerät gespeichert, nur im Arbeitsspeicher: Online-Status der Familienmitglieder.';
 
   @override
   String get reportOsReminders =>
