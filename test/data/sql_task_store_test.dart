@@ -54,7 +54,7 @@ void main() {
 
   tearDown(() => db.close());
 
-  test('Migrationen legen die Tabellen an; schemaVersion ist 10', () async {
+  test('Migrationen legen die Tabellen an; schemaVersion ist 11', () async {
     // v5 (E-99) ergänzt die Tabelle der Kalender-Themen, v6 (E-104) die der Geburts- und Gedenktage, v7 (#434, E-111) die der Avatar-Fotos; die Version bleibt gleich der Zahl der Migrationen.
     expect(AppDatabase.schemaVersion, 11);
     expect(AppDatabase.schemaVersion, AppDatabase.migrations.length);

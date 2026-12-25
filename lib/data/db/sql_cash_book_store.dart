@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart';
 
 import '../../core/app_log.dart';
@@ -183,7 +184,7 @@ class SqlCashBookStore implements CashBookStore {
 
   @override
   Future<List<({String roomId, CashEntry entry})>> pending(String author) async {
-    final rows = await _db.query('cash_entries', where: 'author = ? AND version > published', whereArgs: <Object?>[author]);
+    final rows = await _db.query('cash_entries', where: pendingWhere, whereArgs: <Object?>[author]);
     return <({String roomId, CashEntry entry})>[
       for (final r in rows)
         if (_entry(r) case final e?) (roomId: r['room_id']! as String, entry: e),
@@ -197,13 +198,17 @@ class SqlCashBookStore implements CashBookStore {
       ).then((_) {});
 
   /// Bedingung der Warteschlange; `version > published` steht wörtlich so im Teilindex `cash_entries_pending`.
-  /// `day <> ''` lässt wie [pending] die nicht auswertbaren Zeilen aus.
-  static const String _waiting = "author = ? AND version > published AND day <> ''";
+  @visibleForTesting
+  static const String pendingWhere = 'author = ? AND version > published';
+
+  /// Wie [pendingWhere]; `day <> ''` lässt wie [pending] die nicht auswertbaren Zeilen aus.
+  @visibleForTesting
+  static const String waitingWhere = "$pendingWhere AND day <> ''";
 
   @override
   Future<Map<String, int>> pendingCounts(String author) async => <String, int>{
         for (final r in await _db.rawQuery(
-          'SELECT room_id, COUNT(*) AS n FROM cash_entries WHERE $_waiting GROUP BY room_id',
+          'SELECT room_id, COUNT(*) AS n FROM cash_entries WHERE $waitingWhere GROUP BY room_id',
           <Object?>[author],
         ))
           r['room_id']! as String: r['n']! as int,
@@ -211,7 +216,7 @@ class SqlCashBookStore implements CashBookStore {
 
   @override
   Future<Set<(String, String)>> pendingKeys(String author) async => <(String, String)>{
-        for (final r in await _db.rawQuery('SELECT room_id, id FROM cash_entries WHERE $_waiting', <Object?>[author]))
+        for (final r in await _db.rawQuery('SELECT room_id, id FROM cash_entries WHERE $waitingWhere', <Object?>[author]))
           (r['room_id']! as String, r['id']! as String),
       };
 

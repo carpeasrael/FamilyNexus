@@ -196,6 +196,14 @@ void main() {
       expect(await store.entriesInMonth(kBookRoom, 2028, 13), isEmpty);
     });
 
+    test('entriesInMonth liefert genau die nicht gelöschten Zeilen des Monats', () async {
+      await fill(store);
+      Future<Set<String>> ids(int year, int month) async => <String>{for (final e in await store.entriesInMonth(kBookRoom, year, month)) e.id};
+      // Februar: ohne die Löschmarke (6) und ohne den 1. März (3).
+      expect(await ids(2028, 2), <String>{id(1), id(2), id(7), id(8)});
+      expect(await ids(2028, 12), <String>{id(4)});
+    });
+
     test('putEntry hält die Spalten bei Neuanlage und Änderung aktuell', () async {
       await store.putEntry(kBookRoom, cashEntry(date: DateTime.utc(2026, 11, 20), cents: 100));
       await store.putEntry(kBookRoom, cashEntry(date: DateTime.utc(2026, 12, 3), cents: 250, version: 2));
@@ -257,8 +265,9 @@ void main() {
       );
       expect(sum, allOf(contains('COVERING INDEX'), contains('cash_entries_day')));
       for (final sql in <String>[
-        'SELECT * FROM cash_entries WHERE author = ? AND version > published',
-        "SELECT room_id, COUNT(*) FROM cash_entries WHERE author = ? AND version > published AND day <> '' GROUP BY room_id",
+        'SELECT * FROM cash_entries WHERE ${SqlCashBookStore.pendingWhere}',
+        'SELECT room_id, COUNT(*) FROM cash_entries WHERE ${SqlCashBookStore.waitingWhere} GROUP BY room_id',
+        'SELECT room_id, id FROM cash_entries WHERE ${SqlCashBookStore.waitingWhere}',
       ]) {
         expect(await plan(sql, <Object?>[kBookOwner]), contains('cash_entries_pending'), reason: sql);
       }
