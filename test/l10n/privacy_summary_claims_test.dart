@@ -87,13 +87,47 @@ void main() {
         expect(t('privacy12Body'), contains(isDe ? 'Kalender-Themen' : 'calendar themes'));
       });
 
-      for (final key in <String>['privacy11Body', 'privacy11BodyContacts']) {
+      for (final key in <String>['reportIntro', 'privacy11Body', 'privacy11BodyContacts']) {
         test('$key: Meldung nennt Nachricht und Raum und ist dem Konto zuordenbar', () {
           final b = t(key);
           expect(b, contains(isDe ? 'die Kennung der Nachricht und die des Raums' : 'room and message ID'));
           expect(b, contains(isDe ? 'zuordenbar' : 'attributed to your account'));
         });
       }
+
+      // #685 T2: „Entwickler“ gegen „Herausgeber“, Einladungslinks (Hoster erhält die IP-Adresse).
+      test('privacy1Body: Herausgeber statt Entwickler, Einladungslinks und IP-Adresse', () {
+        final b = t('privacy1Body');
+        expect(b, isNot(contains(isDe ? 'Entwickler' : 'developer')));
+        expect(b, contains(isDe ? 'an den Herausgeber' : 'to the publisher'));
+        expect(b, contains('GitHub'));
+        expect(b, contains(isDe ? 'IP-Adresse' : 'IP address'));
+      });
+
+      // #685 T5: Die lokale Datenübersicht sagt nicht „nie gespeichert“ (nur im Arbeitsspeicher, nicht auf dem Gerät).
+      test('reportMemoryOnly: nicht „nie gespeichert“', () {
+        final b = t('reportMemoryOnly');
+        expect(b, isNot(contains(isDe ? 'Nie gespeichert' : 'Never stored')));
+        expect(b, contains(isDe ? 'Nicht auf dem Gerät gespeichert' : 'Not stored on the device'));
+      });
     });
   }
+
+  // #685 T4: README und Concept sagen zum Online-Status nicht „never stored“ (Erklärung, Abschnitt 5: nur im
+  // Arbeitsspeicher, kein dauerhafter Verlauf, Server hält Gerätenachrichten vorübergehend vor).
+  for (final file in <String>['README.md', 'Concept.md']) {
+    test('$file: kein „never stored“ zum Online-Status', () {
+      final text = File(file).readAsStringSync().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+      expect(text, isNot(contains('never stored')));
+    });
+  }
+  test('README.md: Online-Status nennt „temporarily“ und „connection times“ im selben Absatz', () {
+    final text = File('README.md').readAsStringSync().replaceAll(RegExp(r'\s+'), ' ');
+    final i = text.indexOf('**Online status:**');
+    expect(i, greaterThanOrEqualTo(0));
+    final para = text.substring(i, text.indexOf('**Read receipts:**', i));
+    expect(para, contains('temporarily'));
+    expect(para, contains('connection times'));
+    expect(para, contains('only in memory'));
+  });
 }

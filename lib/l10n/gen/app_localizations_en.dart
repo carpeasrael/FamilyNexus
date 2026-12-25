@@ -1746,7 +1746,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy1Body =>
-      'FamilyNexus is free software (AGPL-3.0). The app sends no data to the developers and contains no telemetry, ads or analytics. The operator of the provider you chose (Matrix server) is responsible for processing on the server; you can see it during setup in the “Choose a provider” step and under “Advanced”. If you create an account in the app, your name, username, password and – if the provider requires it – your email address go only to this provider. With providers that have their own sign-in page (e.g. matrix.org) you enter these details directly on their page. The app shows this page in an embedded view (iOS, macOS, Android) or in the browser (Linux, Windows); the page then runs in the app’s process.';
+      'FamilyNexus is free software (AGPL-3.0). The app sends no data to the publisher and contains no telemetry, ads or analytics. The operator of the provider you chose (Matrix server) is responsible for processing on the server; you can see it during setup in the “Choose a provider” step and under “Advanced”. If you create an account in the app, your name, username, password and – if the provider requires it – your email address go only to this provider. With providers that have their own sign-in page (e.g. matrix.org) you enter these details directly on their page. The app shows this page in an embedded view (iOS, macOS, Android) or in the browser (Linux, Windows); the page then runs in the app’s process. Invitation links can open a page on GitHub Pages (carpeasrael.github.io); if you open such a link in a browser, GitHub as the host receives your IP address.';
 
   @override
   String get privacy2Title => 'What data exists?';
@@ -1821,11 +1821,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy7BackupOther =>
-      'The app does not create a backup of your data itself.';
+      'The app does not create a backup of your data on the device itself.';
+
+  @override
+  String get privacy7KeyBackup =>
+      'Separately, during setup the app creates an encrypted key backup with your provider, encrypted with your emergency key, which lets you restore your keys on additional or new devices.';
 
   @override
   String get privacy7Save =>
-      'If you deliberately save an attachment via “Save”, the decrypted file is stored outside the app in the folder you chose.';
+      'If you deliberately save an attachment via “Save”, the decrypted file is stored outside the app in the folder you chose. Saved data overviews are also stored unencrypted in the folder you chose. If you copy a data overview, the app tries to clear the clipboard after one minute.';
+
+  @override
+  String get privacy7Logout =>
+      'When you sign out (Settings → Account), the app removes this account’s family data from the device, such as events, shopping lists, tasks, birthdays and memorial days, avatar photos and cash books, as well as contacts and the list of blocked members; app settings such as language and appearance are kept.';
 
   @override
   String get privacy7Wipe =>
@@ -2242,7 +2250,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String reportIntro(String server) {
-    return 'The report goes to the operator of your server ($server). They cannot read the encrypted content. What is sent is the message ID, the chosen reason and your optional text – the operator can read that text.';
+    return 'The report goes to the operator of your server ($server). They cannot read the encrypted content. What is sent is the room and message ID, the chosen reason and your optional text; the report can be attributed to your account. The operator can read your text.';
   }
 
   @override
@@ -3474,7 +3482,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportMemoryOnly =>
-      'Never stored, only kept in memory: family members’ online status.';
+      'Not stored on the device, only kept in memory: family members’ online status.';
 
   @override
   String get reportOsReminders =>

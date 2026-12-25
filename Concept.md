@@ -68,7 +68,7 @@ Two roles govern the family: members use calendar and chat, moderators additiona
 ### Online Status
 
 - The family sees who is online right now: **Online** (app in the foreground, heartbeat every 2 minutes), **Offline** (with "last online … ago") or **Status unknown**. Shown in the member list, in the chat (conversation list and conversation header) and on "Today"; always as text and shape, never by color alone.
-- The status is sent only as an end-to-end encrypted device message to devices of joined family members and is never stored. It can be turned off in the settings ("Share online status"); others then see you as offline.
+- The status is sent only as an end-to-end encrypted device message to devices of joined family members; receiving devices keep it only in memory, without a lasting history (the server may hold encrypted device messages temporarily for delivery, and the provider can see connection times). It can be turned off in the settings ("Share online status"); others then see you as offline.
 
 ### Shopping List
 
@@ -144,7 +144,7 @@ Security takes precedence over convenience: encryption cannot be turned off, and
 
 ### Privacy (GDPR)
 
-- Data minimization: only what the function needs is stored and transmitted. The online status leaves the device only encrypted, is never stored and can be turned off.
+- Data minimization: only what the function needs is stored and transmitted. The online status leaves the device only encrypted, is kept only in memory on receiving devices (no lasting history) and can be turned off.
 - Deletion: a member can completely delete their account, appointments and local data; deletion of messages on other devices cannot be technically enforced and is declared accordingly.
 - Children: accounts of minors go through invitation and approval by a moderator; a notice on the consent of legal guardians needs to be planned.
 - Transparency: privacy policy in both languages, notice on the chosen server and its operator during setup.

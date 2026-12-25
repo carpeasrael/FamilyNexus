@@ -94,6 +94,24 @@ void main() {
       }
     });
 
+    // #685 T3: Abschnitt 7 nennt auf allen Plattformen Schlüsselsicherung beim Anbieter, Datenübersichten, Abmelden
+    // und Kontakte; kein „Ausnahme“ (Schlüssel liegen nicht in Gerätesicherungen).
+    test('$lang: Abschnitt 7 – Schlüsselsicherung, Datenübersicht, Abmelden (#685)', () {
+      for (final p in PrivacyPlatform.values) {
+        final s = section(l, p, l.privacy7Title);
+        expect(s, contains(de ? 'beim Anbieter eine verschlüsselte Schlüsselsicherung' : 'encrypted key backup with your provider'), reason: '$p');
+        expect(s, contains(de ? 'Datenübersicht' : 'data overview'), reason: '$p');
+        expect(s, contains(de ? 'Abmelden' : 'sign out'), reason: '$p');
+        expect(s, contains(de ? 'Kontakte' : 'contacts'), reason: '$p');
+        expect(s, contains(de ? 'Zwischenablage' : 'clipboard'), reason: '$p');
+        expect(s, isNot(contains(de ? 'Ausnahme' : 'exception')), reason: '$p');
+        expect(s, contains('${l.privacy7KeyBackup} ${l.privacy7Save}'), reason: '$p');
+      }
+      for (final p in [PrivacyPlatform.windows, PrivacyPlatform.linux, PrivacyPlatform.linuxFlatpak, PrivacyPlatform.web]) {
+        expect(section(l, p, l.privacy7Title), contains(de ? 'auf dem Gerät an.' : 'on the device itself.'), reason: '$p');
+      }
+    });
+
     test('$lang: Browser nennt SQLite3MultipleCiphers und keine Erinnerungen (#225)', () {
       String s2(PrivacyPlatform p) => section(l, p, l.privacy2Title);
       String s7(PrivacyPlatform p) => section(l, p, l.privacy7Title);

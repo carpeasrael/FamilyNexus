@@ -65,7 +65,8 @@ String privacyBackup(AppLocalizations l, PrivacyPlatform p) {
     _ => l.privacy7BackupOther,
   };
   // Im Browser gibt es keine Erinnerungen (E-53, #225).
-  return '$first ${l.privacy7Save} ${p.isWeb ? l.privacy7WipeWeb : l.privacy7Wipe} ${l.privacy7Rest}';
+  // #685: Schlüsselsicherung beim Anbieter direkt nach dem Backup-Satz; Save, Wipe und Rest bleiben in dieser Folge (#225).
+  return '$first ${l.privacy7KeyBackup} ${l.privacy7Save} ${p.isWeb ? l.privacy7WipeWeb : l.privacy7Wipe} ${l.privacy7Rest} ${l.privacy7Logout}';
 }
 
 /// Die Abschnitte der Datenschutzerklärung. Im Browser gibt es keine Erinnerungen und keine
@@ -75,7 +76,8 @@ String privacyBackup(AppLocalizations l, PrivacyPlatform p) {
 ///
 /// Kontakte (#119, K6, E-114): [contactsEnabled] (Standard [ContactFlags.enabled], seit der Freigabe an) hängt die Sektion „Kontakte und Gruppen“
 /// an und ersetzt Abschnitt „Melden und Blockieren“ durch die Fassung, in der Blockierungen auch im privaten Raum liegen. Ohne
-/// den Bereich bleibt die Erklärung wortgleich wie vor K6 (`privacy11Body`: „nur auf diesem Gerät“ stimmt dann).
+/// den Bereich bleibt die Erklärung bis auf Abschnitt 7 wortgleich wie vor K6 (`privacy11Body`: „nur auf diesem Gerät“ stimmt
+/// dann); `privacy7Logout` nennt Kontakte auch dann, weil die App sie beim Abmelden immer entfernt (#685).
 List<(String, String)> privacySections(
   AppLocalizations l, {
   required PrivacyPlatform platform,

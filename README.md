@@ -31,8 +31,9 @@ Primary source of requirements: [`Concept.md`](Concept.md). Decisions and their 
   never sent) and block members locally on your device (messages and direct chat are hidden, undo under *Settings → Blocked
   members*).
 - **Online status:** Which family members are online is shown in the member list, in the chat and on "Today" (text and
-  dot, "last online … ago"). The status is sent end-to-end encrypted to devices of family members only, is never stored
-  and can be turned off under *Settings → Privacy → Share online status*.
+  dot, "last online … ago"). The status is sent end-to-end encrypted to devices of family members only; receiving devices keep it
+  only in memory, without a lasting history (the server may hold encrypted device messages temporarily for delivery, and the
+  provider can see connection times). It can be turned off under *Settings → Privacy → Share online status*.
 - **Read receipts:** Under your own messages the chat shows "Sending …", "Sent" and "Read" (in the family chat
   "Read by n"). Sending read receipts is **on by default** and can be turned off under *Settings → Privacy → Send read
   receipts*. The receipts are public Matrix read markers and **not end-to-end encrypted**: the homeserver and the
