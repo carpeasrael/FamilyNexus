@@ -590,7 +590,8 @@ abstract class MatrixGateway implements Listenable {
   Future<List<GroupMember>> groupMembers(String roomId);
 
   /// Lädt eine Person in eine Gruppe ein (nur Admin, Stufe ≥ Schwelle `invite`). Zulässig nur für einen bestätigten Kontakt
-  /// oder ein Familienmitglied (sonst `notAllowed`); bei G + 1 > 50 `groupFull` (ohne Abruf), bei unbekannter Größe
+  /// oder ein beigetretenes Familienmitglied; wer im Familienraum nur angeklopft hat oder eingeladen ist, ist kein Ziel, auch nicht
+  /// mit bestätigtem Kontakt-Datensatz (#675); sonst `notAllowed`; bei G + 1 > 50 `groupFull` (ohne Abruf), bei unbekannter Größe
   /// `serverUnreachable`; schon Mitglied oder eingeladen ⇒ `alreadyExists`; nicht erreichbar ⇒ `peerNotReachable`.
   Future<void> inviteToGroup(String roomId, String userId);
 

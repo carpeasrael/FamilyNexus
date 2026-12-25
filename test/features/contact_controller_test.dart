@@ -244,6 +244,28 @@ void main() {
     });
   });
 
+  group('#675: Namensgleichheit', () {
+    test('collides schließt die eigene Kennung aus, beigetretene Mitglieder kollidieren nie', () async {
+      const klopf = '@klopf:fake.test';
+      server.addAccount('klopf', 'pw-klopf', displayName: 'Klopf');
+      server.rooms.values.first.membership[klopf] = MemberStatus.requested;
+      server.notifyAll();
+      await c.idle();
+      expect(c.collides(emil, 'Emil'), isFalse, reason: 'beigetreten: nie, auch nicht mit dem eigenen Eintrag');
+      expect(c.collides(emil, 'Klopf'), isFalse, reason: 'beigetreten: auch nicht mit dem Namen eines anderen Eintrags (#675)');
+      expect(c.collides(dora, 'Emil'), isTrue, reason: 'Fremder mit dem Namen eines Mitglieds');
+      expect(c.collides(klopf, 'Klopf'), isFalse, reason: 'Anklopfender: nicht mit dem eigenen Eintrag');
+      expect(c.collides(klopf, 'Emil'), isTrue, reason: 'Anklopfender mit dem Namen eines Mitglieds');
+      final other = await ContactPeer.create(server, 'carla', 'pw-carla');
+      final noFamily = ContactController(gateway: other.gateway, sync: other.sync);
+      addTearDown(() {
+        noFamily.dispose();
+        other.dispose();
+      });
+      expect(noFamily.collides(emil, 'Emil'), isFalse, reason: 'ohne Familie');
+    });
+  });
+
   group('weitere Fälle (Lücken der Mutationsprobe)', () {
     test('Schlüssel geändert: nicht „bereit“, add scheitert ohne Raum', () async {
       await on();

@@ -8,6 +8,7 @@ import 'package:family_nexus/features/contacts/contact_text.dart';
 import 'package:family_nexus/features/contacts/contacts_screen.dart';
 import 'package:family_nexus/features/contacts/create_group_screen.dart';
 import 'package:family_nexus/features/contacts/group_info_screen.dart';
+import 'package:family_nexus/features/contacts/not_your_family_warning.dart';
 import 'package:family_nexus/l10n/app_delegates.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/l10n/gen/app_localizations_de.dart';
@@ -249,7 +250,7 @@ void main() {
       await tester.tap(find.text('Blockieren'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Die Blockierung gilt in der ganzen App'), findsOneWidget);
-      expect(find.textContaining('Blockierte Personen'), findsOneWidget);
+      expect(find.textContaining(AppLocalizationsDe().settingsBlockedUsers), findsOneWidget);
       await tapDialog(tester, 'Blockieren');
       await settle(tester);
       expect(peer.blockedList.list, contains(emil));
@@ -379,6 +380,105 @@ void main() {
         expect(find.textContaining(familyNote), findsNothing);
       });
     }
+  });
+
+  group('#675: Blockieren eines Kontakts im Familienraum', () {
+    void inFamily(String id, MemberStatus status, {String name = 'Karla'}) {
+      final acc = id.substring(1, id.indexOf(':'));
+      if (id != carla) server.addAccount(acc, 'pw-$acc', displayName: name);
+      server.rooms.values.first.membership[id] = status;
+      server.notifyAll();
+    }
+
+    ctest('Kontakt, der inzwischen beigetreten ist: der Dialog nennt den Familienhinweis; nur die lokale Liste, Datensatz unverändert', (tester) async {
+      await show(tester);
+      await confirmed(tester, carla);
+      inFamily(carla, MemberStatus.joined);
+      await settle(tester);
+      await tester.tap(find.text('Blockieren'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('gehört zu deiner Familie'), findsOneWidget);
+      expect(find.textContaining(AppLocalizationsDe().settingsBlockedUsers), findsOneWidget);
+      await tapDialog(tester, 'Blockieren');
+      await settle(tester);
+      expect(peer.blockedList.list, contains(carla));
+      expect((await peer.service.contact(carla))!.state, ContactState.accepted);
+    });
+
+    for (final (label, status) in <(String, MemberStatus)>[('angeklopft', MemberStatus.requested), ('eingeladen', MemberStatus.invited)]) {
+      ctest('Kontakt, der nur $label ist: neutraler Hinweis, nie „gehört zu deiner Familie“', (tester) async {
+        await show(tester);
+        await confirmed(tester, carla);
+        inFamily(carla, status);
+        await settle(tester);
+        await tester.tap(find.text('Blockieren'));
+        await tester.pumpAndSettle();
+        expect(find.textContaining(AppLocalizationsDe().groupBlockLocalHint), findsOneWidget);
+        expect(find.textContaining('gehört zu deiner Familie'), findsNothing);
+      });
+    }
+
+    ctest('englisch: Kontakt im Familienraum, Blockier-Dialog mit dem Hinweis', (tester) async {
+      await show(tester, lang: 'en');
+      await confirmed(tester, carla);
+      inFamily(carla, MemberStatus.requested);
+      await settle(tester);
+      await tester.tap(find.text('Block'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(AppLocalizationsEn().groupBlockLocalHint), findsOneWidget);
+    });
+
+    ctest('Kontakt außerhalb der Familie: kein Zusatz, Datensatz wird blockiert', (tester) async {
+      await show(tester);
+      await confirmed(tester, carla);
+      await tester.tap(find.text('Blockieren'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Die Blockierung gilt in der ganzen App'), findsNothing);
+      await tapDialog(tester, 'Blockieren');
+      await settle(tester);
+      expect((await peer.service.contact(carla))!.state, ContactState.blocked);
+    });
+  });
+
+  group('#675: Namensgleichheit', () {
+    const klopf = '@klopf:fake.test';
+
+    void member(MemberStatus status, {String name = 'Klopf'}) {
+      server.addAccount('klopf', 'pw-klopf', displayName: name);
+      server.rooms.values.first.membership[klopf] = status;
+    }
+
+    ctest('Gruppenanfrage eines beigetretenen Familienmitglieds: „Familie“, aber keine Warnung „Nicht deine Familie“', (tester) async {
+      await show(tester);
+      request(emil, name: 'A');
+      await settle(tester);
+      expect(find.text('Familie'), findsOneWidget);
+      expect(find.byType(NotYourFamilyWarning), findsNothing);
+    });
+
+    ctest('Anklopfender mit eigenem, sonst einmaligem Namen: keine Warnung', (tester) async {
+      member(MemberStatus.requested);
+      await show(tester);
+      request(klopf, name: 'A');
+      await settle(tester);
+      expect(find.byType(NotYourFamilyWarning), findsNothing);
+    });
+
+    ctest('Gegenprobe: Fremder mit dem Namen eines beigetretenen Mitglieds: Warnung bleibt', (tester) async {
+      server.addAccount('emil2', 'pw', displayName: 'Emil');
+      await show(tester);
+      request('@emil2:fake.test', name: 'A');
+      await settle(tester);
+      expect(find.byType(NotYourFamilyWarning), findsOneWidget);
+    });
+
+    ctest('Gegenprobe: Anklopfender mit dem Namen eines beigetretenen Mitglieds: Warnung bleibt', (tester) async {
+      member(MemberStatus.requested, name: 'Emil');
+      await show(tester);
+      request(klopf, name: 'A');
+      await settle(tester);
+      expect(find.byType(NotYourFamilyWarning), findsOneWidget);
+    });
   });
 
   group('Abschnitt „Gruppen“', () {

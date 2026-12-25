@@ -60,6 +60,26 @@ void main() {
     await expectLater(gw.inviteToGroup(room.id, '@x:fake.test'), error(GatewayError.notAllowed));
   });
 
+  test('#675: inviteToGroup: im Familienraum angeklopft oder eingeladen ⇒ notAllowed (auch mit accepted-Datensatz); nach dem Beitritt ok', () async {
+    const klopf = '@klopf:fake.test';
+    const geladen = '@geladen:fake.test';
+    app.server.addAccount('klopf', 'pw-klopf', displayName: 'Klopf');
+    app.server.addAccount('geladen', 'pw-geladen', displayName: 'Geladen');
+    final family = gw.familyRoom!;
+    family.membership[klopf] = MemberStatus.requested;
+    family.membership[geladen] = MemberStatus.invited;
+    await expectLater(gw.inviteToGroup(room.id, klopf), error(GatewayError.notAllowed), reason: 'angeklopft');
+    await expectLater(gw.inviteToGroup(room.id, geladen), error(GatewayError.notAllowed), reason: 'eingeladen');
+    policy(contacts: <String, ContactState>{klopf: ContactState.accepted, geladen: ContactState.accepted});
+    await expectLater(gw.inviteToGroup(room.id, klopf), error(GatewayError.notAllowed), reason: 'angeklopft mit accepted-Datensatz');
+    await expectLater(gw.inviteToGroup(room.id, geladen), error(GatewayError.notAllowed), reason: 'eingeladen mit accepted-Datensatz');
+    expect(room.dmMembers, isNot(contains(klopf)));
+    expect(room.dmMembers, isNot(contains(geladen)));
+    family.membership[klopf] = MemberStatus.joined;
+    await gw.inviteToGroup(room.id, klopf);
+    expect(room.dmMembers, contains(klopf));
+  });
+
   test('inviteToGroup: Größe 50 ⇒ groupFull; Recht fehlt ⇒ notAllowed', () async {
     for (var i = 0; i < 48; i++) {
       room.dmMembers.add('@u$i:fake.test');

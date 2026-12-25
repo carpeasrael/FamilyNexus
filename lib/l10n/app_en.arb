@@ -2607,7 +2607,7 @@
     }
   },
   "groupBlockLocalHint": "The block applies across the whole app and is lifted under Settings → Blocked members.",
-  "groupBlockFamilyHint": "{name} is part of your family. The block applies across the whole app, including the family chat, and is lifted under Settings → Blocked people.",
+  "groupBlockFamilyHint": "{name} is part of your family. The block applies across the whole app, including the family chat, and is lifted under Settings → Blocked members.",
   "@groupBlockFamilyHint": {
     "placeholders": {
       "name": {"type": "String"}
