@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:family_nexus/core/app_log.dart';
 import 'package:family_nexus/data/matrix/matrix_gateway.dart' show GatewayError, GatewayException;
 import 'package:family_nexus/data/matrix/sdk_matrix_gateway.dart';
 import 'package:family_nexus/data/matrix/server_probe.dart';
@@ -90,6 +91,12 @@ class _Hs {
   final List<(String, String)> bodies = <(String, String)>[];
   void Function(String room)? onJoin;
 
+  /// Hält die Antwort auf `POST …/join`, bis die Zukunft endet (Sync vor der Antwort, #710).
+  Completer<void>? holdJoin;
+
+  /// Zahl der beantworteten `POST …/join` (die Antwort ist hinausgegangen).
+  int joinAnswered = 0;
+
   /// Antwort auf `GET /rooms/<id>/state/m.room.join_rules` nach dem Beitritt: Familienräume haben `knock`; `null` = 404 (Abruf scheitert).
   String? joinRuleState = 'knock';
   Completer<void> release = Completer<void>();
@@ -120,7 +127,9 @@ class _Hs {
         final joinMatch = RegExp(r'/rooms/([^/]+)/join$').firstMatch(path);
         if (joinMatch != null) {
           final room = Uri.decodeComponent(joinMatch.group(1)!);
+          await holdJoin?.future;
           onJoin?.call(room);
+          joinAnswered++;
           return _json(<String, Object?>{'room_id': room});
         }
         if (req.method == 'PUT' || req.method == 'POST') return _json(<String, Object?>{});
@@ -128,7 +137,7 @@ class _Hs {
       });
 }
 
-Future<(_Hs, SdkMatrixGateway)> _signedIn() async {
+Future<(_Hs, SdkMatrixGateway)> _signedIn({Duration roomSyncTimeout = SdkMatrixGateway.roomSyncTimeout}) async {
   final hs = _Hs();
   final dir = await Directory.systemTemp.createTemp('fn_book');
   addTearDown(() => dir.delete(recursive: true));
@@ -140,6 +149,7 @@ Future<(_Hs, SdkMatrixGateway)> _signedIn() async {
     httpClient: hs.client,
     joinOpTimeout: const Duration(milliseconds: 500),
     joinPollInterval: const Duration(hours: 1),
+    roomSyncTimeout: roomSyncTimeout,
   );
   addTearDown(() async {
     if (!hs.release.isCompleted) hs.release.complete();
@@ -161,6 +171,56 @@ Future<void> _syncJoined(SdkMatrixGateway g, Map<String, Object?> update) async 
   await Future<void>.delayed(const Duration(milliseconds: 80));
   g.sdkClient!.onSyncStatus.add(const SyncStatusUpdate(SyncStatus.finished));
 }
+
+/// Beigetretener Raum ohne Verschlüsselung (wie [_joined], ohne `m.room.encryption`).
+Map<String, Object?> _joinedUnencrypted(String room, {Map<String, Object?> create = const <String, Object?>{}}) {
+  final u = _joined(room, create: create);
+  final state = (((u['rooms']! as Map)['join']! as Map)[room]! as Map)['state']! as Map;
+  (state['events']! as List).removeWhere((e) => (e as Map)['type'] == 'm.room.encryption');
+  return u;
+}
+
+/// Voller Zustand samt Kontodaten, die auf den Raum zeigen (wie nach dem Beitritt zur Familie).
+Map<String, Object?> _joinedFamily(String room) => <String, Object?>{
+      ..._joined(room),
+      'account_data': <String, Object?>{
+        'events': <Object?>[
+          <String, Object?>{'type': 'de.inneso.familynexus.family', 'content': <String, Object?>{'room_id': room}},
+        ],
+      },
+    };
+
+/// Stellt einen Sync zu und lässt ihn verarbeiten: `onSync`, dann `finished` (ohne feste Wartezeit).
+Future<void> _deliverProcessed(SdkMatrixGateway g, Map<String, Object?> update) async {
+  await _sync(g, update);
+  await pumpEventQueue();
+  g.sdkClient!.onSyncStatus.add(const SyncStatusUpdate(SyncStatus.finished));
+  await pumpEventQueue();
+}
+
+/// Wartet, bis die Bedingung gilt (z. B. eine Anfrage bei der Attrappe eingetroffen ist). Keine Zusicherung über Dauer.
+Future<void> _waitUntilRequestArrived(bool Function() arrived, String what) async {
+  for (var i = 0; i < 1000 && !arrived(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+  expect(arrived(), isTrue, reason: '$what ist bei der Attrappe nicht eingetroffen');
+}
+
+/// Ein laufender Aufruf: der Merker [returned] zeigt, ob er zurück ist (nicht die Uhr).
+class _Run {
+  _Run(Future<Object?> Function() body) {
+    finished = body().then<void>((_) => returned = true, onError: (Object e) {
+      error = e;
+      returned = true;
+    });
+  }
+  bool returned = false;
+  Object? error;
+  late final Future<void> finished;
+}
+
+const Duration _noTimeout = Duration(seconds: 20);
+const Duration _shortTimeout = Duration(milliseconds: 400);
 
 void main() {
   setUpAll(sqfliteFfiInit);
@@ -301,6 +361,134 @@ void main() {
       expect(hs.where('POST', '/leave'), isEmpty, reason: 'nicht verlassen');
       final pointer = hs.bodies.where((b) => b.$1.contains('de.inneso.familynexus.family')).toList();
       expect((json.decode(pointer.first.$2) as Map)['room_id'], _family);
+    });
+  });
+  group('acceptInvitation wartet auf den Raum, nicht auf den nächsten Sync (#710)', () {
+    setUp(() {
+      AppLog.captured.clear();
+      AppLog.capture = true;
+    });
+    tearDown(() => AppLog.capture = false);
+
+    bool warned() => AppLog.captured.any((l) => l.contains('Beitritt noch nicht im Sync'));
+
+    List<(String, String)> pointerWrites(_Hs hs) => hs.bodies.where((b) => b.$1.contains('de.inneso.familynexus.family')).toList();
+
+    Future<(_Hs, SdkMatrixGateway)> invited(Duration timeout, {Map<String, Object?>? create}) async {
+      final (hs, g) = await _signedIn(roomSyncTimeout: timeout);
+      await _sync(g, _invite(_family, create: create ?? <String, Object?>{}));
+      return (hs, g);
+    }
+
+    test('AC-008 E1 Sync mit dem Beitritt vor der Antwort: Rückkehr ohne weiteren Sync, keine Warnung, kein Austritt', () async {
+      final (hs, g) = await invited(_noTimeout);
+      hs.holdJoin = Completer<void>();
+      final run = _Run(() => g.acceptInvitation(_family));
+      await _waitUntilRequestArrived(() => hs.where('POST', '/join').isNotEmpty, 'POST …/join');
+      await _deliverProcessed(g, _joined(_family));
+      hs.holdJoin!.complete();
+      await run.finished;
+      expect(run.error, isNull);
+      expect(warned(), isFalse, reason: 'kein Zeitablauf');
+      expect(hs.where('POST', '/leave'), isEmpty);
+      final pointer = pointerWrites(hs);
+      expect(pointer, hasLength(1), reason: 'der Familienvermerk blieb gesetzt');
+      expect((json.decode(pointer.single.$2) as Map)['room_id'], _family);
+    });
+
+    test('AC-009 E2 Antwort zurück, Sync noch nicht da: nicht zurück; nach dem Sync zurück', () async {
+      final (hs, g) = await invited(_noTimeout);
+      hs.holdJoin = Completer<void>();
+      final run = _Run(() => g.acceptInvitation(_family));
+      await _waitUntilRequestArrived(() => hs.where('POST', '/join').isNotEmpty, 'POST …/join');
+      hs.holdJoin!.complete();
+      await _waitUntilRequestArrived(() => hs.joinAnswered > 0, 'die Antwort auf POST …/join');
+      await pumpEventQueue();
+      expect(run.returned, isFalse, reason: 'noch kein Sync mit dem Beitritt');
+      await _deliverProcessed(g, _joined(_family));
+      await run.finished;
+      expect(run.error, isNull);
+      expect(warned(), isFalse);
+    });
+
+    test('AC-010 E3 nur finished zählt: nach onSync und cleaningUp nicht zurück, nach finished zurück', () async {
+      final (hs, g) = await invited(_noTimeout);
+      hs.holdJoin = Completer<void>();
+      final run = _Run(() => g.acceptInvitation(_family));
+      await _waitUntilRequestArrived(() => hs.where('POST', '/join').isNotEmpty, 'POST …/join');
+      hs.holdJoin!.complete();
+      await _waitUntilRequestArrived(() => hs.joinAnswered > 0, 'die Antwort auf POST …/join');
+      await pumpEventQueue();
+      await _sync(g, _joined(_family));
+      await pumpEventQueue();
+      g.sdkClient!.onSyncStatus.add(const SyncStatusUpdate(SyncStatus.cleaningUp));
+      await pumpEventQueue();
+      expect(run.returned, isFalse, reason: 'cleaningUp genügt nicht');
+      g.sdkClient!.onSyncStatus.add(const SyncStatusUpdate(SyncStatus.finished));
+      await run.finished;
+      expect(run.error, isNull);
+    });
+
+    test('AC-022 E4 Zeitablauf: Warnung, danach encryptionUnavailable, Austritt, Familienvermerk zurück', () async {
+      final (hs, g) = await invited(_shortTimeout);
+      await expectLater(
+        g.acceptInvitation(_family),
+        throwsA(isA<GatewayException>().having((e) => e.error, 'error', GatewayError.encryptionUnavailable)),
+      );
+      expect(warned(), isTrue);
+      expect(hs.where('POST', '/leave'), isNotEmpty);
+      final pointer = pointerWrites(hs);
+      expect(pointer, hasLength(2), reason: 'erst gesetzt, dann zurückgesetzt');
+      expect(json.decode(pointer.last.$2), isEmpty);
+    });
+
+    test('AC-012 E5 unverschlüsselter Raum, Sync vor der Antwort: ohne Zeitablauf verworfen, Austritt, family == null, Vermerk zurück', () async {
+      final (hs, g) = await invited(_noTimeout);
+      hs.holdJoin = Completer<void>();
+      final run = _Run(() => g.acceptInvitation(_family));
+      await _waitUntilRequestArrived(() => hs.where('POST', '/join').isNotEmpty, 'POST …/join');
+      await _deliverProcessed(g, _joinedUnencrypted(_family));
+      hs.holdJoin!.complete();
+      await run.finished;
+      expect(run.error, isA<GatewayException>().having((e) => e.error, 'error', GatewayError.encryptionUnavailable));
+      expect(warned(), isFalse, reason: 'ohne Zeitablauf');
+      expect(hs.where('POST', '/leave'), isNotEmpty);
+      expect(g.family, isNull);
+      final pointer = pointerWrites(hs);
+      expect(pointer, hasLength(2));
+      expect(json.decode(pointer.last.$2), isEmpty);
+    });
+
+    test('AC-012 E6 Buch-Kennzeichen im Zustand, Sync vor der Antwort: notAllowed und Austritt', () async {
+      final (hs, g) = await invited(_noTimeout);
+      hs.holdJoin = Completer<void>();
+      final run = _Run(() => g.acceptInvitation(_family));
+      await _waitUntilRequestArrived(() => hs.where('POST', '/join').isNotEmpty, 'POST …/join');
+      await _deliverProcessed(g, _joined(_family, create: BookRoomMarker.cashCreationContent(_family)));
+      hs.holdJoin!.complete();
+      await run.finished;
+      expect(run.error, isA<GatewayException>().having((e) => e.error, 'error', GatewayError.notAllowed));
+      expect(hs.where('POST', '/leave'), isNotEmpty);
+    });
+
+    test('AC-011 E7 schon join mit dem Zustand der Einladung, Sync nicht verarbeitet: nicht zurück, kein Austritt; danach echte Familie', () async {
+      final (hs, g) = await invited(_noTimeout);
+      hs.holdJoin = Completer<void>();
+      final run = _Run(() => g.acceptInvitation(_family));
+      await _waitUntilRequestArrived(() => hs.where('POST', '/join').isNotEmpty, 'POST …/join');
+      // Der Sync trägt den Beitritt ein und meldet onSync; ein `finished` gab es dafür noch nicht.
+      await _sync(g, _joinedUnencrypted(_family));
+      await pumpEventQueue();
+      hs.holdJoin!.complete();
+      await _waitUntilRequestArrived(() => hs.joinAnswered > 0, 'die Antwort auf POST …/join');
+      await pumpEventQueue();
+      expect(run.returned, isFalse, reason: 'Sync nicht verarbeitet');
+      expect(hs.where('POST', '/leave'), isEmpty);
+      await _deliverProcessed(g, _joinedFamily(_family));
+      await run.finished;
+      expect(run.error, isNull);
+      expect(hs.where('POST', '/leave'), isEmpty, reason: 'die echte Familie wird angenommen');
+      expect(g.family, isNotNull);
     });
   });
 }
