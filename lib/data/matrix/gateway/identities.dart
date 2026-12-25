@@ -12,6 +12,10 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
   /// die gemeinsame Quelle für den in dieser Sitzung akzeptierten Schlüssel (höchster Rang in beiden Zweigen).
   Map<String, String> get _contactSessionPins;
   Map<String, String> get _contactAcceptedPins;
+
+  /// #711: Sitzungs-Pins der Familienmitglieder bei inaktiver lokaler Ablage (getrennt von [_contactSessionPins], damit sie
+  /// weder als Gruppen-Pin zählen noch als Kontakt gelten).
+  Map<String, String> get _memberSessionPins;
   _ContactState get _contacts;
   Map<String, int> get _acceptTickets;
   int get _contactEpoch;
@@ -30,6 +34,9 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
   FamilyMember _requireMember(Family f, String userId);
   GatewayException _map(Object e);
   void _scheduleRefresh();
+
+  /// #711: wiederholt eine anstehende Korrektur nach einem gescheiterten Korrektur-Versuch mit wachsender Wartezeit.
+  void _schedulePinRetry(int failures);
 
   Map<String, String> _pins() {
     final raw = _client?.accountData[SdkMatrixGateway.pinsAccountData]?.content;
@@ -79,23 +86,31 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
     // Nur mit angemeldetem Client: Ein verspäteter Abgleich nach dem Abmelden legt nichts neu an (#142).
     if (c.isLogged() && userId != null) _localPins.bind(userId);
     final accountPinMap = accountPins ?? _pins();
-    if (mirror) _pinBook.synced(accountPinMap);
+    if (mirror) {
+      _pinBook.synced(accountPinMap, isMember: _isJoinedFamilyId);
+      // #711: Die Kontodaten zeigen einen auf diesem Gerät ersetzten eigenen Wert: Korrektur-Schreiben.
+      if (_pinBook.hasStale) _persistPins().ignore();
+    }
     final localMap = local ?? _localPins.pins;
     if (!mirror) _toStrangerBranch(uid);
+    // #711 (G1): Ohne wirksame lokale Ablage tritt der Sitzungs-Pin an die Stelle des lokalen Vermerks und steht damit vor den
+    // Kontodaten, in beiden Zweigen (Fremden-Zweig zuerst, sonst der des Familienzweigs). Mit Ablage bleibt alles wie bisher.
+    final localActive = _localPins.active;
+    final localPin = localActive ? localMap[uid] : _contactSessionPins[uid] ?? _memberSessionPins[uid];
     final r = resolvePin(
       // #703: eine Quelle für „in dieser Sitzung akzeptiert“, in beiden Zweigen mit dem höchsten Rang.
       accepted: _contactAcceptedPins[uid],
-      local: localMap[uid],
+      local: localPin,
       account: accountPinMap[uid],
       // Sitzungs-Pin vor dem vorgemerkten ersten Pin des Familienzweigs; beide mit dem niedrigsten Rang.
-      pending: _contactSessionPins[uid] ?? (mirror ? _pinBook.pending(uid) : null),
+      // #711: bei inaktiver Ablage steht der Sitzungs-Pin schon als `local` davor.
+      pending: localActive ? _contactSessionPins[uid] ?? (mirror ? _pinBook.pending(uid) : null) : (mirror ? _pinBook.pending(uid) : null),
       pub: pub,
       anyBlocked: _anyDeviceBlocked(uid),
     );
     final pinned = r.pinned;
-    final localPin = localMap[uid];
     final accountPin = accountPinMap[uid];
-    if (mirror && localPin != null && accountPin != localPin && _pinConflictLogged.add(uid)) {
+    if (mirror && localActive && localPin != null && accountPin != localPin && _pinConflictLogged.add(uid)) {
       // Einmal je Mitglied, ohne Schlüssel: Die Kontodaten weichen vom lokalen Vermerk ab oder fehlen.
       AppLog.w('gateway', 'Identitätsvermerk in den Kontodaten weicht vom lokalen Stand ab; lokal gilt');
     }
@@ -130,7 +145,11 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
         }
         status = master.verified ? IdentityStatus.verified : IdentityStatus.pinned;
     }
-    if (adopt) _localPins.adopt(uid, pub);
+    if (adopt) {
+      _localPins.adopt(uid, pub);
+      // #711 (G1): ohne Ablage gilt der Sitzungs-Pin als Grundlinie bis zum Ende der Sitzung (nie über einen vorhandenen).
+      if (!localActive) (mirror ? _memberSessionPins : _contactSessionPins).putIfAbsent(uid, () => pub);
+    }
     _localPins.flushIfDirty().ignore();
     return status;
   }
@@ -166,15 +185,37 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
     if (_pinsPersisting || c == null || !c.isLogged() || !_pinBook.hasPending) return;
     _pinsPersisting = true;
     final epoch = _contactEpoch;
+    var counted = false;
+    var correctionFailures = 0;
     try {
       final merged = _pinBook.merged(_pins(), local: _memberPins());
+      _pinBook.sending(merged, persist: true);
+      counted = true;
       await c.setAccountData(c.userID!, SdkMatrixGateway.pinsAccountData, <String, Object?>{...merged});
       // Nur in derselben Sitzung: Die Antwort eines alten Schreibens ändert nicht das Pin-Buch einer neuen Sitzung.
       if (!_disposed && _client == c && epoch == _contactEpoch) _pinBook.persisted(merged);
     } catch (e) {
       AppLog.w('gateway', 'Identitätsvermerke nicht gespeichert');
+      // #711: Ein gescheiterter Korrektur-Versuch zählt getrennt und wird mit wachsender Wartezeit wiederholt (nicht sofort, und
+      // ohne auf einen Sync zu warten). Jedes andere Ende eines Schreibens (Erfolg, gescheiterter Spiegel oder erster Pin, die
+      // der Server trotzdem verarbeitet haben kann) stößt eine anstehende Korrektur sofort an.
+      if (counted && !_disposed && _client == c && epoch == _contactEpoch) correctionFailures = _pinBook.failed();
     } finally {
+      // #711: beantwortet (auch bei Fehler), nur für dieselbe Sitzung.
+      final same = !_disposed && _client == c && epoch == _contactEpoch;
+      if (counted && same) _pinBook.sent();
       _pinsPersisting = false;
+      // #711: Jetzt erst ist kein eigenes Schreiben mehr unterwegs; eine anstehende Korrektur wartet nicht auf den nächsten Sync.
+      if (same && _pinBook.hasStale) {
+        if (correctionFailures > 0) {
+          _schedulePinRetry(correctionFailures);
+        } else {
+          _scheduleRefresh();
+        }
+      } else if (!same && !_disposed && _pinBook.hasStale) {
+        // #711: Antwort aus einer früheren Sitzung; sie hat ein Schreiben der neuen Sitzung abgewiesen (`_pinsPersisting`).
+        _scheduleRefresh();
+      }
     }
   }
 
@@ -196,10 +237,18 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
     final accountPins = _pins();
     final epoch = _contactEpoch;
     final ticket = _nextAcceptTicket(userId);
+    final body = <String, String>{..._pinBook.merged(accountPins, local: _memberPins()), userId: pub};
+    _pinBook.sending(body);
     try {
-      await c.setAccountData(c.userID!, SdkMatrixGateway.pinsAccountData, <String, Object?>{..._pinBook.merged(accountPins, local: _memberPins()), userId: pub});
+      await c.setAccountData(c.userID!, SdkMatrixGateway.pinsAccountData, <String, Object?>{...body});
     } catch (e) {
       throw _map(e);
+    } finally {
+      // #711: beantwortet (auch bei Fehler), nur für dieselbe Sitzung; eine anstehende Korrektur wartet nicht auf den nächsten Sync.
+      if (!_disposed && _client == c && epoch == _contactEpoch) {
+        _pinBook.sent();
+        if (_pinBook.hasStale) _scheduleRefresh();
+      }
     }
     // #703: Nach dem Warten gilt nichts mehr als geprüft. Andere Sitzung (Abmelden, Kontowechsel): nichts anfassen.
     if (_disposed || _client != c || !c.isLogged() || epoch != _contactEpoch) throw const GatewayException(GatewayError.notFound);

@@ -9,12 +9,14 @@ library;
 // Zeitlimit: Jeder Schritt wartet mindestens 350 ms auf ein ruhiges Gateway (echte SQLite-Datenbank); einzelne Tests brauchen
 // mehrere Sekunden, neben der ganzen Suite deutlich mehr. Deshalb 2 Minuten statt der 30 Sekunden der Voreinstellung.
 //
-// D1 bis D3 halten einen bekannten Mangel fest (Grenze G7, Folge-Issue #711) und werden dort bewusst umgestellt.
+// D1 bis D3 hielten einen bekannten Mangel fest (Grenze G7); #711 hat sie auf das behobene Verhalten umgestellt (Erwartung k4
+// bzw. k3, Titel „#711 G7 …“). Neue Tests zu #711 stehen in der letzten Gruppe.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:family_nexus/data/matrix/identity_pins.dart' show IdentityPinBook;
 import 'package:family_nexus/data/matrix/local_identity_pins.dart' show LocalIdentityPins;
 import 'package:family_nexus/data/matrix/matrix_gateway.dart' show GatewayError, GatewayException;
 import 'package:family_nexus/data/matrix/sdk_matrix_gateway.dart';
@@ -429,6 +431,13 @@ class _Env {
 
 void expectNotFound(Object? out, String reason) {
   expect(out, isA<GatewayException>().having((x) => x.error, 'error', GatewayError.notFound), reason: reason);
+}
+
+/// Antwort auf ein gehaltenes Schreiben der Pin-Map (Erfolg), für die Tests zu #711.
+class _Answer {
+  _Answer(this._c);
+  final Completer<bool> _c;
+  void complete() => _c.complete(true);
 }
 
 void main() {
@@ -1014,7 +1023,7 @@ void main() {
           expect(e.groupSends, 0);
         });
 
-        test('D1/D2 (bekannte Grenze G7, Folge-Issue #711) $tag: die erste Antwort kommt zuerst, der Server speichert k3 zuletzt: die Sitzung bleibt richtig', () async {
+        test('#711 G7 (a) (D1/D2) $tag: die erste Antwort kommt zuerst, der Server speichert k3 zuletzt: die Sitzung bleibt richtig, das nächste Schreiben trägt k4', () async {
           final e = await famEnv(uid, store: store);
           await change(e, uid, k3);
           final h1 = await e.acceptHeld(uid, 1);
@@ -1029,7 +1038,7 @@ void main() {
           expect(e.famIdentity(uid), IdentityStatus.pinned, reason: 'die Sitzung bleibt richtig');
           e.master(_cara, k1);
           await e.fam(_cara, 'join');
-          expect(e.hs.pinPuts.last[uid], store ? k4 : k3, reason: 'so festgehalten: mit Ablage k4, ohne Ablage trägt das Schreiben den ersetzten Schlüssel (G7)');
+          expect(e.hs.pinPuts.last[uid], k4, reason: '#711: das Echo k3 ist ein eigener ersetzter Wert und räumt den akzeptierten nicht (vorher ohne Ablage: k3)');
           await change(e, uid, k3);
           expect(e.famIdentity(uid), IdentityStatus.changed);
           await expectLater(send(e), _error(GatewayError.peerNotReachable));
@@ -1074,7 +1083,7 @@ void main() {
   });
 
   group('#703: weitere Fälle aus der Lösung (D3, N14, Familienwechsel, Sitzungswächter) und Zufallslauf Z', () {
-    test('D3 (bekannte Grenze G7, Folge-Issue #711; ohne Ablage): Spiegel-Schreiben unterwegs, dann Akzeptieren, der Server verarbeitet den Spiegel zuletzt: die Sitzung bleibt richtig, das nächste Schreiben trägt den ersetzten Schlüssel', () async {
+    test('#711 G7 (b) (D3; ohne Ablage): Spiegel-Schreiben unterwegs, dann Akzeptieren, der Server verarbeitet den Spiegel zuletzt: die Sitzung bleibt richtig, das nächste Schreiben trägt k3', () async {
       final e = await env(store: false, group: <String>[_me, klopf], open: true, session: true);
       e.master(klopf, k1);
       e.hs.holdPinPuts = true;
@@ -1092,7 +1101,7 @@ void main() {
       expect(e.famIdentity(klopf), IdentityStatus.pinned, reason: 'die Sitzung bleibt richtig');
       e.master(_cara, k1);
       await e.fam(_cara, 'join');
-      expect(e.hs.pinPuts.last[klopf], k1, reason: 'so festgehalten (G7): das Schreiben trägt den ersetzten Schlüssel');
+      expect(e.hs.pinPuts.last[klopf], k3, reason: '#711: vorher (auf main und mit #703) trug das Schreiben den ersetzten Schlüssel k1');
       e.master(klopf, k1);
       await e.nudge();
       expect(e.famIdentity(klopf), IdentityStatus.changed);
@@ -1301,5 +1310,777 @@ void main() {
         }, timeout: const Timeout(Duration(minutes: 3)));
       }
     }
+  });
+
+  // ---------------------------------------------------------------------------------------------------------------------
+  // #711: Kontodaten bei inaktiver lokaler Ablage (G1: Rangfolge, G7: Abschluss- und Korrektur-Schreiben).
+  // Schreibweise der Lösung zu #711 (Teil 4): kleine Hilfen über dem Harness `_Env` dieser Datei, je Gateway ein `_Env`.
+  group('#711: Kontodaten bei inaktiver lokaler Ablage (G1 Rangfolge, G7 Abschluss- und Korrektur-Schreiben)', () {
+    const pinsPath = '/account_data/$_pinsType';
+    final envs = <SdkMatrixGateway, _Env>{};
+    _Env envOf(SdkMatrixGateway g) => envs[g]!;
+
+    /// Familie mit [members] (Gruppe `_gr`, offen, mit Sitzung); `_ben` und `_cara` sind im Familienraum schon beigetreten.
+    Future<(_Hs, SdkMatrixGateway, _Env)> start({bool store = true, List<String>? members}) async {
+      final e = await env(store: store, group: members ?? <String>[_me, _fremd], open: true, session: true);
+      envs[e.g] = e;
+      return (e.hs, e.g, e);
+    }
+
+    void master(SdkMatrixGateway g, String uid, String pub) => envOf(g).master(uid, pub);
+    Future<void> nudge(SdkMatrixGateway g, [Map<String, Object?>? update]) => update == null ? envOf(g).nudge() : envOf(g).settle(update);
+    Future<void> settle(SdkMatrixGateway g, Map<String, Object?> update) => envOf(g).settle(update);
+    IdentityStatus? familyIdentity(SdkMatrixGateway g, String uid) => envOf(g).famIdentity(uid);
+
+    /// Sync-Update mit den Kontodaten `identity_pins` (Echo oder Eintrag eines anderen Geräts).
+    Map<String, Object?> acct(Map<String, String> pins) => <String, Object?>{
+          'account_data': <String, Object?>{
+            'events': <Object?>[<String, Object?>{'type': _pinsType, 'content': pins}],
+          },
+        };
+
+    /// Sync-Update mit Mitgliedsereignissen des Familienraums.
+    Map<String, Object?> familyState(List<Object?> events) => <String, Object?>{
+          'rooms': <String, Object?>{
+            'join': <String, Object?>{
+              _familyRoom: <String, Object?>{
+                'state': <String, Object?>{'events': events},
+              },
+            },
+          },
+        };
+
+    Map<String, Object?> lastPinBody(_Hs hs) => hs.pinPuts.last;
+
+    /// Der zuletzt geschriebene Inhalt der Pin-Map (Endstand beim Server, wenn er in Sendereihenfolge verarbeitet).
+    Map<String, String> lastPins(_Hs hs) => <String, String>{for (final e in lastPinBody(hs).entries) e.key: e.value! as String};
+
+    /// Neustart ohne Ablage: eine neue Sitzung (zweites Gateway), deren einzige Grundlinie die Kontodaten [account] sind; der
+    /// Server liefert für [uid] den Schlüssel [pub].
+    Future<IdentityStatus?> restartWithout(Map<String, String> account, String uid, String pub) async {
+      final (_, g2, e2) = await start(store: false, members: <String>[_me, uid]);
+      await e2.serverPins(account);
+      if (uid != _ben && uid != _cara) await e2.fam(uid, 'join');
+      e2.master(uid, pub);
+      await e2.nudge();
+      return familyIdentity(g2, uid);
+    }
+
+    /// Beigetretenes Mitglied [uid] mit Pin k1 (mit [seedAccount] aus den Kontodaten), dann Schlüssel k3: geändert.
+    Future<void> joinedAndChangedToK3(SdkMatrixGateway g, String uid, {required bool seedAccount}) async {
+      final e = envOf(g);
+      // Mit [seedAccount] steht k1 schon in den Kontodaten (ein anderes eigenes Gerät hat ihn geschrieben): kein Erstpin-Schreiben.
+      if (seedAccount) await e.serverPins(<String, String>{uid: k1});
+      e.master(uid, k1);
+      await e.fam(uid, 'join');
+      expect(e.famIdentity(uid), IdentityStatus.pinned);
+      e.master(uid, k3);
+      await e.nudge();
+      expect(e.famIdentity(uid), IdentityStatus.changed);
+    }
+
+    /// Startet ein gehaltenes Akzeptieren; gibt dessen Ausgang und die Antwort darauf zurück.
+    Future<(Future<void>, _Answer)> heldAccept(_Hs hs, SdkMatrixGateway g, String uid) async {
+      final n = hs.heldPinPuts.length;
+      hs.holdPinPuts = true;
+      final f = g.acceptIdentityChange(uid);
+      f.ignore(); // ein erwarteter Fehler (überholt) wird vom Test über `expectLater` geprüft
+      await envOf(g).waitHeld(n + 1);
+      hs.holdPinPuts = false;
+      return (f, _Answer(hs.heldPinPuts[n]));
+    }
+
+    /// Senden an die Gruppe: (gesendete Nachrichten, Fehler).
+    Future<(int, GatewayError?)> trySend(_Hs hs, SdkMatrixGateway g, String uid, {bool fresh = false}) async {
+      final e = envOf(g);
+      if (fresh) e.forceFresh();
+      final before = e.groupSends;
+      GatewayError? error;
+      try {
+        await g.sendMessage('Hallo', threadId: _gr);
+      } on GatewayException catch (x) {
+        error = x.error;
+      }
+      return (e.groupSends - before, error);
+    }
+
+    // ---- #711: Kontodaten bei inaktiver lokaler Ablage (G1: Rangfolge, G7: Korrektur-Schreiben) ----
+
+    test('#711 G7 (a) ohne Ablage: das Korrektur-Schreiben folgt dem Echo ohne weiteren Anlass; nach einem Neustart ohne Ablage ist die Rückkehr zu k3 ein Wechsel', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben]);
+      await joinedAndChangedToK3(g, _ben, seedAccount: true);
+      final (f1, answer1) = await heldAccept(hs, g, _ben);
+      master(g, _ben, k4);
+      await nudge(g);
+      final (f2, answer2) = await heldAccept(hs, g, _ben);
+      answer1.complete();
+      await expectLater(f1, _error(GatewayError.notFound));
+      answer2.complete();
+      await f2;
+      await nudge(g);
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{_ben: k3})); // der Server hat k3 zuletzt verarbeitet; kein weiterer Sync
+      expect(hs.where('PUT', pinsPath).length, greaterThan(before), reason: 'Korrektur-Schreiben ohne neuen Anlass');
+      final body = lastPinBody(hs);
+      expect(body[_ben], k4);
+      expect(await restartWithout(lastPins(hs), _ben, k3), IdentityStatus.changed);
+    });
+
+    test('#711 G7 (c) ohne Ablage: Kontodaten-Eintrag beim Akzeptieren schon sichtbar, der Server verarbeitet den Spiegel zuletzt: Korrektur auf k3', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, klopf]);
+      master(g, klopf, k1);
+      await nudge(g);
+      hs.holdPinPuts = true;
+      await settle(g, familyState(<Object?>[_memberEvent(klopf, 'join')]));
+      await nudge(g);
+      expect(hs.heldPinPuts, hasLength(1), reason: 'das Spiegel-Schreiben {klopf: k1} ist unterwegs');
+      await nudge(g, acct(<String, String>{klopf: k1})); // der Eintrag ist schon sichtbar (Grundlinie beim Akzeptieren)
+      master(g, klopf, k3);
+      await nudge(g);
+      expect(familyIdentity(g, klopf), IdentityStatus.changed);
+      final f = g.acceptIdentityChange(klopf);
+      await _settled(until: () => hs.heldPinPuts.length == 2);
+      hs.holdPinPuts = false;
+      hs.heldPinPuts.last.complete(true);
+      await f;
+      final before = hs.where('PUT', pinsPath).length;
+      hs.heldPinPuts.first.complete(true); // das ältere Spiegel-Schreiben (k1) wird zuletzt verarbeitet
+      await _settled();
+      await nudge(g, acct(<String, String>{klopf: k1}));
+      await nudge(g);
+      expect(familyIdentity(g, klopf), IdentityStatus.pinned);
+      expect(hs.where('PUT', pinsPath).length, greaterThan(before), reason: 'auf main und mit #703 kein weiteres Schreiben');
+      expect(lastPinBody(hs)[klopf], k3);
+      expect(await restartWithout(lastPins(hs), klopf, k1), IdentityStatus.changed);
+    });
+
+    test('#711 G7 (a) ohne Ablage, Zwischen-Echo: die Kontodaten zeigen erst k4, dann das ältere k3: Korrektur auf k4 (Probe P1 der Prüfung)', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben]);
+      await joinedAndChangedToK3(g, _ben, seedAccount: true);
+      final (f1, answer1) = await heldAccept(hs, g, _ben);
+      master(g, _ben, k4);
+      await nudge(g);
+      final (f2, answer2) = await heldAccept(hs, g, _ben);
+      answer1.complete();
+      await expectLater(f1, _error(GatewayError.notFound));
+      answer2.complete();
+      await f2;
+      await nudge(g);
+      await nudge(g, acct(<String, String>{_ben: k4})); // k4 verarbeitet und gezeigt: der akzeptierte Eintrag wird geräumt
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{_ben: k3})); // danach das ältere k3
+      await nudge(g);
+      expect(hs.where('PUT', pinsPath).length, greaterThan(before), reason: 'Korrektur-Schreiben, obwohl k4 schon einmal gezeigt wurde');
+      expect(lastPinBody(hs)[_ben], k4);
+      master(g, _cara, k1);
+      await nudge(g);
+      await nudge(g);
+      expect(lastPinBody(hs)[_ben], k4, reason: 'auch das nächste Schreiben trägt k4, nicht den alten Kontodaten-Wert');
+      expect(await restartWithout(lastPins(hs), _ben, k3), IdentityStatus.changed);
+    });
+
+    test('#711 G7 (b) ohne Ablage, Zwischen-Echo: die Kontodaten zeigen erst k3, dann den älteren Spiegel k1: Korrektur auf k3 (Probe P2 der Prüfung)', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, klopf]);
+      master(g, klopf, k1);
+      await nudge(g);
+      hs.holdPinPuts = true;
+      await settle(g, familyState(<Object?>[_memberEvent(klopf, 'join')]));
+      await nudge(g);
+      expect(hs.heldPinPuts, hasLength(1));
+      master(g, klopf, k3);
+      await nudge(g);
+      final f = g.acceptIdentityChange(klopf);
+      await _settled(until: () => hs.heldPinPuts.length == 2);
+      hs.holdPinPuts = false;
+      hs.heldPinPuts.last.complete(true);
+      await f;
+      await nudge(g, acct(<String, String>{klopf: k3}));
+      hs.heldPinPuts.first.complete(true);
+      await _settled();
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{klopf: k1}));
+      await nudge(g);
+      expect(hs.where('PUT', pinsPath).length, greaterThan(before));
+      expect(lastPinBody(hs)[klopf], k3);
+      expect(familyIdentity(g, klopf), IdentityStatus.pinned);
+      expect(await restartWithout(lastPins(hs), klopf, k1), IdentityStatus.changed);
+    });
+
+    test('#711 G7 (b) ohne Ablage, Echo vor der Antwort: der Sync zeigt k3 und dann den älteren Spiegel k1, bevor dessen Antwort da ist; die Korrektur folgt der Antwort ohne weiteren Sync (Probe E1 der Prüfung)', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, klopf]);
+      master(g, klopf, k1);
+      await nudge(g);
+      hs.holdPinPuts = true;
+      await settle(g, familyState(<Object?>[_memberEvent(klopf, 'join')]));
+      await nudge(g);
+      expect(hs.heldPinPuts, hasLength(1));
+      master(g, klopf, k3);
+      await nudge(g);
+      final f = g.acceptIdentityChange(klopf);
+      await _settled(until: () => hs.heldPinPuts.length == 2);
+      hs.holdPinPuts = false;
+      hs.heldPinPuts.last.complete(true);
+      await f;
+      await nudge(g, acct(<String, String>{klopf: k3}));
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{klopf: k1})); // verarbeitet, Antwort noch aus
+      expect(hs.where('PUT', pinsPath).length, before, reason: 'keine Korrektur, solange der Spiegel unbeantwortet ist');
+      hs.heldPinPuts.first.complete(true);
+      await _settled(); // kein weiterer Sync
+      expect(hs.where('PUT', pinsPath).length - before, 1);
+      expect(lastPinBody(hs)[klopf], k3);
+      expect(await restartWithout(lastPins(hs), klopf, k1), IdentityStatus.changed);
+    });
+
+    test('#711 G7 (b) ohne Ablage, Echo vor der Antwort, die Antwort auf den Spiegel scheitert (verarbeitet, Netz weg): die Korrektur folgt ohne weiteren Sync (Probe J1 der Prüfung)', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, klopf]);
+      master(g, klopf, k1);
+      await nudge(g);
+      hs.holdPinPuts = true;
+      await settle(g, familyState(<Object?>[_memberEvent(klopf, 'join')]));
+      await nudge(g);
+      expect(hs.heldPinPuts, hasLength(1));
+      master(g, klopf, k3);
+      await nudge(g);
+      final f = g.acceptIdentityChange(klopf);
+      await _settled(until: () => hs.heldPinPuts.length == 2);
+      hs.holdPinPuts = false;
+      hs.heldPinPuts.last.complete(true);
+      await f;
+      await nudge(g, acct(<String, String>{klopf: k3}));
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{klopf: k1})); // verarbeitet, Antwort noch aus
+      expect(hs.where('PUT', pinsPath).length, before);
+      hs.failPinPuts = true; // die Antwort geht verloren, der Server hat verarbeitet
+      hs.heldPinPuts.first.complete(true);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      hs.failPinPuts = false;
+      await _settled(); // kein weiterer Sync
+      expect(hs.where('PUT', pinsPath).length - before, 1, reason: 'genau eine Korrektur, ohne weiteren Sync');
+      expect(lastPinBody(hs)[klopf], k3);
+      expect(await restartWithout(lastPins(hs), klopf, k1), IdentityStatus.changed);
+    });
+
+    test('#711 G7: Korrektur unterwegs, neues Akzeptieren k5, der Server verarbeitet die Korrektur zuletzt und ihre Antwort scheitert: die Wiederholung korrigiert auf k5 ohne weiteren Sync (Probe L1 der Prüfung)', () async {
+      const k5 = 'KEYFIVE0000000000000000000000000000000000000';
+      final (hs, g, _) = await start(store: false, members: <String>[_me, klopf]);
+      g.debugPinRetryBase = const Duration(milliseconds: 200);
+      master(g, klopf, k1);
+      await nudge(g);
+      hs.holdPinPuts = true;
+      await settle(g, familyState(<Object?>[_memberEvent(klopf, 'join')]));
+      await nudge(g);
+      expect(hs.heldPinPuts, hasLength(1));
+      master(g, klopf, k3);
+      await nudge(g);
+      final f = g.acceptIdentityChange(klopf);
+      await _settled(until: () => hs.heldPinPuts.length == 2);
+      hs.heldPinPuts[1].complete(true);
+      await f;
+      await nudge(g, acct(<String, String>{klopf: k3}));
+      await nudge(g, acct(<String, String>{klopf: k1})); // Spiegel verarbeitet, Antwort noch aus
+      hs.heldPinPuts[0].complete(true); // Spiegel beantwortet ⇒ Korrektur C (k3) geht ab, gehalten
+      await _settled(until: () => hs.heldPinPuts.length == 3);
+      expect(lastPinBody(hs)[klopf], k3);
+      master(g, klopf, k5);
+      await nudge(g);
+      expect(familyIdentity(g, klopf), IdentityStatus.changed);
+      final f2 = g.acceptIdentityChange(klopf);
+      await _settled(until: () => hs.heldPinPuts.length == 4);
+      hs.heldPinPuts[3].complete(true); // k5 zuerst verarbeitet
+      await f2;
+      await nudge(g, acct(<String, String>{klopf: k5}));
+      await nudge(g, acct(<String, String>{klopf: k3})); // Korrektur C zuletzt verarbeitet, Antwort noch aus
+      final before = hs.where('PUT', pinsPath).length;
+      hs.holdPinPuts = false;
+      hs.failPinPuts = true; // die Antwort auf C geht verloren
+      hs.heldPinPuts[2].complete(true);
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      hs.failPinPuts = false;
+      expect(hs.where('PUT', pinsPath).length, before, reason: 'kein sofortiges Wiederholen');
+      await _settled(atLeast: Duration.zero, until: () => hs.where('PUT', pinsPath).length - before >= 1); // kein Sync, die Wartezeit läuft ab
+      await _settled();
+      expect(hs.where('PUT', pinsPath).length - before, 1);
+      expect(lastPinBody(hs)[klopf], k5);
+      expect(await restartWithout(lastPins(hs), klopf, k3), IdentityStatus.changed);
+    });
+
+    test('#711 G7 (c) ohne Ablage, mitgetragener Eintrag: das Erstpin-Schreiben eines anderen Mitglieds trägt ben: k1 unverändert und wird zuletzt verarbeitet: Korrektur auf k3 (Probe C1 der Prüfung)', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben]);
+      await nudge(g, acct(<String, String>{_ben: k1}));
+      master(g, _ben, k1);
+      await nudge(g);
+      expect(familyIdentity(g, _ben), IdentityStatus.pinned);
+      hs.holdPinPuts = true;
+      master(g, _cara, k2);
+      await nudge(g);
+      expect(hs.heldPinPuts, hasLength(1), reason: 'Erstpin-Schreiben für cara unterwegs');
+      expect(lastPinBody(hs)[_ben], k1, reason: 'trägt den vorhandenen Eintrag mit');
+      master(g, _ben, k3);
+      await nudge(g);
+      expect(familyIdentity(g, _ben), IdentityStatus.changed);
+      final f = g.acceptIdentityChange(_ben);
+      await _settled(until: () => hs.heldPinPuts.length == 2);
+      hs.holdPinPuts = false;
+      hs.heldPinPuts.last.complete(true);
+      await f;
+      final before = hs.where('PUT', pinsPath).length;
+      // Der Server hat das ältere Schreiben {ben: k1, cara: k2} zuletzt verarbeitet; der Sync zeigt das, bevor seine Antwort da ist.
+      await nudge(g, acct(<String, String>{_ben: k1, _cara: k2}));
+      expect(hs.where('PUT', pinsPath).length, before, reason: 'keine Korrektur, solange das ältere Schreiben unbeantwortet ist');
+      hs.heldPinPuts.first.complete(true);
+      await _settled(); // kein weiterer Sync: die Korrektur folgt der letzten eigenen Antwort (Hinweis B3 der Prüfung)
+      expect(familyIdentity(g, _ben), IdentityStatus.pinned);
+      expect(hs.where('PUT', pinsPath).length - before, 1, reason: 'genau ein Korrektur-Schreiben (auf main und mit #703: keins)');
+      expect(lastPinBody(hs)[_ben], k3);
+      expect(lastPinBody(hs)[_cara], k2);
+      expect(await restartWithout(lastPins(hs), _ben, k1), IdentityStatus.changed);
+    });
+
+    test('#711 G7 (c) ohne Ablage, mitgetragener Eintrag im Akzeptieren einer anderen Kennung: Korrektur auf k3, deren Wert bleibt (Variante aus Prüfung D)', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben, _cara]);
+      await nudge(g, acct(<String, String>{_ben: k1, _cara: k1}));
+      master(g, _ben, k1);
+      master(g, _cara, k1);
+      await nudge(g);
+      master(g, _cara, k2);
+      await nudge(g);
+      expect(familyIdentity(g, _cara), IdentityStatus.changed);
+      final (fc, answerC) = await heldAccept(hs, g, _cara); // trägt ben: k1 mit
+      master(g, _ben, k3);
+      await nudge(g);
+      final (fb, answerB) = await heldAccept(hs, g, _ben);
+      answerB.complete();
+      await fb;
+      final before = hs.where('PUT', pinsPath).length;
+      answerC.complete(); // das Akzeptieren für cara wird zuletzt verarbeitet: {ben: k1, cara: k2}
+      await fc;
+      await nudge(g, acct(<String, String>{_ben: k1, _cara: k2}));
+      await nudge(g);
+      expect(familyIdentity(g, _ben), IdentityStatus.pinned);
+      expect(familyIdentity(g, _cara), IdentityStatus.pinned);
+      expect(hs.where('PUT', pinsPath).length - before, 1);
+      expect(lastPinBody(hs)[_ben], k3);
+      expect(lastPinBody(hs)[_cara], k2);
+      expect(await restartWithout(lastPins(hs), _ben, k1), IdentityStatus.changed);
+    });
+
+    for (final echo in <bool>[false, true]) {
+      test('#711 G7 fehlender Eintrag (Zwischen-Echo: $echo): ein älteres Erstpin-Schreiben ohne cara wird zuletzt verarbeitet, cara war akzeptiert: Korrektur trägt cara: k2 (Probe X1 der Prüfung)', () async {
+        final (hs, g, _) = await start(store: false, members: <String>[_me, _ben, _cara]);
+        hs.holdPinPuts = true;
+        master(g, _ben, k1);
+        await nudge(g);
+        expect(hs.heldPinPuts, hasLength(1), reason: 'W_old {ben: k1} unterwegs');
+        master(g, _cara, k1);
+        await nudge(g);
+        expect(hs.heldPinPuts, hasLength(1), reason: 'Erstpin cara blockiert');
+        master(g, _cara, k2);
+        await nudge(g);
+        expect(familyIdentity(g, _cara), IdentityStatus.changed);
+        final f = g.acceptIdentityChange(_cara);
+        await _settled(until: () => hs.heldPinPuts.length == 2);
+        hs.holdPinPuts = false;
+        hs.heldPinPuts.last.complete(true);
+        await f;
+        if (echo) await nudge(g, acct(<String, String>{_ben: k1, _cara: k2}));
+        final before = hs.where('PUT', pinsPath).length;
+        // Der Server hat W_old zuletzt verarbeitet; der Sync zeigt das, bevor dessen Antwort da ist.
+        await nudge(g, acct(<String, String>{_ben: k1}));
+        hs.heldPinPuts.first.complete(true);
+        await _settled(); // kein weiterer Sync
+        expect(familyIdentity(g, _cara), IdentityStatus.pinned);
+        expect(hs.where('PUT', pinsPath).length - before, greaterThanOrEqualTo(1));
+        expect(lastPinBody(hs)[_cara], k2);
+        expect(lastPinBody(hs)[_ben], k1);
+        expect(await restartWithout(lastPins(hs), _cara, k1), IdentityStatus.changed);
+      });
+    }
+
+    test('#711 G7 fehlender erster Pin: ein älteres Akzeptieren ohne cara wird zuletzt verarbeitet, Echo vor dessen Antwort: der geschriebene erste Pin kommt zurück (Probe O2 der Prüfung, auf #703 heilte es ein zweites Erstpin-Schreiben)', () async {
+      const k9 = 'KEYNINE0000000000000000000000000000000000000';
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben]);
+      await joinedAndChangedToK3(g, _ben, seedAccount: true);
+      final (f1, answer1) = await heldAccept(hs, g, _ben); // Inhalt {ben: k3}, ohne cara
+      master(g, _cara, k2);
+      await nudge(g); // Erstpin-Schreiben für cara, sofort beantwortet (zuerst verarbeitet)
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{_ben: k3})); // das Akzeptieren wurde zuletzt verarbeitet, Antwort noch aus
+      answer1.complete();
+      await f1;
+      await _settled(); // kein weiterer Sync
+      expect(hs.where('PUT', pinsPath).length - before, greaterThanOrEqualTo(1));
+      expect(lastPinBody(hs)[_cara], k2);
+      expect(lastPinBody(hs)[_ben], k3);
+      expect(await restartWithout(lastPins(hs), _cara, k9), IdentityStatus.changed);
+    });
+
+    test('#711 G7 Abschluss-Schreiben, fehlender akzeptierter Eintrag, Echo des Endstands vor beiden Antworten (Proben Q2, R1 der Prüfung)', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben, _cara]);
+      hs.holdPinPuts = true;
+      master(g, _ben, k1);
+      await nudge(g);
+      expect(hs.heldPinPuts, hasLength(1), reason: 'W_old {ben: k1} unterwegs');
+      master(g, _cara, k1);
+      await nudge(g);
+      master(g, _cara, k2);
+      await nudge(g);
+      expect(familyIdentity(g, _cara), IdentityStatus.changed);
+      final f = g.acceptIdentityChange(_cara);
+      await _settled(until: () => hs.heldPinPuts.length == 2);
+      hs.holdPinPuts = false;
+      // Der Server verarbeitet das Akzeptieren, dann W_old zuletzt; der Sync zeigt den Endstand vor beiden Antworten.
+      await nudge(g, acct(<String, String>{_ben: k1}));
+      final before = hs.where('PUT', pinsPath).length;
+      hs.heldPinPuts.last.complete(true);
+      await f;
+      await _settled();
+      expect(hs.where('PUT', pinsPath).length, before, reason: 'W_old noch unterwegs');
+      hs.heldPinPuts.first.complete(true);
+      await _settled(); // kein weiterer Sync
+      expect(hs.where('PUT', pinsPath).length - before, 1, reason: 'genau ein Abschluss-Schreiben');
+      expect(lastPins(hs), <String, String>{_ben: k1, _cara: k2});
+      expect(familyIdentity(g, _cara), IdentityStatus.pinned);
+      expect(await restartWithout(lastPins(hs), _cara, k1), IdentityStatus.changed);
+    });
+
+    test('#711 G7 Abschluss-Schreiben, fehlender erster Pin, Echo vor beiden Antworten (Proben Q1, R2 der Prüfung; auf #703 heilte es ein zweites Erstpin-Schreiben)', () async {
+      const k9 = 'KEYNINE0000000000000000000000000000000000000';
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben]);
+      await joinedAndChangedToK3(g, _ben, seedAccount: true);
+      final (f1, answer1) = await heldAccept(hs, g, _ben); // {ben: k3}, ohne cara
+      hs.holdPinPuts = true;
+      master(g, _cara, k2);
+      await nudge(g); // Erstpin-Schreiben für cara, gehalten
+      hs.holdPinPuts = false;
+      expect(hs.heldPinPuts, hasLength(2));
+      await nudge(g, acct(<String, String>{_ben: k3})); // Server: cara-Schreiben, dann das Akzeptieren zuletzt
+      final before = hs.where('PUT', pinsPath).length;
+      answer1.complete();
+      await f1;
+      await _settled();
+      hs.heldPinPuts[1].complete(true);
+      await _settled(); // kein weiterer Sync
+      expect(hs.where('PUT', pinsPath).length - before, 1, reason: 'genau ein Abschluss-Schreiben');
+      expect(lastPins(hs), <String, String>{_ben: k3, _cara: k2});
+      expect(await restartWithout(lastPins(hs), _cara, k9), IdentityStatus.changed);
+    });
+
+    test('#711: Schreibvorgänge nacheinander (nicht gleichzeitig unterwegs) lösen kein Abschluss-Schreiben aus', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben]);
+      await joinedAndChangedToK3(g, _ben, seedAccount: true);
+      await g.acceptIdentityChange(_ben);
+      await nudge(g);
+      final before = hs.where('PUT', pinsPath).length;
+      master(g, _cara, k2);
+      await nudge(g); // erster Pin für cara, nach der Antwort auf das Akzeptieren
+      expect(hs.where('PUT', pinsPath).length - before, 1);
+      await _settled();
+      expect(hs.where('PUT', pinsPath).length - before, 1, reason: 'kein Abschluss-Schreiben ohne Überlappung');
+    });
+
+    test('#711: ein geschriebener erster Pin, dessen Echo nur noch aussteht, löst kein Schreiben aus', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben]);
+      master(g, _ben, k1);
+      await nudge(g);
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g);
+      await nudge(g);
+      expect(hs.where('PUT', pinsPath).length, before, reason: 'Sync-Stand unverändert: nur das Echo steht aus');
+      await nudge(g, acct(<String, String>{_ben: k1}));
+      await nudge(g);
+      expect(hs.where('PUT', pinsPath).length, before);
+    });
+
+    test('#711 G7: Austritt nach dem Akzeptieren, im Fremden-Zweig k5 akzeptiert, Wiederbeitritt (ohne Ablage): Korrektur auf k5 (Probe Q11 der Prüfung)', () async {
+      const k5 = 'KEYFIVE00000000000000000000000000000000000000';
+      final (hs, g, _) = await start(store: false, members: <String>[_me, klopf]);
+      master(g, klopf, k1);
+      await nudge(g);
+      await settle(g, familyState(<Object?>[_memberEvent(klopf, 'join')]));
+      await nudge(g);
+      await nudge(g, acct(<String, String>{klopf: k1}));
+      master(g, klopf, k3);
+      await nudge(g);
+      await g.acceptIdentityChange(klopf);
+      await nudge(g);
+      await nudge(g, acct(<String, String>{klopf: k3}));
+      await settle(g, familyState(<Object?>[_memberEvent(klopf, 'leave')]));
+      await nudge(g);
+      master(g, klopf, k5);
+      await nudge(g);
+      final beforeStranger = hs.where('PUT', pinsPath).length;
+      await g.acceptIdentityChange(klopf); // Fremden-Zweig: schreibt keine Kontodaten
+      await nudge(g);
+      expect(hs.where('PUT', pinsPath).length, beforeStranger, reason: 'kein Schreiben für ein Nicht-Mitglied');
+      await settle(g, familyState(<Object?>[_memberEvent(klopf, 'join')])); // kein weiterer Sync (Probe N1 der Prüfung)
+      expect(familyIdentity(g, klopf), IdentityStatus.pinned);
+      expect(hs.where('PUT', pinsPath).length - beforeStranger, 1, reason: 'Korrektur mit dem Abgleich des Wiederbeitritts');
+      expect(lastPinBody(hs)[klopf], k5);
+      expect(await restartWithout(lastPins(hs), klopf, k3), IdentityStatus.changed);
+    });
+
+    test('#711 G7: nach dem Akzeptieren trägt ein eigenes Schreiben den Wert eines anderen eigenen Geräts mit: keine Korrektur', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben]);
+      await joinedAndChangedToK3(g, _ben, seedAccount: true);
+      await g.acceptIdentityChange(_ben);
+      await nudge(g);
+      await nudge(g, acct(<String, String>{_ben: k4})); // ein anderes eigenes Gerät hat k4 bestätigt
+      master(g, _cara, k1); // Erstpin: das Schreiben trägt ben: k4 mit
+      await nudge(g);
+      await nudge(g);
+      expect(lastPinBody(hs)[_ben], k4);
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{_ben: k4, _cara: k1}));
+      await nudge(g);
+      expect(hs.where('PUT', pinsPath).length, before, reason: 'k4 ist keine Entscheidung dieses Geräts');
+    });
+
+    test('#711 G7: ein Wert eines anderen eigenen Geräts löst kein Korrektur-Schreiben aus (keine Schreibschleife zwischen Geräten)', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben]);
+      await joinedAndChangedToK3(g, _ben, seedAccount: true);
+      await g.acceptIdentityChange(_ben);
+      await nudge(g);
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{_ben: k2})); // nie von diesem Gerät geschrieben
+      await nudge(g);
+      await nudge(g);
+      expect(hs.where('PUT', pinsPath).length, before);
+      master(g, _ben, k2);
+      await nudge(g);
+      expect(familyIdentity(g, _ben), IdentityStatus.changed, reason: 'G0 aus #703 bleibt: hier gilt k3 bis zum erneuten Akzeptieren');
+      expect(hs.where('PUT', pinsPath).length, before, reason: 'auch der Wechsel löst kein Schreiben aus');
+    });
+
+    /// Fall (a) ohne Ablage bis zum gelungenen zweiten Akzeptieren (k4); beide Antworten sind da.
+    Future<(_Hs, SdkMatrixGateway)> twoAcceptsK3ThenK4() async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben]);
+      await joinedAndChangedToK3(g, _ben, seedAccount: true);
+      final (f1, answer1) = await heldAccept(hs, g, _ben);
+      master(g, _ben, k4);
+      await nudge(g);
+      final (f2, answer2) = await heldAccept(hs, g, _ben);
+      answer1.complete();
+      await expectLater(f1, _error(GatewayError.notFound));
+      answer2.complete();
+      await f2;
+      await nudge(g);
+      return (hs, g);
+    }
+
+    test('#711 G7: wiederholt der Server das ersetzte eigene k3, folgt genau ein Korrektur-Schreiben, kein weiteres vor einer Änderung (Probe B3 der Prüfung)', () async {
+      final (hs, g) = await twoAcceptsK3ThenK4();
+      final before = hs.where('PUT', pinsPath).length;
+      for (var i = 0; i < 6; i++) {
+        await nudge(g, acct(<String, String>{_ben: k3}));
+      }
+      expect(hs.where('PUT', pinsPath).length - before, 1);
+      expect(lastPinBody(hs)[_ben], k4);
+      expect(familyIdentity(g, _ben), IdentityStatus.pinned, reason: 'in der Sitzung gilt k4');
+    });
+
+    test('#711 G7: Zwischen-Echo k4, dann k3, kurzer Ausfall: kein sofortiges Wiederholen, Korrektur nach dem Ausfall; auch ein Schreiben aus anderem Anlass trägt k4 (Probe H2 der Prüfung)', () async {
+      final (hs, g) = await twoAcceptsK3ThenK4();
+      await nudge(g, acct(<String, String>{_ben: k4})); // Zwischen-Echo: räumt den akzeptierten Eintrag
+      hs.failPinPuts = true;
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{_ben: k3})); // ehrlicher Server: k3 zuletzt verarbeitet
+      await _settled(atLeast: const Duration(seconds: 2)); // kein weiterer Sync
+      expect(hs.where('PUT', pinsPath).length - before, 1, reason: 'ein Versuch, kein sofortiges Wiederholen');
+      hs.failPinPuts = false; // Netz wieder da
+      await nudge(g);
+      expect(hs.where('PUT', pinsPath).length - before, 2, reason: 'Korrektur beim nächsten Abgleich');
+      expect(lastPinBody(hs)[_ben], k4);
+      master(g, _cara, k1); // nächstes Schreiben aus anderem Anlass, die Kontodaten zeigen weiter k3
+      await nudge(g);
+      await nudge(g);
+      expect(lastPinBody(hs)[_ben], k4);
+      expect(lastPinBody(hs)[_cara], k1);
+      expect(await restartWithout(lastPins(hs), _ben, k3), IdentityStatus.changed);
+    });
+
+    test('#711 G7: Budget aufgebraucht: auch dann trägt ein Schreiben aus anderem Anlass den akzeptierten Wert, solange die Kontodaten den ersetzten eigenen zeigen', () async {
+      final (hs, g) = await twoAcceptsK3ThenK4();
+      for (var i = 0; i < IdentityPinBook.maxCorrections + 1; i++) {
+        await nudge(g, acct(<String, String>{_ben: k3}));
+        await nudge(g, acct(<String, String>{_ben: k4}));
+      }
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{_ben: k3}));
+      expect(hs.where('PUT', pinsPath).length, before, reason: 'Budget aufgebraucht: keine eigene Korrektur mehr');
+      master(g, _cara, k1);
+      await nudge(g);
+      await nudge(g);
+      expect(lastPinBody(hs)[_ben], k4);
+      expect(await restartWithout(lastPins(hs), _ben, k3), IdentityStatus.changed);
+    });
+
+    test('#711 G7: gescheiterte Korrektur ohne weiteren Sync: die Wiederholung nach der Wartezeit korrigiert (Hinweis H-a der Prüfung); bei dauerhaftem Fehler wachsende Wartezeit und höchstens maxCorrections Versuche', () async {
+      final (hs, g) = await twoAcceptsK3ThenK4();
+      g.debugPinRetryBase = const Duration(seconds: 2); // länger als ein Test-Sync (350 ms)
+      hs.failPinPuts = true;
+      final before = hs.where('PUT', pinsPath).length;
+      int attempts() => hs.where('PUT', pinsPath).length - before;
+      await nudge(g, acct(<String, String>{_ben: k3})); // erster Versuch
+      expect(attempts(), 1);
+      final sw = Stopwatch()..start();
+      await _settled(atLeast: const Duration(milliseconds: 500));
+      expect(attempts(), 1, reason: 'vor Ablauf der Wartezeit nichts');
+      await _settled(atLeast: Duration.zero, until: () => attempts() >= 2);
+      expect(attempts(), 2, reason: 'zweiter Versuch nach der Grundzeit');
+      final second = sw.elapsed;
+      await _settled(atLeast: const Duration(seconds: 2), until: () => attempts() >= 3);
+      await _settled(atLeast: Duration.zero, until: () => attempts() >= 3);
+      expect(attempts(), IdentityPinBook.maxCorrections, reason: 'dritter Versuch nach der doppelten Grundzeit');
+      expect(sw.elapsed - second, greaterThanOrEqualTo(const Duration(milliseconds: 3500)), reason: 'die Wartezeit wächst (4 s)');
+      await _settled(atLeast: const Duration(seconds: 9));
+      expect(hs.where('PUT', pinsPath).length - before, IdentityPinBook.maxCorrections);
+    });
+
+    test('#711 G7: gescheiterte Korrektur, das Netz kommt zurück, kein Sync: die Wiederholung korrigiert auf k4', () async {
+      final (hs, g) = await twoAcceptsK3ThenK4();
+      g.debugPinRetryBase = const Duration(milliseconds: 200);
+      hs.failPinPuts = true;
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{_ben: k3}));
+      hs.failPinPuts = false;
+      await _settled(atLeast: Duration.zero, until: () => hs.where('PUT', pinsPath).length - before >= 2);
+      await _settled();
+      expect(hs.where('PUT', pinsPath).length - before, 2);
+      expect(lastPinBody(hs)[_ben], k4);
+      expect(await restartWithout(lastPins(hs), _ben, k3), IdentityStatus.changed);
+    });
+
+    test('#711 G7: ein dauerhaft scheiterndes Korrektur-Schreiben wird höchstens maxCorrections-mal versucht (Hinweis B1 der Prüfung)', () async {
+      final (hs, g) = await twoAcceptsK3ThenK4();
+      hs.failPinPuts = true;
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{_ben: k3}));
+      for (var i = 0; i < 6; i++) {
+        await nudge(g);
+      }
+      expect(hs.where('PUT', pinsPath).length - before, IdentityPinBook.maxCorrections);
+      expect(familyIdentity(g, _ben), IdentityStatus.pinned, reason: 'in der Sitzung gilt k4');
+    });
+
+    test('#711 G7: ein späterer zweiter Vorfall derselben Kennung wird wieder korrigiert (das Budget verbraucht kein Wiederholen)', () async {
+      final (hs, g) = await twoAcceptsK3ThenK4();
+      await nudge(g, acct(<String, String>{_ben: k3}));
+      await nudge(g, acct(<String, String>{_ben: k4})); // Echo der Korrektur
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{_ben: k3})); // erneut der ersetzte eigene Wert
+      await nudge(g);
+      expect(hs.where('PUT', pinsPath).length - before, 1);
+      expect(lastPinBody(hs)[_ben], k4);
+    });
+
+    test('#711 G7: wechselt der Server immer wieder zwischen k4 und dem ersetzten k3, bleibt es bei höchstens drei Korrekturen (keine Schreibschleife)', () async {
+      final (hs, g) = await twoAcceptsK3ThenK4();
+      final before = hs.where('PUT', pinsPath).length;
+      for (var i = 0; i < 8; i++) {
+        await nudge(g, acct(<String, String>{_ben: k3}));
+        await nudge(g, acct(<String, String>{_ben: k4}));
+      }
+      expect(hs.where('PUT', pinsPath).length - before, IdentityPinBook.maxCorrections);
+      master(g, _ben, k3);
+      await nudge(g);
+      expect(familyIdentity(g, _ben), IdentityStatus.changed);
+    });
+
+    test('#711 G7: solange ein eigenes Schreiben unterwegs ist, wird nicht korrigiert; danach genau einmal', () async {
+      final (hs, g, _) = await start(store: false, members: <String>[_me, _ben]);
+      await joinedAndChangedToK3(g, _ben, seedAccount: true);
+      final (f1, answer1) = await heldAccept(hs, g, _ben);
+      master(g, _ben, k4);
+      await nudge(g);
+      final (f2, answer2) = await heldAccept(hs, g, _ben);
+      answer1.complete();
+      await expectLater(f1, _error(GatewayError.notFound));
+      final before = hs.where('PUT', pinsPath).length;
+      await nudge(g, acct(<String, String>{_ben: k3})); // k3 verarbeitet; das Schreiben von k4 ist noch unterwegs
+      await nudge(g);
+      expect(hs.where('PUT', pinsPath).length, before, reason: 'keine Korrektur, während k4 unterwegs ist');
+      answer2.complete();
+      await f2;
+      await nudge(g, acct(<String, String>{_ben: k3})); // der Server hat k3 nach k4 verarbeitet
+      await nudge(g);
+      expect(hs.where('PUT', pinsPath).length - before, 1);
+      expect(lastPinBody(hs)[_ben], k4);
+    });
+
+    for (final store in <bool>[true, false]) {
+      test('#711 G1 (Ablage: $store): der Server setzt Schlüssel und Kontodaten-Eintrag zugleich, bevor der erste Pin geschrieben ist: geändert', () async {
+        final (hs, g, _) = await start(store: store, members: <String>[_me, _ben]);
+        hs.failPinPuts = true; // der erste Pin bleibt ungeschrieben
+        master(g, _ben, k1);
+        await nudge(g);
+        expect(familyIdentity(g, _ben), IdentityStatus.pinned);
+        master(g, _ben, k2);
+        await nudge(g, acct(<String, String>{_ben: k2}));
+        await nudge(g);
+        expect(familyIdentity(g, _ben), IdentityStatus.changed, reason: 'ohne Ablage auf main und mit #703: pinned (Kontodaten vor dem Sitzungs-Pin)');
+        final (sent, error) = await trySend(hs, g, _ben, fresh: true);
+        expect((sent, error), (0, GatewayError.peerNotReachable));
+      });
+
+      test('#711 G1 (Ablage: $store): nach dem geschriebenen ersten Pin tauscht der Server Schlüssel und Eintrag: geändert', () async {
+        final (hs, g, _) = await start(store: store, members: <String>[_me, _ben]);
+        master(g, _ben, k1);
+        await nudge(g);
+        expect(lastPinBody(hs)[_ben], k1);
+        await nudge(g, acct(<String, String>{_ben: k1})); // Echo
+        master(g, _ben, k2);
+        await nudge(g, acct(<String, String>{_ben: k2}));
+        await nudge(g);
+        expect(familyIdentity(g, _ben), IdentityStatus.changed);
+      });
+
+      test('#711 G1 (Ablage: $store): Grundlinie aus den Kontodaten beim Sitzungsbeginn, danach tauscht der Server Schlüssel und Eintrag: geändert', () async {
+        final (_, g, _) = await start(store: store, members: <String>[_me, _ben]);
+        await nudge(g, acct(<String, String>{_ben: k1}));
+        master(g, _ben, k1);
+        await nudge(g);
+        expect(familyIdentity(g, _ben), IdentityStatus.pinned);
+        master(g, _ben, k2);
+        await nudge(g, acct(<String, String>{_ben: k2}));
+        await nudge(g);
+        expect(familyIdentity(g, _ben), IdentityStatus.changed);
+      });
+
+      test('#711 G1 (Ablage: $store): Fremder in der Gruppe, der Server legt einen Kontodaten-Eintrag mit neuem Schlüssel an: geändert', () async {
+        final (_, g, _) = await start(store: store);
+        master(g, _fremd, k1);
+        await nudge(g);
+        expect(g.debugIdentityChanged, isNot(contains(_fremd)));
+        master(g, _fremd, k2);
+        await nudge(g, acct(<String, String>{_fremd: k2}));
+        await nudge(g);
+        expect(g.debugIdentityChanged, contains(_fremd), reason: 'docs/KONTAKTE.md: kein Fail-open bei inaktiver Ablage');
+      });
+    }
+
+    for (final store in <bool>[true, false]) {
+      test('#711 G1 (Ablage: $store): Fremder (ehemaliges Mitglied) mit Kontodaten-Eintrag beim Sitzungsbeginn, danach tauscht der Server Schlüssel und Eintrag: geändert', () async {
+        final (_, g, _) = await start(store: store);
+        await nudge(g, acct(<String, String>{_fremd: k1}));
+        master(g, _fremd, k1);
+        await nudge(g);
+        expect(g.debugIdentityChanged, isNot(contains(_fremd)));
+        master(g, _fremd, k2);
+        await nudge(g, acct(<String, String>{_fremd: k2}));
+        await nudge(g);
+        expect(g.debugIdentityChanged, contains(_fremd), reason: 'Übernahme des Kontodaten-Eintrags im Fremden-Zweig wird Sitzungs-Pin (ohne Ablage)');
+      });
+    }
+
+    test('#711 G1: mit Ablage bleibt die Übernahme eines Kontodaten-Eintrags eines anderen eigenen Geräts wie bisher (neues Mitglied, kein lokaler Pin)', () async {
+      final (_, g, _) = await start(members: <String>[_me, _ben]);
+      await nudge(g, acct(<String, String>{_ben: k2}));
+      master(g, _ben, k2);
+      await nudge(g);
+      expect(familyIdentity(g, _ben), IdentityStatus.pinned);
+      expect(g.localIdentityPins[_ben], k2);
+    });
+
   });
 }
