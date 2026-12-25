@@ -249,4 +249,244 @@ void main() {
       expect(book.accepted(cara), isNull, reason: 'ohne anstehenden Pin entsteht keiner');
     });
   });
+
+  group('#711: Korrektur-Schreiben nach dem Echo eines ersetzten eigenen Werts', () {
+    const a = '@a:x';
+
+    /// Ablauf (a): k3 und k4 nacheinander gesendet (nicht gleichzeitig unterwegs, also kein Abschluss-Schreiben), k4 akzeptiert.
+    IdentityPinBook twoWrites() {
+      final b = IdentityPinBook();
+      b.sending(const <String, String>{a: 'K3'});
+      b.sent();
+      b.sending(const <String, String>{a: 'K4'});
+      b.sent();
+      b.accept(a, 'K4', base: 'K1');
+      return b;
+    }
+
+    test('Echo des eigenen ersetzten Werts ⇒ Korrektur; der akzeptierte Wert bleibt, auch wenn das neue Echo zuerst kam', () {
+      final b = twoWrites();
+      b.synced(const <String, String>{a: 'K4'});
+      expect(b.accepted(a), isNull, reason: 'wie bisher geräumt');
+      b.synced(const <String, String>{a: 'K3'});
+      expect(b.hasStale, isTrue);
+      expect(b.hasPending, isTrue);
+      expect(b.merged(const <String, String>{a: 'K3'})[a], 'K4');
+    });
+
+    test('kein Korrektur-Schreiben, solange ein eigenes Schreiben unterwegs ist', () {
+      final b = twoWrites();
+      b.sending(const <String, String>{a: 'K4'});
+      b.synced(const <String, String>{a: 'K3'});
+      expect(b.hasStale, isFalse);
+      expect(b.hasPending, isFalse);
+      b.sent();
+      expect(b.hasStale, isTrue);
+    });
+
+    test('nach gelungener Korrektur: derselbe veraltete Wert löst nichts mehr aus, jedes Schreiben trägt bis zur Änderung den akzeptierten Wert', () {
+      final b = twoWrites();
+      b.synced(const <String, String>{a: 'K3'});
+      final body = b.merged(const <String, String>{a: 'K3'});
+      b.sending(body, persist: true);
+      b.persisted(body);
+      b.sent();
+      b.synced(const <String, String>{a: 'K3'});
+      expect(b.hasStale, isFalse);
+      expect(b.merged(const <String, String>{a: 'K3'})[a], 'K4', reason: 'vor dem Echo der Korrektur');
+      b.synced(const <String, String>{a: 'K4'});
+      b.synced(const <String, String>{a: 'K3'});
+      expect(b.hasStale, isTrue, reason: 'ein neuer Vorfall');
+    });
+
+    test('ein Wert, den dieses Gerät nie gesendet hat, löst keine Korrektur aus', () {
+      final b = twoWrites();
+      b.synced(const <String, String>{a: 'K9'});
+      expect(b.hasStale, isFalse);
+      expect(b.merged(const <String, String>{a: 'K9'})[a], 'K9');
+    });
+
+    test('ein vor dem Akzeptieren unverändert mitgetragener Wert ist ein eigener (Probe C1 der Prüfung); ein nach dem Akzeptieren mitgetragener Wert eines anderen Geräts nicht', () {
+      final b = IdentityPinBook();
+      b.sending(const <String, String>{a: 'K1', '@c:x': 'K2'}); // Erstpin eines anderen Mitglieds, trägt a: K1 mit
+      b.sending(const <String, String>{a: 'K3'});
+      b.sent();
+      b.sent();
+      b.accept(a, 'K3', base: 'K1');
+      b.synced(const <String, String>{a: 'K1', '@c:x': 'K2'});
+      expect(b.hasStale, isTrue);
+      expect(b.merged(const <String, String>{a: 'K1'})[a], 'K3');
+      final c = IdentityPinBook();
+      c.sending(const <String, String>{a: 'K3'});
+      c.sent();
+      c.accept(a, 'K3', base: 'K1');
+      c.synced(const <String, String>{a: 'K5'}); // ein anderes eigenes Gerät entscheidet K5
+      c.sending(const <String, String>{a: 'K5', '@c:x': 'K2'}); // ein späteres Schreiben trägt K5 mit
+      c.sent();
+      c.synced(const <String, String>{a: 'K5', '@c:x': 'K2'});
+      expect(c.hasStale, isFalse);
+    });
+
+    test('auch gescheiterte Korrektur-Versuche zählen: nach maxCorrections Versuchen keine weiteren', () {
+      final b = twoWrites();
+      for (var i = 0; i < IdentityPinBook.maxCorrections; i++) {
+        b.synced(const <String, String>{a: 'K3'});
+        expect(b.hasStale, isTrue);
+        b.sending(b.merged(const <String, String>{a: 'K3'}), persist: true);
+        b.failed();
+        b.sent();
+      }
+      b.synced(const <String, String>{a: 'K3'});
+      expect(b.hasStale, isFalse);
+      expect(b.merged(const <String, String>{a: 'K3'})[a], 'K4', reason: 'der Inhalt trägt weiter den akzeptierten Wert');
+      // Ein gelungenes Schreiben (Netz wieder da) setzt die Fehlschläge zurück.
+      final other = b.merged(const <String, String>{a: 'K3'});
+      b.sending(other);
+      b.persisted(other);
+      b.sent();
+      b.synced(const <String, String>{a: 'K3'});
+      expect(b.hasStale, isTrue);
+    });
+
+    test('höchstens maxCorrections Korrekturen je Entscheidung; ein neues Akzeptieren gibt neues Budget', () {
+      final b = twoWrites();
+      for (var i = 0; i < IdentityPinBook.maxCorrections; i++) {
+        b.synced(const <String, String>{a: 'K4'});
+        b.synced(const <String, String>{a: 'K3'});
+        expect(b.hasStale, isTrue);
+        final body = b.merged(const <String, String>{a: 'K3'});
+        b.sending(body, persist: true);
+        b.persisted(body);
+        b.sent();
+      }
+      b.synced(const <String, String>{a: 'K4'});
+      b.synced(const <String, String>{a: 'K3'});
+      expect(b.hasStale, isFalse);
+      b.accept(a, 'K4', base: 'K3');
+      b.synced(const <String, String>{a: 'K3'});
+      expect(b.hasStale, isTrue);
+    });
+
+    test('ein geschriebener erster Pin bleibt im Inhalt, bis der Sync-Stand ihn zeigt (Schreiben aus nachhinkender Sicht)', () {
+      final b = IdentityPinBook()..remember('@c:x', 'K2');
+      final body = b.merged(const <String, String>{});
+      b.sending(body, persist: true);
+      b.persisted(body);
+      b.sent();
+      expect(b.hasPending, isFalse);
+      expect(b.merged(const <String, String>{a: 'K1'})['@c:x'], 'K2', reason: 'der Sync-Stand kennt cara noch nicht');
+      b.synced(const <String, String>{'@c:x': 'K7'});
+      expect(b.merged(const <String, String>{'@c:x': 'K7'})['@c:x'], 'K7', reason: 'sobald der Sync-Stand einen Eintrag zeigt, gilt er');
+    });
+
+    test('gescheitertes Schreiben: failed meldet, ob es ein Korrektur-Versuch war', () {
+      final b = twoWrites();
+      b.sending(const <String, String>{'@c:x': 'K2'}, persist: true);
+      expect(b.failed(), 0, reason: 'erster Pin, keine Korrektur');
+      b.sent();
+      b.synced(const <String, String>{a: 'K3'});
+      b.sending(b.merged(const <String, String>{a: 'K3'}), persist: true);
+      expect(b.failed(), 1, reason: 'erster Fehlschlag dieser Korrektur');
+      b.sent();
+    });
+
+    test('nach dem Austritt trägt ein Schreiben für das Ex-Mitglied nicht mehr den korrigierten Wert; reaccept gibt neues Budget', () {
+      final b = twoWrites();
+      b.synced(const <String, String>{a: 'K4'}); // räumt den offenen Eintrag (#703 hielte ihn sonst für Ex-Mitglieder)
+      b.synced(const <String, String>{a: 'K3'});
+      final body = b.merged(const <String, String>{a: 'K3'});
+      b.sending(body, persist: true);
+      b.persisted(body);
+      b.sent();
+      expect(b.merged(const <String, String>{a: 'K3'})[a], 'K4', reason: 'korrigiert, Echo steht aus');
+      b.synced(const <String, String>{a: 'K3'}, isMember: (_) => false);
+      expect(b.merged(const <String, String>{a: 'K3'})[a], 'K3', reason: 'Ex-Mitglied: #711 schreibt nichts');
+      b.reaccept(a, 'K5');
+      b.synced(const <String, String>{a: 'K3'}, isMember: (_) => true);
+      expect(b.hasStale, isTrue, reason: 'neues Budget, kein alter Korrektur-Vermerk');
+      expect(b.merged(const <String, String>{a: 'K3'})[a], 'K5');
+    });
+
+    test('Abschluss-Schreiben: nach gleichzeitig unterwegs befindlichen Schreibvorgängen fällig, trägt die Ziele (auch fehlende), erledigt nach Erfolg', () {
+      final b = IdentityPinBook()..remember('@c:x', 'K2');
+      final first = b.merged(const <String, String>{});
+      b.sending(first, persist: true); // erster Pin für c
+      b.sending(const <String, String>{a: 'K3'}); // Akzeptieren für a, gleichzeitig unterwegs
+      b.sent();
+      b.persisted(first);
+      expect(b.hasStale, isFalse, reason: 'noch ein Schreiben unterwegs');
+      b.sent();
+      b.accept(a, 'K3', base: null);
+      b.synced(const <String, String>{a: 'K3'}); // das ältere Schreiben ohne c wurde zuletzt verarbeitet
+      expect(b.hasStale, isTrue, reason: 'Abschluss-Schreiben fällig');
+      final closing = b.merged(const <String, String>{a: 'K3'});
+      expect(closing, <String, String>{a: 'K3', '@c:x': 'K2'});
+      b.sending(closing, persist: true);
+      b.persisted(closing);
+      b.sent();
+      b.synced(const <String, String>{a: 'K3', '@c:x': 'K2'});
+      expect(b.hasStale, isFalse, reason: 'erledigt');
+      expect(b.hasPending, isFalse);
+    });
+
+    test('Abschluss-Schreiben: ein Wert eines anderen eigenen Geräts bleibt; ein Fehlschlag zählt, nach drei Fehlschlägen keins mehr', () {
+      final b = IdentityPinBook();
+      b.sending(const <String, String>{a: 'K3'});
+      b.sending(const <String, String>{a: 'K4'});
+      b.sent();
+      b.sent();
+      b.accept(a, 'K4', base: null);
+      b.synced(const <String, String>{a: 'K9'}); // nie von diesem Gerät gesendet
+      expect(b.hasStale, isTrue);
+      expect(b.merged(const <String, String>{a: 'K9'})[a], 'K9', reason: 'fremde Entscheidung bleibt');
+      for (var i = 1; i <= IdentityPinBook.maxCorrections; i++) {
+        b.sending(b.merged(const <String, String>{a: 'K9'}), persist: true);
+        expect(b.failed(), i);
+        b.sent();
+      }
+      b.synced(const <String, String>{a: 'K9'});
+      expect(b.hasStale, isFalse);
+    });
+
+    test('reaccept ohne offenen Eintrag macht den neuen Wert zum Korrekturziel, korrigiert wird nur für Mitglieder; clear setzt alles zurück', () {
+      final b = twoWrites();
+      b.synced(const <String, String>{a: 'K4'});
+      b.reaccept(a, 'K5'); // im Fremden-Zweig (nach dem Austritt) akzeptiert
+      b.synced(const <String, String>{a: 'K3'}, isMember: (_) => false);
+      expect(b.hasStale, isFalse, reason: 'kein Mitglied: kein Schreiben');
+      b.synced(const <String, String>{a: 'K3'}, isMember: (_) => true);
+      expect(b.hasStale, isTrue, reason: 'nach dem Wiederbeitritt');
+      expect(b.merged(const <String, String>{a: 'K3'})[a], 'K5');
+      final c = twoWrites()..clear();
+      c.synced(const <String, String>{a: 'K3'});
+      expect(c.hasStale, isFalse);
+      expect(c.hasPending, isFalse);
+    });
+
+    test('fehlender Eintrag zu einem akzeptierten Wert: nur bei geändertem Sync-Stand ersetzt, ohne gleichzeitig unterwegs gewesene Schreibvorgänge (Lücke aus der Mutationsprobe M10)', () {
+      const other = '@b:x';
+      final b = IdentityPinBook()..synced(const <String, String>{});
+      b.accept(a, 'K2', base: null);
+      b.synced(const <String, String>{}); // Sync-Stand unverändert: nur das Echo steht aus
+      expect(b.hasStale, isFalse);
+      b.synced(const <String, String>{other: 'K1'}); // der Sync-Stand hat sich geändert, der Eintrag fehlt weiter
+      expect(b.hasStale, isTrue, reason: 'ein älteres Schreiben ohne den Eintrag wurde zuletzt verarbeitet');
+      expect(b.merged(const <String, String>{other: 'K1'})[a], 'K2');
+    });
+
+    test('ein geschriebener erster Pin ist Korrekturziel, auch nachdem der Sync-Stand ihn gezeigt hat und er danach fehlt (Lücke aus der Mutationsprobe M13)', () {
+      const other = '@b:x';
+      final b = IdentityPinBook()..synced(const <String, String>{});
+      b.remember(a, 'K2');
+      final body = b.merged(const <String, String>{});
+      b.sending(body, persist: true);
+      b.persisted(body);
+      b.sent();
+      b.synced(<String, String>{a: 'K2'}); // Echo: der geschriebene Pin ist nicht mehr nötig
+      expect(b.hasStale, isFalse);
+      b.synced(const <String, String>{other: 'K1'}); // ein älteres eigenes Schreiben ohne den Eintrag wurde zuletzt verarbeitet
+      expect(b.hasStale, isTrue);
+      expect(b.merged(const <String, String>{other: 'K1'})[a], 'K2');
+    });
+  });
 }
