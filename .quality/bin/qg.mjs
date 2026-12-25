@@ -22,7 +22,8 @@ const BLOCKING = new Set(['BLOCKER', 'MAJOR', 'MINOR']);
 const SEVERITIES = new Set(['BLOCKER', 'MAJOR', 'MINOR', 'INFO']);
 const HASH_EXCLUDES = [':(exclude).quality/runs', ':(exclude).quality/state'];
 const DIFF_BASE_ARGS = ['-c', 'core.quotepath=off', 'diff', '--binary', '--no-color', '--no-ext-diff', '--no-textconv', '--no-renames', '--full-index'];
-const ORCH_QG_CMDS = new Set(['init', 'tier', 'req', 'design', 'stage', 'checks', 'gate', 'escalate', 'finalize', 'status', 'metrics', 'abort']);
+const ORCH_QG_CMDS = new Set(['init', 'tier', 'req', 'design', 'stage', 'checks', 'gate', 'escalate', 'finalize', 'status', 'metrics', 'abort', 'release', 'pending']);
+const MAX_RELEASES = 2; // Sperrenfreigaben je Prüfplatz und Stand
 
 function findRoot() {
   const r = spawnSync('git', ['rev-parse', '--show-toplevel'], { encoding: 'utf8' });
@@ -345,6 +346,40 @@ function builtinTraceability(run) {
   return { pass: acs.length > 0 && !missing.length, output: missing.length ? `Ohne Test: ${missing.join(', ')}` : `Alle ${acs.length} AC mit Tests verknüpft`, map };
 }
 
+// ------------------------------------------------------------------ Zurückgestellte Implementierung (design reopen)
+const heldPath = (run) => path.join(workDir(run.id), 'impl-held.patch');
+/** Nimmt alle Nicht-Test-Änderungen als Patch aus Index und Arbeitsbaum, damit die Tests wieder rot sein können. */
+function holdImplementation(run) {
+  git(['add', '-A', '--', '.', ':(exclude).quality/runs']);
+  const files = stagedStats().files.filter((f) => !matchAny(f, CFG.testGlobs));
+  if (!files.length) return 0;
+  const patch = git([...DIFF_BASE_ARGS, '--cached', baseRef(), '--', ...files.map((f) => `:(literal)${f}`)], { buffer: true }).stdout;
+  fs.mkdirSync(workDir(run.id), { recursive: true });
+  fs.writeFileSync(heldPath(run), patch);
+  git(['apply', '-R', '--index', '--whitespace=nowarn', heldPath(run)]); // atomar: ganz oder gar nicht
+  run.heldImpl = { at: now(), files, hash: sha256(patch) };
+  return files.length;
+}
+/** Spielt die zurückgestellte Implementierung wieder ein. Bei Konflikt bleibt der Patch erhalten. */
+function restoreImplementation(run) {
+  if (!run.heldImpl) return '';
+  const r = git(['apply', '--whitespace=nowarn', heldPath(run)], { allowFail: true });
+  if (r.status !== 0) return `WARNUNG: Zurückgestellte Implementierung nicht eingespielt. Patch bleibt erhalten: ${rel(heldPath(run))}\n${r.stderr}`;
+  const n = run.heldImpl.files.length; fs.rmSync(heldPath(run), { force: true }); delete run.heldImpl;
+  return `Zurückgestellte Implementierung wieder eingespielt (${n} Dateien).\n`;
+}
+
+// ------------------------------------------------------------------ Fehlende Nachweise
+const isEvidence = (f) => f.startsWith('.quality/runs/') || f.startsWith('.quality/state/');
+/** Commits seit base ohne genau eine gate.json (nur Vorhandensein; die Prüfung macht verify-commit). */
+function commitsWithoutEvidence(base) {
+  if (git(['rev-parse', '--verify', '-q', `${base}^{commit}`], { allowFail: true }).status !== 0) return null;
+  return git(['rev-list', '--no-merges', '--reverse', `${base}..HEAD`]).stdout.split('\n').filter(Boolean).filter((sha) => {
+    const changed = git(['diff-tree', '--no-commit-id', '--name-only', '-r', '--no-renames', sha]).stdout.split('\n').filter(Boolean);
+    return changed.some((f) => !isEvidence(f)) && changed.filter((f) => /^\.quality\/runs\/[^/]+\/gate\.json$/.test(f)).length !== 1;
+  }).map((sha) => git(['log', '-1', '--format=%h %s', sha]).stdout.trim());
+}
+
 // ------------------------------------------------------------------ Befehle
 const commands = {};
 
@@ -362,9 +397,10 @@ commands.init = (args) => {
 
 commands.abort = (args) => {
   const run = requireRun(); const why = argVal(args, '--reason'); if (!why) fail('--reason fehlt');
+  const restored = restoreImplementation(run);
   run.closedAt = now(); run.aborted = why; saveRun(run);
   appendLog(path.join(STATE_DIR, 'history.jsonl'), { runId: run.id, aborted: why }); fs.rmSync(statePath(), { force: true });
-  ok(`Run ${run.id} abgebrochen.`);
+  ok(`${restored}Run ${run.id} abgebrochen.`);
 };
 
 commands.metrics = () => { const st = workingStats(); const fl = computeFloor(st); ok(JSON.stringify({ files: st.files.length, lines: st.lines, floor: fl.floor, reasons: fl.reasons }, null, 2)); };
@@ -424,8 +460,10 @@ commands.design = (args) => {
   if (args[0] !== 'reopen') fail('Aufruf: design reopen --reason "<Grund>"');
   const reason = argVal(args, '--reason'); if (!reason) fail('--reason fehlt');
   if (!['impl', 'code'].includes(run.phase)) fail('Nur nach Freigabe zur Implementierung möglich.');
+  const held = holdImplementation(run);
   run.designGate = null; run.phase = 'design'; run.reopened = [...(run.reopened || []), { at: now(), reason }];
-  saveRun(run); ok('Design-Phase wieder geöffnet. Tests/Entwurf dürfen angepasst werden; danach erneut Design-Gate.');
+  saveRun(run);
+  ok(`Design-Phase wieder geöffnet. Tests/Entwurf dürfen angepasst werden; danach erneut Design-Gate.${held ? `\nImplementierung (${held} Dateien) zurückgestellt; sie wird nach bestandenem Design-Gate wieder eingespielt.` : ''}`);
 };
 
 commands.stage = () => {
@@ -475,7 +513,9 @@ commands.gate = () => {
     writeJSON(path.join(workDir(run.id), 'design-gate.json'), { ...res, ...run.designGate, evaluatedAt: now() });
   }
   if (res.pass && p === 'code') { run.codeGate = { stand: res.stand, level: run.level, at: now() }; writeJSON(path.join(workDir(run.id), 'gate.json'), { ...res, evaluatedAt: now(), runId: run.id }); }
+  const restored = res.pass && p === 'design' ? restoreImplementation(run) : '';
   saveRun(run);
+  if (restored) process.stdout.write(restored);
   const f = failedIn(run, p); const blockMsg = iterationBlock(run, p);
   const label = { req: 'Anforderungs-Gate', design: 'Design-Gate (Freigabe zur Implementierung)', code: 'Code-Gate' }[p];
   const tbl = Object.entries(res.domains).map(([d, s]) => `  ${d.padEnd(12)} ${Object.entries(s).map(([k, v]) => `${k.toUpperCase()}=${v}`).join('  ')}`).join('\n');
@@ -529,6 +569,7 @@ function renderReport(run, gate) {
     }
     L.push('');
   }
+  if (run.releases?.length) L.push('## Freigegebene Sperren', '', ...run.releases.map((r) => `- ${r.at}: \`${r.key}\` — ${r.reason}`), '');
   const rs = rAll.filter((r) => r.valid);
   if (rs.length) { L.push('## Schiedssprüche (Arbiter A + B)', ''); for (const r of rs) for (const it of r.items) L.push(`- [${r.phase}, Arbiter ${r.arbSlot.toUpperCase()}] ${it.domain}/${it.slot.toUpperCase()} ${it.finding}: **${it.decision}** — ${it.reason}`); L.push(''); }
   L.push('## Rückverfolgbarkeit AC → Test', '', '| AC | Testdateien |', '|---|---|', ...run.reqLock.acs.map((a) => `| ${a} | ${(trace[a] || []).map((f) => `\`${f}\``).join(', ') || '—'} |`), '');
@@ -539,6 +580,37 @@ function renderReport(run, gate) {
   L.push('', '## Hinweise (INFO)', '', ...(infos.length ? infos : ['- keine']), '', '---', '_Erzeugt von qg.mjs v2. Nachweise unter `evidence/`. Prüfbar mit `node .quality/bin/qg.mjs verify-commit <sha>`._', '');
   return L.join('\n');
 }
+
+commands.release = (args) => {
+  const run = requireRun(); const target = String(args[0] || '').toLowerCase(); const reason = argVal(args, '--reason');
+  if (!target || !reason) fail('Aufruf: release <tiercheck|reqcheck|<domäne>-<a|b>> --reason "<Grund>"');
+  const spawns = path.join(workDir(run.id), 'spawns'); let key; let done;
+  if (target === 'tiercheck') { key = 'tiercheck'; done = !!readJSON(path.join(workDir(run.id), 'tiercheck.json'))?.valid; }
+  else {
+    const m = target === 'reqcheck' ? [null, 'req', 'a'] : /^([a-z]+)-([ab])$/.exec(target);
+    if (!m) fail(`Unbekanntes Ziel "${target}".`);
+    const p = target === 'reqcheck' ? 'req' : gatePhase(run.phase); const st = phaseStand(run, p);
+    if (!st) fail('Kein Prüfstand vorhanden.');
+    key = `${p}-${target === 'reqcheck' ? 'reqcheck-a' : `${m[1]}-${m[2]}`}-${run.level}-${short(st)}`;
+    done = jsonList(fsReader(workDir(run.id)), 'verdicts').some((v) => v.valid && v.phase === p && v.domain === m[1] && v.slot === m[2] && v.stand === st && v.level === run.level);
+  }
+  if (done) fail('Es liegt ein gültiges Ergebnis vor – keine Freigabe (keine Mehrfachprüfung).');
+  if (!fs.existsSync(path.join(spawns, `${key}.lock`))) fail(`Für "${target}" besteht keine Sperre.`);
+  const used = (run.releases || []).filter((r) => r.key === key).length;
+  if (used >= MAX_RELEASES) fail(`Sperre bereits ${used}× freigegeben – Ursache klären, Entscheidung durch den Menschen.`);
+  for (const f of [`${key}.lock`, `${key}.retry.lock`]) fs.rmSync(path.join(spawns, f), { force: true });
+  if (target === 'tiercheck') fs.rmSync(path.join(workDir(run.id), 'tiercheck.json'), { force: true });
+  run.releases = [...(run.releases || []), { at: now(), key, reason }]; saveRun(run);
+  appendLog(path.join(workDir(run.id), 'agents.log.jsonl'), { event: 'release', key, reason });
+  ok(`Sperre "${target}" freigegeben. Sicherstellen, dass der frühere Agent nicht mehr läuft, dann neu starten.`);
+};
+
+commands.pending = (args) => {
+  const base = args[0] || 'origin/main'; const list = commitsWithoutEvidence(base);
+  if (!list) fail(`Basis "${base}" nicht gefunden.`);
+  if (!list.length) ok(`Keine Commits ohne Gate-Nachweis seit ${base}.`);
+  process.stdout.write(`Commits ohne Gate-Nachweis seit ${base}:\n${list.map((l) => '  - ' + l).join('\n')}\n`); process.exit(1);
+};
 
 commands.status = () => {
   const run = loadRun(); if (!run || run.closedAt) ok('Kein aktiver Run.');
@@ -593,6 +665,8 @@ hooks['session-start'] = () => {
   if (git(['config', '--get', 'core.hooksPath'], { allowFail: true }).stdout.trim() !== '.githooks') m.push('WARNUNG: core.hooksPath ≠ .githooks – Commit-Schutz inaktiv (qg.mjs doctor).');
   if (process.env.CLAUDE_CODE_SUBAGENT_MODEL_FORCE) m.push('WARNUNG: CLAUDE_CODE_SUBAGENT_MODEL_FORCE gesetzt – Stufenmodelle werden überschrieben.');
   const run = loadRun(); if (run && !run.closedAt) m.push(`Aktiver Run ${run.id}: Phase ${run.phase}, Stufe ${run.level || '—'}. Status: node .quality/bin/qg.mjs status`);
+  const missing = commitsWithoutEvidence('origin/main');
+  if (missing?.length) m.push(`NACHWEIS FEHLT für ${missing.length} Commit(s) seit origin/main: ${missing.join('; ')}. Vor Push/PR den Menschen darauf hinweisen und den Gate-Lauf einfordern.`);
   if (m.length) process.stdout.write(m.join('\n') + '\n'); process.exit(0);
 };
 
@@ -631,7 +705,7 @@ function spawnGuard(ti, role) {
   if (t.kind === 'tiercheck') {
     if (run.tier) block('Komplexität ist bereits festgelegt; eine Neubewertung kann nur anheben (tier set).');
     if (!createOnce(path.join(wd, 'spawns', 'tiercheck.lock'), now()) && !(readJSON(path.join(wd, 'tiercheck.json'))?.valid === false && createOnce(path.join(wd, 'spawns', 'tiercheck.retry.lock'), now())))
-      block('Die unabhängige Komplexitätsbewertung wurde bereits durchgeführt.');
+      block('Die unabhängige Komplexitätsbewertung wurde bereits gestartet. Ohne gültiges Ergebnis: qg release tiercheck --reason "…"');
     return;
   }
   if (!run.level) block('Komplexität/Stufe nicht gesetzt (qg-tiercheck, dann tier set).');
@@ -650,7 +724,7 @@ function spawnGuard(ti, role) {
   if (['reqcheck', 'rev', 'impl'].includes(t.kind)) { const b = iterationBlock(run, p); if (b) block(b); }
   if (t.kind === 'reqcheck') {
     const st = phaseStand(run, 'req'); if (!st) block('requirements.md fehlt.');
-    if (!createOnce(path.join(wd, 'spawns', `req-reqcheck-a-${run.level}-${short(st)}.lock`), now())) block('Dieser Anforderungsstand wurde auf dieser Stufe bereits gegengeprüft.');
+    if (!createOnce(path.join(wd, 'spawns', `req-reqcheck-a-${run.level}-${short(st)}.lock`), now())) block('Dieser Anforderungsstand wurde auf dieser Stufe bereits gegengeprüft. Ohne gültiges Ergebnis: qg release reqcheck --reason "…"');
     return;
   }
   if (t.kind === 'rev') {
@@ -663,7 +737,7 @@ function spawnGuard(ti, role) {
     if (!createOnce(`${key}.lock`, now())) {
       const prev = jsonList(fsReader(wd), 'verdicts').filter((v) => v.phase === p && v.domain === t.domain && v.slot === t.slot && v.stand === st && v.level === run.level);
       if (prev.length && prev.every((v) => !v.valid) && createOnce(`${key}.retry.lock`, now())) return;
-      block(`${p}/${t.domain}/${t.slot.toUpperCase()} wurde für Stand ${short(st)} auf Stufe ${run.level} bereits geprüft (keine Mehrfachprüfung).`);
+      block(`${p}/${t.domain}/${t.slot.toUpperCase()} wurde für Stand ${short(st)} auf Stufe ${run.level} bereits geprüft (keine Mehrfachprüfung). Ohne gültiges Ergebnis: qg release ${t.domain}-${t.slot} --reason "…"`);
     }
   }
 }
@@ -936,6 +1010,8 @@ if (!cmd || !commands[cmd]) {
   escalate --reason "<…>"                       Modell+Effort eine Stufe höher (nach ${POL.optionalEscalationAfter} optional, nach ${POL.mandatoryEscalationAfter} Pflicht)
   design reopen --reason "<…>"                  zurück vor die Freigabe zur Implementierung
   finalize | abort --reason "<…>" | status | metrics
+  release <ziel> --reason "<…>"                 Sperre ohne gültiges Ergebnis freigeben (Bestätigung durch Mensch)
+  pending [basis]                               Commits ohne Nachweis (Standard: origin/main)
   verify-staged | verify-commit <sha> | gen-agents | doctor
 `);
   process.exit(cmd ? 1 : 0);
