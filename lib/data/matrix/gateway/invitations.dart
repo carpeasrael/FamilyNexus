@@ -4,6 +4,7 @@ part of '../sdk_matrix_gateway.dart';
 /// des Abschnitts bleiben in der Klasse (Tests rufen sie als `SdkMatrixGateway.<name>` auf); die Felder liegen hier.
 mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
   Duration get _joinOpTimeout;
+  Duration get _roomSyncTimeout;
   Duration get _joinPollInterval;
   _AppClient? get _client;
   Family? get _family;
@@ -611,15 +612,15 @@ mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
     }
     final previous = client.accountData[SdkMatrixGateway.familyAccountData]?.content;
     var joined = false;
+    // Vor der Anfrage zuhören (#710); zwischen der Prüfung auf `Membership.invite` oben und hier liegt kein `await`.
+    final watch = _RoomWatch(client);
     try {
       // Zuerst der Vermerk, dann der Beitritt: scheitert der Beitritt, wird der Vermerk zurückgenommen
       // (kein halber Beitritt, K2).
       await client.setAccountData(client.userID!, SdkMatrixGateway.familyAccountData, <String, Object?>{'room_id': roomId});
       await client.joinRoomById(roomId).timeout(SdkMatrixGateway.roomOpTimeout);
       joined = true;
-      try {
-        await client.waitForRoomInSync(roomId, join: true).timeout(SdkMatrixGateway.roomSyncTimeout);
-      } on TimeoutException {
+      if (!await watch.ready(roomId, timeout: _roomSyncTimeout, ready: _hasCreate)) {
         AppLog.w('gateway', 'Beitritt noch nicht im Sync');
       }
       // Ein fremder Raum ohne Ende-zu-Ende-Verschlüsselung wird nie zur Familie (S5).
@@ -654,6 +655,8 @@ mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
         }
       }
       throw _map(e);
+    } finally {
+      watch.cancel();
     }
   }
 

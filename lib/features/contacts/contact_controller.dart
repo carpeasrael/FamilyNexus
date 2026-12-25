@@ -180,8 +180,14 @@ class ContactController extends ChangeNotifier {
   /// Gleicht der Name der Anfrage [roomId] einem Familienmitglied (§9.1)? Wird bei jedem Neuaufbau berechnet.
   bool requestCollides(String roomId) => _collidingRequests.contains(roomId);
 
-  /// Gleicht [name] dem Anzeigenamen eines Familienmitglieds (§9.1)? Live aus der Familie des Gateways, nie gespeichert.
-  bool collides(String? name) => ContactNames.collides(name, <String>[for (final m in gateway.family?.members ?? const <FamilyMember>[]) m.displayName]);
+  /// Gleicht [name] von [userId] dem Anzeigenamen eines **anderen** Familienmitglieds (§9.1)? Ein beigetretenes Mitglied
+  /// kollidiert nie mit sich selbst oder anderen (es ist Familie, #675); Anklopfende und Eingeladene werden gegen die übrigen
+  /// Einträge geprüft (sie sind nicht Familie, #653). Live aus der Familie des Gateways, nie gespeichert.
+  bool collides(String userId, String? name) {
+    final f = gateway.family;
+    if (f == null || f.member(userId)?.status == MemberStatus.joined) return false;
+    return ContactNames.collides(name, <String>[for (final m in f.members) if (m.userId != userId) m.displayName]);
+  }
 
   /// Bis dahin sind „Prüfen“ und „Erneut prüfen“ gesperrt (nach `rateLimited`).
   DateTime? get checkBlockedUntil => _checkBlockedUntil;
@@ -232,7 +238,7 @@ class ContactController extends ChangeNotifier {
         final entries = <ContactEntry>[for (final c in records) _entryOf(c)]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
         final requests = enabled ? gateway.contactRequests : const <ContactRequest>[];
         final hidden = enabled ? gateway.contactRequestsHidden : 0;
-        final colliding = <String>{for (final r in requests) if (collides(r.name)) r.roomId};
+        final colliding = <String>{for (final r in requests) if (collides(r.fromUserId, r.name)) r.roomId};
         final groupSig = enabled ? _groupSignature() : const <Object>[];
         final changed = !_loaded ||
             !setEquals(colliding, _collidingRequests) ||
@@ -320,7 +326,7 @@ class ContactController extends ChangeNotifier {
       ContactState.outgoing => thread == null ? ContactStateView.notSent : (thread.pending ? ContactStateView.waiting : ContactStateView.confirmed),
       ContactState.accepted => thread == null ? ContactStateView.searching : (thread.pending ? ContactStateView.waiting : ContactStateView.confirmed),
     };
-    return ContactEntry(id: c.id, title: title, state: state, threadId: thread?.id, collides: thread != null && collides(thread.peerName));
+    return ContactEntry(id: c.id, title: title, state: state, threadId: thread?.id, collides: thread != null && collides(c.id, thread.peerName));
   }
 
   Future<void> _pushPolicy() => _sync.pushPolicyNow();
@@ -386,7 +392,7 @@ class ContactController extends ChangeNotifier {
       }
       final title = ContactNames.title(probe.displayName, id);
       ContactCheck result(ContactCheckOutcome o) =>
-          ContactCheck(o, userId: id, displayName: probe.displayName, title: title, collides: collides(probe.displayName));
+          ContactCheck(o, userId: id, displayName: probe.displayName, title: title, collides: collides(id, probe.displayName));
       // Ausschluss für jede Kennung im Familienraum; „Mitglied deiner Familie“ nur für Beigetretene, im Zweifel neutral (#653).
       if (probe.isFamilyMember) return result(isJoinedFamily(id) ? ContactCheckOutcome.familyMember : ContactCheckOutcome.familyPending);
       if (probe.existence == ContactExistence.no) return result(ContactCheckOutcome.notFound);
@@ -638,7 +644,7 @@ class ContactController extends ChangeNotifier {
   Future<void> block(String id) => _blockPerson(id);
 
   /// Die **eine** Weiche fürs Blockieren (#119, K4-4): ein Familienmitglied bekommt nie einen Kontakt-Datensatz, es steht nur in
-  /// der lokalen Blockierliste (gilt app-weit, auch im Familienchat; aufgehoben unter Einstellungen → Blockierte Personen);
+  /// der lokalen Blockierliste (gilt app-weit, auch im Familienchat; aufgehoben unter Einstellungen → Blockierte Mitglieder);
   /// alle anderen wie bisher mit Datensatz.
   Future<void> _blockPerson(String id) async {
     if (isFamily(id)) {

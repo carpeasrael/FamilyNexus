@@ -5,6 +5,7 @@
     "allow": [
       "Bash(node .quality/bin/qg.mjs status)",
       "Bash(node .quality/bin/qg.mjs metrics)",
+      "Bash(node .quality/bin/qg.mjs pending:*)",
       "Bash(node .quality/bin/qg.mjs init:*)",
       "Bash(node .quality/bin/qg.mjs tier:*)",
       "Bash(node .quality/bin/qg.mjs stage)",
@@ -46,6 +47,7 @@
     "ask": [
       "Bash(node .quality/bin/qg.mjs req:*)",
       "Bash(node .quality/bin/qg.mjs abort:*)",
+      "Bash(node .quality/bin/qg.mjs release:*)",
       "Bash(node .quality/bin/qg.mjs design:*)",
       "Bash(git commit:*)",
       "Bash(git push:*)",

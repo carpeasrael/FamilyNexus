@@ -152,6 +152,7 @@ class _GroupState {
 /// Controller (K4-3); dieses Modul schreibt nie einen Datensatz und nie `familyAccountData`.
 mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactPorts {
   _AppClient? get _client;
+  Duration get _roomSyncTimeout;
   _GroupState get _groups;
   _ContactState get _contacts;
   ContactPolicy get _contactPolicy;
@@ -801,6 +802,8 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
     if (!g.creating.add(me)) throw const GatewayException(GatewayError.alreadyExists);
     final epoch = _contactEpoch;
     String? roomId;
+    // Vor der Anfrage zuhören (#710).
+    final watch = _RoomWatch(client);
     try {
       roomId = await client.createRoom(
         name: title,
@@ -819,11 +822,12 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
         await _leaveGroupQuietly(client, roomId);
         throw const GatewayException(GatewayError.notAllowed);
       }
-      try {
-        await client.waitForRoomInSync(roomId, join: true).timeout(SdkMatrixGateway.roomSyncTimeout);
-      } on TimeoutException {
-        AppLog.w('gateway', 'Gruppe noch nicht im Sync; Anzeige folgt beim nächsten Abgleich');
-      }
+      final inSync = await watch.ready(
+        roomId,
+        timeout: _roomSyncTimeout,
+        ready: (room) => _carriesInitialState(room, ContactGroupSpec.initialState()),
+      );
+      if (!inSync) AppLog.w('gateway', 'Gruppe noch nicht im Sync; Anzeige folgt beim nächsten Abgleich');
       await _refresh();
       return roomId;
     } on GatewayException {
@@ -832,6 +836,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
       AppLog.e('gateway', 'Gruppe konnte nicht angelegt werden (${e.runtimeType})', null);
       throw _map(e);
     } finally {
+      watch.cancel();
       g.creating.remove(me);
     }
   }
@@ -879,12 +884,12 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
     if (!g.joining.add(roomId)) throw const GatewayException(GatewayError.alreadyExists);
     final epoch = _contactEpoch;
     var joined = false;
+    // Vor der Anfrage zuhören (#710); zwischen der Prüfung auf `Membership.invite` oben und hier liegt kein `await`.
+    final watch = _RoomWatch(client);
     try {
       await client.joinRoomById(roomId).timeout(SdkMatrixGateway.roomOpTimeout);
       joined = true;
-      try {
-        await client.waitForRoomInSync(roomId, join: true).timeout(SdkMatrixGateway.roomSyncTimeout);
-      } on TimeoutException {
+      if (!await watch.ready(roomId, timeout: _roomSyncTimeout, ready: _hasCreate)) {
         AppLog.w('gateway', 'Beitritt zur Gruppe noch nicht im Sync');
       }
       final joinedRoom = client.getRoomById(roomId);
@@ -920,6 +925,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
       if (joined) await _leaveGroupQuietly(client, roomId);
       throw _map(e);
     } finally {
+      watch.cancel();
       g.joining.remove(roomId);
     }
   }

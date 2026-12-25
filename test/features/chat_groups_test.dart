@@ -6,6 +6,7 @@ import 'package:family_nexus/domain/family.dart' show MemberStatus;
 import 'package:family_nexus/features/chat/chat_view_model.dart' show ChatScope;
 import 'package:family_nexus/features/contacts/contact_text.dart' show isolateText;
 import 'package:family_nexus/features/contacts/group_info_screen.dart';
+import 'package:family_nexus/features/contacts/not_your_family_warning.dart';
 import 'package:family_nexus/l10n/gen/app_localizations_de.dart';
 import 'package:family_nexus/l10n/gen/app_localizations_en.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -224,6 +225,27 @@ void main() {
     await tester.pumpAndSettle();
     expect(app.contactBlockedList!.list, contains(emil));
     expect(await app.services.contacts!.sync.service.contact(emil), isNull, reason: 'Familie: nur die lokale Liste');
+    await end(tester);
+  });
+
+  testWidgetsApp('#675: Nachricht eines beigetretenen Familienmitglieds in der Gruppe ohne „Nicht deine Familie“; ein Fremder mit seinem Namen mit', (tester) async {
+    await setup(tester, members: <String>[carla]);
+    const emil = '@emil:fake.test';
+    const dora = '@dora:fake.test';
+    app.server.addAccount('emil', 'pw-emil', displayName: 'Emil');
+    app.server.addAccount('dora', 'pw-dora', displayName: 'Emil');
+    app.server.rooms.values.first.membership[emil] = MemberStatus.joined;
+    room.dmMembers.addAll(<String>[emil, dora]);
+    app.server.post(room, emil, 'm.room.message', <String, Object?>{'body': 'Hallo von Emil'});
+    app.server.post(room, dora, 'm.room.message', <String, Object?>{'body': 'Hallo von Dora'});
+    app.server.notifyAll();
+    await tester.pumpAndSettle();
+    await openGroup(tester);
+    expect(find.textContaining('Hallo von Emil'), findsOneWidget);
+    expect(find.textContaining('Hallo von Dora'), findsOneWidget);
+    final warnings = tester.widgetList<NotYourFamilyWarning>(find.byType(NotYourFamilyWarning)).toList();
+    expect(warnings, hasLength(1), reason: 'nur der Fremde namens Emil, nicht das beigetretene Mitglied');
+    expect(find.descendant(of: find.byType(NotYourFamilyWarning), matching: find.textContaining(dora)), findsOneWidget);
     await end(tester);
   });
 

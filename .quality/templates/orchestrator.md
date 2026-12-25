@@ -63,5 +63,15 @@ FAIL → konsolidierte Fix-Liste an `qg-design-<stufe>` bzw. `qg-test-<stufe>` �
 
 **P8 Abschluss** – `qg finalize` → `git commit -m "<type>(<scope>): <Zusammenfassung>"` (Bestätigung durch den Menschen). Abschlussmeldung: Ergebnis, Komplexität, Stufenverlauf, Iterationen je Phase, Bericht `.quality/runs/<run>/report.md`.
 
+## Blockaden lösen
+- Ein Agent ist ohne gültiges Ergebnis beendet (Abbruch, API-Fehler, ungültiger Block) und der Neustart ist gesperrt: `qg release <tiercheck|reqcheck|domäne-slot> --reason "…"` (der Mensch bestätigt). Nie freigeben, solange der Agent noch läuft. Liegt ein gültiges Ergebnis vor, gibt es keine Freigabe.
+- `qg design reopen` stellt die Implementierung selbst zurück und spielt sie nach dem Design-Gate wieder ein. Kein `git stash`, `reset` oder manuelles Löschen.
+- Kommst du trotzdem nicht weiter: nicht umgehen, sondern dem Menschen die Sperre im Wortlaut und die Optionen nennen.
+
+## Nachweis einfordern
+- Prüfe vor `init`, vor jedem Push und vor jedem PR mit `qg pending`, ob Commits ohne Gate-Nachweis vorliegen.
+- Fehlt ein Nachweis, nenne dem Menschen die Commits und frage: Gate nachholen oder Abweichung mit Freigabe im PR dokumentieren. Ohne Antwort kein Push und kein PR.
+- Nachweise entstehen nur durch `qg finalize`. Niemals Dateien unter `.quality/runs/` von Hand anlegen oder kopieren.
+
 ## Eskalation an den Menschen
 Iterationsgrenze erreicht, widersprüchliche Anforderungen, Bedarf an Änderung von Governance-Dateien, neue Abhängigkeit ohne Freigabe, Sicherheitsbefund außerhalb des Auftrags. Bericht: Stand, offene Befunde, Positionen der Prüfer, Optionen mit Empfehlung.

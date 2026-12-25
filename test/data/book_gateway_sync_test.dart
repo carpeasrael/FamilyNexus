@@ -192,6 +192,10 @@ class _Hs {
   /// Hält `POST …/join`, bis die Zukunft endet (gleichzeitige Beitritte, K4-2a).
   Completer<void>? holdJoin;
 
+  /// Zahl der beantworteten `createRoom` bzw. `POST …/join` (die Antwort ist hinausgegangen, #710).
+  int createAnswered = 0;
+  int joinAnswered = 0;
+
   /// `createRoom` scheitert mit 500 (nach einem Fehler beim Anlegen ist ein neuer Versuch möglich, K4-2a).
   bool failCreate = false;
 
@@ -269,6 +273,7 @@ class _Hs {
           await holdCreate?.future;
           if (failCreate) return _json(<String, Object?>{'errcode': 'M_UNKNOWN', 'error': 'Fehler'}, 500);
           onCreate?.call(createdRoom);
+          createAnswered++;
           return _json(<String, Object?>{'room_id': createdRoom});
         }
         if (path.startsWith('/_matrix/client/v3/profile/')) {
@@ -282,6 +287,7 @@ class _Hs {
         if (join != null) {
           await holdJoin?.future;
           onJoin?.call(join.group(1)!);
+          joinAnswered++;
           return _json(<String, Object?>{'room_id': join.group(1)});
         }
         if (path.endsWith('/members')) {
@@ -378,6 +384,7 @@ Future<(_Hs, SdkMatrixGateway)> _signedIn({
   bool defaultEncryption = false,
   Duration row2Delay = const Duration(seconds: 60),
   bool holdFirstSync = false,
+  Duration roomSyncTimeout = SdkMatrixGateway.roomSyncTimeout,
 }) async {
   final hs = _Hs()..familyMembersFail = familyMembersFail;
   if (holdFirstSync) hs.holdFirst = Completer<void>();
@@ -398,6 +405,7 @@ Future<(_Hs, SdkMatrixGateway)> _signedIn({
           cashBooksEnabled: true,
           requireEncryptionForBooks: requireEncryption,
           contactRow2Delay: row2Delay,
+          roomSyncTimeout: roomSyncTimeout,
         )
       : flag == null
       ? SdkMatrixGateway(
@@ -411,6 +419,7 @@ Future<(_Hs, SdkMatrixGateway)> _signedIn({
           requireEncryptionForBooks: requireEncryption,
           encryptionAvailable: encryption,
           contactRow2Delay: row2Delay,
+          roomSyncTimeout: roomSyncTimeout,
         )
       : SdkMatrixGateway(
           keyStore: keys,
@@ -424,6 +433,7 @@ Future<(_Hs, SdkMatrixGateway)> _signedIn({
           requireEncryptionForBooks: requireEncryption,
           encryptionAvailable: encryption,
           contactRow2Delay: row2Delay,
+          roomSyncTimeout: roomSyncTimeout,
         );
   final g = make(flag: enabled);
   _track(g);
@@ -537,6 +547,42 @@ Event _plain(SdkMatrixGateway g, String room, String type, String sender, Map<St
       'origin_server_ts': 1700000000000 + _eid,
       'content': content,
     }, g.sdkClient!.getRoomById(room)!);
+
+/// Stellt einen Sync zu und lässt ihn verarbeiten: `onSync`, dann `finished` (ohne feste Wartezeit).
+Future<void> _deliverProcessed(SdkMatrixGateway g, Map<String, Object?> update) async {
+  await _sync(g, update);
+  await pumpEventQueue();
+  g.sdkClient!.onSyncStatus.add(const SyncStatusUpdate(SyncStatus.finished));
+  await pumpEventQueue();
+}
+
+/// Wartet, bis die Bedingung gilt (z. B. eine Anfrage bei der Attrappe eingetroffen ist). Keine Zusicherung über Dauer.
+Future<void> _waitUntilRequestArrived(bool Function() arrived, String what) async {
+  for (var i = 0; i < 1000 && !arrived(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+  expect(arrived(), isTrue, reason: '$what ist bei der Attrappe nicht eingetroffen');
+}
+
+/// Ein laufender Aufruf: der Merker [returned] zeigt, ob er zurück ist (nicht die Uhr).
+class _Run<T> {
+  _Run(Future<T> Function() body) {
+    finished = body().then<void>((v) {
+      value = v;
+      returned = true;
+    }, onError: (Object e) {
+      error = e;
+      returned = true;
+    });
+  }
+  bool returned = false;
+  T? value;
+  Object? error;
+  late final Future<void> finished;
+}
+
+const Duration _noTimeout = Duration(seconds: 20);
+const Duration _shortTimeout = Duration(milliseconds: 400);
 
 void main() {
   setUpAll(sqfliteFfiInit);
@@ -4693,6 +4739,113 @@ void main() {
         await g.logout();
         await expectLater(f.timeout(const Duration(seconds: 5)), throwsA(isA<Object>()));
         expect(g.debugGroups, isEmpty);
+      });
+    });
+
+    group('Gruppe anlegen und beitreten warten auf den Raum im verlangten Zustand (#710)', () {
+      const neu = '!neu:hs.example';
+      const createWarning = 'Gruppe noch nicht im Sync; Anzeige';
+      const joinWarning = 'Beitritt zur Gruppe noch nicht im Sync';
+
+      setUp(() {
+        AppLog.captured.clear();
+        AppLog.capture = true;
+      });
+      tearDown(() => AppLog.capture = false);
+
+      bool warned(String text) => AppLog.captured.any((l) => l.contains(text));
+
+      Future<(_Hs, SdkMatrixGateway)> ready(Duration timeout, {bool invited = false}) async {
+        final (hs, g) = await _signedIn(encryption: true, roomSyncTimeout: timeout);
+        g.setContactPolicy(invited ? rec : nobody);
+        g.debugDevicesOf = (id) => <bool>[true];
+        hs.createdRoom = neu;
+        if (invited) {
+          await settle(g, groupInvite(gr, _fremd));
+          serveGroup(hs, gr);
+        }
+        return (hs, g);
+      }
+
+      Map<String, Object?> created({bool megolm = true, String? rule = 'invite', String? history = 'invited'}) =>
+          groupJoined(neu, name: 'Neue Gruppe', members: <String>[_me], joined: 1, megolm: megolm, rule: rule, history: history);
+
+      Future<_Run<String>> creating(_Hs hs, SdkMatrixGateway g) async {
+        hs.holdCreate = Completer<void>();
+        final run = _Run<String>(() => g.createGroup('Neue Gruppe'));
+        await _waitUntilRequestArrived(() => hs.where('POST', '/createRoom').isNotEmpty, 'createRoom');
+        return run;
+      }
+
+      Future<_Run<void>> accepting(_Hs hs, SdkMatrixGateway g) async {
+        hs.holdJoin = Completer<void>();
+        final run = _Run<void>(() => g.acceptGroupInvite(gr));
+        await _waitUntilRequestArrived(() => hs.where('POST', '$gr/join').isNotEmpty, 'POST …/join');
+        return run;
+      }
+
+      test('AC-017 G1 createGroup, Sync vor der Antwort: Rückkehr ohne weiteren Sync, Verschlüsselung bekannt', () async {
+        final (hs, g) = await ready(_noTimeout);
+        final run = await creating(hs, g);
+        await _deliverProcessed(g, created());
+        hs.holdCreate!.complete();
+        await run.finished;
+        expect(run.error, isNull);
+        expect(run.value, neu);
+        expect(warned(createWarning), isFalse, reason: 'kein Zeitablauf');
+        expect(g.sdkClient!.getRoomById(neu)!.encryptionAlgorithm, 'm.megolm.v1.aes-sha2');
+      });
+
+      test('AC-018 G2 createGroup: halber Raum und Verlauf der Voreinstellung genügen nicht, erst invited', () async {
+        final (hs, g) = await ready(_noTimeout);
+        final run = await creating(hs, g);
+        hs.holdCreate!.complete();
+        await _waitUntilRequestArrived(() => hs.createAnswered > 0, 'die Antwort auf createRoom');
+        await pumpEventQueue();
+        await _deliverProcessed(g, created(megolm: false, rule: null, history: null));
+        expect(run.returned, isFalse, reason: 'nur m.room.create und Beitritt');
+        await _deliverProcessed(g, created(history: 'shared'));
+        expect(run.returned, isFalse, reason: 'Verlauf der Voreinstellung (shared) genügt nicht');
+        await _deliverProcessed(g, created());
+        await run.finished;
+        expect(run.error, isNull);
+        expect(run.value, neu);
+        expect(warned(createWarning), isFalse);
+      });
+
+      test('AC-020 G3 createGroup, Zeitablauf: Warnung, die Raum-ID kommt zurück', () async {
+        final (_, g) = await ready(_shortTimeout);
+        expect(await g.createGroup('Neue Gruppe'), neu);
+        expect(warned(createWarning), isTrue);
+      });
+
+      test('AC-019 G4 acceptGroupInvite, Sync vor der Antwort: Rückkehr ohne weiteren Sync, Nachprüfung besteht, kein Austritt', () async {
+        final (hs, g) = await ready(_noTimeout, invited: true);
+        final run = await accepting(hs, g);
+        await _deliverProcessed(g, groupJoined(gr));
+        hs.holdJoin!.complete();
+        await run.finished;
+        expect(run.error, isNull);
+        expect(warned(joinWarning), isFalse);
+        expect(hs.where('POST', '$gr/leave'), isEmpty);
+      });
+
+      test('AC-019 G5 acceptGroupInvite, unverschlüsselte Gruppe, Sync vor der Antwort: ohne Zeitablauf verlassen, notAllowed', () async {
+        final (hs, g) = await ready(_noTimeout, invited: true);
+        final run = await accepting(hs, g);
+        await _deliverProcessed(g, groupJoined(gr, megolm: false));
+        hs.holdJoin!.complete();
+        await run.finished;
+        expect(run.error, isA<GatewayException>().having((e) => e.error, 'error', GatewayError.notAllowed));
+        expect(warned(joinWarning), isFalse, reason: 'ohne Zeitablauf');
+        expect(hs.where('POST', '$gr/leave'), isNotEmpty);
+      });
+
+      test('AC-022 G6 acceptGroupInvite, Zeitablauf: Warnung, danach Austritt und notAllowed', () async {
+        final (hs, g) = await ready(_shortTimeout, invited: true);
+        await expectLater(g.acceptGroupInvite(gr), _notAllowed());
+        expect(warned(joinWarning), isTrue);
+        expect(hs.where('POST', '$gr/leave'), isNotEmpty);
       });
     });
 

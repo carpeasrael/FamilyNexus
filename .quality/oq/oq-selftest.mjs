@@ -198,6 +198,36 @@ r = qg('verify-commit', 'HEAD'); tc('OQ-71', 'CI verify-commit: alle drei Gates 
 w('src/add.mjs', 'export const add = (a, b) => a - b;\n'); sh('git', ['add', '-A']); sh('git', ['commit', '-q', '--no-verify', '-m', 'fix: heimlich']);
 r = qg('verify-commit', 'HEAD'); tc('OQ-72', 'CI erkennt Commit ohne Nachweis', r.status !== 0, r.stderr);
 
+// ---------- Nachweis einfordern + Blockaden lösen
+r = qg('pending', 'HEAD~2'); tc('OQ-73', 'pending meldet nur den Commit ohne Nachweis', r.status === 1 && /heimlich/.test(r.stdout) && !/feat\(math\)/.test(r.stdout), r.stdout + r.stderr);
+w('src/add.mjs', '/** Addiert a und b. */\nexport const add = (a, b) => a + b;\n'); sh('git', ['add', '-A']); sh('git', ['commit', '-q', '--no-verify', '-m', 'fix: zurueck']);
+r = qg('init', '--title', 'OQ Blockaden'); const RID2 = run().id;
+const TIER = '<<<QG-TIER\n{"tier":"low","reasons":["klein"]}\nQG-TIER>>>';
+pre(O, 'Agent', { subagent_type: 'qg-tiercheck', prompt: 'x' }); // Agent bricht ab: kein SubagentStop
+r = pre(O, 'Agent', { subagent_type: 'qg-tiercheck', prompt: 'x' }); const l1 = r.status === 2;
+r = qg('release', 'tiercheck', '--reason', 'Agent abgebrochen'); a = runAgent('qg-tiercheck', TIER, TR['claude-opus-5-5']);
+tc('OQ-74', 'Abgebrochener Tiercheck: Freigabe löst die Sperre', l1 && r.status === 0 && a.spawn.status === 0 && run().tierCheck?.tier === 'low', r.stderr + a.spawn.stderr);
+r = qg('release', 'tiercheck', '--reason', 'erneut'); tc('OQ-75', 'Keine Freigabe bei gültigem Ergebnis', r.status !== 0, r.stdout);
+qg('tier', 'set', 'low', '--reason', 'klein');
+const REQ2 = `.quality/runs/${RID2}/requirements.md`, DES2 = `.quality/runs/${RID2}/design.md`;
+w(REQ2, '# Anforderung\n- **AC-001** – sub subtrahiert\n');
+pre(O, 'Agent', { subagent_type: 'qg-reqcheck-low', prompt: 'x' });
+r = qg('release', 'reqcheck', '--reason', 'Agent abgebrochen'); a = runAgent('qg-reqcheck-low', V(), TR['claude-sonnet-5-5']);
+tc('OQ-76', 'Abgebrochener Reqcheck: Freigabe löst die Sperre', r.status === 0 && a.spawn.status === 0, r.stderr + a.spawn.stderr);
+qg('gate'); qg('req', 'lock', '--approved-by', 'OQ');
+w(DES2, '# Entwurf\nAC-001\n');
+const subTest = "import test from 'node:test';\nimport assert from 'node:assert';\nimport { sub } from '../src/sub.mjs';\ntest('AC-001: sub', () => assert.strictEqual(sub(5, 3), 2));\n";
+w('tests/sub.test.mjs', subTest); qg('stage'); qg('checks'); round('design', 'low'); qg('gate');
+w('src/sub.mjs', 'export const sub = (a, b) => a - b;\n'); qg('stage');
+r = qg('design', 'reopen', '--reason', 'Test ergänzen');
+tc('OQ-77', 'design reopen stellt die Implementierung zurück', r.status === 0 && !fs.existsSync(path.join(T, 'src/sub.mjs')), r.stdout + r.stderr);
+w('tests/sub.test.mjs', subTest + '// ergänzt\n'); r = qg('stage'); const c = qg('checks');
+tc('OQ-78', 'Nach reopen: stage möglich und Tests wieder rot', r.status === 0 && c.status === 0, r.stderr + c.stdout);
+round('design', 'low'); r = qg('gate');
+tc('OQ-79', 'Design-Gate spielt die Implementierung wieder ein', r.status === 0 && fs.existsSync(path.join(T, 'src/sub.mjs')) && !run().heldImpl, r.stdout + r.stderr);
+r = qg('stage'); c && qg('checks'); round('code', 'low'); r = qg('gate'); const fin = qg('finalize'); sh('git', ['commit', '-q', '-m', 'feat: sub']);
+const vc = qg('verify-commit', 'HEAD'); tc('OQ-80', 'Nachweis nach reopen vollständig prüfbar', fin.status === 0 && vc.status === 0, r.stdout + fin.stderr + vc.stderr);
+
 // ---------- Protokoll
 const pass = results.every((x) => x.pass);
 console.log(`Quality-Gate v2 OQ-Selbsttest  ${new Date().toISOString()}  Node ${process.versions.node}\nTestverzeichnis: ${T}\n`);

@@ -4753,7 +4753,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String groupBlockFamilyHint(String name) {
-    return '$name is part of your family. The block applies across the whole app, including the family chat, and is lifted under Settings → Blocked people.';
+    return '$name is part of your family. The block applies across the whole app, including the family chat, and is lifted under Settings → Blocked members.';
   }
 
   @override

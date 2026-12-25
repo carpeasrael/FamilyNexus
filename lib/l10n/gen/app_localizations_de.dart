@@ -4788,7 +4788,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String groupBlockFamilyHint(String name) {
-    return '$name gehört zu deiner Familie. Die Blockierung gilt in der ganzen App, auch im Familienchat, und wird unter Einstellungen → Blockierte Personen aufgehoben.';
+    return '$name gehört zu deiner Familie. Die Blockierung gilt in der ganzen App, auch im Familienchat, und wird unter Einstellungen → Blockierte Mitglieder aufgehoben.';
   }
 
   @override

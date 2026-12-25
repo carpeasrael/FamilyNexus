@@ -7901,7 +7901,7 @@ abstract class AppLocalizations {
   /// No description provided for @groupBlockFamilyHint.
   ///
   /// In de, this message translates to:
-  /// **'{name} gehört zu deiner Familie. Die Blockierung gilt in der ganzen App, auch im Familienchat, und wird unter Einstellungen → Blockierte Personen aufgehoben.'**
+  /// **'{name} gehört zu deiner Familie. Die Blockierung gilt in der ganzen App, auch im Familienchat, und wird unter Einstellungen → Blockierte Mitglieder aufgehoben.'**
   String groupBlockFamilyHint(String name);
 
   /// No description provided for @contactsGroupOpenChat.

@@ -59,7 +59,7 @@ class _Bubble extends StatelessWidget {
     final m = message;
     final contacts = outside ? services.contacts?.controller : null;
     final from = outside ? isolateText(ContactNames.title(m.senderName, m.senderId)) : m.senderLabel(l);
-    final collides = outside && !mine && (contacts?.collides(m.senderName) ?? false);
+    final collides = outside && !mine && (contacts?.collides(m.senderId, m.senderName) ?? false);
     // Nachrichten anderer: Avatar links neben der Blase (#422); die Blase nimmt den Platz des Avatars aus `maxWidth`.
     // Eigene Blasen behalten `maxWidth` unverändert.
     Widget wrap(Widget card) => mine
