@@ -515,8 +515,11 @@ wirkt nur auf Geräten mit gespeicherter Zeile weiter. Einzelheiten: `docs/ENTSC
 
 ## 10. Datenhaltung
 
-- Migration: Tabelle `contact_records` (`id`, `rec`, `state`, `nick`, `room`, `version`, `updated_ms`, `deleted`). Limits: 500
+- Migration: Tabelle `contact_records` (`id`, `rec`, `state`, `nick`, `room`, `version`, `updated_ms`, `deleted`, `published_version`, `data`). Limits: 500
   Kontakte, 50 Gruppen.
+- Anzeigenamen stehen nicht in `contact_records` und nicht im privaten Raum; sie liegen als Mitgliedszustand der Kontakt-
+  und Gruppenräume in der Datenbank des Matrix-SDK. Frühere Fassungen der Liste können dort als Ereignisse des privaten
+  Raums liegen (#727).
 - `AppSettings.blockedUsers` bleibt Quelle für die Anzeige; `ContactSync` trägt `blocked`-Datensätze dort ein. Die Grenze von
   200 Einträgen wird geprüft (E-48). Reicht sie nicht, wird sie angehoben.
 - Abmelden und „Alle lokalen Daten löschen“: `SqlContactStore.wipe` in `wipeAccountDataIn` und `bootstrap.dart`.
