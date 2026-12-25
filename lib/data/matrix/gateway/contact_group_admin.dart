@@ -131,15 +131,16 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway, _Cont
     for (final e in known.entries) {
       final uid = e.key;
       final isMe = uid == me;
-      // Breite Menge (jede Kennung im Familienraum): steuert unverändert den Identitätszweig. Die Anzeige „Familie“ gilt nur
-      // für beigetretene Mitglieder (#653).
+      // Breite Menge (jede Kennung im Familienraum) nur noch für `inFamilyRoom`; der Identitätszweig und die Anzeige „Familie“
+      // gelten nur für beigetretene Mitglieder (#653, #703): Angeklopfte und Eingeladene werden wie Fremde ausgewertet.
       final family = !isMe && _isFamilyId(uid);
+      final joinedFamily = !isMe && _isJoinedFamilyId(uid);
       final name = room.getState(EventTypes.RoomMember, uid)?.content['displayname'];
       final clean = ContactNames.cleanName(name is String ? name : null);
       final IdentityStatus identity;
       if (isMe) {
         identity = IdentityStatus.verified;
-      } else if (family) {
+      } else if (joinedFamily) {
         identity = (_identityChanged.contains(uid) || _anyDeviceBlocked(uid)) ? IdentityStatus.changed : IdentityStatus.unknown;
       } else {
         identity = (_identityChanged.contains(uid) || _anyDeviceBlocked(uid)) ? IdentityStatus.changed : (g.identity[uid] ?? IdentityStatus.unknown);
@@ -151,7 +152,7 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway, _Cont
         power: room.getPowerLevelByUserId(uid).level,
         reachability: isMe ? ContactReachability.unknown : _reachabilityOf(uid),
         identity: identity,
-        isFamily: !isMe && _isJoinedFamilyId(uid),
+        isFamily: joinedFamily,
         inFamilyRoom: family,
         isMe: isMe,
       ));

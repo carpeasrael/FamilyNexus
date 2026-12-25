@@ -322,7 +322,8 @@ abstract class MatrixGateway implements Listenable {
   Future<void> cancelVerification();
 
   /// Akzeptiert den geänderten Cross-Signing-Schlüssel eines Mitglieds und hebt die Sperre
-  /// seiner Geräte auf. Erst nach persönlicher Prüfung (z. B. Emoji-Vergleich) aufrufen.
+  /// seiner Geräte auf. Erst nach persönlicher Prüfung (z. B. Emoji-Vergleich) aufrufen. Die Bestätigung steht nur bei
+  /// beigetretenen Familienmitgliedern in den Kontodaten, sonst nur auf diesem Gerät (#703).
   Future<void> acceptIdentityChange(String userId);
 
   // ------------------------------------------------- Einladungen und Rollen

@@ -724,7 +724,12 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
   @override
   Future<void> acceptIdentityChange(String userId) async {
     final room = familyRoom;
-    if (room != null && !room.membership.containsKey(userId) && _contactAllowed(userId)) {
+    // #703: Der Familienzweig gilt nur für Beigetretene. Angeklopfte und Eingeladene nehmen wie im Gateway den Fremden-Zweig,
+    // auch als reine Gruppen-Fremde ohne Kontakt-Datensatz (`_groupMemberAcceptable`). Abweichung, die bleibt: Eine nicht
+    // beigetretene Kennung im Familienraum, die weder Kontakt noch Gruppenmitglied ist, fällt hier weiter in den Familienzweig
+    // (`room.identityChanged`); das Gateway liefert für sie `notFound`. Kein Test nutzt diesen Weg.
+    final joinedFamily = room?.membership[userId] == MemberStatus.joined;
+    if (room != null && !joinedFamily && (_contactAllowed(userId) || _groupMemberAcceptable(userId))) {
       // Kontakt (K3b-2b): dieselbe Richtlinie wie im Gateway, ohne Raumbindung.
       if (!fake.identityChangedUsers.remove(userId)) throw const GatewayException(GatewayError.notFound);
       fake.notifyAll();
@@ -1053,6 +1058,12 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
         blocked: contactPolicy.blocked.contains(userId),
         contactRoomId: _contactRoomIdOf(userId),
       );
+
+  /// Wie das Gateway (`_groupMemberAcceptable`): beigetretenes Mitglied einer eingestuften Gruppe, Bereich an, nicht blockiert.
+  bool _groupMemberAcceptable(String userId) =>
+      contactPolicy.enabled &&
+      !contactPolicy.blocked.contains(userId) &&
+      fake.groupRooms.values.any((r) => _groupClass(r) == RoomClass.contactGroup && r.dmMembers.contains(userId) && !r.invitedUsers.contains(userId));
 
   /// Dieselbe Regel wie im Gateway ([VerificationPolicy]).
   bool _verificationAllowed(String userId) => VerificationPolicy.allowed(
@@ -2471,7 +2482,7 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
           // Wie das Gateway (#653): „Familie“ nur für Beigetretene, `inFamilyRoom` für jede Kennung im Familienraum.
           isFamily: m != me && family?.member(m)?.status == MemberStatus.joined,
           inFamilyRoom: m != me && family?.member(m) != null,
-          identity: m != me && (fake.identityChangedUsers.contains(m) || family?.member(m)?.identity == IdentityStatus.changed) ? IdentityStatus.changed : IdentityStatus.unknown,
+          identity: m != me && (fake.identityChangedUsers.contains(m) || (family?.member(m)?.status == MemberStatus.joined && family?.member(m)?.identity == IdentityStatus.changed)) ? IdentityStatus.changed : IdentityStatus.unknown,
           isMe: m == me,
         ),
     ]..sort((a, b) => a.isMe != b.isMe ? (a.isMe ? -1 : 1) : a.userId.compareTo(b.userId));

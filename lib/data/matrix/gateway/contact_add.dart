@@ -13,6 +13,7 @@ mixin _ContactAddModule on ChangeNotifier implements MatrixGateway, _ContactPort
   Set<String> get _identityChanged;
   bool _contactMembersComplete();
   bool _isFamilyId(String userId);
+  bool _isJoinedFamilyId(String userId);
   bool _anyDeviceBlocked(String uid);
   Map<String, String> get _contactSessionPins;
   Map<String, String> get _contactAcceptedPins;
@@ -126,6 +127,8 @@ mixin _ContactAddModule on ChangeNotifier implements MatrixGateway, _ContactPort
   /// Nach der frischen Schlüsselabfrage wird die Identität **einmal neu berechnet**, aber nur, wenn die Person schon
   /// auffällig ist (geändert, gesperrt) oder ein Pin vorliegt. Ohne Sperre und ohne Pin entsteht beim bloßen Prüfen nie ein
   /// Erstpin (kein TOFU durch Hinsehen): `decide()` liefert bei jedem gesperrten Gerät `changed`, nie `firstSeen`.
+  /// Beigetretene Familienmitglieder werden im Familienzweig ausgewertet, alle anderen ohne Spiegel (#703): Im Fremden-Zweig
+  /// entfiele der vorgemerkte Pin eines Mitglieds.
   bool _lockedByIdentity(String id) {
     final me = _client?.userID;
     final known = _identityChanged.contains(id) ||
@@ -133,7 +136,7 @@ mixin _ContactAddModule on ChangeNotifier implements MatrixGateway, _ContactPort
         _contactSessionPins.containsKey(id) ||
         _contactAcceptedPins.containsKey(id) ||
         _localPins.pins.containsKey(id);
-    if (me != null && known) _identityOf(id, me, mirror: false);
+    if (me != null && known) _identityOf(id, me, mirror: _isJoinedFamilyId(id));
     return _identityChanged.contains(id) || _anyDeviceBlocked(id);
   }
 
