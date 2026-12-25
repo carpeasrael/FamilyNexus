@@ -357,8 +357,8 @@ die Kennung und ein **vierstufiges Kennzeichen** mit Symbol und Text: *Familie* 
 ist nicht Teil der Familie), *Dein Kontakt* (bestätigt), *Dieser Kontakt ist noch nicht bestätigt* (wartend, gesucht, nicht gesendet),
 *Du hast mit dieser Person noch keinen Kontakt* (sonst; bewusst nicht „Fremder“: ohne geladene Familie wäre „nicht in deiner Familie“
 falsch). Das Kennzeichen kommt nur aus dem Zustand, nie aus einem Namen; Gruppen- und Anzeigename stehen isoliert in eigenen Zeilen. Aktionen:
-**Annehmen** (Dialog: alle Mitglieder, bis zu 50, sehen Anzeigenamen und Benutzer-ID; Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt,
-frühere nicht lesbar; ruft `acceptGroup`, nie `accept`), **Ablehnen**, **Blockieren** (bei einem Familienmitglied nennt der Dialog die
+**Annehmen** (Dialog: alle Mitglieder, bis zu 50, sehen Anzeigenamen und Benutzer-ID; Nachrichten in der Gruppe sind Ende-zu-Ende-verschlüsselt;
+Nachrichten aus der Zeit vor der Einladung nicht lesbar, spätere schon (#729); ruft `acceptGroup`, nie `accept`), **Ablehnen**, **Blockieren** (bei einem Familienmitglied nennt der Dialog die
 app-weite Wirkung, §9.3). Gruppenanfragen zählen im gemeinsamen Zähler der Kontaktanfragen.
 
 **Stand #653 (Kennzeichen „Familie“):** *Familie* bedeutet: der Einladende ist ein **beigetretenes** Familienmitglied. Wer an der Familie nur

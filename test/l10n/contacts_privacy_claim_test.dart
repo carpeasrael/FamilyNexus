@@ -241,4 +241,31 @@ void main() {
       });
     });
   }
+  // #729: Gruppenräume haben `history_visibility: invited` (`contact_group_spec.dart`), lesbar ist ab der Einladung.
+  for (final (language, end, old, userId) in [
+    (
+      'de',
+      'Nachrichten in der Gruppe sind Ende-zu-Ende-verschlüsselt. '
+          'Nachrichten aus der Zeit vor deiner Einladung kannst du nicht lesen, spätere schon.',
+      'ab dem Beitritt',
+      'Benutzer-ID',
+    ),
+    (
+      'en',
+      'Messages in the group are end-to-end encrypted. '
+          'You cannot read messages from before you were invited, but you can read later ones.',
+      'from now on',
+      'user ID',
+    ),
+  ]) {
+    test(
+      '$language: Annahmedialog der Gruppe nennt den Verlauf ab der Einladung (#729)',
+      () {
+        final text = _text(language, 'contactsGroupAcceptBody');
+        expect(text, endsWith(end));
+        expect(text, isNot(contains(old)));
+        expect(text, contains(userId));
+      },
+    );
+  }
 }

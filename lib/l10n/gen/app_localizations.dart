@@ -7559,7 +7559,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsGroupAcceptBody.
   ///
   /// In de, this message translates to:
-  /// **'Du trittst der Gruppe {name} bei, eingeladen von {id}. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Benutzer-ID. Nachrichten ab dem Beitritt sind Ende-zu-Ende verschlüsselt, frühere Nachrichten kannst du nicht lesen.'**
+  /// **'Du trittst der Gruppe {name} bei, eingeladen von {id}. Alle Mitglieder (bis zu 50) sehen deinen Anzeigenamen und deine Benutzer-ID. Nachrichten in der Gruppe sind Ende-zu-Ende-verschlüsselt. Nachrichten aus der Zeit vor deiner Einladung kannst du nicht lesen, spätere schon.'**
   String contactsGroupAcceptBody(String name, String id);
 
   /// No description provided for @contactsGroupsTitle.
