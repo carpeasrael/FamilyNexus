@@ -145,7 +145,8 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
 
   Future<void> _acceptChange(GroupMember m) async {
     final l = AppLocalizations.of(context);
-    // Konto-Pin (alle Geräte) nur bei beigetretenen Familienmitgliedern; alle anderen wie Fremde, nur dieses Gerät (#703).
+    // Zusatz nur bei beigetretenen Familienmitgliedern; alle anderen wie Fremde (#703). Auch der Konto-Pin entsperrt kein
+    // anderes eigenes Gerät: Ein Gerät mit altem Vermerk zeigt die Änderung weiter und bestätigt selbst (#142, #779).
     final body = m.isFamily ? '${l.contactAcceptChangeConfirm}\n\n${l.contactsGroupAcceptChangeFamilyNote}' : l.contactAcceptChangeConfirm;
     final messenger = ScaffoldMessenger.of(context);
     if (!await _confirm(l.contactAcceptChangeAction, body, l.contactAcceptChangeAction)) return;
