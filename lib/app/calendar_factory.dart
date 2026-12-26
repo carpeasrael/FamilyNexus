@@ -28,6 +28,7 @@ import '../features/family/avatar_photo_images.dart';
 /// Mit [themeStore] entstehen zusätzlich Dienst und Synchronisation der Kalender-Themen (E-99). [isModerator]
 /// liefert, ob eine Person aktuell Moderator der Familie ist; ohne Angabe ist niemand Moderator. Mit [anniversaryStore]
 /// entstehen Dienst und Synchronisation der Geburts- und Gedenktage (E-104); „heute“ kommt aus dem Controller.
+/// [avatarPhotoKickDelay] ist die Entprellzeit der Avatar-Fotos; Tests setzen sie hoch, damit nur der Test sendet.
 CalendarController buildCalendarController({
   required EventStore store,
   required MatrixGateway gateway,
@@ -42,6 +43,7 @@ CalendarController buildCalendarController({
   bool Function(String userId)? isModerator,
   Role? Function(String userId)? roleOf,
   bool avatarPhotosEnabled = AvatarPhotoFlags.enabled,
+  Duration avatarPhotoKickDelay = const Duration(milliseconds: 200),
   CashBookStore? cashBookStore,
   bool cashBooksEnabled = CashBookFlags.enabled,
   FileAccess? files,
@@ -113,6 +115,7 @@ CalendarController buildCalendarController({
       enabled: avatarPhotosEnabled,
       clock: clock,
       retryInterval: retryInterval,
+      kickDelay: avatarPhotoKickDelay,
     );
   }
   // Kassenbuch (#311, E-113): nur mit Ablage und bekannter Familie; die Sync-Klasse bleibt bis zur Freigabe inaktiv.

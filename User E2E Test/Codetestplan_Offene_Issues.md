@@ -88,6 +88,7 @@ Ausgangslage heute: die unten genannten vorhandenen Testdateien und -ordner lauf
 | #728 Datenschutztexte Kontakte: Lesebestätigungen, Gruppenverlauf, Blockieren, Sicherheitsschlüssel, Anzeigenamen (Nachtrag zu E-114) | `test/l10n/contacts_privacy_claim_test.dart` (14 Claim-Tests zu #728, ohne Fix rot), Begriffswächter, `flutter analyze`, `flutter test`; kein `tool/e2e.sh` | Sichtprüfung I-34 (Länge des Abschnitts) | – |
 | #729 Annahmedialog der Gruppe: Verlauf ab der Einladung statt ab dem Beitritt (Nachtrag zu E-114) | `test/l10n/contacts_privacy_claim_test.dart` (2 Tests zu #729, ohne Fix rot), Begriffswächter, `flutter analyze`, `flutter test`; kein `tool/e2e.sh` | Sichtprüfung I-25/I-29 | – |
 | #688 Test-Peers des Avatar-Syncs starten keine Durchläufe von selbst (`kickDelay`, Standard 200 ms) | `test/data/avatar_photo_sync_test.dart`, zwei Tests „#688“; ohne Fix ist der erste rot (ruhiger Rechner) | Abnahme: Datei 30-mal unter 12 Lastprozessen grün | entfällt |
+| #700 `buildCalendarController` reicht die Entprellzeit an den Avatar-Sync durch (`avatarPhotoKickDelay`, Standard 200 ms) | `test/app/avatar_photo_wiring_test.dart`, zwei Tests „#700“; ohne Durchreichen ist der erste rot | Abnahme: Datei 30-mal unter 12 Lastprozessen grün | entfällt |
 
 ## Gruppe B: Test fehlt, zu schreiben (Rot-Gegenprobe Pflicht)
 

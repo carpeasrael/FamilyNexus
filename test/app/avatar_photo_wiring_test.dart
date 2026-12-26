@@ -71,6 +71,7 @@ void main() {
         userId: gateway.userId!,
         zoneName: 'UTC',
         retryInterval: const Duration(hours: 1),
+        avatarPhotoKickDelay: const Duration(hours: 1),
         avatarPhotoStore: store,
         familyRoom: roomId,
         avatarPhotosEnabled: false,
@@ -95,6 +96,7 @@ void main() {
       userId: gateway.userId!,
       zoneName: 'UTC',
       retryInterval: const Duration(hours: 1),
+      avatarPhotoKickDelay: const Duration(hours: 1),
       avatarPhotoStore: store,
       familyRoom: roomId,
     );
@@ -117,6 +119,7 @@ void main() {
         userId: gateway.userId!,
         zoneName: 'UTC',
         retryInterval: const Duration(hours: 1),
+        avatarPhotoKickDelay: const Duration(hours: 1),
         avatarPhotoStore: store,
         familyRoom: roomId,
         avatarPhotosEnabled: true,
@@ -133,4 +136,44 @@ void main() {
       c.dispose();
     },
   );
+
+  // Negativaussage über einen Timer: Es gibt keine Bedingung zum Abwarten, deshalb echte Zeit. Längeres Warten unter Last
+  // macht den Test nicht rot.
+  test('#700: die Fabrik reicht die Entprellzeit an AvatarPhotoSync durch (kein Durchlauf aus dem Timer)', () async {
+    final c = buildCalendarController(
+      store: MemoryEventStore(),
+      gateway: gateway,
+      userId: gateway.userId!,
+      zoneName: 'UTC',
+      retryInterval: const Duration(hours: 1),
+      avatarPhotoKickDelay: const Duration(hours: 1),
+      avatarPhotoStore: store,
+      familyRoom: roomId,
+    );
+    addTearDown(c.dispose);
+    expect(c.avatarPhotoSync!.kickDelay, const Duration(hours: 1));
+    // Das Foto ist vorgemerkt, bevor start() den Timer anstößt: Der Beleg hängt nicht an der Dauer von setOwn.
+    await c.avatarPhotos!.setOwn(jpegBytes());
+    c.start(familyRoom: roomId);
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    expect(server.log.where((e) => e.type == AvatarPhotoCodec.type), isEmpty);
+    expect(await store.pendingPhotos(roomId), hasLength(1));
+    await c.avatarPhotoSync!.publishPending();
+    await c.idle();
+    expect(server.log.where((e) => e.type == AvatarPhotoCodec.type), hasLength(1));
+  });
+
+  test('#700: ohne Angabe bleibt die Entprellzeit beim Produktwert von 200 ms', () {
+    final c = buildCalendarController(
+      store: MemoryEventStore(),
+      gateway: gateway,
+      userId: gateway.userId!,
+      zoneName: 'UTC',
+      retryInterval: const Duration(hours: 1),
+      avatarPhotoStore: store,
+      familyRoom: roomId,
+    );
+    addTearDown(c.dispose);
+    expect(c.avatarPhotoSync!.kickDelay, const Duration(milliseconds: 200));
+  });
 }
