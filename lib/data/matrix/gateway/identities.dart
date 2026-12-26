@@ -7,9 +7,15 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
   _AppClient? get _client;
   Set<String> get _identityChanged;
 
-  /// Kontakte außerhalb der Familie (K3b-2b, E-114): Sitzungs-Pin (erster gesehener Schlüssel) und ausdrücklich akzeptierter
-  /// Schlüssel, **nur im Speicher**; sie gelangen nie in die Kontodaten. Seit #703 für beide Zweige: `_contactAcceptedPins` ist
-  /// die gemeinsame Quelle für den in dieser Sitzung akzeptierten Schlüssel (höchster Rang in beiden Zweigen).
+  /// Zwei Karten, **nur im Speicher** (K3b-2b, E-114): `_contactSessionPins` hält Sitzungs-Pins (im Fremden-Zweig entstanden
+  /// oder beim Wechsel dorthin aus dem Familienzweig übernommen, siehe [_toStrangerBranch]; nach einem Akzeptieren, gleich in
+  /// welchem Zweig, der akzeptierte Schlüssel), `_contactAcceptedPins` die in dieser Sitzung akzeptierten Schlüssel (seit #703
+  /// gemeinsame Quelle beider Zweige, höchster Rang).
+  /// Ihre **Werte** sind trotzdem nicht rein lokal: Ist oder war eine Kennung in dieser Sitzung beigetretenes Mitglied, können
+  /// dieselben Schlüssel in den Kontodaten stehen oder mit einem späteren Schreiben des Pin-Buchs dorthin gelangen, auch im
+  /// Fremden-Zweig gesehene oder akzeptierte. Für Kennungen, die in dieser Sitzung nie beigetreten waren, trägt die App keinen
+  /// neuen Wert ein; vorhandene Einträge (frühere Sitzungen, andere eigene Geräte) bleiben stehen. Einzelheiten:
+  /// `docs/KONTAKTE.md`, „Pinning von Kontakten“.
   Map<String, String> get _contactSessionPins;
   Map<String, String> get _contactAcceptedPins;
 
@@ -167,9 +173,9 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
   /// erkennt daran, dass inzwischen erneut akzeptiert wurde.
   int _nextAcceptTicket(String userId) => _acceptTickets[userId] = (_acceptTickets[userId] ?? 0) + 1;
 
-  /// Lokale Pins der **beigetretenen** Mitglieder: Kontakt-Pins und Pins von Kennungen im Familienraum ohne Beitritt gelangen
-  /// nie in den Spiegel der Kontodaten (K3b-2b, #703); Einträge ehemaliger Mitglieder bleiben über die Kontodaten erhalten
-  /// (`merged` führt sie weiter).
+  /// Lokale Pins der **derzeit beigetretenen** Mitglieder, auch vor dem Beitritt als Kontakt- oder Gruppen-Pin entstandene.
+  /// Pins anderer Kennungen (Kontakte, angeklopft, eingeladen) liefert diese Methode nicht (K3b-2b, #703); Einträge ehemaliger
+  /// Mitglieder bleiben über die Kontodaten erhalten (`merged` führt sie weiter).
   Map<String, String> _memberPins() {
     final f = _family;
     final local = _localPins.pins;
@@ -284,8 +290,9 @@ mixin _IdentitiesModule on ChangeNotifier implements MatrixGateway, _ContactPort
       _groupMemberAcceptable(userId);
 
   /// Akzeptieren für einen **Kontakt**: kein `setAccountData`, kein `await` (keine Race zwischen Prüfung und Wirkung);
-  /// der Schlüssel gilt nur im Speicher ([_contactAcceptedPins], seit #703 höchster Vorrang in beiden Zweigen) und lokal
-  /// ([_localPins], wenn aktiv).
+  /// der Schlüssel wirkt sofort im Speicher ([_contactAcceptedPins], seit #703 höchster Vorrang in beiden Zweigen) und lokal
+  /// ([_localPins], wenn aktiv). Ein späteres Schreiben des Pin-Buchs kann ihn in die Kontodaten tragen, siehe
+  /// [_contactSessionPins].
   void _acceptContactIdentityChange(String userId) {
     final c = _client;
     final pub = c?.userDeviceKeys[userId]?.masterKey?.publicKey;

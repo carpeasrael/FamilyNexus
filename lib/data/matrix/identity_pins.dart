@@ -178,8 +178,9 @@ class IdentityPinBook {
   int _seq = 0;
   final Map<String, int> _acceptedAt = <String, int>{};
 
-  /// #711: der in dieser Sitzung zuletzt auf diesem Gerät für ein Familienmitglied akzeptierte (und damit geschriebene) Wert;
-  /// bleibt bis [clear], auch wenn [synced] den akzeptierten Eintrag räumt.
+  /// #711: der in dieser Sitzung zuletzt auf diesem Gerät akzeptierte Wert je Kennung, aus beiden Zweigen ([accept], [reaccept];
+  /// keine der beiden Methoden schreibt selbst). Er ist das Korrekturziel ([_target]); korrigiert wird nur für beigetretene
+  /// Mitglieder nach den Regeln in [synced]. Bleibt bis [clear], auch wenn [synced] den akzeptierten Eintrag räumt.
   final Map<String, String> _last = <String, String>{};
 
   /// #711: veraltete Kennungen mit dem gezeigten ersetzten Wert.
@@ -290,8 +291,9 @@ class IdentityPinBook {
   /// von den Kontodaten noch nicht gezeigter Pin bleibt (sonst trüge ein Schreiben vor dem Echo den alten Wert zurück).
   void forgetPending(String uid) => _pending.remove(uid);
 
-  /// #703: Außerhalb des Familienzweigs wurde [pub] akzeptiert. Steht für die Kennung noch ein akzeptierter Pin zum Schreiben
-  /// an, trägt das nächste Schreiben den neuen statt des ersetzten; der selbst geschriebene frühere Wert gilt als eigener.
+  /// #703: Außerhalb des Familienzweigs wurde [pub] akzeptiert. Ist für die Kennung noch ein akzeptierter Eintrag offen (von
+  /// [synced] noch nicht geräumt), trägt das nächste Schreiben den neuen statt des ersetzten; der selbst geschriebene frühere
+  /// Wert gilt als eigener.
   void reaccept(String uid, String pub) {
     final a = _accepted[uid];
     if (a != null && a.pub != pub) _accepted[uid] = (pub: pub, base: a.base, own: a.own ?? a.pub);

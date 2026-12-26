@@ -2004,9 +2004,8 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   @override
   final IdentityPinBook _pinBook = IdentityPinBook();
 
-  /// Kontakte außerhalb der Familie (K3b-2b): erster gesehener Schlüssel (Sitzungs-Pin) und ausdrücklich akzeptierter
-  /// Schlüssel, nur im Speicher, nie in den Kontodaten; geleert in [_resetLocal]. Seit #703 für beide Zweige:
-  /// `_contactAcceptedPins` ist die gemeinsame Quelle für den in dieser Sitzung akzeptierten Schlüssel.
+  /// Sitzungs-Pins und in dieser Sitzung akzeptierte Schlüssel; die Karten liegen nur im Speicher und werden in [_resetLocal]
+  /// geleert. Welche ihrer Werte in die Kontodaten gelangen können, steht am Getter in `_IdentitiesModule`.
   @override
   final Map<String, String> _contactSessionPins = <String, String>{};
   @override
