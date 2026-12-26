@@ -55,6 +55,7 @@ class ThemesScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
           context: context,
           builder: (c) => AlertDialog(
+            scrollable: true,
             title: Text(l.themeDelete),
             content: Text(l.themeDeleteBody(theme.name)),
             actions: <Widget>[
@@ -154,44 +155,43 @@ class _ThemeDialogState extends State<_ThemeDialog> {
     final l = AppLocalizations.of(context);
     final t = AuroraTokens.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.existing == null ? l.themeAdd : l.themeEdit),
-      content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          TextField(
-            controller: _name,
-            autofocus: true,
-            maxLength: EventTheme.maxName,
-            inputFormatters: <TextInputFormatter>[MeasuredLengthFormatter(EventTheme.maxName, LengthMeasure.codePoints)],
-            buildCounter: measuredCounter(_name, EventTheme.maxName, LengthMeasure.codePoints),
-            textCapitalization: TextCapitalization.sentences,
-            enableIMEPersonalizedLearning: false,
-            decoration: InputDecoration(labelText: l.themeName),
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _confirm(),
-          ),
-          const SizedBox(height: 8),
-          Text(l.themeColor, style: Theme.of(context).textTheme.titleSmall),
-          const SizedBox(height: 8),
-          // Himmelblau gehört „privat“ und ist nicht wählbar; Farbe immer mit Namen, nie nur als Farbe.
-          Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
-            for (final i in EventTheme.selectableColors)
-              ChoiceChip(
-                avatar: Container(
-                  width: 14,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    color: AuroraTokens.personColors[i],
-                    shape: BoxShape.circle,
-                    border: Border.all(color: t.textPrimary.withValues(alpha: 0.4)),
-                  ),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        TextField(
+          controller: _name,
+          autofocus: true,
+          maxLength: EventTheme.maxName,
+          inputFormatters: <TextInputFormatter>[MeasuredLengthFormatter(EventTheme.maxName, LengthMeasure.codePoints)],
+          buildCounter: measuredCounter(_name, EventTheme.maxName, LengthMeasure.codePoints),
+          textCapitalization: TextCapitalization.sentences,
+          enableIMEPersonalizedLearning: false,
+          decoration: InputDecoration(labelText: l.themeName),
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _confirm(),
+        ),
+        const SizedBox(height: 8),
+        Text(l.themeColor, style: Theme.of(context).textTheme.titleSmall),
+        const SizedBox(height: 8),
+        // Himmelblau gehört „privat“ und ist nicht wählbar; Farbe immer mit Namen, nie nur als Farbe.
+        Wrap(spacing: 8, runSpacing: 8, children: <Widget>[
+          for (final i in EventTheme.selectableColors)
+            ChoiceChip(
+              avatar: Container(
+                width: 14,
+                height: 14,
+                decoration: BoxDecoration(
+                  color: AuroraTokens.personColors[i],
+                  shape: BoxShape.circle,
+                  border: Border.all(color: t.textPrimary.withValues(alpha: 0.4)),
                 ),
-                label: Text(themeColorLabel(l, i)),
-                selected: _color == i,
-                onSelected: (_) => setState(() => _color = i),
               ),
-          ]),
+              label: Text(themeColorLabel(l, i)),
+              selected: _color == i,
+              onSelected: (_) => setState(() => _color = i),
+            ),
         ]),
-      ),
+      ]),
       actions: <Widget>[
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
         FilledButton(onPressed: _confirm, child: Text(l.save)),

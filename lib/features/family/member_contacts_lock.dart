@@ -32,6 +32,7 @@ class MemberContactsLock {
         await showDialog<bool>(
           context: context,
           builder: (d) => AlertDialog(
+            scrollable: true,
             title: Text(block ? l.familyContactsBlockTitle(name) : l.familyContactsAllowTitle(name)),
             content: Text(block ? l.familyContactsBlockBody(name) : l.familyContactsAllowBody(name)),
             actions: <Widget>[

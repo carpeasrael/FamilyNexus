@@ -20,6 +20,7 @@ class ModerationActions {
     final ok = await showDialog<bool>(
           context: context,
           builder: (c) => AlertDialog(
+            scrollable: true,
             title: Text(l.blockConfirmTitle(name)),
             content: Text(l.blockConfirmBody(name)),
             actions: <Widget>[
@@ -120,29 +121,28 @@ class _ReportDialogState extends State<_ReportDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(l.reportTitle),
-      content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          Text(l.reportIntro(widget.server), style: Theme.of(context).textTheme.bodySmall),
-          const SizedBox(height: 8),
-          RadioGroup<ReportCategory>(
-            groupValue: _category,
-            onChanged: (v) => setState(() => _category = v ?? _category),
-            child: Column(children: <Widget>[
-              for (final c in ReportCategory.values)
-                RadioListTile<ReportCategory>(dense: true, contentPadding: EdgeInsets.zero, value: c, title: Text(_label(l, c))),
-            ]),
-          ),
-          TextField(
-            controller: _details,
-            maxLength: ReportRequest.maxDetailsLength,
-            maxLines: 3,
-            minLines: 1,
-            enableIMEPersonalizedLearning: false,
-            decoration: InputDecoration(hintText: l.reportDetailsHint),
-          ),
-        ]),
-      ),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        Text(l.reportIntro(widget.server), style: Theme.of(context).textTheme.bodySmall),
+        const SizedBox(height: 8),
+        RadioGroup<ReportCategory>(
+          groupValue: _category,
+          onChanged: (v) => setState(() => _category = v ?? _category),
+          child: Column(children: <Widget>[
+            for (final c in ReportCategory.values)
+              RadioListTile<ReportCategory>(dense: true, contentPadding: EdgeInsets.zero, value: c, title: Text(_label(l, c))),
+          ]),
+        ),
+        TextField(
+          controller: _details,
+          maxLength: ReportRequest.maxDetailsLength,
+          maxLines: 3,
+          minLines: 1,
+          enableIMEPersonalizedLearning: false,
+          decoration: InputDecoration(hintText: l.reportDetailsHint),
+        ),
+      ]),
       actions: <Widget>[
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
         FilledButton(

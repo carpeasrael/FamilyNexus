@@ -298,19 +298,18 @@ class _PasswordChangeDialogState extends State<PasswordChangeDialog> {
     return PopScope(
       canPop: !_busy,
       child: AlertDialog(
+        scrollable: true,
         title: Text(l.passwordChangeTitle),
-        content: SingleChildScrollView(
-          child: _rejected
-              ? Semantics(liveRegion: true, child: Text(l.passwordChangeUnavailable))
-              : switch (how) {
-                  PasswordChangeInApp() => _form(l, theme),
-                  PasswordChangeInBrowser() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                      Text(l.passwordChangeBrowserBody),
-                      if (_error != null) _errorLine(theme),
-                    ]),
-                  PasswordChangeUnavailable() => Text(l.passwordChangeUnavailable),
-                },
-        ),
+        content: _rejected
+            ? Semantics(liveRegion: true, child: Text(l.passwordChangeUnavailable))
+            : switch (how) {
+                PasswordChangeInApp() => _form(l, theme),
+                PasswordChangeInBrowser() => Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                    Text(l.passwordChangeBrowserBody),
+                    if (_error != null) _errorLine(theme),
+                  ]),
+                PasswordChangeUnavailable() => Text(l.passwordChangeUnavailable),
+              },
         actions: <Widget>[
           if (unavailable)
             TextButton(

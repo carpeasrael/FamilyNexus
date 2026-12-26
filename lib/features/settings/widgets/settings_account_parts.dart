@@ -23,6 +23,7 @@ class _AccountSection extends StatelessWidget {
             final ok = await showDialog<bool>(
               context: context,
               builder: (c) => AlertDialog(
+                scrollable: true,
                 title: Text(l.logout),
                 content: Text(l.logoutBody),
                 actions: <Widget>[

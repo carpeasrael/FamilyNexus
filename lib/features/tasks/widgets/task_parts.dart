@@ -129,6 +129,7 @@ class _CommentDialogState extends State<_CommentDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.title),
       content: TextField(
         controller: _comment,

@@ -36,6 +36,7 @@ class _AttachmentViewState extends State<_AttachmentView> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         content: Text(l.attachmentSaveWarning),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),

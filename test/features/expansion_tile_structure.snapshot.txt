@@ -345,8 +345,8 @@
           (leer)
             (leer)
               L=Benachrichtigung
-                L=Jemanden einladen
                 (leer)
+                  L=Jemanden einladen
                   (leer)
                     L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
                     L=QR-Code anzeigen
@@ -372,8 +372,8 @@
           (leer)
             (leer)
               L=Benachrichtigung
-                L=Jemanden einladen
                 (leer)
+                  L=Jemanden einladen
                   (leer)
                     L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
                     L=QR-Code anzeigen
@@ -401,8 +401,8 @@
         (leer)
           (leer)
             (leer)
-              L=Jemanden einladen
               (leer)
+                L=Jemanden einladen
                 (leer)
                   L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
                   L=QR-Code anzeigen
@@ -427,8 +427,8 @@
         (leer)
           (leer)
             (leer)
-              L=Jemanden einladen
               (leer)
+                L=Jemanden einladen
                 (leer)
                   L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
                   L=QR-Code anzeigen
@@ -456,8 +456,8 @@
         (leer)
           (leer)
             (leer)
-              L=Jemanden einladen
               (leer)
+                L=Jemanden einladen
                 (leer)
                   L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
                   L=QR-Code anzeigen
@@ -482,8 +482,8 @@
         (leer)
           (leer)
             (leer)
-              L=Jemanden einladen
               (leer)
+                L=Jemanden einladen
                 (leer)
                   L=Lass die Person diesen Code mit der Kamera ihres Handys scannen – oder schick ihr den Link.
                   L=QR-Code anzeigen

@@ -109,44 +109,43 @@ class _AccountDeletionDialogState extends State<AccountDeletionDialog> {
     final error = Theme.of(context).colorScheme.error;
     final destructive = FilledButton.styleFrom(backgroundColor: error, foregroundColor: Theme.of(context).colorScheme.onError);
     return AlertDialog(
+      scrollable: true,
       title: Text(l.accountDeleteTitle),
-      content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          Text(l.accountDeleteBody(g.userId ?? '–', g.server?.host ?? '–')),
-          // Foto zuerst entfernen (#434, E-73): eigene Handlung, unabhängig vom Passwort; nur bei freigegebener Funktion.
-          if (AppScope.of(context).calendar?.avatarPhotoSync?.enabled ?? false)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                key: const ValueKey<String>('account-delete-remove-photo'),
-                onPressed: _busy
-                    ? null
-                    : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AvatarScreen(services: AppScope.of(context)))),
-                child: Text(l.accountDeleteRemovePhoto),
-              ),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        Text(l.accountDeleteBody(g.userId ?? '–', g.server?.host ?? '–')),
+        // Foto zuerst entfernen (#434, E-73): eigene Handlung, unabhängig vom Passwort; nur bei freigegebener Funktion.
+        if (AppScope.of(context).calendar?.avatarPhotoSync?.enabled ?? false)
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              key: const ValueKey<String>('account-delete-remove-photo'),
+              onPressed: _busy
+                  ? null
+                  : () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => AvatarScreen(services: AppScope.of(context)))),
+              child: Text(l.accountDeleteRemovePhoto),
             ),
-          if (soleModerator(g.family)) ...<Widget>[
-            const SizedBox(height: 12),
-            Text(l.accountDeleteSoleModerator, style: TextStyle(color: error)),
-          ],
+          ),
+        if (soleModerator(g.family)) ...<Widget>[
           const SizedBox(height: 12),
-          switch (how) {
-            AccountDeletionInApp() => TextField(
-                controller: _password,
-                obscureText: true,
-                enabled: !_busy,
-                autofillHints: const <String>[AutofillHints.password],
-                decoration: InputDecoration(labelText: l.accountDeletePassword),
-                onChanged: (_) => setState(() {}),
-              ),
-            AccountDeletionInBrowser() => Text(_browserOpened ? l.accountDeleteBrowserWait : l.accountDeleteBrowserIntro),
-          },
-          if (_error != null) ...<Widget>[
-            const SizedBox(height: 8),
-            Text(_error!, style: TextStyle(color: error)),
-          ],
-        ]),
-      ),
+          Text(l.accountDeleteSoleModerator, style: TextStyle(color: error)),
+        ],
+        const SizedBox(height: 12),
+        switch (how) {
+          AccountDeletionInApp() => TextField(
+              controller: _password,
+              obscureText: true,
+              enabled: !_busy,
+              autofillHints: const <String>[AutofillHints.password],
+              decoration: InputDecoration(labelText: l.accountDeletePassword),
+              onChanged: (_) => setState(() {}),
+            ),
+          AccountDeletionInBrowser() => Text(_browserOpened ? l.accountDeleteBrowserWait : l.accountDeleteBrowserIntro),
+        },
+        if (_error != null) ...<Widget>[
+          const SizedBox(height: 8),
+          Text(_error!, style: TextStyle(color: error)),
+        ],
+      ]),
       actions: <Widget>[
         TextButton(onPressed: _busy ? null : () => Navigator.pop(context), child: Text(l.cancel)),
         switch (how) {

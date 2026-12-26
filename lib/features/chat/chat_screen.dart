@@ -300,8 +300,9 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         title: Text(l.contactsBlockTitle),
-        content: SingleChildScrollView(child: Text(body)),
+        content: Text(body),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(l.cancel)),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(l.contactsBlock)),
@@ -333,6 +334,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     final ok = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         title: Text(l.contactAcceptChangeAction),
         content: Text(l.contactAcceptChangeConfirm),
         actions: <Widget>[

@@ -102,6 +102,7 @@ Future<void> _confirmDelete(BuildContext context) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (c) => AlertDialog(
+      scrollable: true,
       title: Text(l.deleteDataTitle),
       content: Text(l.deleteDataBody),
       actions: <Widget>[

@@ -120,8 +120,9 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         title: Text(title),
-        content: SingleChildScrollView(child: Text(body)),
+        content: Text(body),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.pop(d, false), child: Text(l.cancel)),
           FilledButton(onPressed: () => Navigator.pop(d, true), child: Text(action)),
@@ -171,31 +172,30 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
         String? chosen;
         return StatefulBuilder(
           builder: (d, setD) => AlertDialog(
+            scrollable: true,
             title: Text(l.contactsGroupInvite),
-            content: SingleChildScrollView(
-              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                Text(l.contactsGroupPrivacy),
-                const SizedBox(height: 8),
-                if (candidates.isEmpty) Text(l.contactsGroupPickNone),
-                for (final x in candidates)
-                  Semantics(
-                    inMutuallyExclusiveGroup: true,
-                    checked: chosen == x.id,
-                    child: ListTile(
-                      key: ValueKey<String>('invite-${x.id}'),
-                      contentPadding: EdgeInsets.zero,
-                      selected: chosen == x.id,
-                      leading: Icon(chosen == x.id ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-                      onTap: () => setD(() => chosen = x.id),
-                      title: Text(isolateText(x.title)),
-                      subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                        Text(isolateText(x.id)),
-                        if (x.isFamily) Text('${l.contactsGroupFamily}: ${l.contactsGroupInviteWarnFamily(isolateText(x.title))}'),
-                      ]),
-                    ),
+            content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+              Text(l.contactsGroupPrivacy),
+              const SizedBox(height: 8),
+              if (candidates.isEmpty) Text(l.contactsGroupPickNone),
+              for (final x in candidates)
+                Semantics(
+                  inMutuallyExclusiveGroup: true,
+                  checked: chosen == x.id,
+                  child: ListTile(
+                    key: ValueKey<String>('invite-${x.id}'),
+                    contentPadding: EdgeInsets.zero,
+                    selected: chosen == x.id,
+                    leading: Icon(chosen == x.id ? Icons.radio_button_checked : Icons.radio_button_unchecked),
+                    onTap: () => setD(() => chosen = x.id),
+                    title: Text(isolateText(x.title)),
+                    subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                      Text(isolateText(x.id)),
+                      if (x.isFamily) Text('${l.contactsGroupFamily}: ${l.contactsGroupInviteWarnFamily(isolateText(x.title))}'),
+                    ]),
                   ),
-              ]),
-            ),
+                ),
+            ]),
             actions: <Widget>[
               TextButton(onPressed: () => Navigator.pop(d), child: Text(l.cancel)),
               FilledButton(onPressed: chosen == null ? null : () => Navigator.pop(d, chosen), child: Text(l.contactsGroupInviteConfirm)),

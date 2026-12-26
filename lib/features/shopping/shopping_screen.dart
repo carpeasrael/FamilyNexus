@@ -84,6 +84,7 @@ class _ShoppingScreenState extends State<ShoppingScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         content: Text(l.shoppingClearConfirm(n)),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.pop(d, false), child: Text(l.cancel)),

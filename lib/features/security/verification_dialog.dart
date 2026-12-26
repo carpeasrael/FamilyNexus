@@ -129,8 +129,9 @@ class VerificationDialog extends StatelessWidget {
             actions = <Widget>[FilledButton(onPressed: () => run(gateway.cancelVerification), child: Text(l.close))];
         }
         return AlertDialog(
+          scrollable: true,
           title: Semantics(header: true, child: Text(l.verifyTitle)),
-          content: SingleChildScrollView(child: body),
+          content: body,
           actions: actions,
         );
       },
