@@ -2918,6 +2918,12 @@ abstract class AppLocalizations {
   /// **'Auf diesem Gerät ist keine gesicherte Bildschirmsperre eingerichtet.'**
   String get settingsLockUnavailable;
 
+  /// No description provided for @settingsLockUnavailableWindows.
+  ///
+  /// In de, this message translates to:
+  /// **'Windows Hello ist gerade nicht verfügbar oder nicht eingerichtet.'**
+  String get settingsLockUnavailableWindows;
+
   /// No description provided for @settingsLockFailed.
   ///
   /// In de, this message translates to:

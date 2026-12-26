@@ -10,7 +10,12 @@ abstract class DeviceAuth {
   /// blendet die App den Schalter „App-Sperre“ aus, statt eine fehlende Bildschirmsperre zu melden (#67).
   bool get supported;
 
-  /// `true`, wenn das Gerät eine gesicherte Sperre eingerichtet hat.
+  /// Die Gerätesperre läuft über Windows Hello. `isAvailable() == false` heißt dann nur „gerade nicht verfügbar oder nicht
+  /// eingerichtet“, nicht „keine Bildschirmsperre“ (#780).
+  bool get usesWindowsHello;
+
+  /// `true`, wenn das Gerät jetzt nach seiner Sperre fragen kann. `false` heißt auf Android, iOS und macOS: keine gesicherte
+  /// Sperre eingerichtet oder Prüfung fehlgeschlagen; unter Windows auch belegt, abgeschaltet oder nicht vorhanden (#576).
   Future<bool> isAvailable();
 
   /// `true` nur, wenn die Plattform **sicher** meldet, dass keine gesicherte Gerätesperre eingerichtet ist (#549).
@@ -33,6 +38,9 @@ class LocalDeviceAuth implements DeviceAuth {
 
   @override
   bool get supported => true;
+
+  @override
+  bool get usesWindowsHello => _windows;
 
   @override
   Future<bool> isAvailable() async {
@@ -90,6 +98,9 @@ class UnavailableDeviceAuth implements DeviceAuth {
 
   @override
   bool get supported => false;
+
+  @override
+  bool get usesWindowsHello => false;
 
   @override
   Future<bool> isAvailable() async => false;

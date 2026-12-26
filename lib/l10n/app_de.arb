@@ -833,6 +833,7 @@
   "settingsLock": "App-Sperre",
   "settingsLockHint": "Sperrt die App nach Inaktivität. Die Bestätigung erfolgt mit der Sperre deines Geräts; die App speichert keine eigene PIN. Die Sperre ist ein Sichtschutz: Sie verdeckt die App, die Daten selbst schützt die Verschlüsselung und die Sperre deines Geräts.",
   "settingsLockUnavailable": "Auf diesem Gerät ist keine gesicherte Bildschirmsperre eingerichtet.",
+  "settingsLockUnavailableWindows": "Windows Hello ist gerade nicht verfügbar oder nicht eingerichtet.",
   "settingsLockFailed": "Die Bestätigung war nicht erfolgreich.",
   "settingsLockTimeout": "Sperren nach",
   "lockImmediately": "Sofort",

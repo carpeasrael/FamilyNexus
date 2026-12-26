@@ -4,6 +4,8 @@ class FakeDeviceAuth implements DeviceAuth {
   bool available = true;
   @override
   bool supported = true;
+  @override
+  bool usesWindowsHello = false;
   bool succeed = true;
 
   /// Die Geräteprüfung wirft (Plugin-Fehler): `isAvailable` ist `false`, `lockAbsent` aber nicht sicher.

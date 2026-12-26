@@ -267,6 +267,7 @@ void main() {
       await tester.tap(find.text('App-Sperre'));
       await tester.pumpAndSettle();
       expect(find.text('Auf diesem Gerät ist keine gesicherte Bildschirmsperre eingerichtet.'), findsOneWidget);
+      expect(find.textContaining('Windows Hello'), findsNothing, reason: 'nur unter Windows (#780)');
       expect(app.services.settings.settings.lockEnabled, isFalse);
 
       app.auth.available = true;
@@ -276,6 +277,33 @@ void main() {
       expect(app.services.settings.settings.lockEnabled, isTrue);
       expect(find.text('Sperren nach'), findsOneWidget);
     });
+
+    for (final (lang, menu, settings, lock, message, otherMessage) in <(String, String, String, String, String, String)>[
+      ('de', 'Menü öffnen', 'Einstellungen', 'App-Sperre', 'Windows Hello ist gerade nicht verfügbar oder nicht eingerichtet.', 'Auf diesem Gerät ist keine gesicherte Bildschirmsperre eingerichtet.'),
+      ('en', 'Open menu', 'Settings', 'App lock', 'Windows Hello is currently unavailable or not set up.', 'No secure screen lock is set up on this device.'),
+    ]) {
+      testWidgets('#780: Windows Hello nicht verfügbar ($lang): eigene Meldung, die Sperre bleibt aus', (tester) async {
+        tester.view.physicalSize = const Size(900, 3000);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final app = await buildTestApp(lang: lang);
+        app.auth.usesWindowsHello = true;
+        app.auth.available = false;
+        await tester.pumpWidget(FamilyNexusApp(services: app.services));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip(menu));
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(ListTile, settings));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text(lock));
+        await tester.tap(find.text(lock));
+        await tester.pumpAndSettle();
+        expect(find.text(message), findsOneWidget);
+        expect(find.text(otherMessage), findsNothing);
+        expect(app.auth.reasons, isEmpty, reason: 'keine Abfrage ohne verfügbare Gerätesperre');
+        expect(app.services.settings.settings.lockEnabled, isFalse);
+      });
+    }
 
     testWidgets('#67: Plattform ohne Geräteanmeldung (Linux) zeigt keinen Schalter „App-Sperre“', (tester) async {
       tester.view.physicalSize = const Size(900, 3000);

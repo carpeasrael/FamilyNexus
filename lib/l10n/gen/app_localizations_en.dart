@@ -1697,6 +1697,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'No secure screen lock is set up on this device.';
 
   @override
+  String get settingsLockUnavailableWindows =>
+      'Windows Hello is currently unavailable or not set up.';
+
+  @override
   String get settingsLockFailed => 'The confirmation was not successful.';
 
   @override
