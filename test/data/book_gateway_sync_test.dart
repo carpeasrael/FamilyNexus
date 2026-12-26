@@ -82,6 +82,14 @@ Future<void> _quiet(SdkMatrixGateway g) async {
   if (!g.debugQuiet) printOnFailure('Wartezeit vor dem Sync ausgeschöpft (${_settleCap.inSeconds} s): Gateway nicht ruhig.');
 }
 
+/// Wartet, bis die Auto-Annahme von [room] durch ist (#694): `/join` angefragt, kein laufender Beitritt (einschließlich
+/// Nachprüfung und Verlassen) und das Gateway ruhig. Ohne Mindestzeit, Obergrenze wie [_settled]. Eine feste Wartezeit
+/// reicht hier nicht: Entprellung, Beitritt, Echo und der Abgleich danach laufen in echter Zeit.
+Future<void> _joinSettled(_Hs hs, SdkMatrixGateway g, String room) => _settled(
+  atLeast: Duration.zero,
+  until: () => hs.where('POST', '$room/join').isNotEmpty && g.debugContactJoining.isEmpty && g.debugQuiet,
+);
+
 http.StreamedResponse _json(Object body, [int status = 200]) => http.StreamedResponse(
       Stream<List<int>>.value(utf8.encode(json.encode(body))),
       status,
@@ -978,7 +986,11 @@ void main() {
         for (var i = 0; i < 600; i++) '!s${i.toString().padLeft(4, '0')}:hs.example': '@s${i.toString().padLeft(4, '0')}:hs.example',
         '!kontakt:hs.example': _fremd,
       }));
-      await Future<void>.delayed(const Duration(seconds: 1));
+      // Ohne Echo bleibt der Beitritt hier offen: auf die Anfrage und den ausgewerteten Stand warten, nicht auf sein Ende.
+      await _settled(
+        atLeast: Duration.zero,
+        until: () => hs.where('POST', '!kontakt:hs.example/join').isNotEmpty && g.contactRequests.length == 5 && g.debugQuiet,
+      );
       expect(hs.where('POST', '!kontakt:hs.example/join'), isNotEmpty);
       expect(hs.where('POST', '/join').where((c) => !c.$2.contains('!kontakt')), isEmpty, reason: 'Fremde nie ohne Tipp');
       expect(g.contactRequests.length, 5, reason: 'je Server höchstens 5');
@@ -1109,7 +1121,7 @@ void main() {
       await _sync(g, invites(<String, String>{
         for (var i = 0; i < 600; i++) '!q${i.toString().padLeft(4, '0')}:hs.example': '@u$i:srv$i.example',
       }));
-      await Future<void>.delayed(const Duration(seconds: 1));
+      await _settled(atLeast: Duration.zero, until: () => g.contactRequests.length == 50 && g.debugQuiet);
       expect(g.contactRequests.length, 50);
       expect(g.contactRequestsHidden, 450);
     });
@@ -1192,16 +1204,21 @@ void main() {
       const room = '!neu:hs.example';
 
       /// Der Server beantwortet `/join` und liefert den beigetretenen Raum im nächsten Sync.
-      Future<(_Hs, SdkMatrixGateway)> joined(Map<String, Object?> after, {void Function(SdkMatrixGateway g)? during}) async {
+      /// [echoAfter]: Verzögerung des Echos nach der Antwort auf `/join`.
+      Future<(_Hs, SdkMatrixGateway)> joined(
+        Map<String, Object?> after, {
+        void Function(SdkMatrixGateway g)? during,
+        Duration echoAfter = const Duration(milliseconds: 150),
+      }) async {
         final (hs, g) = await _signedIn(encryption: true);
         g.setContactPolicy(policy);
         hs.onJoin = (r) {
           during?.call(g);
           // Das Echo kommt erst nach der Antwort auf `/join` (sonst verpasst `join(waitForSync: true)` es).
-          Future<void>.delayed(const Duration(milliseconds: 150), () => _syncJoined(g, after)).ignore();
+          Future<void>.delayed(echoAfter, () => _syncJoined(g, after)).ignore();
         };
         await _sync(g, dmInvite(room, _fremd));
-        await Future<void>.delayed(const Duration(seconds: 1));
+        await _joinSettled(hs, g, room);
         return (hs, g);
       }
 
@@ -1239,13 +1256,19 @@ void main() {
         expect(hs.where('POST', '$room/leave'), isNotEmpty);
       });
 
+      test('Echo kommt spät (1,2 s): die Nachprüfung wird abgewartet, der Raum wird verlassen (#694)', () async {
+        // Prüft den Helfer `joined`: Er wartet auf das Ende der Auto-Annahme, nicht eine feste Zeit (vorher 1 s).
+        final (hs, _) = await joined(dmJoined(room, _fremd, megolm: false), echoAfter: const Duration(milliseconds: 1200));
+        expect(hs.where('POST', '$room/leave'), isNotEmpty);
+      });
+
       test('unbekannt (Mitgliedszustand des Gegenübers fehlt): nie verlassen; später geladen ⇒ Thread', () async {
         final (hs, g) = await _signedIn(encryption: true);
         g.setContactPolicy(policy);
         g.debugPeerMembershipLoader = (r, p) async => PeerMembership.join;
         hs.onJoin = (r) => Future<void>.delayed(const Duration(milliseconds: 150), () => _syncJoined(g, dmJoined(room, _fremd, members: <String>[_me]))).ignore();
         await _sync(g, dmInvite(room, _fremd));
-        await Future<void>.delayed(const Duration(seconds: 1));
+        await _joinSettled(hs, g, room);
         expect(hs.where('POST', '$room/leave'), isEmpty, reason: 'unbekannt ist kein Verstoß');
         await _sync(g, <String, Object?>{});
         await _settled();
@@ -2899,7 +2922,7 @@ void main() {
         g.debugIdentityChanged.add(_fremd);
         hs.onJoin = (r) => Future<void>.delayed(const Duration(milliseconds: 150), () => _syncJoined(g, dmJoined(r, _fremd))).ignore();
         await _sync(g, dmInvite('!neu:hs.example', _fremd));
-        await Future<void>.delayed(const Duration(seconds: 1));
+        await _joinSettled(hs, g, '!neu:hs.example');
         expect(hs.where('POST', '!neu:hs.example/join'), isNotEmpty, reason: 'vor K3c-1 liegt die Einladung unbeantwortet');
         final t = contacts(g).singleWhere((t) => t.id == '!neu:hs.example');
         expect(t.identity, IdentityStatus.changed);
