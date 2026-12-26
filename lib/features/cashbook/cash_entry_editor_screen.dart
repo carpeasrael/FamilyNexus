@@ -99,6 +99,7 @@ class _CashEntryEditorScreenState extends State<CashEntryEditorScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         title: Text(l.cashReceiptPrivacyTitle),
         content: Text(l.cashReceiptPrivacyBody),
         actions: <Widget>[
@@ -164,6 +165,7 @@ class _CashEntryEditorScreenState extends State<CashEntryEditorScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         content: Text(l.cashEntryDeleteConfirm),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.pop(d, false), child: Text(l.cancel)),
@@ -193,6 +195,7 @@ class _CashEntryEditorScreenState extends State<CashEntryEditorScreen> {
     final discard = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         title: Text(l.cashDiscardTitle),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.pop(d, false), child: Text(l.cashKeepEditing)),

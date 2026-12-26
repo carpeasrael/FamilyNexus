@@ -231,6 +231,7 @@ class TaskDetailScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         content: Text(l.tasksDeleteConfirm(list.title)),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.pop(d, false), child: Text(l.cancel)),

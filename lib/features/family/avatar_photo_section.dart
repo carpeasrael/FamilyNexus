@@ -71,6 +71,7 @@ class _AvatarPhotoSectionState extends State<AvatarPhotoSection> {
     return await showDialog<bool>(
           context: context,
           builder: (c) => AlertDialog(
+            scrollable: true,
             title: Text(title),
             content: Text(body),
             actions: <Widget>[

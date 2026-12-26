@@ -142,35 +142,34 @@ class _AnniversaryDialogState extends State<_AnniversaryDialog> {
     final l = AppLocalizations.of(context);
     final error = _error;
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.existing == null ? l.anniversaryAdd : l.anniversaryEdit),
-      content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-          TextField(
-            controller: _name,
-            autofocus: true,
-            maxLength: AnniversaryPerson.maxName,
-            inputFormatters: <TextInputFormatter>[MeasuredLengthFormatter(AnniversaryPerson.maxName, LengthMeasure.codePoints)],
-            buildCounter: measuredCounter(_name, AnniversaryPerson.maxName, LengthMeasure.codePoints),
-            textCapitalization: TextCapitalization.words,
-            enableIMEPersonalizedLearning: false,
-            decoration: InputDecoration(labelText: l.anniversaryName),
-            textInputAction: TextInputAction.next,
-            onChanged: (_) => setState(() => _error = null),
-          ),
-          _dateRow(l, l.anniversaryBirth, _birth, last: false),
-          _dateRow(l, l.anniversaryDeath, _death, last: true),
-          const SizedBox(height: 8),
-          Text(l.anniversaryDatesHint, style: Theme.of(context).textTheme.bodySmall),
-          if (error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Semantics(
-                liveRegion: true,
-                child: Text(_errorText(l, error), style: TextStyle(color: Theme.of(context).colorScheme.error)),
-              ),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+        TextField(
+          controller: _name,
+          autofocus: true,
+          maxLength: AnniversaryPerson.maxName,
+          inputFormatters: <TextInputFormatter>[MeasuredLengthFormatter(AnniversaryPerson.maxName, LengthMeasure.codePoints)],
+          buildCounter: measuredCounter(_name, AnniversaryPerson.maxName, LengthMeasure.codePoints),
+          textCapitalization: TextCapitalization.words,
+          enableIMEPersonalizedLearning: false,
+          decoration: InputDecoration(labelText: l.anniversaryName),
+          textInputAction: TextInputAction.next,
+          onChanged: (_) => setState(() => _error = null),
+        ),
+        _dateRow(l, l.anniversaryBirth, _birth, last: false),
+        _dateRow(l, l.anniversaryDeath, _death, last: true),
+        const SizedBox(height: 8),
+        Text(l.anniversaryDatesHint, style: Theme.of(context).textTheme.bodySmall),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(_errorText(l, error), style: TextStyle(color: Theme.of(context).colorScheme.error)),
             ),
-        ]),
-      ),
+          ),
+      ]),
       actions: <Widget>[
         if (widget.existing != null)
           TextButton(onPressed: () => Navigator.pop(context, const AnniversaryFormResult(delete: true)), child: Text(l.delete)),

@@ -82,6 +82,7 @@ class _AddContactScreenState extends State<AddContactScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         title: Text(l.contactsAddAnywayTitle),
         content: Text(l.contactsAddAnywayBody(isolateText(r.title.isNotEmpty ? r.title : r.userId), isolateText(r.userId))),
         actions: <Widget>[

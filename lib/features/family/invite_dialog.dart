@@ -152,70 +152,69 @@ class _InviteDialogState extends State<_InviteDialog> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return AlertDialog(
+      scrollable: true,
       title: Text(l.familyInviteLinkTitle),
-      content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-          Text(l.familyInviteScanHint),
-          const SizedBox(height: 12),
-          Center(child: QrView(data: _link, size: 240, semanticLabel: l.familyInviteShowQr)),
-          const SizedBox(height: 12),
-          Text(l.familyInviteValidityLabel, style: Theme.of(context).textTheme.labelMedium),
-          const SizedBox(height: 4),
-          SegmentedButton<Duration>(
-            showSelectedIcon: false,
-            segments: <ButtonSegment<Duration>>[
-              for (final d in InviteLink.validityChoices)
-                ButtonSegment<Duration>(value: d, label: Text(inviteValidityText(l, d))),
-            ],
-            selected: <Duration>{_validity},
-            onSelectionChanged: _busy ? null : (s) => _changeValidity(s.first),
-          ),
-          const SizedBox(height: 12),
-          ExpansionTile(
-            tilePadding: EdgeInsets.zero,
-            title: Text(l.advTitle),
-            expandedCrossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              Text(l.familyInviteServerHint, style: Theme.of(context).textTheme.bodySmall),
-              const SizedBox(height: 8),
-              TextField(
-                controller: _server,
-                autocorrect: false,
-                enableSuggestions: false,
-                enableIMEPersonalizedLearning: false,
-                keyboardType: TextInputType.url,
-                onSubmitted: (_) => _applyServer(),
-                decoration: InputDecoration(
-                  labelText: l.familyInviteServerLabel,
-                  hintText: MatrixIds.serverName(widget.gateway.userId ?? ''),
-                  errorText: _serverError,
-                ),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+        Text(l.familyInviteScanHint),
+        const SizedBox(height: 12),
+        Center(child: QrView(data: _link, size: 240, semanticLabel: l.familyInviteShowQr)),
+        const SizedBox(height: 12),
+        Text(l.familyInviteValidityLabel, style: Theme.of(context).textTheme.labelMedium),
+        const SizedBox(height: 4),
+        SegmentedButton<Duration>(
+          showSelectedIcon: false,
+          segments: <ButtonSegment<Duration>>[
+            for (final d in InviteLink.validityChoices)
+              ButtonSegment<Duration>(value: d, label: Text(inviteValidityText(l, d))),
+          ],
+          selected: <Duration>{_validity},
+          onSelectionChanged: _busy ? null : (s) => _changeValidity(s.first),
+        ),
+        const SizedBox(height: 12),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          title: Text(l.advTitle),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            Text(l.familyInviteServerHint, style: Theme.of(context).textTheme.bodySmall),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _server,
+              autocorrect: false,
+              enableSuggestions: false,
+              enableIMEPersonalizedLearning: false,
+              keyboardType: TextInputType.url,
+              onSubmitted: (_) => _applyServer(),
+              decoration: InputDecoration(
+                labelText: l.familyInviteServerLabel,
+                hintText: MatrixIds.serverName(widget.gateway.userId ?? ''),
+                errorText: _serverError,
               ),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(onPressed: _busy ? null : _applyServer, child: Text(l.familyInviteServerApply)),
-              ),
-            ],
-          ),
-          FilledButton.tonalIcon(icon: const Icon(Icons.mail_outline), onPressed: _busy ? null : _mail, label: Text(l.familyInviteMail)),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
-            icon: Icon(_copied ? Icons.check : Icons.copy),
-            onPressed: _busy ? null : _copy,
-            label: Text(l.familyInviteCopyLink),
-          ),
-          if (_notice != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Semantics(liveRegion: true, child: Text(_notice!, textAlign: TextAlign.center)),
             ),
-          const SizedBox(height: 12),
-          Text(
-            l.familyInviteLinkHint(inviteValiditySentence(l, _validity)),
-            style: Theme.of(context).textTheme.bodySmall,
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(onPressed: _busy ? null : _applyServer, child: Text(l.familyInviteServerApply)),
+            ),
+          ],
+        ),
+        FilledButton.tonalIcon(icon: const Icon(Icons.mail_outline), onPressed: _busy ? null : _mail, label: Text(l.familyInviteMail)),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          icon: Icon(_copied ? Icons.check : Icons.copy),
+          onPressed: _busy ? null : _copy,
+          label: Text(l.familyInviteCopyLink),
+        ),
+        if (_notice != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Semantics(liveRegion: true, child: Text(_notice!, textAlign: TextAlign.center)),
           ),
-        ]),
-      ),
+        const SizedBox(height: 12),
+        Text(
+          l.familyInviteLinkHint(inviteValiditySentence(l, _validity)),
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+      ]),
       actions: <Widget>[
         FilledButton(onPressed: () => Navigator.pop(context), child: Text(l.close)),
       ],

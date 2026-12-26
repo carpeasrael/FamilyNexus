@@ -21,6 +21,7 @@ import '../support/test_app.dart';
 /// `material_ui` aufgenommen (Flutter 3.50.1, `package:flutter/material.dart`). `material_ui` gibt dem Ansage-Knoten des
 /// ExpansionTile unter Android einen eigenen Container; ohne `ExpansionSiblings` wandern benachbarte Texte in den
 /// Elternknoten und werden vor allem anderen gelesen.
+/// Ausnahme: Der Einladungsdialog (3) ist seit #766 neu aufgenommen; der Titel liegt im Bildlauf des Dialogs eine Ebene tiefer.
 ///
 /// Die Bildschirme der angemeldeten App (1 bis 3) laufen mit freigeschalteten Kontakten, wie ausgeliefert; der
 /// Familien-Schritt (4 bis 7) mit und ohne.

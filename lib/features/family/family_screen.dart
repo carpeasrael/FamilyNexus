@@ -131,6 +131,7 @@ Future<bool> _confirm(BuildContext context, String title, String body, String ac
   return await showDialog<bool>(
         context: context,
         builder: (c) => AlertDialog(
+          scrollable: true,
           title: Text(title),
           content: Text(body),
           actions: <Widget>[

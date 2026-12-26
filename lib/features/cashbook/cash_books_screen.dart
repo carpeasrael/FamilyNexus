@@ -38,6 +38,7 @@ class CashBooksScreen extends StatelessWidget {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         title: Text(l.cashAcceptConfirmTitle),
         content: Text(l.cashAcceptConfirmBody),
         actions: <Widget>[
@@ -141,23 +142,22 @@ class _NewBookDialogState extends State<_NewBookDialog> {
     final choices = CashFormat.choices(widget.locale);
     if (!choices.contains(_currency)) _currency = choices.first;
     return AlertDialog(
+      scrollable: true,
       title: Text(l.cashNewBook),
-      content: SingleChildScrollView(
-        child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
-          TextField(
-            controller: _title,
-            autofocus: true,
-            maxLength: 60,
-            decoration: InputDecoration(labelText: l.cashNewBookTitleHint, errorText: _showError && _title.text.trim().isEmpty ? l.cashErrInvalid : null),
-          ),
-          DropdownButtonFormField<String>(
-            initialValue: _currency,
-            decoration: InputDecoration(labelText: l.cashNewBookCurrency),
-            items: <DropdownMenuItem<String>>[for (final c in choices) DropdownMenuItem<String>(value: c, child: Text(c))],
-            onChanged: (v) => setState(() => _currency = v ?? _currency),
-          ),
-        ]),
-      ),
+      content: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
+        TextField(
+          controller: _title,
+          autofocus: true,
+          maxLength: 60,
+          decoration: InputDecoration(labelText: l.cashNewBookTitleHint, errorText: _showError && _title.text.trim().isEmpty ? l.cashErrInvalid : null),
+        ),
+        DropdownButtonFormField<String>(
+          initialValue: _currency,
+          decoration: InputDecoration(labelText: l.cashNewBookCurrency),
+          items: <DropdownMenuItem<String>>[for (final c in choices) DropdownMenuItem<String>(value: c, child: Text(c))],
+          onChanged: (v) => setState(() => _currency = v ?? _currency),
+        ),
+      ]),
       actions: <Widget>[
         TextButton(onPressed: () => Navigator.pop(context), child: Text(l.cancel)),
         FilledButton(

@@ -55,6 +55,7 @@ class _TextPromptDialogState extends State<TextPromptDialog> {
     final measure = widget.lengthMeasure;
     final measured = max != null && measure != null;
     return AlertDialog(
+      scrollable: true,
       title: Text(widget.title),
       content: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
         if (widget.hint != null) ...<Widget>[Text(widget.hint!), const SizedBox(height: 12)],

@@ -301,8 +301,9 @@ class _FamilyStepState extends State<FamilyStep> {
           showDialog<void>(
             context: context,
             builder: (ctx) => AlertDialog(
+              scrollable: true,
               title: Text(l.joinDiagnosticTitle),
-              content: SingleChildScrollView(child: SelectableText(text)),
+              content: SelectableText(text),
               actions: <Widget>[
                 TextButton(
                   onPressed: () async {

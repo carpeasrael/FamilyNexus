@@ -100,6 +100,7 @@ class _CashBookMembersScreenState extends State<CashBookMembersScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         title: Text(l.cashInviteConfirmTitle(name)),
         content: Text(l.cashInviteConfirmBody),
         actions: <Widget>[
@@ -118,6 +119,7 @@ class _CashBookMembersScreenState extends State<CashBookMembersScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         content: Text(l.cashRemoveConfirm(name)),
         actions: <Widget>[
           TextButton(onPressed: () => Navigator.pop(d, false), child: Text(l.cancel)),

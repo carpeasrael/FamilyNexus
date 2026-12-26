@@ -44,6 +44,7 @@ class AnniversariesScreen extends StatelessWidget {
     return await showDialog<bool>(
           context: context,
           builder: (c) => AlertDialog(
+            scrollable: true,
             title: Text(l.anniversaryDelete),
             content: Text(l.anniversaryDeleteBody(person.name)),
             actions: <Widget>[

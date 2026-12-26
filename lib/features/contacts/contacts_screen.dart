@@ -55,6 +55,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         title: Text(title),
         content: Text(body),
         actions: <Widget>[

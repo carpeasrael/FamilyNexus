@@ -54,6 +54,7 @@ class StartupFailureApp extends StatelessWidget {
                                 final ok = await showDialog<bool>(
                                   context: context,
                                   builder: (c) => AlertDialog(
+                                    scrollable: true,
                                     title: Text(l.startupResetConfirmTitle),
                                     content: Text(l.startupResetConfirmBody),
                                     actions: <Widget>[

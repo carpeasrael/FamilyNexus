@@ -87,6 +87,7 @@ class _CashBookScreenState extends State<CashBookScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
+        scrollable: true,
         title: Text(l.cashLeave),
         content: Text(l.cashLeaveConfirm),
         actions: <Widget>[

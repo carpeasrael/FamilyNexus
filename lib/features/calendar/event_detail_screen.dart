@@ -111,6 +111,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
+        scrollable: true,
         title: Text(l.eventDelete),
         content: Text(!owner ? l.eventDeleteOccurrenceConfirm : (series ? l.eventDeleteSeriesConfirm : l.eventDeleteConfirm)),
         actions: <Widget>[
