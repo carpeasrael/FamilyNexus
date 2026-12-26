@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:family_nexus/data/matrix/matrix_gateway.dart';
 import 'package:family_nexus/data/sync/cash_book_sync.dart';
 import 'package:family_nexus/domain/book_policy.dart';
@@ -25,11 +27,30 @@ class _StaleStore extends MemoryCashBookStore {
 class _SpyStore extends MemoryCashBookStore {
   int entriesCalls = 0, monthCalls = 0, completeWrites = 0;
   bool failComplete = false;
+  String? failCompleteFor;
+
+  /// Während der Abfrage der Vollständigkeit (#777).
+  void Function()? onIsComplete;
+
+  @override
+  Future<bool> isComplete(String roomId) async {
+    onIsComplete?.call();
+    return super.isComplete(roomId);
+  }
+
+  /// Vor dem Schreiben eines Eintrags (#777): werfen, warten oder schließen.
+  Future<void> Function(CashEntry e)? beforePut;
+
+  @override
+  Future<void> putEntry(String roomId, CashEntry entry, {int? publishedVersion}) async {
+    await beforePut?.call(entry);
+    await super.putEntry(roomId, entry, publishedVersion: publishedVersion);
+  }
 
   @override
   Future<void> setComplete(String roomId, bool complete) async {
     completeWrites++;
-    if (failComplete) throw StateError('Ablage nicht schreibbar');
+    if (failComplete || roomId == failCompleteFor) throw StateError('Ablage nicht schreibbar');
     await super.setComplete(roomId, complete);
   }
 
@@ -832,8 +853,11 @@ void main() {
     BookSignal joined(String sender) =>
         BookSignal(roomId: kBookRoom, creatorId: kBookOwner, kind: BookSignalKind.memberJoined, sender: sender, timestamp: now);
 
+    List<BookSignal> signals(int from, int count) =>
+        <BookSignal>[for (var i = from; i < from + count; i++) entrySignal(fresh(id: id(i), author: kBookMember))];
+
     Future<void> overflow(int from, int count) async {
-      await feed(<BookSignal>[for (var i = from; i < from + count; i++) entrySignal(fresh(id: id(i), author: kBookMember))]);
+      await feed(signals(from, count));
       await pumpEventQueue();
     }
 
@@ -847,10 +871,12 @@ void main() {
       // Neue Episode: Der Zeitgeberlauf setzt das Buch wieder auf vollständig, danach vermerkt ein Überlauf erneut.
       gw.knownMembersError = null;
       gw.completeBooks.add(kBookRoom);
+      gw.bookReplay.addAll(signals(0, CashBookSync.maxHeld + 50)); // das Gateway hält alle, auch die verdrängten (#777)
       now = now.add(const Duration(hours: 1));
       await sync.tick();
       await pumpEventQueue();
       expect(await store.isComplete(kBookRoom), isTrue);
+      expect(await store.entries(kBookRoom), hasLength(CashBookSync.maxHeld + 50));
       expect(sync.heldCount, 0);
       spy.completeWrites = 0;
       now = now.add(const Duration(hours: 1)); // nächster Mitgliederabruf erlaubt
@@ -894,4 +920,336 @@ void main() {
     });
   });
 
+  group('#777: verworfene Einträge nachholen, vorher nicht vollständig', () {
+    const other = '!buch2:fake.test';
+    const third = '@dritt:fake.test';
+    const offline = GatewayException(GatewayError.serverUnreachable);
+    const all = CashBookSync.maxHeld + 50;
+    late _SpyStore spy;
+
+    String id(int i) => '50000000-0000-4000-8000-${i.toString().padLeft(12, '0')}';
+
+    setUp(() async {
+      sync.dispose();
+      spy = _SpyStore();
+      await build(using: spy);
+      gw.fakeBooks = <BookRoomInfo>[book()];
+      gw.knownMembers[kBookRoom] = <String>{kBookOwner, kBookMember};
+      gw.completeBooks.add(kBookRoom);
+    });
+
+    List<BookSignal> signals(int count, {int from = 0, String author = kBookMember, String room = kBookRoom}) => <BookSignal>[
+          for (var i = from; i < from + count; i++) entrySignal(fresh(id: id(i), author: author), room: room),
+        ];
+
+    /// Neue Ereignisse: an den Strom, danach hält das Gateway sie als Stand.
+    Future<void> arrive(List<BookSignal> s) async {
+      await feed(s);
+      gw.bookReplay.addAll(s);
+      await pumpEventQueue();
+    }
+
+    /// Ein Zeitgeberlauf, vor dem der nächste Mitgliederabruf erlaubt ist.
+    Future<void> tick() async {
+      now = now.add(const Duration(minutes: 1));
+      await sync.tick();
+      await pumpEventQueue();
+    }
+
+    Future<int> count([String room = kBookRoom]) async => (await store.entries(room)).length;
+
+    test('Überlauf, bevor das Buch in der Ablage steht: alle Einträge da, dann vollständig', () async {
+      await arrive(signals(all));
+      expect(sync.heldCount, CashBookSync.maxHeld);
+      await arrive(<BookSignal>[metaSignal(bookMeta())]);
+      await tick();
+      expect(await count(), all);
+      expect(await store.isComplete(kBookRoom), isTrue);
+      expect(gw.bookHistoryCalls[kBookRoom], 1);
+      await tick();
+      expect(gw.bookHistoryCalls[kBookRoom], 1, reason: 'einmal je Überlauf');
+    });
+
+    test('Überlauf bei scheiterndem Mitgliederabruf: unvollständig, bis alle Einträge da sind', () async {
+      await store.putBook(bookMeta());
+      gw.knownMembersError = offline;
+      await arrive(signals(all));
+      await tick();
+      expect(await store.isComplete(kBookRoom), isFalse);
+      expect(gw.bookHistoryCalls, isEmpty, reason: 'nie gegen einen scheiternden Abruf');
+      gw.knownMembersError = null;
+      await tick();
+      expect(await count(), all);
+      expect(await store.isComplete(kBookRoom), isTrue);
+    });
+
+    test('Wartende ohne Überlauf: nicht vollständig, solange sie warten; nichts wird nachgeholt', () async {
+      await store.putBook(bookMeta());
+      gw.knownMembersError = offline;
+      await arrive(signals(3));
+      await tick();
+      expect(await store.isComplete(kBookRoom), isFalse);
+      gw.knownMembersError = null;
+      await tick();
+      expect(await count(), 3);
+      expect(await store.isComplete(kBookRoom), isTrue, reason: 'im selben Lauf, nicht erst im nächsten');
+      expect(gw.bookHistoryCalls, isEmpty);
+    });
+
+    test('Verlauf nicht vollständig geladen: Verworfene werden nachgeholt, das Buch bleibt unvollständig', () async {
+      gw.completeBooks.clear();
+      await store.putBook(bookMeta());
+      gw.knownMembersError = offline;
+      await arrive(signals(all));
+      gw.knownMembersError = null;
+      await tick();
+      expect(await count(), all);
+      expect(await store.isComplete(kBookRoom), isFalse);
+    });
+
+    test('Fehler der Ablage beim Nachholen: Buch bleibt unvollständig, ein anderes nicht; der nächste Lauf holt nach', () async {
+      gw.fakeBooks = <BookRoomInfo>[book(), book(other)];
+      gw.knownMembers[other] = <String>{kBookOwner, kBookMember};
+      gw.completeBooks.add(other);
+      await store.putBook(bookMeta());
+      await store.putBook(bookMeta(room: other));
+      gw.knownMembersError = offline;
+      await arrive(signals(all));
+      gw.knownMembersError = null;
+      spy.beforePut = (e) async {
+        if (e.id == id(0)) throw StateError('Ablage nicht schreibbar');
+      };
+      await tick();
+      expect(gw.bookHistoryCalls[kBookRoom], 1);
+      expect(await store.isComplete(kBookRoom), isFalse);
+      expect(await store.isComplete(other), isTrue);
+      spy.beforePut = null;
+      await tick();
+      expect(await count(), all);
+      expect(await store.isComplete(kBookRoom), isTrue);
+    });
+
+    test('Fehler der Ablage beim ersten Empfang: der Eintrag wird nachgeholt', () async {
+      await store.putBook(bookMeta());
+      spy.beforePut = (_) async => throw StateError('Ablage nicht schreibbar');
+      await arrive(signals(1));
+      expect(await count(), 0);
+      spy.beforePut = null;
+      await tick();
+      expect(await count(), 1);
+      expect(await store.isComplete(kBookRoom), isTrue);
+    });
+
+    test('erneuter Überlauf beim Nachholen: Buch bleibt unvollständig, bis auch diese Einträge da sind', () async {
+      await store.putBook(bookMeta());
+      gw.knownMembersError = offline;
+      await arrive(signals(all));
+      // Das Gateway hält inzwischen auch Einträge eines neuen Mitglieds, das der Mitgliederstand noch nicht kennt.
+      gw.bookReplay.addAll(signals(all, from: all, author: third));
+      gw.knownMembersError = null;
+      await tick();
+      expect(sync.heldCount, CashBookSync.maxHeld);
+      expect(await store.isComplete(kBookRoom), isFalse);
+      gw.knownMembers[kBookRoom] = <String>{kBookOwner, kBookMember, third};
+      await tick();
+      expect(await count(), 2 * all);
+      expect(await store.isComplete(kBookRoom), isTrue);
+    });
+
+    test('gescheiterter Vermerk beim Überlauf: der Zeitgeberlauf holt ihn nach', () async {
+      await store.putBook(bookMeta());
+      await store.setComplete(kBookRoom, true);
+      gw.knownMembersError = offline;
+      spy.failComplete = true;
+      await arrive(signals(CashBookSync.maxHeld + 1));
+      expect(await store.isComplete(kBookRoom), isTrue);
+      spy.failComplete = false;
+      await tick();
+      expect(await store.isComplete(kBookRoom), isFalse);
+    });
+
+    test('geschlossen während des Nachholens: das Buch wird nicht mehr als vollständig vermerkt', () async {
+      await store.putBook(bookMeta());
+      gw.knownMembersError = offline;
+      await arrive(signals(all));
+      gw.knownMembersError = null;
+      spy.beforePut = (e) async {
+        if (e.id == id(0)) sync.dispose();
+      };
+      await tick();
+      expect(await count(), lessThan(all));
+      expect(await store.isComplete(kBookRoom), isFalse);
+    });
+
+    test('neuere Fassung trifft ein, während die Wartenden zugestellt werden: sie geht nicht verloren', () async {
+      await store.putBook(bookMeta());
+      gw.knownMembersError = offline;
+      await arrive(<BookSignal>[...signals(1), ...signals(1, from: 1, author: third)]);
+      gw.knownMembersError = null;
+      now = now.add(const Duration(minutes: 1));
+      final reached = Completer<void>(), gate = Completer<void>();
+      spy.beforePut = (e) async {
+        if (e.id != id(0)) return;
+        reached.complete();
+        await gate.future;
+      };
+      final sending = sync.publishPending();
+      await reached.future;
+      await feed(<BookSignal>[entrySignal(fresh(id: id(1), author: third, version: 2))]);
+      gate.complete();
+      await sending;
+      gw.knownMembers[kBookRoom] = <String>{kBookOwner, kBookMember, third};
+      await tick();
+      expect((await store.getEntry(kBookRoom, third, id(1)))?.version, 2);
+    });
+
+    test('neuere Fassung desselben Eintrags trifft ein, während seine Mitgliedsprüfung läuft', () async {
+      await store.putBook(bookMeta());
+      gw.knownMembersError = offline;
+      await arrive(signals(1));
+      gw.knownMembersError = null;
+      now = now.add(const Duration(minutes: 1));
+      final gate = gw.knownMembersGate = Completer<void>();
+      final calls = gw.knownMembersCalls;
+      final sending = sync.publishPending();
+      await pumpEventQueue();
+      final started = gw.knownMembersCalls;
+      await arrive(<BookSignal>[entrySignal(fresh(id: id(0), author: kBookMember, version: 2, cents: 999))]);
+      gw.knownMembersGate = null;
+      gate.complete();
+      await sending;
+      await tick();
+      expect(started, calls + 1, reason: 'Vorbedingung: der Abruf hing');
+      expect((await store.getEntry(kBookRoom, kBookMember, id(0)))?.version, 2);
+    });
+
+    test('einziger Wartender ist gerade im Sendeweg unterwegs: Buch wird nicht vollständig', () async {
+      await store.putBook(bookMeta());
+      gw.knownMembersError = offline;
+      await arrive(signals(1));
+      now = now.add(const Duration(minutes: 1));
+      final gate = gw.knownMembersGate = Completer<void>();
+      final calls = gw.knownMembersCalls;
+      final sending = sync.publishPending();
+      await pumpEventQueue();
+      final started = gw.knownMembersCalls;
+      await sync.tick();
+      gw.knownMembersGate = null;
+      gate.complete(); // der Abruf scheitert (offline), der Eintrag wartet weiter
+      await sending;
+      expect(started, calls + 1, reason: 'Vorbedingung: der Abruf hing');
+      expect(sync.heldCount, 1);
+      expect(await store.isComplete(kBookRoom), isFalse, reason: 'ein Eintrag fehlt noch');
+    });
+
+    test('schon vollständiges Buch, Ablage scheitert auch beim Nachholen: Buch gilt als unvollständig', () async {
+      await store.putBook(bookMeta());
+      await store.setComplete(kBookRoom, true);
+      spy.beforePut = (_) async => throw StateError('Ablage nicht schreibbar');
+      await arrive(signals(1));
+      await tick();
+      final during = await store.isComplete(kBookRoom);
+      spy.beforePut = null;
+      await tick();
+      expect(await count(), 1);
+      expect(await store.isComplete(kBookRoom), isTrue);
+      expect(during, isFalse, reason: 'solange der Eintrag fehlt');
+    });
+
+    test('geschlossen, während die Wartenden zugestellt werden: nicht mehr als vollständig vermerkt', () async {
+      await store.putBook(bookMeta());
+      gw.knownMembersError = offline;
+      await arrive(signals(all));
+      gw.knownMembersError = null;
+      spy.beforePut = (e) async {
+        if (e.id == id(all - 1)) sync.dispose();
+      };
+      await tick();
+      expect(await count(), lessThan(all));
+      expect(await store.isComplete(kBookRoom), isFalse);
+    });
+
+    test('Ablagefehler bei Wartenden eines Buchs hält ein anderes Buch nicht auf', () async {
+      gw.fakeBooks = <BookRoomInfo>[book(), book(other)];
+      gw.knownMembers[other] = <String>{kBookOwner, kBookMember};
+      gw.completeBooks.add(other);
+      await store.putBook(bookMeta());
+      await store.putBook(bookMeta(room: other));
+      gw.knownMembersError = offline;
+      await arrive(<BookSignal>[...signals(3), ...signals(1, from: 10, room: other)]);
+      gw.knownMembersError = null;
+      spy.beforePut = (e) async {
+        if (e.id != id(10)) throw StateError('Ablage nicht schreibbar');
+      };
+      await tick();
+      expect(await count(other), 1);
+      expect(await store.isComplete(other), isTrue);
+      expect(await store.isComplete(kBookRoom), isFalse);
+    });
+
+    test('Nachholen lässt eine eigene, ungesendete neuere Fassung stehen und meldet nur Neues', () async {
+      await store.putBook(bookMeta());
+      await store.putEntry(kBookRoom, fresh(id: id(9000), version: 2, cents: 777), publishedVersion: 1);
+      gw.publishHandler = (_, events) => <BookSendResult>[for (final _ in events) BookSendResult.failed];
+      gw.knownMembersError = offline;
+      final old = entrySignal(fresh(id: id(9000)));
+      await arrive(signals(all));
+      gw.bookReplay.add(old);
+      gw.knownMembersError = null;
+      var changed = 0;
+      sync.onChanged = () => changed++;
+      await tick();
+      final mine = await store.getEntry(kBookRoom, kBookOwner, id(9000));
+      expect((mine?.version, mine?.amountCents), (2, 777));
+      expect(await store.pendingKeys(kBookOwner), <(String, String)>{(kBookRoom, id(9000))});
+      expect(await count(), all + 1);
+      expect(changed, all + 1, reason: 'je neuem Eintrag eine Meldung, dazu „vollständig“');
+    });
+
+    test('Buch mit Verworfenen verlassen und wieder betreten: kein Nachholen aus der alten Zeit', () async {
+      await store.putBook(bookMeta());
+      gw.knownMembersError = offline;
+      await arrive(signals(all));
+      await tick();
+      gw.fakeBooks = <BookRoomInfo>[];
+      gw.goneBooks.add(kBookRoom);
+      await tick();
+      now = now.add(const Duration(hours: 1));
+      await tick();
+      expect(await store.getBook(kBookRoom), isNull);
+      expect(sync.heldCount, 0);
+      gw.goneBooks.clear();
+      gw.fakeBooks = <BookRoomInfo>[book()];
+      gw.knownMembersError = null;
+      await store.putBook(bookMeta());
+      await tick();
+      expect(gw.bookHistoryCalls, isEmpty);
+      expect(await store.isComplete(kBookRoom), isTrue);
+    });
+
+    test('Fehler beim Vermerk eines Buchs hält ein anderes nicht auf', () async {
+      gw.fakeBooks = <BookRoomInfo>[book(), book(other)];
+      gw.completeBooks.add(other);
+      await store.putBook(bookMeta());
+      await store.putBook(bookMeta(room: other));
+      spy.failCompleteFor = kBookRoom;
+      await feed(const <BookSignal>[]);
+      await tick();
+      expect(await store.isComplete(other), isTrue);
+      spy.failCompleteFor = null;
+      await tick();
+      expect(await store.isComplete(kBookRoom), isTrue);
+    });
+
+    test('geschlossen während der Prüfung auf Vollständigkeit: nicht mehr als vollständig vermerkt', () async {
+      await store.putBook(bookMeta());
+      spy.beforePut = (_) async => throw StateError('Ablage nicht schreibbar');
+      await arrive(signals(1));
+      spy.onIsComplete = sync.dispose;
+      await tick();
+      spy.onIsComplete = null;
+      expect(await count(), 0);
+      expect(await store.isComplete(kBookRoom), isFalse);
+    });
+  });
 }

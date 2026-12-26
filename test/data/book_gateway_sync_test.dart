@@ -3689,6 +3689,32 @@ void main() {
       expect(late.map((s) => s.kind), <BookSignalKind>[BookSignalKind.meta, BookSignalKind.entry]);
     });
 
+    test('#777: bookHistory liefert den Stand eines Buchs wie einem neuen Zuhörer, nur den verlangten Raum', () async {
+      final (_, g) = await ready();
+      const second = '22222222-2222-4222-8222-222222222222';
+      Event at(int ms, Map<String, Object?> content) {
+        final e = _arrived(g, _book, CashBookCodec.entryType, _cara, content);
+        e.originServerTs = DateTime.fromMillisecondsSinceEpoch(ms, isUtc: true);
+        return e;
+      }
+
+      g.debugIngestBookEvents(_book, _me, <Event>[
+        at(1700000009000, _entryContent(author: _cara, id: second)),
+        at(1700000001000, _entryContent(author: _cara, version: 1)),
+        at(1700000002000, _entryContent(author: _cara, version: 2)),
+        _arrived(g, _book, CashBookCodec.metaType, _me, _metaContent()),
+      ]);
+      final history = g.bookHistory(_book);
+      expect(history.map((s) => (s.kind, s.content['version'])).skip(1), <Object>[(BookSignalKind.entry, 2), (BookSignalKind.entry, 1)],
+          reason: 'je Eintrag die höchste Version, nach Zeitstempel');
+      expect(history.first.kind, BookSignalKind.meta);
+      final late = <BookSignal>[];
+      g.bookSignals.listen(late.add);
+      await Future<void>.delayed(Duration.zero);
+      expect(late, orderedEquals(history));
+      expect(g.bookHistory('!anderes:server.test'), isEmpty);
+    });
+
     test('Klartext und noch nicht entschlüsselte Ereignisse: kein Signal; Zähler der unentschlüsselten', () async {
       final (_, g) = await ready();
       AppLog.capture = true;

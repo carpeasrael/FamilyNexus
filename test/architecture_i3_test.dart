@@ -25,7 +25,7 @@ void main() {
   const books = <String>{
     // Kassenbuch (eigene Räume, E-113), nie Kalender-/Einkaufs-/Aufgabendaten.
     'inviteToBook', 'removeFromBook', 'leaveBook', 'acceptBookInvitation', 'declineBookInvitation', 'verifyBookRecipients',
-    'reconcileBook', 'bookHistoryComplete', 'bookUndecryptableCount', 'bookRoomGone', 'bookKnownMembers', 'bookMembers',
+    'reconcileBook', 'bookHistory', 'bookHistoryComplete', 'bookUndecryptableCount', 'bookRoomGone', 'bookKnownMembers', 'bookMembers',
     'publishBookEvents', 'sendBookReceipt', 'loadBookReceipt', 'redactBookReceipt',
   };
   const groups = <String>{
