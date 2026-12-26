@@ -368,9 +368,9 @@ falsch. Alle Grenzen liegen unter 2^53. Der Writer schreibt immer Ganzzahl-Token
 | Operation | Prüfungen in dieser Reihenfolge | Wirkung |
 |---|---|---|
 | `create(id, kind, parent, name, [mime, size, enc, blob, key, sha256])` | Eintrag mit `id` vorhanden: identisch (lebend, `owner == actor`, gleiche `id, kind, parent, name, blob, key, sha256`; `created` und `ts` zählen nicht) → `alreadyDone`, sonst `exists`. `parent ≠ ""` ohne lebende Ordnerkette → `notFound`. Tiefe des neuen Eintrags > 16 → `invalid:depth`. Name kein Fixpunkt von `writeRules.name` oder leer → `invalid:name`. Typ nach `writeRules.type` → `invalid:type`. `size` < 0 oder > 1 099 511 627 776 (2^40) oder `enc ≠ sealedLength(size)` → `invalid:enc`. 10 000 Einträge erreicht → `limit:entries` | neuer Eintrag; `owner = by = actor`; `v = 1`; `created = ts = now` |
-| `rename(id, name)` | fehlt oder gelöscht → `notFound`; gleicher Name → `alreadyDone`; kein Recht (`canRenameStorageItem`) → `denied`; Name, Typ zur bestehenden `mime` → `invalid:name` / `invalid:type` | `name`; `v+1`; `by = actor`; `ts = now` |
-| `replace(id, expectedBlob, blob, key, sha256, size, enc, mime)` | fehlt, gelöscht oder ein Ordner (keine Datei mit dieser `id`) → `notFound`; `blob` schon gesetzt → `alreadyDone`; kein Recht (`canReplaceStorageItem`) → `denied`; aktuelles `blob ≠ expectedBlob` → **`conflict`**; Typ → `invalid:type`; `size` < 0 oder > 1 099 511 627 776 (2^40) oder `enc ≠ sealedLength(size)` → `invalid:enc` | Inhaltsfelder; `v+1`; `by`; `ts` |
-| `delete(id)` | fehlt → `notFound`; schon gelöscht → `alreadyDone`; kein Recht (`canDeleteStorageItem`) → `denied`; Ordner mit lebenden Kindern → `notEmpty` | Löschmarke; `v+1`; `by = actor`; `ts = now` |
+| `rename(id, name)` | fehlt oder gelöscht → `notFound`; gleicher Name → `alreadyDone`; kein Recht (`canRenameStorageItem`) → `denied`; Name, Typ zur bestehenden `mime` → `invalid:name` / `invalid:type`; `v` schon 2 147 483 647 → `limit:version` | `name`; `v+1`; `by = actor`; `ts = now` |
+| `replace(id, expectedBlob, blob, key, sha256, size, enc, mime)` | fehlt, gelöscht oder ein Ordner (keine Datei mit dieser `id`) → `notFound`; `blob` schon gesetzt → `alreadyDone`; kein Recht (`canReplaceStorageItem`) → `denied`; aktuelles `blob ≠ expectedBlob` → **`conflict`**; Typ → `invalid:type`; `size` < 0 oder > 1 099 511 627 776 (2^40) oder `enc ≠ sealedLength(size)` → `invalid:enc`; `v` schon 2 147 483 647 → `limit:version` | Inhaltsfelder; `v+1`; `by`; `ts` |
+| `delete(id)` | fehlt → `notFound`; schon gelöscht → `alreadyDone`; kein Recht (`canDeleteStorageItem`) → `denied`; Ordner mit lebenden Kindern → `notEmpty` | Löschmarke; `v+1`, höchstens 2 147 483 647; `by = actor`; `ts = now` |
 
 - **Gleichzeitigkeit:**
   - Ersetzen und Umbenennen zugleich: beide Änderungen bleiben, weil `rename` das Blob nicht ändert.
@@ -386,6 +386,14 @@ falsch. Alle Grenzen liegen unter 2^53. Der Writer schreibt immer Ganzzahl-Token
   - Ergebnis je Operation. Eine abgelehnte Operation bricht die übrigen nicht ab; ist keine `ok`, gibt es keinen PUT.
   - Neue Einträge erzeugen nie kaputte Ketten (`create` lehnt sie ab). Die Anzeigeregel „an der Wurzel“ ist nur
     Rückfall für fremde Writer und Manipulation.
+- **Höchste Eintragsversion (`v` = 2 147 483 647, #778):**
+  - Löschen scheitert nie an der Version: Am Höchstwert behält die Löschmarke `v`. Umbenennen und Ersetzen enden dort
+    mit `limit:version`, der Eintrag bleibt unverändert.
+  - Die Löschmarke trägt dann dasselbe `v` wie der gelöschte Eintrag. Jede Auswertung von `v` (Beleg nach 3.2,
+    Zusammenführen in S2) zieht deshalb bei gleichem `v` die Löschmarke vor und erkennt sie an `del` bzw. `op`, nicht
+    an `v`.
+  - Ein für `replace` schon hochgeladenes Blob wird nach `limit:version` nicht gelöscht (Festlegung 2 unten); S4 räumt
+    es auf.
 - **Writer (`ManifestWriter.update(ops, ctx, {lastSeen, create = false})`):**
   0. `ctx.now` außerhalb 946 684 800 000 bis 4 102 444 800 000 → `clockOutOfRange` (0 PUTs). Anfangs gilt
      `seen = lastSeen`, in dieser Schleife ist noch kein Manifest gesehen.
@@ -446,7 +454,7 @@ falsch. Alle Grenzen liegen unter 2^53. Der Writer schreibt immer Ganzzahl-Token
    `StorageTypesV1`). Spätere Änderungen übernimmt nur die Schreibseite, und nur ausdrücklich. Punkt 9 gilt nur für
    Verschärfungen: Eine erweiterte Typliste scheitert an der Selbstprüfung mit `StorageTypesV1`.
 10. §9: Das App-Kontingent prüft nur neue Inhalte (Blob-Uploads), nicht das Manifest. Löschen und Umbenennen sperrt die
-    App nie; Nextcloud kann einen Manifest-PUT bei vollem Server mit 507 ablehnen.
+    App wegen des Kontingents nie; Nextcloud kann einen Manifest-PUT bei vollem Server mit 507 ablehnen.
 
 #### 5.6.8 Umsetzungsregeln
 
@@ -580,7 +588,7 @@ Ohne eingerichteten Familienspeicher ist nur „Auf dem Gerät“ wählbar.
   („Familienspeicher voll – Moderator kann das Kontingent erhöhen“). Eine eigene Grenze je Datei gibt es nicht; große
   Dateien gehen über **Chunked Upload v2**.
 - Das App-Kontingent prüft nur neue Inhalte (Blob-Uploads, `StorageQuota.checkUpload`); Löschen und Umbenennen sperrt
-  die App nie (Nextcloud kann einen Manifest-PUT bei vollem Server mit 507 ablehnen). 1 GB = 2^30 Byte
+  die App wegen des Kontingents nie (Nextcloud kann einen Manifest-PUT bei vollem Server mit 507 ablehnen). 1 GB = 2^30 Byte
   (1 073 741 824 Byte). Anhänge zählen erst mit S5 ins Kontingent.
 - Ist das Server-Kontingent kleiner als das eingestellte App-Kontingent, sehen Moderatoren den Hinweis „Server erlaubt
   nur X GB“.

@@ -222,6 +222,10 @@ enum StorageOpResult {
 
   /// `limit:entries`: Das Manifest hat schon `StorageFormatV1.maxEntries` Einträge (Löschmarken zählen).
   limitEntries,
+
+  /// `limit:version`: Der Eintrag hat schon die Version `StorageFormatV1.maxEntryVersion` und lässt sich nur noch
+  /// löschen (#778).
+  limitVersion,
 }
 
 /// Ergebnis von [ManifestOps.apply].
@@ -251,15 +255,17 @@ abstract final class ManifestOps {
   ///   `writeRules.type(name)` → `invalidType`; `size` außerhalb 0 bis 2^40 oder `enc` ≠ `sealedLength` →
   ///   `invalidEnc`; schon `maxEntries` Einträge → `limitEntries`;
   /// - `rename`: fehlt oder Löschmarke → `notFound`; gleicher Name → `alreadyDone`; `canRenameStorageItem` →
-  ///   `denied`; Name → `invalidName`; Datei mit neuem Typ ≠ `mime` → `invalidType`;
+  ///   `denied`; Name → `invalidName`; Datei mit neuem Typ ≠ `mime` → `invalidType`; `v` schon `maxEntryVersion` →
+  ///   `limitVersion`;
   /// - `replace`: fehlt, Löschmarke oder Ordner → `notFound`; gleiches `blob` → `alreadyDone`;
   ///   `canReplaceStorageItem` → `denied`; aktuelles `blob` ≠ `expectedBlob` → `conflict`; Typ → `invalidType`;
-  ///   `size`/`enc` → `invalidEnc`;
+  ///   `size`/`enc` → `invalidEnc`; `v` schon `maxEntryVersion` → `limitVersion`;
   /// - `delete`: fehlt → `notFound`; Löschmarke → `alreadyDone`; `canDeleteStorageItem` → `denied`; Ordner mit
   ///   lebendem Kind → `notEmpty`.
   ///
   /// Wirkung von `ok`: `create` mit `owner = by = actor`, `v = 1`, `created = ts = now`; `rename`, `replace` und
-  /// `delete` mit `v + 1`, `by = actor`, `ts = now`; die Löschmarke behält bei Dateien `blob`.
+  /// `delete` mit `v + 1`, `by = actor`, `ts = now`; die Löschmarke behält bei Dateien `blob`. Hat der Eintrag schon
+  /// `maxEntryVersion`, bleibt `v` der Löschmarke dort stehen: Löschen scheitert nie an der Version (#778).
   ///
   /// Grenze: `apply` wirft bei keinem Formverstoß der Operationen. `size` außerhalb ergibt `invalidEnc` ohne
   /// `sealedLength`; eine `id` oder ein `parent`, die nicht 32 hex sind, ergeben `notFound`, ein ungültiges
@@ -372,6 +378,7 @@ final class _ApplyRun {
     if (!allowed) return StorageOpResult.denied;
     if (!_isAcceptableName(op.name)) return StorageOpResult.invalidName;
     if (item.isFile && ctx.writeRules.type(op.name) != item.mime) return StorageOpResult.invalidType;
+    if (_isAtMaxVersion(item)) return StorageOpResult.limitVersion;
     working[op.id] = _renamed(item, op.name);
     return StorageOpResult.ok;
   }
@@ -393,6 +400,7 @@ final class _ApplyRun {
     final name = item.name;
     if (name == null || ctx.writeRules.type(name) != op.mime) return StorageOpResult.invalidType;
     if (!_isValidEnc(op.size, op.enc)) return StorageOpResult.invalidEnc;
+    if (_isAtMaxVersion(item)) return StorageOpResult.limitVersion;
     working[op.id] = _replaced(item, op);
     return StorageOpResult.ok;
   }
@@ -443,6 +451,9 @@ final class _ApplyRun {
   /// `size` von 0 bis 2^40 und `enc` passend; `sealedLength` nur bei gültigem `size` (kein `ArgumentError`).
   static bool _isValidEnc(int size, int enc) =>
       size >= 0 && size <= StorageFormatV1.maxContentLength && enc == FnxFormat.sealedLength(FnxKind.content, size);
+
+  /// `true`, wenn [item] keine höhere Version mehr bekommen kann; `>=` für Einträge, die nicht aus dem Codec kommen.
+  static bool _isAtMaxVersion(StorageItem item) => item.v >= StorageFormatV1.maxEntryVersion;
 
   void _countLiveChild(String parent, int delta) {
     if (parent.isEmpty) return;
@@ -520,10 +531,11 @@ final class _ApplyRun {
       );
 
   /// Löschmarke im Feldsatz: bei Dateien bleibt `blob`; `name`, `mime`, `size`, `enc`, `key`, `sha256` entfallen.
+  /// Am Höchstwert bleibt `v` stehen; eine Löschmarke geht dem lebenden Eintrag mit gleichem `v` vor (#778).
   StorageItem _deleted(StorageItem item) => StorageItem(
         id: item.id,
         kind: item.kind,
-        v: item.v + 1,
+        v: _isAtMaxVersion(item) ? StorageFormatV1.maxEntryVersion : item.v + 1,
         del: true,
         owner: item.owner,
         by: ctx.actor,
