@@ -14,7 +14,7 @@ class FakeDeviceAuth implements DeviceAuth {
   Future<bool> isAvailable() async => available;
 
   @override
-  Future<bool> lockAbsent() async => !available && !checkFails;
+  Future<bool> lockAbsent(String reason) async => !available && !checkFails;
 
   @override
   Future<bool> authenticate(String reason) async {
