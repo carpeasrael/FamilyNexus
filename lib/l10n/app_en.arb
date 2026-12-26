@@ -832,6 +832,7 @@
   "settingsLock": "App lock",
   "settingsLockHint": "Locks the app after inactivity. Confirmation uses your device lock; the app stores no PIN of its own. The lock is a privacy screen: it hides the app, while your data is protected by encryption and your device lock.",
   "settingsLockUnavailable": "No secure screen lock is set up on this device.",
+  "settingsLockUnavailableWindows": "Windows Hello is currently unavailable or not set up.",
   "settingsLockFailed": "The confirmation was not successful.",
   "settingsLockTimeout": "Lock after",
   "lockImmediately": "Immediately",

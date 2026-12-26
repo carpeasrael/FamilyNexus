@@ -124,9 +124,10 @@ class _LockTiles extends StatelessWidget {
             value: s.lockEnabled,
             onChanged: (v) async {
               final messenger = ScaffoldMessenger.of(context);
-              final available = await services.lock.auth.isAvailable();
+              final auth = services.lock.auth;
+              final available = await auth.isAvailable();
               if (v && !available) {
-                messenger.showSnackBar(SnackBar(content: Text(l.settingsLockUnavailable)));
+                messenger.showSnackBar(SnackBar(content: Text(auth.usesWindowsHello ? l.settingsLockUnavailableWindows : l.settingsLockUnavailable)));
                 return;
               }
               final ok = await services.lock.setEnabled(v, l.lockReason);

@@ -1714,6 +1714,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf diesem Gerät ist keine gesicherte Bildschirmsperre eingerichtet.';
 
   @override
+  String get settingsLockUnavailableWindows =>
+      'Windows Hello ist gerade nicht verfügbar oder nicht eingerichtet.';
+
+  @override
   String get settingsLockFailed => 'Die Bestätigung war nicht erfolgreich.';
 
   @override

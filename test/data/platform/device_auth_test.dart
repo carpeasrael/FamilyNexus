@@ -41,6 +41,12 @@ class _FakeAuth implements LocalAuthentication {
 Future<bool> _absent(_FakeAuth fake, {bool windows = true}) => LocalDeviceAuth(auth: fake, windows: windows).lockAbsent('Grund');
 
 void main() {
+  test('usesWindowsHello folgt der Plattform (#780)', () {
+    expect(LocalDeviceAuth(auth: _FakeAuth(), windows: true).usesWindowsHello, isTrue);
+    expect(LocalDeviceAuth(auth: _FakeAuth(), windows: false).usesWindowsHello, isFalse);
+    expect(const UnavailableDeviceAuth().usesWindowsHello, isFalse);
+  });
+
   group('LocalDeviceAuth.lockAbsent unter Windows (#576)', () {
     for (final (state, code) in <(String, LocalAuthExceptionCode)>[
       ('DeviceBusy', LocalAuthExceptionCode.biometricHardwareTemporarilyUnavailable),
