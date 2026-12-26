@@ -64,8 +64,8 @@ modules:
           - store
           - docs
       - type: archive
-        url: https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.47.7-stable.tar.xz
-        sha256: af7455f540df951184c7953fbe3cf884766e7541dacf8571f9f582db03dd6230
+        url: https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_3.50.1-stable.tar.xz
+        sha256: 4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678
         dest: .flutter-sdk
         strip-components: 1
       - type: file
