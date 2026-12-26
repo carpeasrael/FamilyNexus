@@ -196,6 +196,44 @@ void main() {
     });
   });
 
+  group('Geräteprüfung zählt schon zur Abfrage (#576)', () {
+    test('Entsperren: kein zweiter Aufruf und keine Inaktivität, solange die Prüfung läuft', () async {
+      final settings = await SettingsController.load(MemoryKeyValueStore()..data['lockEnabled'] = 'true');
+      final auth = _SlowCheck();
+      final c = AppLockController(settings: settings, auth: auth);
+      final first = c.unlock('Grund');
+      expect(c.authenticating, isTrue);
+      expect(await c.unlock('Grund'), isFalse);
+      expect(auth.checks, 1);
+      auth.absent.complete(false);
+      expect(await first, isTrue);
+      expect(auth.reasons, <String>['Grund']);
+      expect(c.authenticating, isFalse);
+    });
+
+    test('Entsperren ohne Gerätesperre: danach wieder frei', () async {
+      final settings = await SettingsController.load(MemoryKeyValueStore()..data['lockEnabled'] = 'true');
+      final auth = _SlowCheck();
+      final c = AppLockController(settings: settings, auth: auth);
+      final first = c.unlock('Grund');
+      auth.absent.complete(true);
+      expect(await first, isTrue);
+      expect(c.authenticating, isFalse);
+      expect(auth.reasons, isEmpty);
+    });
+
+    test('Ausschalten: die Prüfung zählt als Abfrage', () async {
+      final settings = await SettingsController.load(MemoryKeyValueStore()..data['lockEnabled'] = 'true');
+      final auth = _SlowCheck();
+      final c = AppLockController(settings: settings, auth: auth);
+      final off = c.setEnabled(false, 'Grund');
+      expect(c.authenticating, isTrue);
+      auth.absent.complete(true);
+      expect(await off, isTrue);
+      expect(c.authenticating, isFalse);
+    });
+  });
+
   group('Sperrbildschirm', () {
     testWidgets('verdeckt die App, fragt sofort die Geräteanmeldung ab und gibt frei', (tester) async {
       final app = await buildTestApp(lockEnabled: true);
@@ -267,5 +305,16 @@ class _SlowAuth extends FakeDeviceAuth {
   Future<bool> authenticate(String reason) {
     onStart();
     return _completer.future;
+  }
+}
+
+class _SlowCheck extends FakeDeviceAuth {
+  final absent = Completer<bool>();
+  int checks = 0;
+
+  @override
+  Future<bool> lockAbsent(String reason) {
+    checks++;
+    return absent.future;
   }
 }
