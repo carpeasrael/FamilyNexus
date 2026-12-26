@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:family_nexus/data/matrix/sdk_matrix_gateway.dart';
 import 'package:family_nexus/domain/chat.dart';
 import 'package:family_nexus/domain/family.dart';
@@ -37,6 +39,7 @@ Future<(SdkMatrixGateway, SdkMatrixGateway)> _family(String name, {bool Function
   return (a, b);
 }
 
+/// `messages` wird entprellt aufgebaut (#682): nur nach einer Wartebedingung auf genau diese Nachricht aufrufen.
 ChatMessage _byBody(SdkMatrixGateway g, String body) => g.messages.firstWhere((m) => m.body == body);
 
 void main() {
@@ -46,10 +49,11 @@ void main() {
       await a.sendMessage('Hallo B');
       await E2e.until(() => b.messages.any((m) => m.body == 'Hallo B'), what: 'B entschlüsselt');
       await E2e.until(() => b.unreadIn(ChatThread.familyId) > 0, what: 'B hat Ungelesenes');
+      await E2e.until(() => a.messages.any((m) => m.body == 'Hallo B'), what: 'A sieht die eigene Nachricht');
       expect(_byBody(a, 'Hallo B').readBy, isEmpty, reason: 'vor dem Lesen');
 
       await b.markChatRead();
-      await E2e.until(() => _byBody(a, 'Hallo B').readBy.contains(b.userId), what: 'A sieht den öffentlichen Marker von B');
+      await E2e.until(() => a.messages.any((m) => m.body == 'Hallo B' && m.readBy.contains(b.userId)), what: 'A sieht den öffentlichen Marker von B');
       expect(_byBody(a, 'Hallo B').readBy, <String>{b.userId!});
     });
 
@@ -65,7 +69,28 @@ void main() {
       await b.sendMessage('Antwort');
       await E2e.until(() => a.messages.any((m) => m.body == 'Antwort'), what: 'A sieht die Antwort');
       await Future<void>.delayed(const Duration(seconds: 3));
+      await E2e.until(() => a.messages.any((m) => m.body == 'Hallo B'), what: 'A sieht die eigene Nachricht');
       expect(_byBody(a, 'Hallo B').readBy, isEmpty, reason: 'privater Marker ist für A nie sichtbar');
+    });
+
+    test('#682: A\'s Liste folgt dem Senden verzögert, der Test wartet auf A', () async {
+      final (a, b) = await _family('Verzögert-Familie');
+      // Hält A's Abgleich an: die Reihenfolge aus #682, B ist fertig, A noch nicht.
+      final gate = Completer<void>();
+      a.debugBeforeRefresh = () => gate.future;
+      addTearDown(() {
+        a.debugBeforeRefresh = null;
+        if (!gate.isCompleted) gate.complete();
+      });
+      await a.sendMessage('Hallo B');
+      await E2e.until(() => b.messages.any((m) => m.body == 'Hallo B'), what: 'B entschlüsselt');
+      await E2e.until(() => b.unreadIn(ChatThread.familyId) > 0, what: 'B hat Ungelesenes');
+      expect(a.messages.any((m) => m.body == 'Hallo B'), isFalse, reason: 'A hat noch nicht abgeglichen');
+      gate.complete();
+      a.debugBeforeRefresh = null;
+
+      await E2e.until(() => a.messages.any((m) => m.body == 'Hallo B'), what: 'A sieht die eigene Nachricht');
+      expect(_byBody(a, 'Hallo B').readBy, isEmpty);
     });
   });
 }
