@@ -2595,7 +2595,7 @@
     }
   },
   "contactsGroupGone": "Gruppe nicht mehr verfügbar",
-  "contactsGroupAcceptChangeFamilyNote": "Für Familienmitglieder gilt deine Bestätigung auf allen deinen Geräten.",
+  "contactsGroupAcceptChangeFamilyNote": "Zeigt ein anderes deiner Geräte diese Änderung auch an, bestätige sie dort ebenfalls.",
   "contactsGroupLoadFailed": "Die Mitglieder konnten nicht geladen werden.",
   "chatGroupInfo": "Gruppeninfo",
   "chatGroupMembers": "{count, plural, =1{1 Mitglied} other{{count} Mitglieder}}",

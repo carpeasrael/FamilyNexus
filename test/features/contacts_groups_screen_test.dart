@@ -361,9 +361,9 @@ void main() {
     });
 
     // #703: Angeklopfte und Eingeladene werden wie Fremde ausgewertet; der Dialog hat keinen Geräte-Hinweis mehr.
-    for (final (lang, note, familyNote) in <(String, String, String)>[
-      ('de', 'auf allen deinen Geräten', 'Für Familienmitglieder'),
-      ('en', 'on all your devices', 'For family members'),
+    for (final (lang, note, oldNote, oldFamilyNote) in <(String, String, String, String)>[
+      ('de', 'Zeigt ein anderes deiner Geräte diese Änderung auch an, bestätige sie dort ebenfalls.', 'auf allen deinen Geräten', 'Für Familienmitglieder'),
+      ('en', 'If another of your devices also shows this change, confirm it there as well.', 'on all your devices', 'For family members'),
     ]) {
       for (final (label, status) in <(String, MemberStatus)>[('Anklopfenden', MemberStatus.requested), ('Eingeladenen', MemberStatus.invited)]) {
         ctest('#703: „Änderung akzeptieren“ für einen $label ($lang): wie bei Fremden ohne Geräte-Hinweis; die Bestätigung wirkt, ohne den Familienzweig', (tester) async {
@@ -382,7 +382,9 @@ void main() {
           final l = lang == 'de' ? AppLocalizationsDe() : AppLocalizationsEn();
           expect(find.textContaining(l.contactAcceptChangeConfirm), findsOneWidget);
           expect(find.textContaining(note), findsNothing);
-          expect(find.textContaining(familyNote), findsNothing);
+          expect(find.textContaining(l.contactsGroupAcceptChangeFamilyNote), findsNothing);
+          expect(find.textContaining(oldNote), findsNothing);
+          expect(find.textContaining(oldFamilyNote), findsNothing);
           await tester.tap(find.text(action).last);
           await tester.pumpAndSettle();
           expect(server.identityChangedUsers, isNot(contains(klopf)), reason: 'Fremden-Zweig: die Bestätigung wirkt');
@@ -880,13 +882,13 @@ void main() {
   });
 
   group('N5: Änderung akzeptieren', () {
-    Future<String> open(WidgetTester tester) async {
+    Future<String> open(WidgetTester tester, {String lang = 'de'}) async {
       c.start();
       await c.setEnabled(true);
-      await tester.pumpWidget(host(const SizedBox()));
+      await tester.pumpWidget(host(const SizedBox(), lang: lang));
       await confirmed(tester, carla);
       final id = await joined(tester, power: 100, members: <String>[carla, emil]);
-      await tester.pumpWidget(host(GroupInfoScreen(controller: c, roomId: id)));
+      await tester.pumpWidget(host(GroupInfoScreen(controller: c, roomId: id), lang: lang));
       await tester.pumpAndSettle();
       return id;
     }
@@ -900,14 +902,16 @@ void main() {
       expect(find.text('Der Sicherheitsschlüssel von ${isolateText('Carla · fake.test')} hat sich geändert.'), findsOneWidget);
       await tester.tap(find.text('Änderung akzeptieren'));
       await tester.pumpAndSettle();
+      expect(find.textContaining(AppLocalizationsDe().contactAcceptChangeConfirm), findsOneWidget);
       expect(find.textContaining('auf allen deinen Geräten'), findsNothing);
+      expect(find.textContaining(AppLocalizationsDe().contactsGroupAcceptChangeFamilyNote), findsNothing);
       await tapDialog(tester, 'Änderung akzeptieren');
       await settle(tester);
       expect(server.identityChangedUsers, isNot(contains(carla)));
       expect(find.text('Änderung akzeptieren'), findsNothing);
     });
 
-    ctest('Familienmitglied: der Dialog nennt den Konto-Pin; notFound zeigt den allgemeinen Fehlertext, die Aktion bleibt', (tester) async {
+    ctest('Familienmitglied: der Dialog verweist auf die anderen eigenen Geräte (#779); notFound zeigt den allgemeinen Fehlertext, die Aktion bleibt', (tester) async {
       final id = await open(tester);
       server.rooms.values.first.identityChanged.add(emil);
       server.notifyAll();
@@ -915,11 +919,24 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Änderung akzeptieren'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Für Familienmitglieder gilt deine Bestätigung auf allen deinen Geräten.'), findsOneWidget);
+      expect(find.textContaining('Zeigt ein anderes deiner Geräte diese Änderung auch an, bestätige sie dort ebenfalls.'), findsOneWidget);
+      expect(find.textContaining('auf allen deinen Geräten'), findsNothing, reason: 'jedes Gerät mit altem Vermerk bestätigt selbst');
       // Das Gateway kann nicht (Zustand inzwischen anders): notFound.
       server.rooms.values.first.identityChanged.remove(emil);
       await tapDialog(tester, 'Änderung akzeptieren');
       expect(find.text('Die Änderung konnte nicht akzeptiert werden.'), findsOneWidget);
+    });
+
+    ctest('#779: Familienmitglied (en): der Dialog verspricht keine Wirkung auf allen Geräten', (tester) async {
+      final id = await open(tester, lang: 'en');
+      server.rooms.values.first.identityChanged.add(emil);
+      server.notifyAll();
+      await tester.pumpWidget(host(GroupInfoScreen(key: UniqueKey(), controller: c, roomId: id), lang: 'en'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Accept change'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('If another of your devices also shows this change, confirm it there as well.'), findsOneWidget);
+      expect(find.textContaining('on all your devices'), findsNothing);
     });
   });
 

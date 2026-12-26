@@ -408,8 +408,9 @@ letzte Admin die Gruppe, warnt die App vorher (nur Text, keine Sperre).
 - **Gruppeninfo** (`GroupInfoScreen`): Mitglieder mit Name, Kennung, Zustand, Admin, Familie, Ich, Erreichbarkeit und Schlüsselwechsel, alles als
   Text. Die **Rechte** kommen aus `GroupMember.power` (Standard-Schwellen 50; das Gateway prüft mit den echten Raumschwellen): Einladen (bei 50
   Mitgliedern gesperrt), Entfernen (Dialog nennt die Folgen, die Person wird nicht blockiert), Admin ernennen oder entziehen (der einzige Admin
-  kann sich nicht abstufen), **Änderung akzeptieren** (bei einem beigetretenen Familienmitglied zusätzlich der Hinweis auf den Konto-Pin, der auf allen
-  Geräten gilt; bei allen anderen, auch Angeklopften und Eingeladenen, nur lokal und ohne Zusatz), **Verlassen** (immer möglich, auch bei Sperrgrund; Warnung „letzter Admin“ nur bei weiteren
+  kann sich nicht abstufen), **Änderung akzeptieren** (bei einem beigetretenen Familienmitglied zusätzlich der Hinweis, die Änderung auf
+  anderen eigenen Geräten ebenfalls zu bestätigen, wenn sie dort angezeigt wird (#779): Der Konto-Pin entsperrt kein anderes Gerät; bei allen
+  anderen, auch Angeklopften und Eingeladenen, nur lokal und ohne Zusatz), **Verlassen** (immer möglich, auch bei Sperrgrund; Warnung „letzter Admin“ nur bei weiteren
   Mitgliedern). `groupBusy` und andere Fehler sind Fehler, nie ein Erfolgshinweis.
 - **Rückfallregel:** ist die Liste unvollständig (Größe unbekannt oder über 50, oder der Eintrag „Ich“ fehlt), gibt es nur die Liste, den Hinweis
   „Liste möglicherweise unvollständig“ und Verlassen, keine Verwaltung und keine „Änderung akzeptieren“.

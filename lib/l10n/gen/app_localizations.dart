@@ -7817,7 +7817,7 @@ abstract class AppLocalizations {
   /// No description provided for @contactsGroupAcceptChangeFamilyNote.
   ///
   /// In de, this message translates to:
-  /// **'Für Familienmitglieder gilt deine Bestätigung auf allen deinen Geräten.'**
+  /// **'Zeigt ein anderes deiner Geräte diese Änderung auch an, bestätige sie dort ebenfalls.'**
   String get contactsGroupAcceptChangeFamilyNote;
 
   /// No description provided for @contactsGroupLoadFailed.
