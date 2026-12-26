@@ -681,6 +681,12 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   @visibleForTesting
   Set<String> get debugContactTimelines => _contacts.timelines.keys.toSet();
 
+  /// Nur für Tests: Räume, deren Auto-Annahme (Beitritt, Nachprüfung, ggf. Verlassen) noch läuft. Bewusst nicht Teil von
+  /// [debugQuiet]: Das Echo eines Test-Servers wartet vor dem Sync auf Ruhe und würde sonst auf den Beitritt warten,
+  /// der auf das Echo wartet.
+  @visibleForTesting
+  Set<String> get debugContactJoining => Set<String>.of(_contacts.joining);
+
   /// Nur für Tests: ersetzt den Zugriff auf die Außensitzung des SDK (Harness ohne vodozemac, `test/support/fake_outbound_session_port.dart`).
   @visibleForTesting
   OutboundSessionPort? debugOutboundPort;
