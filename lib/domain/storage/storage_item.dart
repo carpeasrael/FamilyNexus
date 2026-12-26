@@ -58,7 +58,8 @@ final class StorageItem {
   /// Datei oder Ordner.
   final StorageKind kind;
 
-  /// Versionsnummer des Eintrags, steigt mit jeder Änderung um 1.
+  /// Versionsnummer des Eintrags, steigt mit jeder Änderung um 1. Ausnahme: Beim Löschen am Höchstwert
+  /// `StorageFormatV1.maxEntryVersion` bleibt sie stehen (#778).
   final int v;
 
   /// `true` bei einer Löschmarke (Name vom Format vorgegeben).
