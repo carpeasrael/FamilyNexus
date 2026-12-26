@@ -1,6 +1,7 @@
 import 'package:family_nexus/domain/storage/manifest_codec.dart';
 import 'package:family_nexus/domain/storage/manifest_ops.dart';
 import 'package:family_nexus/domain/storage/storage_area.dart';
+import 'package:family_nexus/domain/storage/storage_format_v1.dart';
 import 'package:family_nexus/domain/storage/storage_item.dart';
 import 'package:family_nexus/domain/storage/storage_names.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -772,6 +773,141 @@ void main() {
     test('AC-046 S1-AC8: Gegenprobe, mit Standard-WriteRules ergibt dasselbe create eines docx ok', () {
       final r = ManifestOps.apply(decodedBase(), <ManifestOp>[newDocx], writeCtx());
       expect(r.results, <StorageOpResult>[StorageOpResult.ok]);
+    });
+  });
+
+  // #778: Der Codec nimmt `v` bis `maxEntryVersion` an. Löschen bleibt dort möglich (`v` bleibt stehen), Umbenennen und
+  // Ersetzen enden mit `limit:version`; sonst entstünde ein Manifest, das der eigene Leser ablehnt.
+  group('#778: Eintrag mit der höchsten Version', () {
+    const max = StorageFormatV1.maxEntryVersion;
+    final fileId = hexId(0x81);
+    final dirId = hexId(0x82);
+    final otherId = hexId(0x83);
+    final asModerator = writeCtx(actor: mod, moderator: true);
+
+    StorageItem file({int v = max, String? id}) => fileItem(id: id ?? fileId, v: v, blob: _blobA);
+    StorageItem dir({int v = max}) => dirItem(id: dirId, v: v);
+
+    /// Das Ergebnis geht durch den eigenen Leser: gültige Struktur, kodieren und dekodieren ohne Fehler.
+    void expectReadable(ManifestApplyResult r) {
+      expect(r.manifest.entries.map((e) => e.hasValidStructure), everyElement(isTrue));
+      final decoded = decodeIn(ManifestCodec.encode(r.manifest), headerEpoch: r.manifest.epoch);
+      expect(decoded.entries.map(fieldsOf).toList(), r.manifest.entries.map(fieldsOf).toList());
+    }
+
+    test('#778: Vorbedingung, der Codec nimmt Einträge mit der höchsten Version an', () {
+      final base = manifestOf(<StorageItem>[file(), dir()]);
+      expect(decodeIn(ManifestCodec.encode(base), headerEpoch: base.epoch).entries.map((e) => e.v), <int>[max, max]);
+    });
+
+    for (final (label, item) in <(String, StorageItem)>[('Datei', file()), ('Ordner', dir())]) {
+      for (final (who, ctx) in <(String, WriteContext)>[('Besitzer', writeCtx()), ('Moderator', asModerator)]) {
+        test('#778: Löschen ($label) durch $who → ok, Löschmarke behält die höchste Version und ist lesbar', () {
+          final r = _apply(<StorageItem>[item], <ManifestOp>[Delete(id: item.id)], ctx);
+          expect(r.results, <StorageOpResult>[StorageOpResult.ok]);
+          final mark = _entry(r, item.id);
+          expect((mark.del, mark.v, mark.by, mark.ts), (true, max, ctx.actor, tNow));
+          expectReadable(r);
+        });
+      }
+    }
+
+    for (final (label, item, op) in <(String, StorageItem, ManifestOp)>[
+      ('Umbenennen einer Datei', file(), Rename(id: fileId, name: 'b.pdf')),
+      ('Umbenennen eines Ordners', dir(), Rename(id: dirId, name: 'Urlaub')),
+      ('Ersetzen', file(), _replace(id: fileId)),
+    ]) {
+      test('#778: $label → limit:version, Eintrag unverändert', () {
+        final r = _apply(<StorageItem>[item], <ManifestOp>[op]);
+        expect(r.results, <StorageOpResult>[StorageOpResult.limitVersion]);
+        expect(r.hasChanges, isFalse);
+        expect(fieldsOf(_entry(r, item.id)), fieldsOf(item));
+      });
+    }
+
+    test('#778: die übrigen Operationen desselben Laufs wirken, das Ergebnis bleibt lesbar', () {
+      final r = _apply(
+        <StorageItem>[file(), dir(), file(id: otherId, v: 1)],
+        <ManifestOp>[Rename(id: fileId, name: 'b.pdf'), Delete(id: dirId), Rename(id: otherId, name: 'c.pdf')],
+      );
+      expect(r.results, <StorageOpResult>[StorageOpResult.limitVersion, StorageOpResult.ok, StorageOpResult.ok]);
+      expect((_entry(r, otherId).name, _entry(r, otherId).v), ('c.pdf', 2));
+      expectReadable(r);
+    });
+
+    test('#778: zwei Umbenennungen ab der vorletzten Version → [ok, limit:version]', () {
+      final r = _apply(
+        <StorageItem>[file(v: max - 1)],
+        <ManifestOp>[Rename(id: fileId, name: 'b.pdf'), Rename(id: fileId, name: 'c.pdf')],
+      );
+      expect(r.results, <StorageOpResult>[StorageOpResult.ok, StorageOpResult.limitVersion]);
+      expect((_entry(r, fileId).name, _entry(r, fileId).v), ('b.pdf', max));
+      expectReadable(r);
+    });
+
+    test('#778: direkt gebauter Eintrag über der höchsten Version: Löschen → höchste Version', () {
+      final r = _apply(<StorageItem>[file(v: max + 5)], <ManifestOp>[Delete(id: fileId)]);
+      expect(r.results, <StorageOpResult>[StorageOpResult.ok]);
+      expect(_entry(r, fileId).v, max);
+    });
+
+    test('#778: direkt gebauter Eintrag über der höchsten Version: Umbenennen → limit:version', () {
+      expect(_one(<StorageItem>[file(v: max + 5)], Rename(id: fileId, name: 'b.pdf')), StorageOpResult.limitVersion);
+    });
+
+    test('#778: direkt gebauter Eintrag über der höchsten Version: Ersetzen → limit:version', () {
+      expect(_one(<StorageItem>[file(v: max + 5)], _replace(id: fileId)), StorageOpResult.limitVersion);
+    });
+
+    // Absicherung der Grenze und der Reihenfolge; schon vor #778 grün, kein Regressionsbeleg.
+    for (final (label, op) in <(String, ManifestOp)>[
+      ('Umbenennen', Rename(id: fileId, name: 'b.pdf')),
+      ('Ersetzen', _replace(id: fileId)),
+      ('Löschen', Delete(id: fileId)),
+    ]) {
+      test('#778: $label ab der vorletzten Version → ok mit der höchsten Version', () {
+        final r = _apply(<StorageItem>[file(v: max - 1)], <ManifestOp>[op]);
+        expect(r.results, <StorageOpResult>[StorageOpResult.ok]);
+        expect(_entry(r, fileId).v, max);
+        expectReadable(r);
+      });
+    }
+
+    final stranger = writeCtx(actor: kid);
+    for (final (label, op, ctx, expected) in <(String, ManifestOp, WriteContext?, StorageOpResult)>[
+      ('Umbenennen, gleicher Name', Rename(id: fileId, name: 'a.pdf'), null, StorageOpResult.alreadyDone),
+      ('Umbenennen ohne Recht', Rename(id: fileId, name: 'b.pdf'), stranger, StorageOpResult.denied),
+      ('Umbenennen, Name ungültig', Rename(id: fileId, name: ''), null, StorageOpResult.invalidName),
+      ('Umbenennen, anderer Typ', Rename(id: fileId, name: 'a.png'), null, StorageOpResult.invalidType),
+      ('Ersetzen, gleiches Blob', _replace(id: fileId, blob: _blobA), null, StorageOpResult.alreadyDone),
+      ('Ersetzen ohne Recht', _replace(id: fileId), stranger, StorageOpResult.denied),
+      ('Ersetzen, anderes Blob erwartet', _replace(id: fileId, expected: _blobB, blob: hexId(0x91)), null, StorageOpResult.conflict),
+      ('Ersetzen, anderer Typ', _replace(id: fileId, mime: 'image/png'), null, StorageOpResult.invalidType),
+      ('Ersetzen, enc falsch', _replace(id: fileId, enc: 1), null, StorageOpResult.invalidEnc),
+    ]) {
+      test('#778: $label → ${expected.name} vor limit:version', () {
+        expect(_one(<StorageItem>[file()], op, ctx), expected);
+      });
+    }
+
+    test('#778: Löschen ohne Recht → denied, Eintrag unverändert', () {
+      final r = _apply(<StorageItem>[file()], <ManifestOp>[Delete(id: fileId)], stranger);
+      expect(r.results, <StorageOpResult>[StorageOpResult.denied]);
+      expect(fieldsOf(_entry(r, fileId)), fieldsOf(file()));
+    });
+
+    test('#778: Löschen eines Ordners mit lebendem Kind → notEmpty, Ordner unverändert', () {
+      final child = fileItem(id: otherId, parent: dirId);
+      final r = _apply(<StorageItem>[dir(), child], <ManifestOp>[Delete(id: dirId)]);
+      expect(r.results, <StorageOpResult>[StorageOpResult.notEmpty]);
+      expect(fieldsOf(_entry(r, dirId)), fieldsOf(dir()));
+    });
+
+    test('#778: wiederholtes Löschen → [ok, alreadyDone]', () {
+      expect(
+        _results(<StorageItem>[file()], <ManifestOp>[Delete(id: fileId), Delete(id: fileId)]),
+        <StorageOpResult>[StorageOpResult.ok, StorageOpResult.alreadyDone],
+      );
     });
   });
 

@@ -160,6 +160,15 @@ void main() {
       expect(row, contains('Ordner'));
       expect(row, contains('notFound'));
     });
+
+    test('#778: limit:version steht als letzte Prüfung bei rename und replace, delete nennt den Höchstwert', () {
+      String row(String start) => rows(start).single;
+      for (final start in <String>['| `rename(', '| `replace(']) {
+        expect(row(start).split(' | ')[1], endsWith('→ `limit:version`'), reason: start);
+      }
+      expect(row('| `delete('), isNot(contains('limit:version')));
+      expect(row('| `delete('), contains('höchstens 2 147 483 647'));
+    });
   });
 
   group('E-74, Nachtrag PR 2a (#715)', () {
