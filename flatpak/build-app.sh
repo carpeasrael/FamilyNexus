@@ -25,7 +25,7 @@ export PATH="$root/.toolchain:$PATH"
 
 flutter config --no-analytics --no-cli-animations >/dev/null
 flutter --version
-flutter pub get
+flutter pub get --enforce-lockfile
 debug_dir="/app/lib/debug/share/familynexus-symbols"
 mkdir -p "$debug_dir"
 flutter build linux --release --obfuscate --split-debug-info="$debug_dir"
