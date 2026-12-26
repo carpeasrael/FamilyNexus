@@ -54,19 +54,21 @@ mixin _BookSyncModule on ChangeNotifier implements MatrixGateway {
   Stream<BookSignal> get bookSignals => Stream<BookSignal>.multi((controller) {
         if (_cashBooksEnabled) {
           for (final room in _bookMeta.keys.toSet().union(_bookEntries.keys.toSet())) {
-            final meta = _bookMeta[room];
-            if (meta != null) controller.add(meta);
-            final entries = _bookEntries[room];
-            if (entries != null) {
-              for (final s in entries.values.toList()..sort((a, b) => a.timestamp.compareTo(b.timestamp))) {
-                controller.add(s);
-              }
-            }
+            bookHistory(room).forEach(controller.add);
           }
         }
         final sub = _bookSignalController.stream.listen(controller.add);
         controller.onCancel = sub.cancel;
       });
+
+  @override
+  List<BookSignal> bookHistory(String roomId) {
+    if (!_cashBooksEnabled) return const <BookSignal>[];
+    final meta = _bookMeta[roomId];
+    final entries = _bookEntries[roomId]?.values.toList() ?? <BookSignal>[];
+    entries.sort((a, b) => a.timestamp.compareTo(b.timestamp));
+    return <BookSignal>[?meta, ...entries];
+  }
 
   @override
   bool bookHistoryComplete(String roomId) =>

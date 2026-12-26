@@ -549,6 +549,20 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
     });
   }
 
+  /// Zugriffe auf [bookHistory] je Raum (Test, #777).
+  final Map<String, int> bookHistoryCalls = <String, int>{};
+
+  /// Wie im echten Gateway derselbe Stand, den neue Zuhörer zuerst erhalten ([bookReplay]).
+  @override
+  List<BookSignal> bookHistory(String roomId) {
+    bookCalls++;
+    bookHistoryCalls[roomId] = (bookHistoryCalls[roomId] ?? 0) + 1;
+    return <BookSignal>[
+      for (final s in bookReplay)
+        if (s.roomId == roomId) s,
+    ];
+  }
+
   @override
   bool bookHistoryComplete(String roomId) {
     bookCalls++;

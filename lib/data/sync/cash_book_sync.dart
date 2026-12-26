@@ -86,6 +86,14 @@ class CashBookSync {
 
   /// Räume, für die der Überlauf der Wartenden schon vermerkt und gemeldet ist (#681): einmal je Überlauf-Episode.
   final Set<String> _overflowMarked = <String>{};
+
+  /// Räume, zu denen Einträge verworfen wurden (Überlauf der Wartenden, Fehler der Ablage) und noch nicht nachgeholt sind
+  /// (#777). Solange ein Raum hier steht, gilt sein Buch nicht als vollständig; [_replayDropped] holt nach.
+  final Set<String> _dropped = <String>{};
+
+  /// Einträge, die gerade zugestellt werden und deshalb nicht in [_held] stehen (#777): Der Sendeweg läuft neben der
+  /// Warteschlange, sein Eintrag gilt bis zum Ergebnis weiter als wartend.
+  final List<_Held> _delivering = <_Held>[];
   final Map<String, int> _undecryptableSeen = <String, int>{};
   final Set<String> _seenInBooks = <String>{};
   final Map<String, ({DateTime first, int ticks})> _gone = <String, ({DateTime first, int ticks})>{};
@@ -155,6 +163,7 @@ class CashBookSync {
     _disposed = true;
     _stale.clear();
     _overflowMarked.clear();
+    _dropped.clear();
     _sub?.cancel().ignore();
     _sub = null;
     _timer?.cancel();
@@ -225,7 +234,20 @@ class CashBookSync {
 
   /// [sending]: Aufruf aus dem Sendeweg ([publishPending]). Nur dann gilt der Vermerk [_disposed] (#671): Der Eintrag
   /// wartet weiter, statt nach dem Schließen noch in die Ablage zu gelangen. Aus der Warteschlange unverändert.
+  /// Scheitert die Ablage, holt [_replayDropped] den Eintrag nach (#777): Das Gateway meldet ihn nicht noch einmal.
   Future<void> _deliver(_Held h, {bool sending = false}) async {
+    _delivering.add(h);
+    try {
+      await _deliverOnce(h, sending: sending);
+    } catch (_) {
+      _dropped.add(h.roomId);
+      rethrow;
+    } finally {
+      _delivering.remove(h);
+    }
+  }
+
+  Future<void> _deliverOnce(_Held h, {required bool sending}) async {
     final known = await _knownSender(h.roomId, h.entry.author);
     if (known == null) {
       _hold(h);
@@ -244,7 +266,8 @@ class CashBookSync {
       _hold(h);
       return;
     }
-    _held.remove(h.key);
+    final held = _held[h.key];
+    if (held != null && held.entry.version <= h.entry.version) _held.remove(h.key); // eine neuere wartet weiter (#777)
     final r = await service.applyEntry(h.roomId, h.entry);
     if (r == null) {
       rejected++;
@@ -253,8 +276,8 @@ class CashBookSync {
     }
   }
 
-  /// Wartende Einträge (nur im Speicher; das Gateway spielt die Historie nach einem Neustart neu ein): je Eintrag die
-  /// höchste Version, insgesamt höchstens [maxHeld]; bei Überlauf fällt der älteste weg und das Buch gilt als unvollständig.
+  /// Wartende Einträge (nur im Speicher): je Eintrag die höchste Version, insgesamt höchstens [maxHeld]. Bei Überlauf
+  /// fällt der älteste weg und das Buch gilt als unvollständig, bis [_replayDropped] ihn nachgeholt hat (#777).
   void _hold(_Held h) {
     final old = _held[h.key];
     if (old != null && old.entry.version > h.entry.version) return;
@@ -263,6 +286,7 @@ class CashBookSync {
       final dropped = _held.remove(_held.keys.first)!;
       AppLog.w('cashbook', 'Wartende Einträge über der Grenze: ältester verworfen');
       final room = dropped.roomId;
+      _dropped.add(room); // auch wenn das Buch noch nicht in der Ablage steht oder der Vermerk dort scheitert
       if (_overflowMarked.add(room)) {
         store.setComplete(room, false).then((_) => _notify(), onError: (Object e) {
           _overflowMarked.remove(room); // der nächste Überlauf versucht es erneut
@@ -273,12 +297,37 @@ class CashBookSync {
   }
 
   /// [sending]: wie bei [_deliver]; nach dem Schließen bleibt der Rest der Wartenden unangetastet (#671).
-  Future<void> _retryHeld({bool sending = false}) async {
+  /// [room]: nur die Wartenden dieses Buchs.
+  Future<void> _retryHeld({String? room, bool sending = false}) async {
     if (_held.isEmpty) return;
     for (final h in List<_Held>.of(_held.values)) {
+      if (room != null && h.roomId != room) continue;
       if (sending && _disposed) return;
-      _held.remove(h.key);
-      await _deliver(h, sending: sending);
+      // Die aktuelle Fassung zustellen, nicht die Kopie: Seit dem Start der Schleife kann eine neuere warten.
+      final current = _held.remove(h.key);
+      if (current != null) await _deliver(current, sending: sending);
+    }
+  }
+
+  bool _waiting(String room) => _delivering.any((h) => h.roomId == room) || _held.keys.any((k) => k.$1 == room);
+
+  /// Holt verworfene Einträge eines Buchs nach (#777): spielt den Stand, den das Gateway im Speicher hält, erneut ein.
+  /// Schon vorhandene Einträge ändern und melden dabei nichts. Erst wenn kein Eintrag des Buchs mehr wartet, sonst liefe
+  /// es gegen einen scheiternden Mitgliederabruf gleich wieder über. Nur aus der Warteschlange ([_completeness]).
+  Future<void> _replayDropped(String room) async {
+    if (!_dropped.contains(room) || _waiting(room) || await store.getBook(room) == null) return;
+    _dropped.remove(room); // vor dem Einspielen: Ein Überlauf dabei trägt den Raum wieder ein
+    var done = false;
+    try {
+      for (final s in gateway.bookHistory(room)) {
+        if (_disposed || !_sameFamily) return;
+        if (s.kind != BookSignalKind.entry) continue;
+        final entry = CashBookCodec.decodeEntry(s.content, sender: s.sender, serverTime: s.timestamp);
+        if (entry != null) await _deliver(_Held(room, entry)); // Ungültige zählte schon der erste Empfang
+      }
+      done = true;
+    } finally {
+      if (!done) _dropped.add(room);
     }
   }
 
@@ -441,27 +490,49 @@ class CashBookSync {
     await receipts?.flushCleanup();
   }
 
+  /// Vollständig ist ein Buch, wenn der Verlauf geladen und entschlüsselt ist, kein Eintrag mehr wartet und kein
+  /// verworfener fehlt (#777). Ein Fehler in einem Buch hält die übrigen und die weiteren Schritte von [tick] nicht auf.
   Future<void> _completeness() async {
     if (!_canPublish) return;
     for (final b in gateway.books) {
-      if (!gateway.bookHistoryComplete(b.roomId)) {
-        _undecryptableSeen.remove(b.roomId);
-        continue;
+      try {
+        await _completeBook(b);
+      } catch (e) {
+        AppLog.e('cashbook', 'Vollständigkeit eines Buchs nicht geprüft', e);
       }
-      final count = gateway.bookUndecryptableCount(b.roomId);
-      if (await store.getBook(b.roomId) == null) {
-        // Kein Meta im Verlauf: nur bei stabilem Stand (nichts mehr zu entschlüsseln oder unverändert über zwei Läufe).
-        if (count == 0 || _undecryptableSeen[b.roomId] == count) {
-          if (await service.applyFallback(b.roomId, owner: b.creatorId, currency: fallbackCurrency)) _notify();
-          await _retryHeld();
-        }
-        _undecryptableSeen[b.roomId] = count;
+    }
+  }
+
+  Future<void> _completeBook(BookRoomInfo b) async {
+    final room = b.roomId;
+    final loaded = gateway.bookHistoryComplete(room);
+    final count = gateway.bookUndecryptableCount(room);
+    if (!loaded) {
+      _undecryptableSeen.remove(room);
+    } else if (await store.getBook(room) == null) {
+      // Kein Meta im Verlauf: nur bei stabilem Stand (nichts mehr zu entschlüsseln oder unverändert über zwei Läufe).
+      if (count == 0 || _undecryptableSeen[room] == count) {
+        if (await service.applyFallback(room, owner: b.creatorId, currency: fallbackCurrency)) _notify();
       }
-      if (count == 0 && await store.getBook(b.roomId) != null && !await store.isComplete(b.roomId)) {
-        _overflowMarked.remove(b.roomId); // vor dem Schreiben: ein Überlauf dazwischen vermerkt erneut
-        await store.setComplete(b.roomId, true);
-        _notify();
-      }
+      _undecryptableSeen[room] = count;
+    }
+    try {
+      await _retryHeld(room: room);
+      await _replayDropped(room); // auch bei unvollständigem Verlauf: Was das Gateway hat, soll in den Summen stehen
+    } catch (e) {
+      AppLog.e('cashbook', 'Einträge eines Buchs nicht nachgeholt', e); // der Raum steht in [_dropped]
+    }
+    if (await store.getBook(room) == null) return;
+    final complete = await store.isComplete(room);
+    if (_disposed) return; // nach dem letzten Warten: [dispose] leert [_dropped]
+    if (_dropped.contains(room)) {
+      if (!complete) return;
+      await store.setComplete(room, false); // der Vermerk beim Überlauf war gescheitert
+      _notify();
+    } else if (loaded && count == 0 && !complete && !_waiting(room)) {
+      _overflowMarked.remove(room); // vor dem Schreiben: ein Überlauf dazwischen vermerkt erneut
+      await store.setComplete(room, true);
+      _notify();
     }
   }
 
@@ -492,6 +563,7 @@ class CashBookSync {
         _lastFetch.remove(room);
         _held.removeWhere((k, _) => k.$1 == room);
         _overflowMarked.remove(room);
+        _dropped.remove(room);
         blockedRooms.remove(room);
         AppLog.w('cashbook', 'Verlassenes Buch lokal entfernt');
         _notify();

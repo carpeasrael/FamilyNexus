@@ -412,6 +412,11 @@ abstract class MatrixGateway implements Listenable {
   /// [calendarSignals]; neue Zuhörer erhalten zuerst den bisherigen Stand. Leer, solange gesperrt.
   Stream<BookSignal> get bookSignals;
 
+  /// Bisheriger Stand eines Buchs aus dem Speicher, wie ihn neue Zuhörer von [bookSignals] zuerst erhalten: `bookmeta`,
+  /// dann je Absender und `id` die höchste Version nach Zeitstempel (#777). Kein Netzabruf; leer, solange gesperrt oder
+  /// unbekannt.
+  List<BookSignal> bookHistory(String roomId);
+
   /// Ist der Verlauf des Buchs vollständig geladen (Backfill zu Ende, nicht gekürzt)? Sonst stehen Summen unter Vorbehalt.
   bool bookHistoryComplete(String roomId);
 
