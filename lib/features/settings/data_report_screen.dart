@@ -5,18 +5,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../app/app_services.dart';
 import '../../app/app_version.dart';
 import '../../core/app_log.dart';
-import '../../data/platform/secret_clipboard.dart';
 import '../../domain/data_inventory.dart';
+import '../../domain/encrypted_export.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../ui/layout/adaptive.dart';
-import '../../ui/widgets/glass.dart';
 import '../common/error_text.dart';
-import '../security/security_panel.dart' show clearClipboardLater;
 import 'data_report.dart';
+import 'export_password_dialog.dart';
+import 'report_view.dart';
 
 enum DataReportKind { local, online }
 
-/// Zeigt das Protokoll der lokal bzw. online gespeicherten Daten; kopieren oder als Textdatei speichern.
+/// Zeigt das Protokoll der lokal bzw. online gespeicherten Daten; kopieren oder verschlüsselt speichern.
 class DataReportScreen extends StatefulWidget {
   const DataReportScreen({super.key, required this.kind});
   final DataReportKind kind;
@@ -27,6 +27,10 @@ class DataReportScreen extends StatefulWidget {
 
 class _DataReportScreenState extends State<DataReportScreen> {
   Future<String>? _report;
+
+  /// Vom Tipp auf „Als Datei speichern“ bis zum Ergebnis; sperrt ein zweites Auslösen.
+  bool _saving = false;
+  bool _encrypting = false;
 
   @override
   void didChangeDependencies() {
@@ -56,27 +60,42 @@ class _DataReportScreenState extends State<DataReportScreen> {
 
   String _title(AppLocalizations l) => widget.kind == DataReportKind.local ? l.reportLocalTitle : l.reportOnlineTitle;
 
-  Future<void> _copy(String text) async {
-    final l = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    // Alle Inhalte im Klartext: wie der Notfall-Schlüssel vertraulich kopieren und nach einer Minute leeren (SA-11).
-    await copySensitive(text);
-    clearClipboardLater(text);
-    messenger.showSnackBar(SnackBar(content: Text(l.reportCopied)));
-  }
-
+  /// Speichert die Übersicht nur verschlüsselt (#563, E-120). Wer den Bildschirm vorher verlässt, bricht damit ab.
   Future<void> _save(String text) async {
+    if (_saving) return;
     final l = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final files = AppScope.read(context).files;
-    final now = DateTime.now();
-    final date = DataReport.formatTime(now).split(' ').first;
-    final name = 'familynexus-${widget.kind.name}-$date.txt';
+    final services = AppScope.read(context);
+    // Vor der Passwortabfrage: Was sich nicht speichern lässt, soll kein Passwort kosten.
+    if (utf8.encode(text).length > ExportFormat.maxPlainBytes) {
+      messenger.showSnackBar(SnackBar(content: Text(l.exportTooLargeSave)));
+      return;
+    }
+    final kind = switch (widget.kind) {
+      DataReportKind.local => ExportKind.localReport,
+      DataReportKind.online => ExportKind.onlineReport,
+    };
+    final route = ModalRoute.of(context);
+    _saving = true;
     try {
-      final saved = await files.saveFile(name: name, bytes: utf8.encode(text), mimeType: 'text/plain');
+      final password = await askNewExportPassword(context);
+      if (password == null || !mounted) return;
+      setState(() => _encrypting = true);
+      final file = await afterHintIsVisible(() => services.exportCipher.seal(text, password: password, kind: kind));
+      if (!mounted || hasLeft(route)) return;
+      setState(() => _encrypting = false);
+      final date = DataReport.formatTime(DateTime.now()).split(' ').first;
+      final saved = await services.files.saveFile(
+        name: 'familynexus-${widget.kind.name}-$date.${ExportFormat.extension}',
+        bytes: file,
+        mimeType: ExportFormat.mimeType,
+      );
       if (saved) messenger.showSnackBar(SnackBar(content: Text(l.reportSaved)));
     } catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(errorText(l, e))));
+    } finally {
+      _saving = false;
+      if (mounted && _encrypting) setState(() => _encrypting = false);
     }
   }
 
@@ -92,8 +111,12 @@ class _DataReportScreenState extends State<DataReportScreen> {
             title: Text(_title(l)),
             actions: <Widget>[
               if (text != null) ...<Widget>[
-                IconButton(icon: const Icon(Icons.copy_outlined), tooltip: l.reportCopy, onPressed: () => _copy(text)),
-                IconButton(icon: const Icon(Icons.save_alt_outlined), tooltip: l.reportSave, onPressed: () => _save(text)),
+                IconButton(icon: const Icon(Icons.copy_outlined), tooltip: l.reportCopy, onPressed: () => copyReport(context, text)),
+                IconButton(
+                  icon: const Icon(Icons.save_alt_outlined),
+                  tooltip: l.reportSave,
+                  onPressed: _encrypting ? null : () => _save(text),
+                ),
               ],
             ],
           ),
@@ -102,17 +125,14 @@ class _DataReportScreenState extends State<DataReportScreen> {
               ConnectionState.done when snap.hasError => Center(
                   child: Padding(padding: const EdgeInsets.all(16), child: Text(errorText(l, snap.error!))),
                 ),
-              ConnectionState.done => ListView(padding: const EdgeInsets.all(16), children: <Widget>[
-                  GlassCard(
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                      const Icon(Icons.info_outline),
-                      const SizedBox(width: 12),
-                      Expanded(child: Text(l.reportWarning)),
+              ConnectionState.done => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+                  if (_encrypting) ReportProgress(text: l.exportEncrypting),
+                  Expanded(
+                    child: ListView(padding: const EdgeInsets.all(16), children: <Widget>[
+                      ReportNote(text: l.reportWarning),
+                      const SizedBox(height: 12),
+                      ReportText(text: text ?? ''),
                     ]),
-                  ),
-                  const SizedBox(height: 12),
-                  GlassCard(
-                    child: SelectableText(text ?? '', style: const TextStyle(fontFamily: 'monospace', fontSize: 13)),
                   ),
                 ]),
               _ => Center(child: Semantics(label: l.loading, child: const CircularProgressIndicator())),

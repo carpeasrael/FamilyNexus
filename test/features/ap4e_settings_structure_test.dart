@@ -84,6 +84,7 @@ const List<String> _expectedSettings = <String>[
   'L=Online beim Matrix-Anbieter V=https://fake.test textfield',
   'L=Datenübersicht: alle lokal gespeicherten Daten zeigen button tap',
   'L=Datenübersicht: alle online gespeicherten Daten zeigen button tap',
+  'L=Datenübersicht: gespeicherte Datei öffnen button tap',
   'L=Alle lokalen Daten löschen | Meldet dich ab und löscht Datenbank, Schlüssel und Erinnerungen auf diesem Gerät. button tap',
   'L=Einführung erneut ansehen button tap',
   'L=App teilen | Kopiert den Link zum Store-Eintrag, damit du ihn weitergeben kannst. Es werden keine Familiendaten geteilt. button tap',

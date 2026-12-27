@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:family_nexus/app/app_services.dart';
 import 'package:family_nexus/app/calendar_factory.dart';
 import 'package:family_nexus/app/contact_factory.dart';
+import 'package:family_nexus/data/crypto/export_cipher.dart';
 import 'package:family_nexus/data/platform/browser_launcher.dart';
 import 'package:family_nexus/data/platform/file_access.dart';
 import 'package:family_nexus/data/platform/oauth_redirect.dart';
@@ -11,7 +12,9 @@ import 'package:family_nexus/data/platform/screen_protection.dart';
 import 'package:family_nexus/data/sync/activity_notifier.dart';
 import 'package:family_nexus/data/sync/shopping_sync.dart';
 import 'package:family_nexus/data/sync/task_sync.dart';
+import 'package:family_nexus/domain/attachment_policy.dart';
 import 'package:family_nexus/domain/data_inventory.dart';
+import 'package:family_nexus/domain/encrypted_export.dart';
 import 'package:family_nexus/domain/permissions.dart';
 import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/domain/shopping.dart';
@@ -157,6 +160,10 @@ Future<TestApp> buildTestApp({
   // Test: Meldungen zu Chat und Einkauf und Zahl am App-Symbol (#254). Ohne Angabe wie im Browser: keine.
   ActivityPlatform? activity,
   AppBadge? badge,
+  // Test (#563): eigene Ableitung, z. B. mit Zähler oder Fehler. Ohne Angabe [testExportCipher].
+  ExportCipher? exportCipher,
+  // Test (#563): eigener lokaler Bestand für die Datenübersicht.
+  LocalDataInventory? dataInventory,
   // Test: eigener Rücksprung statt des Fakes (z. B. `SessionOAuthRedirect`, #268). `TestApp.oauth` bleibt der Fake.
   OAuthRedirect? oauthRedirect,
   // Test: eigener Öffner für Anbieterseiten statt des Fakes (z. B. `EmbeddedBrowserLauncher`, #441) und der
@@ -214,7 +221,8 @@ Future<TestApp> buildTestApp({
     screenProtection: screenProtection ?? protection,
     gateway: gateway,
     files: FakeFileAccess(),
-    dataInventory: FakeLocalDataInventory(),
+    exportCipher: exportCipher ?? testExportCipher,
+    dataInventory: dataInventory ?? FakeLocalDataInventory(),
     links: links,
     lock: AppLockController(settings: settingsController, auth: auth),
     scheduler: withReminders ? scheduler : null,
@@ -375,6 +383,19 @@ void testWidgetsApp(String description, Future<void> Function(WidgetTester teste
   });
 }
 
+/// Echte Verschlüsselung mit dem kleinsten erlaubten Aufwand und ohne eigenes Isolate, damit Widget-Tests ohne `runAsync`
+/// auskommen. Den Produktweg über `compute` prüft `test/data/crypto/export_cipher_test.dart`.
+final ExportCipher testExportCipher =
+    ExportCipher(cost: ExportKdfCost.minimum, derive: (input) async => ExportCipher.deriveKey(input));
+
+/// Wartet die Pausen vor dem Ver- und Entschlüsseln ab (`afterHintIsVisible`); `pumpAndSettle` allein übergeht sie.
+Future<void> pumpExport(WidgetTester tester) async {
+  for (var i = 0; i < 10; i++) {
+    await tester.pump(const Duration(milliseconds: 50));
+  }
+  await tester.pumpAndSettle();
+}
+
 /// Fake für die Dateiauswahl.
 class FakeFileAccess implements FileAccess {
   PickedFile? next;
@@ -383,6 +404,15 @@ class FakeFileAccess implements FileAccess {
 
   /// `true`: Der Systemdialog wird abgebrochen, nichts wird gespeichert.
   bool cancelSave = false;
+
+  /// Test (#563): Hält den Systemdialog zum Speichern offen, bis das Gate abgeschlossen wird.
+  Completer<void>? saveGate;
+
+  /// MIME-Typen der gespeicherten Dateien.
+  final List<String> mimeTypes = <String>[];
+
+  /// Größengrenzen der Aufrufe von [pickFile].
+  final List<int> limits = <int>[];
 
   /// Aufrufe von [clearTemporary].
   int cleared = 0;
@@ -396,12 +426,19 @@ class FakeFileAccess implements FileAccess {
     await onClear?.call();
   }
 
+  /// Zahl der Aufrufe von [pickFile].
+  int picks = 0;
+
   /// Test (#423): Hält die Dateiauswahl offen, bis das Gate abgeschlossen wird.
   Completer<void>? pickGate;
 
   @override
-  Future<PickedFile?> pickFile() async {
+  Future<PickedFile?> pickFile({int maxBytes = AttachmentPolicy.maxBytes}) async {
+    picks++;
+    limits.add(maxBytes);
     await pickGate?.future;
+    // Wie das echte `SystemFileAccess`: die Grenze gilt vor der Rückgabe.
+    if ((next?.bytes.length ?? 0) > maxBytes) throw const FileTooLargeException();
     return next;
   }
 
@@ -424,8 +461,10 @@ class FakeFileAccess implements FileAccess {
 
   @override
   Future<bool> saveFile({required String name, required Uint8List bytes, required String mimeType}) async {
+    await saveGate?.future;
     if (cancelSave) return false;
     saved.add(name);
+    mimeTypes.add(mimeType);
     contents[name] = bytes;
     return true;
   }

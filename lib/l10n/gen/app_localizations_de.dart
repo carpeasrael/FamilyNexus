@@ -1851,7 +1851,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get privacy7Save =>
-      'Speicherst du einen Anhang bewusst über „Speichern“, liegt die entschlüsselte Datei außerhalb der App in dem von dir gewählten Ordner. Auch gespeicherte Datenübersichten liegen unverschlüsselt in dem gewählten Ordner. Kopierst du eine Datenübersicht, versucht die App, die Zwischenablage nach einer Minute zu leeren.';
+      'Speicherst du einen Anhang bewusst über „Speichern“, liegt die entschlüsselte Datei außerhalb der App in dem von dir gewählten Ordner. Gespeicherte Datenübersichten verschlüsselt die App mit einem Passwort, das du beim Speichern festlegst. Kopierst du eine Datenübersicht, versucht die App, die Zwischenablage nach einer Minute zu leeren.';
 
   @override
   String get privacy7Logout =>
@@ -3445,6 +3445,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Datenübersicht: alle online gespeicherten Daten zeigen';
 
   @override
+  String get settingsReportOpen => 'Datenübersicht: gespeicherte Datei öffnen';
+
+  @override
   String get reportLocalTitle => 'Lokal gespeicherte Daten';
 
   @override
@@ -3452,7 +3455,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reportWarning =>
-      'Die Übersicht zeigt deine Daten im Klartext. Beim Kopieren oder Speichern verlassen sie den verschlüsselten Speicher der App.';
+      'Die Übersicht zeigt deine Daten im Klartext. Beim Kopieren verlassen sie den verschlüsselten Speicher der App. Eine gespeicherte Datei verschlüsselt die App mit einem Passwort.';
 
   @override
   String get reportCopy => 'Kopieren';
@@ -3466,6 +3469,95 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get reportSaved => 'Übersicht gespeichert.';
+
+  @override
+  String get exportPwTitle => 'Übersicht verschlüsseln';
+
+  @override
+  String get exportPwHint =>
+      'Ohne dieses Passwort kann niemand die Datei öffnen, auch du nicht. Die App speichert es nicht.';
+
+  @override
+  String get exportPwSuggested => 'Vorgeschlagenes Passwort';
+
+  @override
+  String get exportPwSuggestedHint =>
+      'Sieben zufällige Wörter. Schreib sie genau so auf, mit den Bindestrichen.';
+
+  @override
+  String get exportPwOther => 'Anderes vorschlagen';
+
+  @override
+  String get exportPwNoted => 'Ich habe das Passwort notiert';
+
+  @override
+  String get exportPwOwn => 'Eigenes Passwort';
+
+  @override
+  String get exportPwOwnHint => 'Mindestens 14 Zeichen';
+
+  @override
+  String get exportPwRepeat => 'Passwort wiederholen';
+
+  @override
+  String get exportPwTooShort =>
+      'Das Passwort muss mindestens 14 Zeichen haben.';
+
+  @override
+  String get exportPwTooLong =>
+      'Das Passwort darf höchstens 512 Zeichen haben.';
+
+  @override
+  String get exportPwMismatch => 'Die Passwörter stimmen nicht überein.';
+
+  @override
+  String get exportEncrypting =>
+      'Wird verschlüsselt … Das kann einige Sekunden dauern.';
+
+  @override
+  String get exportDecrypting =>
+      'Wird entschlüsselt … Das kann einige Sekunden dauern.';
+
+  @override
+  String get exportTooLargeSave =>
+      'Die Übersicht ist zu groß zum Speichern (höchstens 8 MiB).';
+
+  @override
+  String get exportOpenTitle => 'Gespeicherte Übersicht';
+
+  @override
+  String get exportOpenPwTitle => 'Passwort der Datei';
+
+  @override
+  String get exportOpenPwHint =>
+      'Gib das Passwort ein, das beim Speichern festgelegt wurde.';
+
+  @override
+  String get exportOpenChoose => 'Datei wählen';
+
+  @override
+  String get exportOpenedNote =>
+      'Aus einer Datei geöffnet, nicht der aktuelle Stand.';
+
+  @override
+  String get exportErrWrongPassword => 'Passwort falsch oder Datei beschädigt.';
+
+  @override
+  String get exportErrNotExport =>
+      'Das ist keine gespeicherte Datenübersicht von FamilyNexus.';
+
+  @override
+  String get exportErrVersion =>
+      'Die Datei stammt aus einer neueren Version der App.';
+
+  @override
+  String get exportErrDamaged => 'Die Datei ist beschädigt.';
+
+  @override
+  String get exportErrTooLarge => 'Die Datei ist zu groß.';
+
+  @override
+  String get exportOpenAction => 'Öffnen';
 
   @override
   String reportGenerated(String time, String version) {

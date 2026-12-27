@@ -6,6 +6,7 @@ import '../../domain/avatar_photo_processing.dart';
 import '../../domain/avatar_photo_service.dart';
 import '../../domain/cash_book_service.dart';
 import '../../domain/contact_service.dart';
+import '../../domain/encrypted_export.dart';
 import '../../domain/event_theme_service.dart';
 import '../../domain/event_themes.dart';
 import '../../domain/receipt_photo_processing.dart';
@@ -117,6 +118,15 @@ String errorText(AppLocalizations l, Object error) {
       ReceiptPhotoProcessingError.tooManyPixels => l.cashPhotoErrPixels,
       ReceiptPhotoProcessingError.notDecodable => l.cashPhotoErrDecode,
       ReceiptPhotoProcessingError.cannotShrink => l.cashPhotoErrShrink,
+    };
+  }
+  if (error is ExportException) {
+    return switch (error.error) {
+      ExportError.tooLarge => l.exportErrTooLarge,
+      ExportError.notAnExport => l.exportErrNotExport,
+      ExportError.unsupportedVersion => l.exportErrVersion,
+      ExportError.damaged => l.exportErrDamaged,
+      ExportError.wrongPasswordOrDamaged => l.exportErrWrongPassword,
     };
   }
   if (error is FileTooLargeException) return l.cashPhotoErrTooLarge;

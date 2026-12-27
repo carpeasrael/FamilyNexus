@@ -67,6 +67,17 @@ void main() {
     expect(users, <String>['lib/data/crypto/export_cipher.dart']);
   });
 
+  test('die App verschlüsselt Exporte mit dem Produktaufwand (#563)', () {
+    // Niedriger Aufwand und eigene Ableitung sind nur für Tests; kein anderer Test fiele damit auf.
+    final uses = <String>[
+      for (final f in _dartFiles('lib'))
+        if (!posix(f.path).endsWith('lib/data/crypto/export_cipher.dart'))
+          for (final line in f.readAsLinesSync())
+            if (line.contains('ExportCipher(') || line.contains('exportCipher:')) line.trim(),
+    ];
+    expect(uses, <String>['this.exportCipher = const ExportCipher(),']);
+  });
+
   test('Zufall in lib/ kommt nur aus Random.secure() (#563)', () {
     // Salt und Nonce der Exportdatei: Mit dem einfachen Generator bliebe jeder andere Test grün.
     final plain = RegExp(r'\bRandom\s*(\(|\.\s*new\b)');

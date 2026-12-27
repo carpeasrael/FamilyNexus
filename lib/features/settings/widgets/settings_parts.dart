@@ -143,6 +143,11 @@ class _AboutSection extends StatelessWidget {
         ),
       ),
       ListTile(
+        leading: const Icon(Icons.lock_open_outlined),
+        title: Text(l.settingsReportOpen),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SavedReportScreen())),
+      ),
+      ListTile(
         leading: Icon(Icons.delete_forever_outlined, color: Theme.of(context).colorScheme.error),
         title: Text(l.settingsDeleteData),
         subtitle: Text(deleteDataHint(l, web: PlatformInfo.isWeb)),

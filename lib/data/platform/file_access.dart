@@ -15,8 +15,8 @@ class PickedFile {
 /// Framework; keine Speicherberechtigung nötig). Plattform-Plugin nur hier.
 abstract class FileAccess {
   /// `null` = abgebrochen. Wirft [FileTooLargeException] vor dem Einlesen, wenn
-  /// die Datei das Limit überschreitet.
-  Future<PickedFile?> pickFile();
+  /// die Datei größer als [maxBytes] ist.
+  Future<PickedFile?> pickFile({int maxBytes = AttachmentPolicy.maxBytes});
 
   /// Wählt ein Bild für das Avatar-Foto (#434): Fotobibliothek bzw. Bilddialog des Systems. `null` = abgebrochen. Wirft
   /// [FileTooLargeException] vor dem Einlesen, wenn die Datei größer als [AvatarPhotoProcessing.maxInputBytes] ist. Das Format
@@ -52,12 +52,12 @@ class SystemFileAccess implements FileAccess {
   }
 
   @override
-  Future<PickedFile?> pickFile() => _guarded(() async {
+  Future<PickedFile?> pickFile({int maxBytes = AttachmentPolicy.maxBytes}) => _guarded(() async {
         final file = await FilePicker.pickFile();
         if (file == null) return null;
         // Browser: kein Dateipfad, `lengthSync` steht dort nicht zur Verfügung.
         final size = kIsWeb ? await file.length() : (file.lengthSync() ?? await file.length());
-        if (size == null || size > AttachmentPolicy.maxBytes) throw const FileTooLargeException();
+        if (size == null || size > maxBytes) throw const FileTooLargeException();
         return PickedFile(name: file.name, bytes: await file.readAsBytes());
       });
 
