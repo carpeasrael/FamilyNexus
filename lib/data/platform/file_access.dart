@@ -23,6 +23,11 @@ abstract class FileAccess {
   /// prüft erst die Bildaufbereitung.
   Future<PickedFile?> pickImage();
 
+  /// Wählt ein Foto für den Chat (#626): Foto-Auswahl des Systems, die App bekommt nur das gewählte Bild und braucht keine
+  /// Berechtigung für die Fotobibliothek. `null` = abgebrochen. Wirft [FileTooLargeException] vor dem Einlesen, wenn die
+  /// Datei größer als [AttachmentPolicy.maxBytes] ist. Metadaten sind noch enthalten (siehe `PhotoMetadata`).
+  Future<PickedFile?> pickPhoto();
+
   /// `true` = gespeichert, `false` = im Dialog abgebrochen.
   Future<bool> saveFile({required String name, required Uint8List bytes, required String mimeType});
 
@@ -51,9 +56,8 @@ class SystemFileAccess implements FileAccess {
     }
   }
 
-  @override
-  Future<PickedFile?> pickFile({int maxBytes = AttachmentPolicy.maxBytes}) => _guarded(() async {
-        final file = await FilePicker.pickFile();
+  Future<PickedFile?> _pick(Future<PlatformFile?> Function() dialog, int maxBytes) => _guarded(() async {
+        final file = await dialog();
         if (file == null) return null;
         // Browser: kein Dateipfad, `lengthSync` steht dort nicht zur Verfügung.
         final size = kIsWeb ? await file.length() : (file.lengthSync() ?? await file.length());
@@ -62,13 +66,20 @@ class SystemFileAccess implements FileAccess {
       });
 
   @override
-  Future<PickedFile?> pickImage() => _guarded(() async {
-        final file = await FilePicker.pickFile(type: FileType.image);
-        if (file == null) return null;
-        final size = kIsWeb ? await file.length() : (file.lengthSync() ?? await file.length());
-        if (size == null || size > AvatarPhotoProcessing.maxInputBytes) throw const FileTooLargeException();
-        return PickedFile(name: file.name, bytes: await file.readAsBytes());
-      });
+  Future<PickedFile?> pickFile({int maxBytes = AttachmentPolicy.maxBytes}) => _pick(FilePicker.pickFile, maxBytes);
+
+  @override
+  Future<PickedFile?> pickImage() => _pick(() => FilePicker.pickFile(type: FileType.image), AvatarPhotoProcessing.maxInputBytes);
+
+  @override
+  Future<PickedFile?> pickPhoto() => _pick(
+        () => FilePicker.pickFile(
+          type: FileType.image,
+          // iPhone-Fotos sind meist HEIC, das der Chat nicht sendet: `compatible` fordert eine gängige Fassung an (JPEG).
+          darwinOptions: const DarwinOptions(assetRepresentationMode: DarwinAssetRepresentationMode.compatible),
+        ),
+        AttachmentPolicy.maxBytes,
+      );
 
   @override
   Future<bool> saveFile({required String name, required Uint8List bytes, required String mimeType}) => _guarded(() async {

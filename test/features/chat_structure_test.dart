@@ -153,6 +153,7 @@ const List<String> _expectedSemantics = <String>[
   'L=Antwort an Ben',
   'L=Wer holt die Kinder ab?',
   'T=Antwort abbrechen tap',
+  'T=Foto senden tap',
   'T=Datei anhängen tap',
   'L=Nachricht schreiben tap',
   'T=Senden tap',

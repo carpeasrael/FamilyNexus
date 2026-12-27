@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:family_nexus/data/platform/file_access.dart';
 import 'package:family_nexus/domain/attachment_policy.dart';
+import 'package:family_nexus/domain/avatar_photo_processing.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -49,6 +50,11 @@ class _Picker extends FilePickerPlatform {
   Completer<void>? hold;
   int clears = 0;
 
+  /// Angaben des letzten Aufrufs von [pickFile].
+  FileType? pickedType;
+  DarwinOptions? pickedDarwin;
+  int? pickedCompression;
+
   @override
   Future<Uri?> saveFile({
     required String fileName,
@@ -85,6 +91,9 @@ class _Picker extends FilePickerPlatform {
     LinuxOptions linuxOptions = const LinuxOptions(),
     WebOptions webOptions = const WebOptions(),
   }) async {
+    pickedType = type;
+    pickedDarwin = darwinOptions;
+    pickedCompression = compressionQuality;
     if (pickError != null) throw pickError!;
     return pickResult;
   }
@@ -206,6 +215,52 @@ void main() {
       final p = _Picker(pickResult: _File(size: 3), clearThrowsSync: true);
       FilePickerPlatform.instance = p;
       expect((await pick())!.bytes.length, 3);
+    });
+  });
+
+  group('#626: Foto für den Chat', () {
+    Future<PickedFile?> pick() => SystemFileAccess().pickPhoto();
+
+    test('Foto-Auswahl des Systems in gängiger Fassung (kein HEIC), ohne Kompression, räumt auf', () async {
+      final p = _Picker(pickResult: _File(size: 3));
+      FilePickerPlatform.instance = p;
+      expect((await pick())!.bytes, hasLength(3));
+      expect(p.pickedType, FileType.image);
+      expect(p.pickedDarwin!.assetRepresentationMode, DarwinAssetRepresentationMode.compatible);
+      expect(p.pickedCompression, 0);
+      expect(p.clears, 1);
+    });
+
+    test('Grenze ist die des Chats und gilt vor dem Einlesen', () async {
+      var reads = 0;
+      final p = _Picker(pickResult: _File(size: AttachmentPolicy.maxBytes + 1, onRead: () => reads++));
+      FilePickerPlatform.instance = p;
+      await expectLater(pick(), throwsA(isA<FileTooLargeException>()));
+      expect(reads, 0);
+      expect(p.clears, 1);
+      FilePickerPlatform.instance = _Picker(pickResult: _File(size: AttachmentPolicy.maxBytes));
+      expect((await pick())!.bytes, hasLength(AttachmentPolicy.maxBytes));
+    });
+
+    test('Abbruch und Fehler: räumt auf', () async {
+      final cancelled = _Picker();
+      FilePickerPlatform.instance = cancelled;
+      expect(await pick(), isNull);
+      expect(cancelled.clears, 1);
+      final failed = _Picker(pickError: StateError('load_failed'));
+      FilePickerPlatform.instance = failed;
+      await expectLater(pick(), throwsStateError);
+      expect(failed.clears, 1);
+    });
+
+    test('die übrigen Auswahlen bleiben: Datei ohne Typ, Avatar-Bild mit eigener Grenze und ohne Umwandlung', () async {
+      final p = _Picker(pickResult: _File(size: AvatarPhotoProcessing.maxInputBytes + 1));
+      FilePickerPlatform.instance = p;
+      expect(await SystemFileAccess().pickFile(), isNotNull);
+      expect(p.pickedType, FileType.any);
+      await expectLater(SystemFileAccess().pickImage(), throwsA(isA<FileTooLargeException>()));
+      expect(p.pickedType, FileType.image);
+      expect(p.pickedDarwin!.assetRepresentationMode, DarwinAssetRepresentationMode.automatic);
     });
   });
 

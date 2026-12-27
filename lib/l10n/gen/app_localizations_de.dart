@@ -808,6 +808,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get chatAttach => 'Datei anhängen';
 
   @override
+  String get chatAttachPhoto => 'Foto senden';
+
+  @override
+  String get chatPhotoFormat =>
+      'Dieses Bild lässt sich nicht senden. Unterstützt werden JPEG, PNG, GIF und WebP.';
+
+  @override
+  String get chatPhotoTooManyPixels =>
+      'Dieses Foto ist zu groß (mehr als 50 Megapixel).';
+
+  @override
   String get chatReply => 'Antworten';
 
   @override

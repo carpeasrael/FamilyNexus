@@ -138,6 +138,9 @@ class _ReplyPreview extends StatelessWidget {
   final ChatMessage message;
   final VoidCallback onCancel;
 
+  /// Höhe: zwei einzeilige Texte (mit Zeilenabstand 40, gemessen) oder der Knopf, dazu der Innenabstand.
+  static double heightOf(BuildContext context) => 8 + max(kMinInteractiveDimension, MediaQuery.textScalerOf(context).scale(40));
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -171,12 +174,16 @@ class _ReplyPreview extends StatelessWidget {
 
 /// Eingabeleiste: Anhängen, Textfeld, Senden. [blockedText] ersetzt sie durch eine Erklärzeile (wartend, nicht erreichbar).
 class _Composer extends StatelessWidget {
-  const _Composer({required this.controller, required this.sending, required this.onAttach, required this.onSend, this.blockedText});
+  const _Composer({required this.controller, required this.sending, required this.onAttach, required this.onPhoto, required this.onSend, this.blockedText});
   final String? blockedText;
   final TextEditingController controller;
   final bool sending;
   final VoidCallback onAttach;
+  final VoidCallback onPhoto;
   final VoidCallback onSend;
+
+  /// Kleinste Höhe, bei der eine Textzeile samt Rahmen ganz zu sehen ist.
+  static double minHeightOf(BuildContext context) => MediaQuery.textScalerOf(context).scale(24) + 4;
 
   @override
   Widget build(BuildContext context) {
@@ -193,39 +200,58 @@ class _Composer extends StatelessWidget {
         ),
       );
     }
-    return Padding(
-      padding: const EdgeInsets.all(8),
-      // Anhängen und Senden gehören zum Eingabefeld: die Tastatur bleibt dabei offen.
-      child: TextFieldTapRegion(child: Row(children: <Widget>[
-        IconButton(tooltip: l.chatAttach, icon: const Icon(Icons.attach_file), onPressed: onAttach),
-        Expanded(
-          // Desktop: Enter sendet, Umschalt+Enter macht einen Zeilenumbruch (#37).
-          child: CallbackShortcuts(
-            bindings: <ShortcutActivator, VoidCallback>{
-              if (PlatformInfo.enterSubmits) const SingleActivator(LogicalKeyboardKey.enter): onSend,
-              if (PlatformInfo.enterSubmits) const SingleActivator(LogicalKeyboardKey.numpadEnter): onSend,
-            },
-            child: TextField(
-              controller: controller,
-              minLines: 1,
-              maxLines: 5,
-              // Zählt wie die Prüfung im Gateway in UTF-16-Einheiten, nicht nach Graphemen (#236, E-40).
-              inputFormatters: <TextInputFormatter>[MeasuredLengthFormatter(ChatMessage.maxBody, LengthMeasure.utf16)],
-              maxLength: ChatMessage.maxBody,
-              buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
-              enableIMEPersonalizedLearning: false,
-              textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(hintText: l.chatHint),
-              onSubmitted: (_) => onSend(),
+    return LayoutBuilder(builder: (context, box) {
+      // Schmal bei großer Schrift: Die Knöpfe stehen übereinander, damit das Eingabefeld seine Breite behält (#626). Fehlt
+      // dafür die Höhe (Tastatur), bleiben sie nebeneinander.
+      final field = box.maxWidth - 16 - 3 * kMinInteractiveDimension;
+      final stacked =
+          field < 8 * MediaQuery.textScalerOf(context).scale(16) && box.maxHeight >= 16 + 2 * kMinInteractiveDimension;
+      // Bei knapper Höhe (Querformat mit Tastatur) schrumpfen zuerst die Abstände, sonst bliebe vom Feld nur der Rahmen:
+      // außen 8, innen 16, jeweils oben und unten.
+      final spare = max(0.0, box.maxHeight - minHeightOf(context));
+      final compact = spare < 48;
+      return Padding(
+        padding: EdgeInsets.symmetric(horizontal: 8, vertical: compact ? spare / 6 : 8),
+        // Anhängen und Senden gehören zum Eingabefeld: die Tastatur bleibt dabei offen.
+        child: TextFieldTapRegion(child: Row(children: <Widget>[
+          Flex(direction: stacked ? Axis.vertical : Axis.horizontal, mainAxisSize: MainAxisSize.min, children: <Widget>[
+            IconButton(tooltip: l.chatAttachPhoto, icon: const Icon(Icons.photo_outlined), onPressed: onPhoto),
+            IconButton(tooltip: l.chatAttach, icon: const Icon(Icons.attach_file), onPressed: onAttach),
+          ]),
+          Expanded(
+            // Desktop: Enter sendet, Umschalt+Enter macht einen Zeilenumbruch (#37).
+            child: CallbackShortcuts(
+              bindings: <ShortcutActivator, VoidCallback>{
+                if (PlatformInfo.enterSubmits) const SingleActivator(LogicalKeyboardKey.enter): onSend,
+                if (PlatformInfo.enterSubmits) const SingleActivator(LogicalKeyboardKey.numpadEnter): onSend,
+              },
+              child: TextField(
+                controller: controller,
+                minLines: 1,
+                maxLines: 5,
+                // Zählt wie die Prüfung im Gateway in UTF-16-Einheiten, nicht nach Graphemen (#236, E-40).
+                inputFormatters: <TextInputFormatter>[MeasuredLengthFormatter(ChatMessage.maxBody, LengthMeasure.utf16)],
+                maxLength: ChatMessage.maxBody,
+                buildCounter: (_, {required currentLength, required isFocused, maxLength}) => null,
+                enableIMEPersonalizedLearning: false,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  hintText: l.chatHint,
+                  // Neben zwei Knöpfen bräche der Hinweis auf schmalen Handys um und machte das leere Feld höher.
+                  hintMaxLines: stacked ? null : 1,
+                  contentPadding: compact ? EdgeInsets.symmetric(horizontal: 12, vertical: spare / 3) : null,
+                ),
+                onSubmitted: (_) => onSend(),
+              ),
             ),
           ),
-        ),
-        IconButton.filled(
-          tooltip: l.chatSend,
-          icon: const Icon(Icons.send),
-          onPressed: sending ? null : onSend,
-        ),
-      ])),
-    );
+          IconButton.filled(
+            tooltip: l.chatSend,
+            icon: const Icon(Icons.send),
+            onPressed: sending ? null : onSend,
+          ),
+        ])),
+      );
+    });
   }
 }

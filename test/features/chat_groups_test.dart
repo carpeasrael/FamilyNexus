@@ -144,6 +144,7 @@ void main() {
     expect(find.text('Senden gesperrt: Die Gruppe hat mehr als 50 Mitglieder.'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
     expect(find.byTooltip('Datei anhängen'), findsNothing);
+    expect(find.byTooltip('Foto senden'), findsNothing);
     expect(find.byTooltip('Senden'), findsNothing);
     await end(tester);
   });
