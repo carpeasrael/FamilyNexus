@@ -4,6 +4,7 @@ part of '../sdk_matrix_gateway.dart';
 /// gesperrt, solange `cashBooksEnabled` (Standard `CashBookFlags.enabled`) `false` ist: Listen sind leer, alle
 /// Aktionen werfen `notAllowed`, es entsteht keine Anfrage an den Server.
 mixin _BooksModule on ChangeNotifier implements MatrixGateway {
+  bool Function() _watchSession();
   _AppClient? get _client;
   Duration get _roomSyncTimeout;
   Family? get _family;
@@ -27,7 +28,7 @@ mixin _BooksModule on ChangeNotifier implements MatrixGateway {
   /// (fail-closed: nie „keine Fremden“ aus einer leeren Antwort schließen).
   Future<List<User>> _freshParticipants(Room room, List<Membership> filter) async {
     final users = await room.requestParticipants(filter, true, false, true);
-    final me = _client?.userID;
+    final me = room.client.userID;
     if (me == null || !users.any((u) => u.id == me && u.membership == Membership.join)) {
       throw const GatewayException(GatewayError.serverUnreachable);
     }
@@ -85,6 +86,7 @@ mixin _BooksModule on ChangeNotifier implements MatrixGateway {
     if (!Permissions.isModerator(family)) throw const GatewayException(GatewayError.notAllowed);
     if (_requireEncryptionForBooks && !client.encryptionEnabled) throw const GatewayException(GatewayError.encryptionUnavailable);
     if (books.length >= CashBookLimits.maxBooksPerFamily) throw const GatewayException(GatewayError.invalidInput);
+    final ended = _watchSession();
     // Vor der Anfrage zuhören (#710).
     final watch = _RoomWatch(client);
     try {
@@ -105,8 +107,10 @@ mixin _BooksModule on ChangeNotifier implements MatrixGateway {
         timeout: _roomSyncTimeout,
         ready: (room) => _carriesInitialState(room, BookRoomSpec.initialState()),
       );
+      if (ended()) throw const GatewayException(GatewayError.notAllowed);
       if (!inSync) AppLog.w('gateway', 'Buch noch nicht im Sync; Anzeige folgt beim nächsten Abgleich');
-      await _muteBook(roomId);
+      await _muteBook(client, roomId);
+      if (ended()) throw const GatewayException(GatewayError.notAllowed);
       _scheduleRefresh();
       return roomId;
     } catch (e) {
@@ -119,9 +123,9 @@ mixin _BooksModule on ChangeNotifier implements MatrixGateway {
 
   /// Raum-Push-Regel „stumm“ (kein „Neue Nachricht“ für verschlüsselte Einträge). Ein Fehlschlag ist nur eine Warnung:
   /// Er macht weder Anlegen noch Beitritt rückgängig.
-  Future<void> _muteBook(String roomId) async {
+  Future<void> _muteBook(Client client, String roomId) async {
     try {
-      await _client?.getRoomById(roomId)?.setPushRuleState(PushRuleState.dontNotify);
+      await client.getRoomById(roomId)?.setPushRuleState(PushRuleState.dontNotify);
     } catch (e) {
       AppLog.w('gateway', 'Buch nicht stumm geschaltet');
     }
@@ -184,9 +188,9 @@ mixin _BooksModule on ChangeNotifier implements MatrixGateway {
   /// Zustandsereignis **vom Server** lesen (nicht aus dem Zwischenspeicher des SDK, der nur wichtige Typen im Speicher
   /// hält): Die Nachprüfung nach dem Beitritt verlässt sich nie auf einen lokalen Stand. `null`, wenn es fehlt oder der
   /// Abruf scheitert (dann besteht die Prüfung nicht).
-  Future<Map<String, Object?>?> _serverState(String roomId, String type) async {
+  Future<Map<String, Object?>?> _serverState(Client client, String roomId, String type) async {
     try {
-      return await _client!.getRoomStateWithKey(roomId, type, '').timeout(SdkMatrixGateway.roomOpTimeout);
+      return await client.getRoomStateWithKey(roomId, type, '').timeout(SdkMatrixGateway.roomOpTimeout);
     } catch (_) {
       // Jeder Fehler des Abrufs heißt: Der Zustand ist nicht belegt, die Nachprüfung besteht nicht (fail-safe).
       return null;
@@ -218,10 +222,10 @@ mixin _BooksModule on ChangeNotifier implements MatrixGateway {
           creator == inviter &&
           BookRoomMarker.isBook(joinedRoom.getState(EventTypes.RoomCreate)?.content);
       if (ok) {
-        final enc = await _serverState(roomId, EventTypes.Encryption);
-        final hist = await _serverState(roomId, EventTypes.HistoryVisibility);
-        final rule = await _serverState(roomId, EventTypes.RoomJoinRules);
-        final pl = await _serverState(roomId, EventTypes.RoomPowerLevels);
+        final enc = await _serverState(client, roomId, EventTypes.Encryption);
+        final hist = await _serverState(client, roomId, EventTypes.HistoryVisibility);
+        final rule = await _serverState(client, roomId, EventTypes.RoomJoinRules);
+        final pl = await _serverState(client, roomId, EventTypes.RoomPowerLevels);
         ok = BookRoomSpec.verifyJoined(
           encryptionAlgorithm: enc?['algorithm'] as String?,
           historyVisibility: hist?['history_visibility'] as String?,
@@ -236,7 +240,7 @@ mixin _BooksModule on ChangeNotifier implements MatrixGateway {
         await client.leaveRoom(roomId);
         throw const GatewayException(GatewayError.notAllowed);
       }
-      await _muteBook(roomId);
+      await _muteBook(client, roomId);
       _scheduleRefresh();
     } catch (e) {
       AppLog.e('gateway', 'Buch-Einladung konnte nicht angenommen werden', e);

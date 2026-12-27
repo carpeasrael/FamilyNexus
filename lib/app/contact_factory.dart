@@ -27,6 +27,13 @@ class ContactServices {
     sync.dispose();
   }
 
+  /// Schließt endgültig: Eingegangenes läuft aus, danach nimmt der Dienst nichts mehr an (#757).
+  Future<void> close() {
+    final pending = idle();
+    dispose();
+    return pending.whenComplete(sync.service.close);
+  }
+
   /// Wartet, bis die bereits eingegangenen Signale verarbeitet sind (Schließen, #140/#153).
   Future<void> idle() => sync.idle();
 }

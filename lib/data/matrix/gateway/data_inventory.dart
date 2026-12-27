@@ -80,11 +80,17 @@ mixin _DataInventoryModule on ChangeNotifier implements MatrixGateway {
     } else {
       displayName = await _localDisplayName(c, me);
     }
+    void requireSession() {
+      if (_client != c || !c.isLogged()) throw const GatewayException(GatewayError.notAllowed);
+    }
+
+    requireSession();
     final familyId = _familyRoomAnyState()?.id;
     final privateId = _privateRoom()?.id;
     final rooms = <InventoryRoom>[];
     for (final r in c.rooms) {
       final events = await c.database.getEventList(r);
+      requireSession(); // sonst mischten sich Angaben zweier Konten (#757)
       final types = <String, int>{};
       var attachments = 0;
       for (final e in events) {

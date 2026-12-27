@@ -4780,7 +4780,7 @@ void main() {
         await Future.wait(running);
       });
 
-      test('Abmelden während des Beitritts: der Raum wird verlassen, notAllowed', () async {
+      test('Abmelden während des Beitritts: der Vorgang endet mit Fehler, kein /leave (#757)', () async {
         final (hs, g) = await invited();
         hs.onJoin = (r) => Future<void>.delayed(const Duration(milliseconds: 200), () => _syncJoined(g, groupJoined(gr))).ignore();
         final f = g.acceptGroupInvite(gr);
@@ -4788,6 +4788,7 @@ void main() {
         await g.logout();
         await expectLater(f.timeout(const Duration(seconds: 5)), throwsA(isA<Object>()));
         expect(g.debugGroups, isEmpty);
+        expect(hs.where('POST', '/leave'), isEmpty, reason: 'ohne Sitzung ist Verlassen nicht möglich, mit fremder falsch');
       });
     });
 
@@ -4964,7 +4965,7 @@ void main() {
         expect(hs.where('POST', '/createRoom'), hasLength(1));
       });
 
-      test('Abmelden während des Anlegens: der Raum wird verlassen (kein verwaister Raum)', () async {
+      test('Abmelden während des Anlegens: der Vorgang endet mit Fehler, kein Vermerk (#757)', () async {
         final (hs, g) = await signedIn(nobody);
         hs.holdCreate = Completer<void>();
         hs.createdRoom = '!neu:hs.example';

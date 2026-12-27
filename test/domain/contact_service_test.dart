@@ -571,4 +571,44 @@ void main() {
       expect(await svc.removeGroupIfVersion(room, version: g2.version), isTrue);
     });
   });
+
+  group('close (#757: die Ablage gehört dem Gerät, nicht dem Konto)', () {
+    test('Eingereihtes läuft aus, danach lehnt jeder schreibende Aufruf ab und der Bestand bleibt', () async {
+      final queued = svc.addAccepted(carla);
+      final closed = svc.close();
+      await closed;
+      expect((await queued).state, ContactState.accepted);
+      final before = await store.all();
+      final refused = throwsA(isA<ContactException>().having((e) => e.error, 'error', ContactError.notAllowed));
+      var calls = 0;
+      svc.onChanged = () => calls++;
+      for (final write in <Future<Object?> Function()>[
+        () => svc.setEnabled(true),
+        () => svc.addOutgoing(ben),
+        () => svc.addAccepted(ben),
+        () => svc.markAccepted(carla),
+        () => svc.block(ben),
+        () => svc.unblock(carla),
+        () => svc.rename(carla, 'C'),
+        () => svc.remove(carla),
+        () => svc.removeIfVersion(carla, version: 1, state: ContactState.accepted),
+        () => svc.addGroup('!g:hs.example'),
+        () => svc.removeGroup('!g:hs.example'),
+        () => svc.removeGroupIfVersion('!g:hs.example', version: 1),
+        () => svc.applyIncoming(Contact(id: ben, state: ContactState.accepted, version: 1, updatedAt: now)),
+        () => svc.restamp(ContactKind.contact, carla, expectedVersion: 1, expectedDeleted: false),
+      ]) {
+        await expectLater(write(), refused);
+      }
+      expect(await store.all(), before);
+      expect(calls, 0);
+    });
+
+    test('ein neuer Dienst auf derselben Ablage ist nicht betroffen', () async {
+      await svc.close();
+      final next = ContactService(store: store, myUserId: ben, clock: () => now);
+      await next.addAccepted(carla);
+      expect((await next.contacts()).map((c) => c.id), <String>[carla]);
+    });
+  });
 }

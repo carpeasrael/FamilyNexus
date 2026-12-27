@@ -377,6 +377,7 @@ class ContactController extends ChangeNotifier {
     try {
       final ContactProbe probe;
       try {
+        _requireOpen();
         probe = await gateway.probeContact(id);
       } on GatewayException catch (e) {
         switch (e.error) {
@@ -432,6 +433,11 @@ class ContactController extends ChangeNotifier {
     await _add(id, nick: nick);
   }
 
+  /// Nach dem Schließen geht kein Aufruf mehr an das Gateway: Dort kann schon das nächste Konto angemeldet sein (#757).
+  void _requireOpen() {
+    if (_disposed) throw const GatewayException(GatewayError.notAllowed);
+  }
+
   Future<void> _add(String id, {String nick = ''}) async {
     _requireAddable(id);
     if (!_busy.add(id)) return; // Doppeltipp
@@ -439,6 +445,7 @@ class ContactController extends ChangeNotifier {
       final record = await _service.addOutgoing(id, nick: nick);
       await _pushPolicy();
       try {
+        _requireOpen();
         await gateway.startContactChat(id);
       } catch (e) {
         await _rollback(record, e);
@@ -483,6 +490,7 @@ class ContactController extends ChangeNotifier {
     if (!_busy.add(id)) return;
     try {
       await _pushPolicy();
+      _requireOpen();
       await gateway.startContactChat(id);
     } finally {
       _busy.remove(id);
@@ -514,6 +522,7 @@ class ContactController extends ChangeNotifier {
 
   /// Lehnt eine Anfrage ab (verlässt die Einladung). Ist sie inzwischen weg (`notAllowed`), ist das kein Fehler.
   Future<void> decline(String roomId) async {
+    _requireOpen();
     try {
       await gateway.declineContactRequest(roomId);
     } on GatewayException catch (e) {
@@ -530,11 +539,13 @@ class ContactController extends ChangeNotifier {
   Future<GroupCreation> createGroup(String name, {List<String> invite = const <String>[]}) async {
     _requireUnlocked();
     if (!_enabled) throw const ContactException(ContactError.notAllowed);
+    _requireOpen();
     final roomId = await gateway.createGroup(name);
     try {
       await _service.addGroup(roomId);
     } catch (_) {
       try {
+        _requireOpen();
         await gateway.leaveConversation(roomId);
       } catch (e) {
         AppLog.e('contacts', 'Gruppe konnte nach einem Fehler nicht verlassen werden (${e.runtimeType})', null);
@@ -545,6 +556,7 @@ class ContactController extends ChangeNotifier {
     _onChanged();
     final results = <GroupInviteResult>[];
     for (final id in invite) {
+      _requireOpen();
       try {
         await gateway.inviteToGroup(roomId, id);
         results.add(GroupInviteResult(id));
@@ -579,6 +591,7 @@ class ContactController extends ChangeNotifier {
       _pruneSeen.remove(roomId);
       await _pushPolicy();
       try {
+        _requireOpen();
         await gateway.acceptGroupInvite(roomId);
       } catch (_) {
         if (wrote != null && await _service.removeGroupIfVersion(roomId, version: wrote.version)) await _pushPolicy();
@@ -604,6 +617,7 @@ class ContactController extends ChangeNotifier {
   Future<void> leaveGroup(String roomId) async {
     final record = (await _service.groups()).where((g) => g.id == roomId).firstOrNull;
     if (record == null) throw const ContactException(ContactError.notFound);
+    _requireOpen();
     await gateway.leaveConversation(roomId);
     _pruneSeen.remove(roomId);
     if (await _service.removeGroupIfVersion(roomId, version: record.version)) await _pushPolicy();
@@ -634,6 +648,7 @@ class ContactController extends ChangeNotifier {
     if (entry == null) throw const ContactException(ContactError.notFound);
     if (entry.state == ContactStateView.blocked) throw const ContactException(ContactError.notAllowed);
     final thread = entry.threadId;
+    _requireOpen();
     if (thread != null) await gateway.leaveConversation(thread);
     await _service.remove(id);
     await _pushPolicy();
@@ -647,6 +662,7 @@ class ContactController extends ChangeNotifier {
   /// der lokalen Blockierliste (gilt app-weit, auch im Familienchat; aufgehoben unter Einstellungen → Blockierte Mitglieder);
   /// alle anderen wie bisher mit Datensatz.
   Future<void> _blockPerson(String id) async {
+    _requireOpen();
     if (isFamily(id)) {
       await _sync.blockLocal(id);
     } else {
@@ -671,6 +687,7 @@ class ContactController extends ChangeNotifier {
     final id = ContactId.parse(rawId);
     if (id == null) throw const ContactException(ContactError.invalid);
     if (isFamily(id)) throw const ContactException(ContactError.notAllowed);
+    _requireOpen();
     await _sync.forgetBlocked(id);
     await _pushPolicy();
     _onChanged();

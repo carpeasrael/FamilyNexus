@@ -351,6 +351,7 @@ class ContactSync {
           _backoff.failure();
           break;
         }
+        if (_disposed) return; // die Ablage gehört dem Gerät, sie kann schon dem nächsten Konto dienen (#757)
         await mp.applyLocal(family.roomId, fresh);
         _resender.sent(t);
         _backoff.success();
@@ -366,6 +367,7 @@ class ContactSync {
   /// Senden zuerst, Ablage nach Erfolg; bei Fehler keine lokale Änderung, kein Warteschlangen-Eintrag. `stale`, wenn
   /// inzwischen eine neuere Fassung gespeichert ist.
   Future<void> setMemberContacts(String target, {required bool blocked}) => _memberSerial(() async {
+    _requireOpen();
     final mp = memberPolicies;
     final family = gateway.family;
     if (!MatrixIds.isUserId(target)) throw const ContactException(ContactError.invalid);
@@ -373,12 +375,19 @@ class ContactSync {
     final current = await mp.stored(family!.roomId, target);
     if (current != null && current.blocked == blocked) return; // schon so gesetzt (Doppeltipp): kein weiteres Ereignis
     final record = await mp.next(roomId: family.roomId, me: _me, target: target, blocked: blocked);
+    _requireOpen();
     await gateway.publishMemberPolicy(record);
+    _requireOpen();
     if (!await mp.applyLocal(family.roomId, record)) throw const ContactException(ContactError.stale);
     _schedulePolicy();
     await _policyDone;
     _bump();
   });
+
+  /// Nach dem Schließen weder senden noch schreiben: Gateway und Ablage können schon dem nächsten Konto dienen (#757).
+  void _requireOpen() {
+    if (_disposed) throw const ContactException(ContactError.notAllowed);
+  }
 
   Object _gatewayState() => (gateway.session, gateway.userId, gateway.server, gateway.initialSyncDone);
 
@@ -579,15 +588,18 @@ class ContactSync {
         final records = await store.pending()
           ..sort((a, b) => a.updatedAt.compareTo(b.updatedAt));
         for (final r in records) {
-          if (!_canPublish) return;
+          // Nach dem Schließen gehören Ablage und Sitzung womöglich schon dem nächsten Konto (#757).
+          if (_disposed || !_canPublish) return;
           try {
             // Ein lange wartender Datensatz würde beim Empfänger wegen des Zeitstempels verworfen: neu stempeln.
             final fresh = await service.restamp(r.kind, r.id, expectedVersion: r.version, expectedDeleted: r.deleted);
             if (fresh == null) continue; // zwischenzeitlich geändert: der nächste Durchlauf nimmt den neuen Stand
             await gateway.publishContactRecord(fresh);
+            if (_disposed) return;
             await store.markPublished(fresh.kind, fresh.id, fresh.version);
           } on GatewayException catch (err) {
             if (err.error == GatewayError.invalidInput) {
+              if (_disposed) return;
               AppLog.w('contacts', 'Datensatz nicht sendbar, Warteschlange bereinigt');
               await store.markPublished(r.kind, r.id, r.version);
               continue;

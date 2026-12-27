@@ -30,10 +30,20 @@ class ContactService {
 
   void _changed() => onChanged?.call();
 
-  // Alle schreibenden Abläufe laufen nacheinander (Eingänge, lokale Änderungen).
+  // Alle schreibenden Abläufe dieses Dienstes laufen nacheinander (Eingänge, lokale Änderungen).
   Future<void> _tail = Future<void>.value();
 
+  bool _closed = false;
+
+  /// Nimmt ab jetzt keinen Schreibvorgang mehr an (`notAllowed`); Eingereihtes läuft aus. Die Ablage gehört dem Gerät, nicht
+  /// dem Konto: Ein Vorgang, der das Abmelden überdauert, schriebe sonst in die Daten des nächsten Kontos (#757).
+  Future<void> close() {
+    _closed = true;
+    return _tail;
+  }
+
   Future<T> _serial<T>(Future<T> Function() op) {
+    if (_closed) return Future<T>.error(const ContactException(ContactError.notAllowed));
     final next = _tail.then((_) => op());
     _tail = next.then<void>((_) {}, onError: (Object _) {});
     return next;
