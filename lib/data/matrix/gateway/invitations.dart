@@ -14,10 +14,11 @@ mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
   bool _isCurrentFamily(Room room);
   Map<String, String> get _knockNonces;
   GatewayException _map(Object e);
+  bool Function() _watchSession();
   Future<void> _refresh();
   void _scheduleRefresh();
   Future<String?> _sendCalendar(Room room, String type, Map<String, Object?> content);
-  Future<Map<String, Object?>?> _serverState(String roomId, String type);
+  Future<Map<String, Object?>?> _serverState(Client client, String roomId, String type);
   RoomFacts _roomFacts(Room r, String me);
   void _warnPlaintext(Event e);
 
@@ -282,11 +283,13 @@ mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
     final client = _client;
     final req = _joinRequest();
     if (client == null || req == null) return;
+    final ended = _watchSession();
     try {
       await client.leaveRoom(req['room_id']! as String).timeout(SdkMatrixGateway.roomOpTimeout);
     } catch (e) {
       AppLog.w('gateway', 'Zurückziehen der Anfrage serverseitig nicht bestätigt');
     }
+    if (ended()) return;
     await _clearJoinRequest();
     notifyListeners();
   }
@@ -349,12 +352,14 @@ mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
     final nowSec = now.toUtc().millisecondsSinceEpoch ~/ 1000;
     final invites = _issuedInvites()..removeWhere((_, exp) => exp < nowSec - 86400);
     invites[nonce] = now.toUtc().add(validity).millisecondsSinceEpoch ~/ 1000;
+    final ended = _watchSession();
     try {
       await _storeInvites(invites);
     } catch (e) {
       AppLog.e('gateway', 'Einladung konnte nicht vermerkt werden', e);
       throw _map(e);
     }
+    if (ended()) throw const GatewayException(GatewayError.notAllowed);
     _roomTickets[nonce] = invites[nonce]!;
     await _publishTicket(InviteTicket(nonce: nonce, expires: invites[nonce]!));
     return link;
@@ -442,6 +447,7 @@ mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
       throw const GatewayException(GatewayError.alreadyExists);
     }
     if (ServerUrl.tryParse(via) == null) throw const GatewayException(GatewayError.invalidInput);
+    final ended = _watchSession();
     try {
       // Das SDK bietet keinen Knock-Aufruf; schmaler Rohaufruf gemäß Matrix-Spezifikation.
       // Kurzlebige Zugangsdaten (OAuth) vorher auffrischen, weil der Rohaufruf das nicht selbst tut.
@@ -468,6 +474,7 @@ mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
       // Die Anfrage gilt; der Körper wird nicht gebraucht. Verwerfen statt warten, damit ein hängender
       // Strom weder die Anfrage scheitern lässt noch eine zweite auslöst.
       res.stream.listen(null).cancel().ignore();
+      if (ended()) throw const GatewayException(GatewayError.notAllowed);
       final ts = DateTime.now().toUtc().millisecondsSinceEpoch;
       _joinRequestGeneration++;
       _joinRequestCache = roomId;
@@ -527,16 +534,18 @@ mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
       if (_checkRequest('${SdkMatrixGateway.knockReasonPrefix}$nonce') != RequestCheck.valid) throw const GatewayException(GatewayError.notAllowed);
       _usedTickets.add(nonce);
     }
+    final ended = _watchSession();
     try {
       // Die Link-ID steht im Grund der Einladung; so erkennen auch andere Moderator-Geräte den Link als verbraucht.
       await _roomOp((room) => room.invite(userId, reason: viaLink ? '${SdkMatrixGateway.knockReasonPrefix}$nonce' : null));
     } catch (_) {
       // Einladung gescheitert: Link-ID wieder freigeben, Fehler unverändert weiter.
-      if (viaLink) _usedTickets.remove(nonce);
+      if (viaLink && !ended()) _usedTickets.remove(nonce);
       rethrow;
     }
-    if (viaLink) {
+    if (viaLink && !ended()) {
       await _publishTicket(InviteTicket(nonce: nonce, expires: _roomTickets[nonce] ?? _issuedInvites()[nonce] ?? DateTime.now().toUtc().millisecondsSinceEpoch ~/ 1000 + 60, used: true));
+      if (ended()) return;
       final invites = _issuedInvites()..remove(nonce);
       try {
         await _storeInvites(invites);
@@ -611,6 +620,7 @@ mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
       throw const GatewayException(GatewayError.alreadyExists);
     }
     final previous = client.accountData[SdkMatrixGateway.familyAccountData]?.content;
+    final ended = _watchSession();
     var joined = false;
     // Vor der Anfrage zuhören (#710); zwischen der Prüfung auf `Membership.invite` oben und hier liegt kein `await`.
     final watch = _RoomWatch(client);
@@ -634,7 +644,8 @@ mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
       // Fail-closed (#119, B1): Nur ein Raum mit `join_rule: knock` wird zur Familie. Der Zustand kommt **vom Server**
       // (das SDK hält `m.room.join_rules` bei einem partiellen Raum nicht im Speicher, und ein Heimserver kann es aus
       // der Einladung weglassen); fehlt er oder ist er nicht abrufbar, wird der Raum verlassen.
-      final rule = await _serverState(roomId, EventTypes.RoomJoinRules);
+      final rule = await _serverState(client, roomId, EventTypes.RoomJoinRules);
+      if (ended()) throw const GatewayException(GatewayError.notAllowed);
       if (rule?['join_rule'] != knockJoinRule) {
         await joinedRoom?.leave();
         throw const GatewayException(GatewayError.notAllowed);

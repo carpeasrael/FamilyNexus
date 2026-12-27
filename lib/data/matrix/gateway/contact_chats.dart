@@ -434,9 +434,8 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
       await r.join(waitForSync: true).timeout(SdkMatrixGateway.roomOpTimeout);
       final joined = _client?.getRoomById(r.id);
       if (_disposed || epoch != _contactEpoch || _client != client) {
-        // Abmelden oder Kontowechsel während des Beitritts: der Raum gehört nicht mehr in diesen Zustand. Ein Familienwechsel
-        // bricht nicht ab; die Nachprüfung unten entscheidet mit frischem Kontext (fail-closed).
-        await _leaveContactRoom(joined ?? r);
+        // Abmelden oder Kontowechsel während des Beitritts: nur enden, nie mit der neuen Sitzung verlassen (#757). Ein
+        // Familienwechsel bricht nicht ab; die Nachprüfung unten entscheidet mit frischem Kontext (fail-closed).
         return;
       }
       switch (_verifyJoined(joined, from)) {
@@ -451,6 +450,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
       }
     } catch (e) {
       // Vorläufiger Fehler (Netz, Zeitüberschreitung): später erneut versuchen.
+      if (_disposed || epoch != _contactEpoch || _client != client) return;
       c.retryAfter[r.id] = DateTime.now().add(const Duration(minutes: 1));
       AppLog.e('gateway', 'Kontakt-Einzelchat konnte nicht angenommen werden', e);
     }
@@ -605,6 +605,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
     if (threadId == ChatThread.familyId || _dmPeers.containsKey(threadId) || !c.peers.containsKey(threadId) || room == null) {
       throw const GatewayException(GatewayError.notAllowed);
     }
+    final epoch = _contactEpoch;
     try {
       await room.leave();
     } catch (e) {
@@ -617,6 +618,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
     } catch (e) {
       AppLog.e('gateway', 'Kontakt-Gespräch konnte nicht aus den Direktchats entfernt werden', e);
     }
+    if (_disposed || epoch != _contactEpoch || _client != room.client) throw const GatewayException(GatewayError.notAllowed);
     c.rememberFailed(threadId);
     c.timelines.remove(threadId)?.cancelSubscriptions();
     c.peers.remove(threadId);

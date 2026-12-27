@@ -239,7 +239,8 @@ mixin _DirectChatsModule on ChangeNotifier implements MatrixGateway, _ContactPor
   Future<void> _joinDirect(Room r) async {
     try {
       await r.join(waitForSync: true).timeout(SdkMatrixGateway.roomOpTimeout);
-      final joined = _client?.getRoomById(r.id);
+      if (_disposed || _client != r.client) return;
+      final joined = r.client.getRoomById(r.id);
       // Ein nicht verschlüsselter Raum oder einer mit weiteren Mitgliedern wird nie genutzt:
       // sofort wieder verlassen.
       if (joined == null || !_canEncryptIn(joined) || !SdkMatrixGateway._isPairRoom(joined)) {
@@ -251,6 +252,7 @@ mixin _DirectChatsModule on ChangeNotifier implements MatrixGateway, _ContactPor
       _scheduleRefresh();
     } catch (e) {
       // Vorläufiger Fehler (Netz, Zeitüberschreitung): später erneut versuchen.
+      if (_disposed || _client != r.client) return;
       _dmRetryAfter[r.id] = DateTime.now().add(const Duration(minutes: 1));
       AppLog.e('gateway', 'Einzelchat konnte nicht angenommen werden', e);
     }

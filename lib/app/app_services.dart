@@ -393,8 +393,7 @@ class AppServices {
     if (s == null) return;
     contacts = null;
     _bumpContacts();
-    _contactsClosing = Future.wait<void>(<Future<void>>[_contactsClosing, s.idle()]).then<void>((_) {}, onError: (Object _) {});
-    s.dispose();
+    _contactsClosing = Future.wait<void>(<Future<void>>[_contactsClosing, s.close()]).then<void>((_) {}, onError: (Object _) {});
   }
 
   /// Zählt jedes Schließen: Ein Öffnungslauf, der das bemerkt, ist veraltet.

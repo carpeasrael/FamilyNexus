@@ -10,6 +10,7 @@ mixin _AccountDeletionModule on ChangeNotifier implements MatrixGateway {
   Future<Uri?> _accountManagementPage(Client c, Uri? Function(Map<String, Object?> metadata) pick);
   void _dropOAuth();
   Future<void> _forgetProvider();
+  void _markEndedByUser(_AppClient client);
   void _resetLocal();
 
   @override
@@ -85,7 +86,9 @@ mixin _AccountDeletionModule on ChangeNotifier implements MatrixGateway {
   }
 
   /// Das Konto ist beim Anbieter gelöscht: Sitzung nur noch lokal beenden (der Server kennt sie nicht mehr).
-  Future<void> _endDeletedSession(Client c) async {
+  Future<void> _endDeletedSession(_AppClient c) async {
+    if (_client != c) return;
+    _markEndedByUser(c);
     cancelRegistration();
     _dropOAuth();
     try {
@@ -93,9 +96,10 @@ mixin _AccountDeletionModule on ChangeNotifier implements MatrixGateway {
     } catch (e) {
       AppLog.e('gateway', 'Lokales Bereinigen fehlgeschlagen', e);
     }
-    await _forgetProvider();
-    await _localPins.forget();
+    if (_client != c) return;
     _resetLocal();
+    await _forgetProvider();
+    if (_client == c) await _localPins.forget();
     notifyListeners();
   }
 }

@@ -11,6 +11,7 @@ mixin _SecurityVerificationModule on ChangeNotifier implements MatrixGateway, _C
   KeyVerification? get _verification;
   set _verification(KeyVerification? value);
   GatewayException _map(Object e);
+  bool Function() _watchSession();
 
   @override
   SecurityState get securityState {
@@ -157,6 +158,7 @@ mixin _SecurityVerificationModule on ChangeNotifier implements MatrixGateway, _C
     if (c == null || !c.isLogged() || c.encryption == null) throw const GatewayException(GatewayError.encryptionUnavailable);
     if (!MatrixIds.isUserId(userId)) throw const GatewayException(GatewayError.invalidInput);
     if (_verification != null && !_verification!.isDone) throw const GatewayException(GatewayError.alreadyExists);
+    final ended = _watchSession();
     try {
       await c.updateUserDeviceKeys(additionalUsers: <String>{userId});
       final KeyVerification v;
@@ -179,6 +181,7 @@ mixin _SecurityVerificationModule on ChangeNotifier implements MatrixGateway, _C
           v = await list.startVerification();
         }
       }
+      if (ended()) throw const GatewayException(GatewayError.notAllowed);
       _setVerification(v);
     } on GatewayException {
       rethrow;
@@ -227,6 +230,7 @@ mixin _SecurityVerificationModule on ChangeNotifier implements MatrixGateway, _C
     } catch (e) {
       AppLog.e('gateway', 'Abbrechen der Verifizierung fehlgeschlagen', e);
     }
+    if (!identical(_verification, v)) return;
     _verification = null;
     notifyListeners();
   }

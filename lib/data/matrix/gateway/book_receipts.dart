@@ -83,7 +83,7 @@ mixin _BookReceiptsModule on ChangeNotifier implements MatrixGateway {
         downloadCallback: (uri) => SdkMatrixGateway.boundedDownload(
           _http,
           uri,
-          accessToken: _client!.accessToken,
+          accessToken: room.client.accessToken,
           maxBytes: CashBookLimits.maxReceiptBytes,
         ),
       );
@@ -111,7 +111,7 @@ mixin _BookReceiptsModule on ChangeNotifier implements MatrixGateway {
     if (e == null) throw const GatewayException(GatewayError.notFound);
     if (e.redacted) return; // schon geschwärzt: nichts zu tun
     // Nur eigene Dateien: Der Ersteller hat im Buch-Raum zwar `redact: 100`, schwärzt aber nie fremde Dateien.
-    if (e.senderId != _client!.userID) throw const GatewayException(GatewayError.notAllowed);
+    if (e.senderId != room.client.userID) throw const GatewayException(GatewayError.notAllowed);
     // Eigenes, aber (noch) nicht entschlüsselbares Ereignis: vorläufig.
     if (e.type == EventTypes.Encrypted) throw const GatewayException(GatewayError.serverUnreachable);
     if (e.type != EventTypes.Message) throw const GatewayException(GatewayError.notAllowed);

@@ -265,8 +265,8 @@ mixin _ChatModule on ChangeNotifier implements MatrixGateway, _ContactPorts {
   }
 
   /// Begrenzter Download (Größe und Zeit), siehe [SdkMatrixGateway.boundedDownload].
-  Future<Uint8List> _boundedDownload(Uri uri) =>
-      SdkMatrixGateway.boundedDownload(_http, uri, accessToken: _client!.accessToken);
+  Future<Uint8List> _boundedDownload(Client client, Uri uri) =>
+      SdkMatrixGateway.boundedDownload(_http, uri, accessToken: client.accessToken);
 
   @override
   Future<Uint8List> loadAttachment(String messageId, {String threadId = ChatThread.familyId}) async {
@@ -278,7 +278,7 @@ mixin _ChatModule on ChangeNotifier implements MatrixGateway, _ContactPorts {
       throw const GatewayException(GatewayError.attachmentRejected);
     }
     try {
-      final file = await e.downloadAndDecryptAttachment(downloadCallback: _boundedDownload);
+      final file = await e.downloadAndDecryptAttachment(downloadCallback: (uri) => _boundedDownload(e.room.client, uri));
       if (file.bytes.length > AttachmentPolicy.maxBytes ||
           !AttachmentPolicy.contentMatches(mime, file.bytes)) {
         throw const GatewayException(GatewayError.attachmentRejected);

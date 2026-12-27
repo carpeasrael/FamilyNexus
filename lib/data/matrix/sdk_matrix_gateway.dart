@@ -1083,7 +1083,49 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   @override
   Future<_AppClient> _ensureClient() async {
     final existing = _client;
-    if (existing != null) return existing;
+    if (existing != null && !existing.sessionEnded) return existing;
+    final running = _openingClient;
+    if (running != null) return running;
+    late final Future<_AppClient> own;
+    own = _openClient().whenComplete(() {
+      if (identical(_openingClient, own)) _openingClient = null;
+    });
+    return _openingClient = own;
+  }
+
+  /// Laufendes Öffnen; gleichzeitige Aufrufer teilen es sich.
+  Future<_AppClient>? _openingClient;
+
+  /// Zählt [close]: Ein Öffnen, das dabei noch lief, wird verworfen.
+  int _closeCount = 0;
+
+  /// Bleibt gesetzt, bis das Leeren gelungen ist (auch wenn ein Öffnen dazwischen scheitert).
+  bool _wipeOnOpen = false;
+
+  /// Merkt sich die laufende Sitzung; die Rückgabe ist `true`, sobald sie zu Ende ist. Nach jedem `await` fragen, bevor
+  /// Zustand oder `_client` benutzt werden.
+  @override
+  bool Function() _watchSession() {
+    final client = _client;
+    final epoch = _contactEpoch;
+    return () => _disposed || epoch != _contactEpoch || _client != client;
+  }
+
+  /// Öffnet die Datenbank und legt den Client an. War schon einer da, ist seine Sitzung zu Ende (#757): Er wird abgetrennt,
+  /// seine Datei geleert, bevor der neue sie bekommt. Alte Vorgänge behalten so weder Token noch Räume des nächsten Kontos.
+  Future<_AppClient> _openClient() async {
+    final closes = _closeCount;
+    final old = _client;
+    if (old != null) {
+      _resetLocal();
+      _wipeOnOpen = true;
+      await _detachClient();
+      // Vor jeder neuen Anmeldung: `logout()` kann noch auf die Antwort des Servers warten.
+      if (old.endedByUser) {
+        await _forgetProvider();
+        await _localPins.forget();
+      }
+    }
     _hardenSdkLogging();
     final dir = _dbDirectory ?? await EncryptedDb.databasesPath();
     final path = p.join(dir, matrixDbFileName);
@@ -1097,10 +1139,17 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     final MatrixSdkDatabase database;
     try {
       database = await MatrixSdkDatabase.init('familynexus', database: db);
+      // Was der alte Client nach dem Abmelden noch schrieb, gehört nicht in die neue Sitzung.
+      if (_wipeOnOpen) await database.clear();
+      _wipeOnOpen = false;
     } catch (_) {
       // Sonst bliebe die Verbindung für „Erneut versuchen“ offen.
       await db.close().catchError((Object _) {});
       rethrow;
+    }
+    if (_disposed || closes != _closeCount) {
+      await database.close().catchError((Object _) {});
+      throw const GatewayException(GatewayError.notAllowed);
     }
     final client = _AppClient(
       'FamilyNexus',
@@ -1179,6 +1228,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   void _firstRefresh() {
     if (_firstRefreshRunning) return;
     _firstRefreshRunning = true;
+    final ended = _watchSession();
     _refresh().timeout(firstRefreshTimeout).catchError((Object e) {
       AppLog.e('gateway', 'Erster Abgleich fehlgeschlagen', e);
     }).whenComplete(() {
@@ -1186,6 +1236,11 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
       // beendet das Sync-Abo (`_syncSub`), über das allein `_firstRefresh()` aufgerufen wird.
       if (_disposed) return;
       _firstRefreshRunning = false;
+      if (ended()) {
+        // Der Abgleich gehörte zur alten Sitzung. Hat die neue schon eine Antwort des Servers, läuft jetzt ihr erster.
+        if (_accountDataFresh) _firstRefresh();
+        return;
+      }
       _syncedOnce = true;
       notifyListeners();
       _scheduleRefresh();
@@ -1291,10 +1346,36 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
 
   @override
   Future<void> close() async {
+    // Ein laufendes Öffnen nicht abwarten (es könnte hängen), sondern sein Ergebnis verwerfen.
+    _closeCount++;
+    _openingClient = null;
     _debounce?.cancel();
     _pinRetryTimer?.cancel();
     _timeline?.cancelSubscriptions();
     _privateTimeline?.cancelSubscriptions();
+    await _cancelClientSubs();
+    for (final t in _dmTimelines.values) {
+      t.cancelSubscriptions();
+    }
+    _dmTimelines.clear();
+    _contacts.clearAll();
+    _groups.clearAll();
+    _dropOAuth();
+    final c = _client;
+    _client = null;
+    // Auch bei lebender Sitzung: Eine Sendewiederholung des SDK darf nach dem Schließen nichts mehr senden.
+    c
+      ?..sessionEnded = true
+      ..detached = true;
+    _stopWatchingJoinRequest();
+    _joinRequestGeneration++;
+    _pollAgain = false;
+    _timeline = null;
+    _privateTimeline = null;
+    await c?.dispose();
+  }
+
+  Future<void> _cancelClientSubs() async {
     await _syncSub?.cancel();
     await _loginSub?.cancel();
     await _verificationSub?.cancel();
@@ -1306,20 +1387,14 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     _loginSub = null;
     _verificationSub = null;
     _toDeviceSub = null;
-    for (final t in _dmTimelines.values) {
-      t.cancelSubscriptions();
-    }
-    _dmTimelines.clear();
-    _contacts.clearAll();
-    _groups.clearAll();
-    _dropOAuth();
+  }
+
+  /// Trennt den Client einer beendeten Sitzung ab und schließt seine Datenbank.
+  Future<void> _detachClient() async {
     final c = _client;
     _client = null;
-    _stopWatchingJoinRequest();
-    _joinRequestGeneration++;
-    _pollAgain = false;
-    _timeline = null;
-    _privateTimeline = null;
+    c?.detached = true;
+    await _cancelClientSubs();
     await c?.dispose();
   }
 
@@ -1332,6 +1407,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
       await _localPins.forget();
       return;
     }
+    _markEndedByUser(client);
     try {
       await client.logout();
     } catch (e) {
@@ -1342,10 +1418,21 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
         AppLog.e('gateway', 'Lokales Bereinigen fehlgeschlagen', e2);
       }
     }
-    await _forgetProvider();
-    await _localPins.forget();
+    // Bis hier kann sich schon das nächste Konto angemeldet haben (hängende Antwort auf das Abmelden).
+    if (_client != client) return;
     _resetLocal();
+    await _forgetProvider();
+    if (_client == client) await _localPins.forget();
     notifyListeners();
+  }
+
+  /// Der Nutzer beendet die Sitzung: Das nächste Öffnen löscht auch die lokalen Vermerke (#142). Ohne je bestandene
+  /// Sitzung kein Kennzeichen: Der Client wird weiterverwendet, und ein späteres Ende durch den Server ließe sie sonst fallen.
+  @override
+  void _markEndedByUser(_AppClient client) {
+    if (client.isLogged() || client.sessionEnded) client.endedByUser = true;
+    // Schon hier, nicht nach dem Warten und nicht in `_resetLocal`: Sonst ginge die Adresse einer neueren Serverprüfung verloren (E-26).
+    _confirmedBase.clear();
   }
 
   // ------------------------------------------------- Kontolöschung (#12)
@@ -1456,6 +1543,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     _memberPolicyHistory.clear();
     _roomTickets.clear();
     _usedTickets.clear();
+    _creatingPrivateRoom = null;
     _privateRoomIdCache = null;
     _privateVerified = null;
     _joinRequestCache = null;
@@ -1487,7 +1575,6 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     _reactionInFlight.clear();
     _echoRepair.clear();
     _plaintextWarned.clear();
-    _confirmedBase.clear();
     _resetBooks();
     _bookReconciler.clear();
   }
@@ -1910,13 +1997,19 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     if (_timelineRoomId != room.id) {
       await debugBeforeFamilyTimeline?.call();
       _timeline?.cancelSubscriptions();
-      _timeline = await room.getTimeline(
+      final ended = _watchSession();
+      final opened = await room.getTimeline(
         onUpdate: _scheduleRefresh,
         onInsert: (_) => _scheduleRefresh(),
         onChange: (_) => _scheduleRefresh(),
         onRemove: (_) => _scheduleRefresh(),
         onNewEvent: _scheduleRefresh,
       );
+      if (ended()) {
+        opened.cancelSubscriptions();
+        return;
+      }
+      _timeline = opened;
       _timelineRoomId = room.id;
       _backfill(_timeline!).ignore();
       await debugAfterFamilyTimeline?.call();
@@ -1949,6 +2042,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     // Erst nach vollständig geladener Mitgliederliste als Basis (Lazy Loading liefert anfangs nur Teile).
     if (_participantsLoaded) _emitMemberJoins(_family!);
     await _ensurePrivateTimeline(client);
+    if (_client != client) return;
     final private = _privateTimeline;
     if (private != null && !await _repairEchoes(client, private)) return;
     _scanForSignals(_timeline, shared: true);
@@ -2081,6 +2175,9 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   @override
   void dispose() {
     _disposed = true;
+    _client
+      ?..sessionEnded = true
+      ..detached = true;
     _participantsRetry?.cancel();
     _participantsRetry = null;
     _cancelContactRow2();

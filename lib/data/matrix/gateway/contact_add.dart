@@ -323,8 +323,10 @@ mixin _ContactAddModule on ChangeNotifier implements MatrixGateway, _ContactPort
           StateEvent(type: 'm.room.history_visibility', stateKey: '', content: <String, Object?>{'history_visibility': 'shared'}),
         ],
       );
-      // Während des Anlegens kann sich alles geändert haben: der Raum darf nicht verwaist bleiben.
-      if (_disposed || epoch != _contactEpoch || _client != client || !_stillOutgoing(userId)) {
+      // Sitzung zu Ende: nur enden, der Raum lässt sich mit der neuen Sitzung nicht verlassen (#757).
+      if (_disposed || epoch != _contactEpoch || _client != client) throw const GatewayException(GatewayError.notAllowed);
+      // Kontakt inzwischen entfernt oder blockiert: Der Raum darf nicht verwaist bleiben.
+      if (!_stillOutgoing(userId)) {
         final created = client.getRoomById(roomId);
         if (created != null) {
           await _leaveContactRoom(created);

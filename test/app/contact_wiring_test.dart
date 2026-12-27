@@ -161,6 +161,28 @@ void main() {
       expect(app.gateway.hasListeners, isFalse);
     });
 
+    test('nach closeContacts nehmen die Dienste des alten Kontos nichts mehr an, auch nicht nach dem Leeren (#757)', () async {
+      final app = await buildTestApp(contactsEnabled: true);
+      addTearDown(app.services.closeCalendar);
+      await app.services.openCalendar();
+      final old = app.services.contacts!;
+      await old.controller.setEnabled(true);
+      await old.sync.idle();
+      expect(old.controller.enabled, isTrue);
+      app.services.closeContacts();
+      await app.services.wipeAccountData();
+      final rooms = app.server.rooms.length;
+      final rows = await app.contactStore!.all();
+      final refused = throwsA(isA<GatewayException>().having((e) => e.error, 'error', GatewayError.notAllowed));
+      await expectLater(old.sync.service.addAccepted('@ben:example.org'), throwsA(isA<ContactException>()));
+      await expectLater(old.controller.createGroup('Gruppe'), refused);
+      await expectLater(old.controller.decline('!anfrage:fake.test'), refused);
+      await expectLater(old.controller.block('@ben:example.org'), refused);
+      await expectLater(old.controller.unblockLocal('@ben:example.org'), refused);
+      expect(app.server.rooms, hasLength(rooms));
+      expect(await app.contactStore!.all(), rows);
+    });
+
     test('Abmelden schließt die Kontakt-Dienste vor wipeAccountData', () async {
       final app = await buildTestApp(contactsEnabled: true);
       addTearDown(app.services.closeCalendar);

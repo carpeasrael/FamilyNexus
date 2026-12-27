@@ -165,7 +165,8 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
   RoomFacts _roomFacts(Room r, String me);
   bool _anyDeviceBlocked(String uid);
   Set<String> get _identityChanged;
-  Future<Map<String, Object?>?> _serverState(String roomId, String type);
+  Future<Map<String, Object?>?> _serverState(Client client, String roomId, String type);
+  bool Function() _watchSession();
   Future<bool> _repairEchoes(Client client, Timeline t);
   Future<void> _backfill(Timeline t, {int pages = SdkMatrixGateway.backfillPages});
   Future<void> _refresh();
@@ -717,13 +718,16 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
       final at = g.membersAt[threadId];
       if (at == null || DateTime.now().difference(at) > _GroupState.listFreshFor) {
         await _awaitMembers(room);
-        if (_disposed || epoch != _contactEpoch || _client != client) return;
+        if (_disposed || epoch != _contactEpoch || _client != client) throw const GatewayException(GatewayError.notAllowed);
       }
     }
     final others = _otherMembers(room);
     if (others != null && others.isNotEmpty && _groupSizeOf(room)! <= ContactGroupSpec.maxMembers) {
       final allUnknown = others.every((u) => !_identityChanged.contains(u) && !_anyDeviceBlocked(u) && _reachabilityOf(u) == ContactReachability.unknown);
-      if (allUnknown) await _freshReachabilityMany(others);
+      if (allUnknown) {
+        await _freshReachabilityMany(others);
+        if (_disposed || epoch != _contactEpoch || _client != client) throw const GatewayException(GatewayError.notAllowed);
+      }
     }
   }
 
@@ -815,18 +819,20 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
         ],
         powerLevelContentOverride: ContactGroupSpec.powerLevels(me),
       );
-      g.creatingGroups.add(roomId);
-      // Abmelden, Kontowechsel, Bereich aus oder unvollständige Mitgliederliste (Familienwechsel) während des Anlegens: der
-      // Raum gehört nicht mehr in diesen Zustand (kein verwaister Raum).
+      // Bereich aus oder unvollständige Mitgliederliste (Familienwechsel) während des Anlegens: der Raum gehört nicht mehr in
+      // diesen Zustand und wird verlassen. Nach Abmelden oder Kontowechsel endet der Vorgang nur (#757): Verlassen könnte ihn
+      // allein die alte Sitzung, die es nicht mehr gibt.
       if (_disposed || epoch != _contactEpoch || _client != client || !_contactPolicy.enabled || !_contactMembersComplete()) {
         await _leaveGroupQuietly(client, roomId);
         throw const GatewayException(GatewayError.notAllowed);
       }
+      g.creatingGroups.add(roomId);
       final inSync = await watch.ready(
         roomId,
         timeout: _roomSyncTimeout,
         ready: (room) => _carriesInitialState(room, ContactGroupSpec.initialState()),
       );
+      if (_disposed || epoch != _contactEpoch || _client != client) throw const GatewayException(GatewayError.notAllowed);
       if (!inSync) AppLog.w('gateway', 'Gruppe noch nicht im Sync; Anzeige folgt beim nächsten Abgleich');
       await _refresh();
       return roomId;
@@ -842,6 +848,7 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
   }
 
   Future<void> _leaveGroupQuietly(Client client, String roomId) async {
+    if (_client != client) return;
     _contacts.rememberFailed(roomId);
     _groups.creatingGroups.remove(roomId);
     try {
@@ -894,14 +901,13 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
       }
       final joinedRoom = client.getRoomById(roomId);
       if (_disposed || epoch != _contactEpoch || _client != client) {
-        // Abmelden oder Kontowechsel während des Beitritts: der Raum gehört nicht mehr in diesen Zustand.
-        await _leaveGroupQuietly(client, roomId);
+        // Abmelden oder Kontowechsel während des Beitritts: nur enden, nie mit der neuen Sitzung verlassen (#757).
         throw const GatewayException(GatewayError.notAllowed);
       }
       // Der Zustand kommt **vom Server** (das SDK hält ihn bei einem partiellen Raum nicht im Speicher, und ein Heimserver
       // kann ihn aus der Einladung weglassen): fehlt er oder ist er nicht abrufbar, gilt er als verletzt (fail-closed).
-      final rule = await _serverState(roomId, EventTypes.RoomJoinRules);
-      final history = await _serverState(roomId, EventTypes.HistoryVisibility);
+      final rule = await _serverState(client, roomId, EventTypes.RoomJoinRules);
+      final history = await _serverState(client, roomId, EventTypes.HistoryVisibility);
       final algorithm = joinedRoom?.getState(EventTypes.Encryption)?.content['algorithm'];
       final ok = joinedRoom != null &&
           _canEncryptIn(joinedRoom) &&
@@ -937,12 +943,14 @@ mixin _ContactGroupsModule on ChangeNotifier implements MatrixGateway, _ContactP
   Future<void> _leaveGroup(String threadId) async {
     final room = _client?.getRoomById(threadId);
     if (room == null || room.membership != Membership.join) throw const GatewayException(GatewayError.notAllowed);
+    final ended = _watchSession();
     try {
       await room.leave();
     } catch (e) {
       AppLog.e('gateway', 'Gruppe konnte nicht verlassen werden (${e.runtimeType})', null);
       throw _map(e);
     }
+    if (ended()) throw const GatewayException(GatewayError.notAllowed);
     _contacts.rememberFailed(threadId);
     _groups.forget(threadId);
     _groups.creatingGroups.remove(threadId);

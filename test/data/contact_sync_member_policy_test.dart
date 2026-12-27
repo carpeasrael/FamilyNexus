@@ -20,6 +20,18 @@ class _LowService extends MemberPolicyService {
       MemberPolicy(userId: target, blocked: blocked, version: 1, updatedAt: DateTime.utc(2026, 10, 21, 12), sender: me);
 }
 
+/// Gateway, das nach dem Senden einer Sperre noch einen Schritt einschiebt (Abmelden während des Sendens, #757).
+class _HoldGateway extends FakeMatrixGateway {
+  _HoldGateway(super.fake);
+  Future<void> Function()? afterPublish;
+
+  @override
+  Future<void> publishMemberPolicy(MemberPolicy policy) async {
+    await super.publishMemberPolicy(policy);
+    await afterPublish?.call();
+  }
+}
+
 /// #119, K5 (E-114): Sperre durch Moderatoren in `ContactSync` gegen den Fake: Senden zuerst, Wirkung über `ContactPolicy`,
 /// Puffer vor bekannter Familie, Rollenwechsel, Kaltstart, Wiederholung (D5, D6, D9, D10, D10a).
 void main() {
@@ -99,6 +111,57 @@ void main() {
     expect(kid.sync.moderatorLocked, isFalse);
     expect(kid.gateway.contactPolicy.enabled, isTrue, reason: 'Aufheben stellt den Zustand vor der Sperre her');
     expect(mod.sync.memberContactsBlocked(kidId), isFalse);
+  });
+
+  for (final resend in <bool>[false, true]) {
+    test('${resend ? 'Wiederholung' : 'Sperre'}: Schließen und Leeren, während gesendet wird: nichts landet danach in der Ablage (#757)', () async {
+      var now = DateTime.utc(2026, 10, 21, 12);
+      final server = FakeMatrixServer()..now = () => now;
+      for (final n in <String>['anna', 'dora']) {
+        server.addAccount(n, 'pw-$n', displayName: n);
+      }
+      final gw = _HoldGateway(server);
+      await gw.login(server: ServerUrl.tryParse(server.host)!, username: 'anna', password: 'pw-anna');
+      final mod = await ContactPeer.create(server, 'anna', 'pw-anna', memberPolicies: true, gateway: gw);
+      await gw.createFamily('Familie');
+      final kid = await ContactPeer.create(server, 'dora', 'pw-dora', memberPolicies: true);
+      final kidId = kid.gateway.userId!;
+      await gw.inviteUser(kidId);
+      await kid.gateway.acceptInvitation(gw.familyRoom!.id);
+      await settle(<ContactPeer>[mod, kid]);
+      addTearDown(mod.dispose);
+      addTearDown(kid.dispose);
+      if (resend) {
+        await mod.sync.setMemberContacts(kidId, blocked: true);
+        now = now.add(const Duration(hours: 2));
+      }
+      var closed = 0;
+      gw.afterPublish = () async {
+        closed++;
+        mod.sync.dispose();
+        await mod.sync.idle();
+        await mod.service.close();
+        await mod.policyStore!.wipe(); // wie `wipeAccountData`
+      };
+      Object? error;
+      try {
+        await (resend ? mod.sync.runResend() : mod.sync.setMemberContacts(kidId, blocked: true));
+      } catch (e) {
+        error = e;
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      expect(closed, 1, reason: 'Vorbedingung: es wurde gesendet und dabei geschlossen');
+      expect(mod.policyStore!.rows, isEmpty);
+      if (!resend) expect(error, isA<ContactException>().having((e) => e.error, 'error', ContactError.notAllowed));
+    });
+  }
+
+  test('nach dem Schließen wird keine Sperre mehr gesendet, auch keine eingereihte (#757)', () async {
+    final queued = expectLater(mod.sync.setMemberContacts(kidId, blocked: true), fails(ContactError.notAllowed));
+    mod.sync.dispose();
+    await queued;
+    await expectLater(mod.sync.setMemberContacts(kidId, blocked: true), fails(ContactError.notAllowed));
+    expect(mod.gateway.publishedMemberPolicies, isEmpty);
   });
 
   test('Familienwechsel eines Mitglieds hebt die Wirkung auf (Entfernen), die Rückkehr stellt sie wieder her (D9)', () async {

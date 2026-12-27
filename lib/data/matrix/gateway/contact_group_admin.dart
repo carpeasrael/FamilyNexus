@@ -23,7 +23,7 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway, _Cont
   Future<ContactReachability> _freshReachability(String userId);
   Set<String> get _identityChanged;
   bool _anyDeviceBlocked(String uid);
-  Future<Map<String, Object?>?> _serverState(String roomId, String type);
+  Future<Map<String, Object?>?> _serverState(Client client, String roomId, String type);
 
   // ------------------------------------------------------------ Verwaltung (K4-3, §8.5)
 
@@ -303,7 +303,7 @@ mixin _ContactGroupAdminModule on ChangeNotifier implements MatrixGateway, _Cont
     if (!g.adminOps.add(roomId)) throw const GatewayException(GatewayError.groupBusy);
     final epoch = _contactEpoch;
     try {
-      final current = await _serverState(roomId, EventTypes.RoomPowerLevels);
+      final current = await _serverState(client, roomId, EventTypes.RoomPowerLevels);
       _stillAdminValid(epoch, client, roomId);
       if (current == null) throw const GatewayException(GatewayError.serverUnreachable);
       final rights = _rightsFor(me, _levelIn(current, me), current);

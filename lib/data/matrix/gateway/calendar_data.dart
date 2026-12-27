@@ -7,6 +7,7 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
   Duration get _roomSyncTimeout;
   bool? get _encryptionOverride;
   Future<void>? get _creatingPrivateRoom;
+  bool Function() _watchSession();
   set _creatingPrivateRoom(Future<void>? value);
   void _emit(CalendarSignal s);
   Room? _familyRoom();
@@ -70,12 +71,18 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
     }
     if (_privateTimelineRoomId == room.id) return;
     _privateTimeline?.cancelSubscriptions();
-    _privateTimeline = await room.getTimeline(
+    final ended = _watchSession();
+    final opened = await room.getTimeline(
       onUpdate: _scheduleRefresh,
       onInsert: (_) => _scheduleRefresh(),
       onChange: (_) => _scheduleRefresh(),
       onNewEvent: _scheduleRefresh,
     );
+    if (ended()) {
+      opened.cancelSubscriptions();
+      return;
+    }
+    _privateTimeline = opened;
     _privateTimelineRoomId = room.id;
     _backfill(_privateTimeline!).ignore();
   }
@@ -186,7 +193,9 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
     if (!client.encryptionEnabled) throw const GatewayException(GatewayError.encryptionUnavailable);
     if (!_syncedOnce) throw const GatewayException(GatewayError.serverUnreachable);
     // Nur ein gleichzeitiger Anlegevorgang pro Gerät.
-    return _creatingPrivateRoom ??= () async {
+    final ended = _watchSession();
+    late final Future<void> own;
+    own = () async {
       final watch = _RoomWatch(client);
       try {
         final me = client.userID!;
@@ -200,18 +209,21 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
           ],
         );
         await client.setAccountData(me, SdkMatrixGateway.privateAccountData, <String, Object?>{'room_id': roomId});
+        if (ended()) throw const GatewayException(GatewayError.notAllowed);
         _privateRoomIdCache = roomId;
         final inSync = await watch.ready(
           roomId,
           timeout: _roomSyncTimeout,
           ready: (room) => _carriesInitialState(room, _privateRoomInitialState),
         );
+        if (ended()) throw const GatewayException(GatewayError.notAllowed);
         if (!inSync) AppLog.w('gateway', 'Privater Raum noch nicht im Sync');
       } finally {
         watch.cancel();
-        _creatingPrivateRoom = null;
+        if (identical(_creatingPrivateRoom, own)) _creatingPrivateRoom = null;
       }
     }();
+    return _creatingPrivateRoom = own;
   }
 
   String? _privateVerified;
@@ -222,7 +234,9 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
     final me = _client!.userID!;
     if (room.id == _familyRoom()?.id) throw const GatewayException(GatewayError.notAllowed);
     if (_privateVerified != room.id) {
+      final ended = _watchSession();
       await room.requestParticipants();
+      if (ended()) throw const GatewayException(GatewayError.notAllowed);
       _privateVerified = room.id;
     }
     final others = room.getParticipants().where((u) =>
@@ -273,10 +287,13 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
       throw const GatewayException(GatewayError.invalidInput);
     }
     try {
+      final ended = _watchSession();
       await _ensurePrivateRoom();
+      if (ended()) throw const GatewayException(GatewayError.notAllowed);
       final room = _privateRoom();
       if (room == null) throw const GatewayException(GatewayError.serverUnreachable);
       await _verifyPrivateRoom(room);
+      if (ended()) throw const GatewayException(GatewayError.notAllowed);
       await _sendCalendar(room, EventCodec.privateType, content);
     } on GatewayException {
       rethrow;
@@ -295,10 +312,13 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
       throw const GatewayException(GatewayError.invalidInput);
     }
     try {
+      final ended = _watchSession();
       await _ensurePrivateRoom();
+      if (ended()) throw const GatewayException(GatewayError.notAllowed);
       final room = _privateRoom();
       if (room == null) throw const GatewayException(GatewayError.serverUnreachable);
       await _verifyPrivateRoom(room);
+      if (ended()) throw const GatewayException(GatewayError.notAllowed);
       await _sendCalendar(room, ContactCodec.type, content);
     } on GatewayException {
       rethrow;
