@@ -4,9 +4,12 @@
 import 'dart:convert';
 
 import 'package:family_nexus/app/bootstrap.dart' show bootstrap, ensureCryptoInitialized;
+import 'package:family_nexus/data/crypto/export_cipher.dart';
 import 'package:family_nexus/data/db/encrypted_db.dart';
 import 'package:family_nexus/data/matrix/sdk_matrix_gateway.dart';
 import 'package:family_nexus/data/platform/vault_key_store.dart';
+import 'package:family_nexus/domain/encrypted_export.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:vodozemac/vodozemac.dart' as vodozemac;
 import 'package:web/web.dart' as web;
@@ -77,9 +80,63 @@ Future<void> _boot() async {
   });
 }
 
+/// Verschlüsselte Exportdatei (#563, E-120), auch einzeln über `?phase=export`: Argon2id als JavaScript und AES-GCM über
+/// WebCrypto. Der Vektor (19 MiB, C-Referenz, `test/data/crypto/export_vectors.dart`) gehört hierher, weil `hashlib` bis
+/// 2.4.3 nur im Browser und erst ab 256 KiB falsch rechnete.
+Future<void> _exportFile() async {
+  Uint8List hex(String s) =>
+      Uint8List.fromList(<int>[for (var i = 0; i < s.length; i += 2) int.parse(s.substring(i, i + 2), radix: 16)]);
+  await _step('Export: Argon2id mit Produktwerten gegen die C-Referenz', () async {
+    final key = await ExportCipher.deriveInBackground((
+      password: hex('a1fa85eca3fd1f9141b3721f291f'),
+      salt: hex('a2124ccf532d603b5aa94aeab11dcd7b'),
+      memoryKiB: ExportKdfCost.standard.memoryKiB,
+      iterations: ExportKdfCost.standard.iterations,
+    ));
+    if (!listEquals(key, hex('2570b3c831deaaa7fad7bc85ceceba46ad2742e2a96d41ed0bebbe72f7c7381a'))) {
+      throw StateError('Schlüssel falsch');
+    }
+  });
+
+  await _step('Export: Rundlauf, falsches Passwort, veränderte Datei', () async {
+    const cipher = ExportCipher();
+    const password = 'ein-langes-Passwort';
+    const text = 'Übersicht für Zoë 👍';
+    final watch = Stopwatch()..start();
+    final file = await cipher.seal(text, password: password, kind: ExportKind.onlineReport);
+    _log.add('     Versiegeln: ${watch.elapsedMilliseconds} ms');
+    final opened = await cipher.open(file, password: password);
+    if (opened.text != text || opened.kind != ExportKind.onlineReport) throw StateError('Inhalt anders');
+    Future<void> rejected(Uint8List f, String pw) async {
+      try {
+        await cipher.open(f, password: pw);
+      } on ExportException catch (e) {
+        if (e.error == ExportError.wrongPasswordOrDamaged) return;
+        rethrow;
+      }
+      throw StateError('Datei trotzdem geöffnet');
+    }
+
+    await rejected(file, 'falsches-Passwort');
+    await rejected(Uint8List.fromList(file)..[ExportFormat.headerLength] ^= 1, password);
+  });
+
+  await _step('Export: mit Python erzeugte Datei öffnen', () async {
+    // Dieselbe Datei wie test/fixtures/export/v1_local.fnexport.
+    final file = hex(
+      '464e4558504f525401010100004c000201000102030405060708090a0b0c0d0e0f6465666768696a6b6c6d6e6fec9d09cca8'
+      '282e0a3ac22245b99221bc9aed1de61ef137a38e9279e5a7248bff523af86a3679d834419b70e4a6488a725523a6a46ed2a6'
+      '7e4c44c1f7658dab',
+    );
+    final opened = await const ExportCipher().open(file, password: 'Geprüft-mit-Python-👍');
+    if (!opened.text.startsWith('Übersicht für Zoë')) throw StateError('Inhalt anders');
+  });
+}
+
 Future<void> _run() async {
   final phase = Uri.base.queryParameters['phase'];
   if (phase == 'boot') return _boot();
+  if (phase == 'export') return _exportFile();
   if (phase == 'write' || phase == 'read') return _persistence(phase!);
   const path = 'selftest.db';
   const key = 'correct-horse-battery-staple-0123456789';
@@ -140,6 +197,8 @@ Future<void> _run() async {
     await reopened.deleteAll();
     if (fresh.exists) throw StateError('Tresor nach deleteAll vorhanden');
   });
+
+  await _exportFile();
 
   await _step('vodozemac (WebAssembly): initialisieren und Konto erzeugen', () async {
     await ensureCryptoInitialized();

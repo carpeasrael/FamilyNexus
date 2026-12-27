@@ -59,6 +59,25 @@ void main() {
     }
   });
 
+  test('Argon2id (package:hashlib) nur in der Verschlüsselung der Exportdatei (#563, E-120)', () {
+    final users = <String>[
+      for (final f in _dartFiles('lib'))
+        if (f.readAsStringSync().contains(RegExp('[\'"]package:hashlib/'))) posix(f.path),
+    ];
+    expect(users, <String>['lib/data/crypto/export_cipher.dart']);
+  });
+
+  test('Zufall in lib/ kommt nur aus Random.secure() (#563)', () {
+    // Salt und Nonce der Exportdatei: Mit dem einfachen Generator bliebe jeder andere Test grün.
+    final plain = RegExp(r'\bRandom\s*(\(|\.\s*new\b)');
+    expect(plain.hasMatch('final r = Random();'), isTrue);
+    expect(plain.hasMatch('final r = Random.secure();'), isFalse);
+    expect(<String>[
+      for (final f in _dartFiles('lib'))
+        if (plain.hasMatch(f.readAsStringSync())) posix(f.path),
+    ], isEmpty);
+  });
+
   test('numerische Daten nur über formatDateNumeric (#260, #460)', () {
     // E-20: Tag und Monat zweistellig. DateFormat.yMd lässt die führende Null weg
     // und kam schon einmal zurück (#260, #460), weil die Regel nur in der Doku stand.
