@@ -136,9 +136,13 @@ mit dem Knopf „Ohne Familie fortfahren (nur Kontakte)“ oder, nach dieser aus
 - `FLAG_SECURE` standardmäßig; App-Sperre über die Geräteanmeldung; Pflicht-Schlüsselsicherung.
 - `AppLog` redigiert Matrix-IDs/Token; kein `print` (Architekturtest).
 - Familienspeicher (#715): Format v1 in `lib/domain/storage/` (reines Dart), `package:webcrypto` (AES-256-GCM; nativ
-  BoringSSL, im Browser WebCrypto) nur in `lib/data/storage/storage_crypto.dart`, geprüft von
+  BoringSSL, im Browser WebCrypto) dort nur in `lib/data/storage/storage_crypto.dart`, geprüft von
   `test/architecture_storage_test.dart`; `app`, `features` und `ui` importieren die Speicherschicht nicht (S1 nicht
   verdrahtet).
+- Exportdatei mit Passwort (#563, E-120): Format in `lib/domain/encrypted_export.dart` (reines Dart), Verschlüsselung
+  in `lib/data/crypto/export_cipher.dart` mit AES-256-GCM (`package:webcrypto`) und Argon2id (`package:hashlib`, nur dort
+  importiert), geprüft von
+  `test/architecture_test.dart` und `test/architecture_storage_test.dart`.
 - Release: R8 + `--obfuscate`; Signatur nur aus `key.properties`.
 
 ## Tests

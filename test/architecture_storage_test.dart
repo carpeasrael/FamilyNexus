@@ -24,6 +24,10 @@ const String _domainStorage = 'lib/domain/storage';
 const String _dataStorage = 'lib/data/storage';
 const String _cryptoFile = 'lib/data/storage/storage_crypto.dart';
 
+/// Zweite Datei mit `package:webcrypto`: die passwortverschlüsselte Exportdatei (#563, E-120). Gehört nicht zum
+/// Familienspeicher; die übrigen Regeln dieser Datei gelten für sie nicht.
+const String _exportCryptoFile = 'lib/data/crypto/export_cipher.dart';
+
 /// `*.dart` unter [dir]. Fehlt der Ordner, ist die Liste leer; das meldet die Positivprobe (g).
 List<File> _dartFiles(String dir) {
   final d = Directory(dir);
@@ -298,16 +302,16 @@ void main() {
   final lib = _dartFiles('lib');
 
   group('Speicherschicht: Ort der Bibliothek und Importregeln (#715)', () {
-    test('AC-022 S1-AC7 (a): package:webcrypto nur in lib/data/storage/storage_crypto.dart, dort tatsächlich importiert', () {
+    test('AC-022 S1-AC7 (a): package:webcrypto nur in storage_crypto.dart und export_cipher.dart (#563), dort tatsächlich importiert', () {
       final users = <String>[
         for (final f in lib)
           if (_directives(f).any((d) => d.contains('package:webcrypto/'))) posix(f.path),
       ];
-      expect(users, <String>[_cryptoFile]);
+      expect(users, <String>[_exportCryptoFile, _cryptoFile]);
       // Zusätzlich der Text ohne Kommentare jeder anderen Datei (mehrzeilige bedingte Importe, Zeichenketten).
       final textHits = <String>[
         for (final f in lib)
-          if (posix(f.path) != _cryptoFile && mentionsWebcrypto(f.readAsStringSync())) posix(f.path),
+          if (!users.contains(posix(f.path)) && mentionsWebcrypto(f.readAsStringSync())) posix(f.path),
       ];
       expect(textHits, isEmpty);
     });

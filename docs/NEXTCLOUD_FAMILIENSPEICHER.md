@@ -458,8 +458,8 @@ falsch. Alle Grenzen liegen unter 2^53. Der Writer schreibt immer Ganzzahl-Token
 
 #### 5.6.8 Umsetzungsregeln
 
-- **Bibliothek:** `webcrypto` 0.6.4, exakt gepinnt (BoringSSL nativ als Native Asset, WebCrypto im Browser), nur in
-  `lib/data/storage/storage_crypto.dart`. AES-256-GCM nur über `AesGcmSecretKey.importRawKey` und
+- **Bibliothek:** `webcrypto` 0.6.4, exakt gepinnt (BoringSSL nativ als Native Asset, WebCrypto im Browser), im
+  Familienspeicher nur in `lib/data/storage/storage_crypto.dart`. AES-256-GCM nur über `AesGcmSecretKey.importRawKey` und
   `encryptBytes`/`decryptBytes` mit Tag 128 Bit; kein AES-CBC/-CTR. SHA-256 aus `package:crypto`. Zufall nur aus
   `StorageRandom` (Standard `Random.secure()`), nicht aus der Bibliothek.
 - **Nur 32-Byte-Schlüssel** (Festlegung 5): `importRawKey` nähme auch 16 Byte an und rechnete dann AES-128.

@@ -1,7 +1,8 @@
 /// Verschlüsselung des Familienspeichers im Format v1 (#715, E-74; `docs/NEXTCLOUD_FAMILIENSPEICHER.md`,
 /// Abschnitt 5.6): AES-256-GCM über `package:webcrypto` (nativ BoringSSL, im Browser WebCrypto).
 ///
-/// Einzige Datei mit der Kryptobibliothek (`test/architecture_storage_test.dart`). Eigener Code baut nur den Rahmen:
+/// Einzige Datei des Familienspeichers mit der Kryptobibliothek (`test/architecture_storage_test.dart`); die Exportdatei
+/// (#563) nutzt sie in `lib/data/crypto/export_cipher.dart`. Eigener Code baut nur den Rahmen:
 /// Kontext C, Nonces, AAD, Blöcke und die Umhüllung des MDEK. Kopf und Längen prüft `FnxFormat` in der Domäne,
 /// SHA-256 kommt aus `package:crypto`, Zufall nur aus [StorageRandom].
 ///
