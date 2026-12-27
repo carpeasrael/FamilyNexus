@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/shell_finders.dart';
+import '../support/caret.dart';
 import '../support/fake_matrix.dart';
 import '../support/test_app.dart';
 
@@ -309,6 +310,25 @@ void main() {
     expect(find.textContaining('Außerhalb der Familie: \u2068Carla'), findsOneWidget);
     await end(tester);
   });
+
+  for (final (size, keyboard) in <(Size, double)>[(const Size(844, 390), 209), (const Size(640, 360), 170)]) {
+    testWidgetsApp('#626: Querformat $size mit Tastatur: getippter Text und Banner sind zu sehen', (tester) async {
+      await setup(tester);
+      await toContacts(tester);
+      await tester.tap(find.byKey(ValueKey<String>('thread-${room.id}')));
+      await tester.pumpAndSettle();
+      tester.view.physicalSize = size;
+      tester.view.viewInsets = FakeViewPadding(bottom: keyboard);
+      addTearDown(tester.view.resetViewInsets);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Hallo');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expectCaretVisible(tester, bottom: size.height - keyboard);
+      expect(find.textContaining('Außerhalb der Familie: \u2068Carla'), findsOneWidget);
+      await end(tester);
+    });
+  }
 
   testWidgetsApp('große Schrift (2,0) und kleines Fenster: kein Überlauf im Kontakt-Gespräch (auch mit Warnung)', (tester) async {
     await setup(tester, carlaName: 'Anna');

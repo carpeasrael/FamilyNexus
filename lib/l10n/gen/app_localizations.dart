@@ -1466,6 +1466,24 @@ abstract class AppLocalizations {
   /// **'Datei anhängen'**
   String get chatAttach;
 
+  /// No description provided for @chatAttachPhoto.
+  ///
+  /// In de, this message translates to:
+  /// **'Foto senden'**
+  String get chatAttachPhoto;
+
+  /// No description provided for @chatPhotoFormat.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Bild lässt sich nicht senden. Unterstützt werden JPEG, PNG, GIF und WebP.'**
+  String get chatPhotoFormat;
+
+  /// No description provided for @chatPhotoTooManyPixels.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Foto ist zu groß (mehr als 50 Megapixel).'**
+  String get chatPhotoTooManyPixels;
+
   /// No description provided for @chatReply.
   ///
   /// In de, this message translates to:

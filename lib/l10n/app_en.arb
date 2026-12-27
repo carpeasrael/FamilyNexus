@@ -361,6 +361,9 @@
   "chatHint": "Write a message",
   "chatSend": "Send",
   "chatAttach": "Attach file",
+  "chatAttachPhoto": "Send photo",
+  "chatPhotoFormat": "This picture cannot be sent. Supported formats: JPEG, PNG, GIF and WebP.",
+  "chatPhotoTooManyPixels": "This photo is too large (more than 50 megapixels).",
   "chatReply": "Reply",
   "chatReplyingTo": "Replying to {name}",
   "@chatReplyingTo": {

@@ -459,6 +459,20 @@ class FakeFileAccess implements FileAccess {
     return nextImage;
   }
 
+  /// Test (#626): Ergebnis von [pickPhoto]; `null` = abgebrochen.
+  PickedFile? nextPhoto;
+
+  /// Test (#626): Zahl der Aufrufe von [pickPhoto].
+  int photoPicks = 0;
+
+  @override
+  Future<PickedFile?> pickPhoto() async {
+    photoPicks++;
+    await pickGate?.future;
+    if ((nextPhoto?.bytes.length ?? 0) > AttachmentPolicy.maxBytes) throw const FileTooLargeException();
+    return nextPhoto;
+  }
+
   @override
   Future<bool> saveFile({required String name, required Uint8List bytes, required String mimeType}) async {
     await saveGate?.future;

@@ -21,7 +21,8 @@ Primary source of requirements: [`Concept.md`](Concept.md). Decisions and their 
   provider and then to a join card that names the inviting person and their provider (not the family, E-79). The mandatory key backup is the **emergency key** (copy with
   auto-clearing clipboard, or save as a printable file).
 - **Family chat and direct chats** (encrypted): messages, replies, reactions, attachments (validated, never opened
-  automatically); unsent messages are retried while the app is running (after a restart they are shown as “not sent”
+  automatically), photos from the system photo picker (no access to the photo library; location and camera data are
+  removed); unsent messages are retried while the app is running (after a restart they are shown as “not sent”
   and have to be written again, E-33/#138). Direct chats can be started with family members via "Send message" in the
   family view. As soon as there is more than one conversation, the chat tab shows a conversation list whenever no
   conversation is open (family chat first, then direct chats with the latest message, unread count and online status),

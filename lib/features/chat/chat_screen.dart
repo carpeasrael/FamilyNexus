@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -14,6 +15,7 @@ import '../../domain/chat_read.dart';
 import '../../domain/contacts.dart';
 import '../../domain/family.dart' show IdentityStatus;
 import '../../domain/moderation.dart';
+import '../../domain/photo_metadata.dart';
 import '../../domain/presence.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../ui/layout/adaptive.dart';
@@ -487,7 +489,19 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     return errorText(l, e);
   }
 
-  Future<void> _attach(AppServices s) async {
+  Future<void> _attach(AppServices s) => _sendPicked(s, () async {
+        final file = await s.files.pickFile();
+        return file == null ? null : (name: file.name, bytes: file.bytes);
+      });
+
+  /// Foto aus der Auswahl des Systems, ohne Orts- und Kameradaten (#626). Erst bereinigen, dann senden: Das Vorschaubild
+  /// entsteht beim Senden und übernähme sonst die Metadaten.
+  Future<void> _attachPhoto(AppServices s) => _sendPicked(s, () async {
+        final file = await s.files.pickPhoto();
+        return file == null ? null : PhotoMetadata.prepare(file.name, file.bytes);
+      });
+
+  Future<void> _sendPicked(AppServices s, Future<({String name, Uint8List bytes})?> Function() pick) async {
     final l = AppLocalizations.of(context);
     // Gespräch vor der Dateiauswahl festhalten: ein Wechsel währenddessen darf das Ziel nicht ändern (#423).
     final threadId = _shown;
@@ -495,12 +509,16 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     // Antwortbezug ebenfalls vor dem Warten festhalten (#119, B4): Nach einem Wechsel gehört `_replyTo` einem anderen Gespräch.
     final sentReply = _replyTo;
     try {
-      final file = await s.files.pickFile();
+      final file = await pick();
       if (file == null) return;
       await s.gateway.sendAttachment(fileName: file.name, bytes: file.bytes, replyToId: sentReply?.id, threadId: threadId);
       if (mounted) _clearSent(threadId, null, sentReply);
     } on FileTooLargeException {
       _toast(l.errAttachmentRejected);
+    } on PhotoTooManyPixelsException {
+      _toast(l.chatPhotoTooManyPixels);
+    } on PhotoMetadataException {
+      _toast(l.chatPhotoFormat);
     } catch (e) {
       _toast(_sendErrorText(l, s.gateway, threadId, e));
     }
@@ -857,34 +875,58 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
               if (view.showHeader && !tight) _ThreadHeader(thread: view.current, onBack: _backToList),
               if (!tight) _EncryptionNote(current: view.current),
             ],
+            // Die Eingabeleiste nimmt höchstens den Platz unter Kopf und Hinweis: Reicht er nicht, scrollt der Text im
+            // Eingabefeld, statt dass die Leiste unten aus dem Bild läuft (#626).
             Expanded(
-              child: outside && !contactOpen && !current!.pending
-                  ? (_contactFailed.contains(current.id)
-                        ? _ContactOpenFailed(onRetry: () => setState(() => _contactFailed.remove(current.id)))
-                        : _ChatOpening(text: l.chatContactOpening))
-                  : msgs.isEmpty
-                  ? Center(child: Text(l.emptyChat))
-                  : _MessageList(
-                      entries: entries,
-                      byId: <String, ChatMessage>{for (final m in msgs) m.id: m},
-                      scroll: _scroll,
-                      markerKey: _markerKey,
-                      collapseQuotes: _collapseQuotes,
-                      gateway: g,
-                      services: services,
-                      threadId: threadId,
-                      onLongPress: (m) => _actions(g, m, outside: outside),
-                      outside: outside,
+              child: LayoutBuilder(
+                builder: (context, rest) => Column(
+                  children: <Widget>[
+                    Expanded(
+                      child: outside && !contactOpen && !current!.pending
+                          ? (_contactFailed.contains(current.id)
+                                ? _ContactOpenFailed(onRetry: () => setState(() => _contactFailed.remove(current.id)))
+                                : _ChatOpening(text: l.chatContactOpening))
+                          : msgs.isEmpty
+                          ? Center(child: Text(l.emptyChat))
+                          : _MessageList(
+                              entries: entries,
+                              byId: <String, ChatMessage>{for (final m in msgs) m.id: m},
+                              scroll: _scroll,
+                              markerKey: _markerKey,
+                              collapseQuotes: _collapseQuotes,
+                              gateway: g,
+                              services: services,
+                              threadId: threadId,
+                              onLongPress: (m) => _actions(g, m, outside: outside),
+                              outside: outside,
+                            ),
                     ),
-            ),
-            if (_replyTo != null && !veryTight)
-              _ReplyPreview(message: _replyTo!, onCancel: () => setState(() => _replyTo = null)),
-            _Composer(
-              controller: _ctrl,
-              sending: _sending,
-              onAttach: () => _attach(services),
-              onSend: () => _send(g),
-              blockedText: composerNote,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(maxHeight: rest.maxHeight),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: <Widget>[
+                          // Die Vorschau entfällt auch, wenn neben ihr keine Textzeile mehr Platz hätte.
+                          if (_replyTo != null &&
+                              !veryTight &&
+                              rest.maxHeight >= _ReplyPreview.heightOf(context) + _Composer.minHeightOf(context))
+                            _ReplyPreview(message: _replyTo!, onCancel: () => setState(() => _replyTo = null)),
+                          Flexible(
+                            child: _Composer(
+                              controller: _ctrl,
+                              sending: _sending,
+                              onAttach: () => _attach(services),
+                              onPhoto: () => _attachPhoto(services),
+                              onSend: () => _send(g),
+                              blockedText: composerNote,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ],
         );
