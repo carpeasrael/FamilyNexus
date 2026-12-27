@@ -1833,7 +1833,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get privacy7Save =>
-      'If you deliberately save an attachment via “Save”, the decrypted file is stored outside the app in the folder you chose. Saved data overviews are also stored unencrypted in the folder you chose. If you copy a data overview, the app tries to clear the clipboard after one minute.';
+      'If you deliberately save an attachment via “Save”, the decrypted file is stored outside the app in the folder you chose. The app encrypts saved data overviews with a password you choose when saving. If you copy a data overview, the app tries to clear the clipboard after one minute.';
 
   @override
   String get privacy7Logout =>
@@ -3417,6 +3417,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Data overview: show all data stored online';
 
   @override
+  String get settingsReportOpen => 'Data overview: open a saved file';
+
+  @override
   String get reportLocalTitle => 'Locally stored data';
 
   @override
@@ -3424,7 +3427,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportWarning =>
-      'The overview shows your data in plain text. When you copy or save it, the data leaves the app’s encrypted storage.';
+      'The overview shows your data in plain text. When you copy it, the data leaves the app’s encrypted storage. The app encrypts a saved file with a password.';
 
   @override
   String get reportCopy => 'Copy';
@@ -3438,6 +3441,91 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get reportSaved => 'Overview saved.';
+
+  @override
+  String get exportPwTitle => 'Encrypt overview';
+
+  @override
+  String get exportPwHint =>
+      'Without this password nobody can open the file, not even you. The app does not store it.';
+
+  @override
+  String get exportPwSuggested => 'Suggested password';
+
+  @override
+  String get exportPwSuggestedHint =>
+      'Seven random words. Write them down exactly as shown, including the hyphens.';
+
+  @override
+  String get exportPwOther => 'Suggest another';
+
+  @override
+  String get exportPwNoted => 'I have written down the password';
+
+  @override
+  String get exportPwOwn => 'Your own password';
+
+  @override
+  String get exportPwOwnHint => 'At least 14 characters';
+
+  @override
+  String get exportPwRepeat => 'Repeat password';
+
+  @override
+  String get exportPwTooShort =>
+      'The password must have at least 14 characters.';
+
+  @override
+  String get exportPwTooLong => 'The password may have at most 512 characters.';
+
+  @override
+  String get exportPwMismatch => 'The passwords do not match.';
+
+  @override
+  String get exportEncrypting => 'Encrypting … This can take a few seconds.';
+
+  @override
+  String get exportDecrypting => 'Decrypting … This can take a few seconds.';
+
+  @override
+  String get exportTooLargeSave =>
+      'The overview is too large to save (8 MiB at most).';
+
+  @override
+  String get exportOpenTitle => 'Saved overview';
+
+  @override
+  String get exportOpenPwTitle => 'File password';
+
+  @override
+  String get exportOpenPwHint =>
+      'Enter the password that was set when the file was saved.';
+
+  @override
+  String get exportOpenChoose => 'Choose file';
+
+  @override
+  String get exportOpenedNote => 'Opened from a file, not the current state.';
+
+  @override
+  String get exportErrWrongPassword => 'Wrong password or damaged file.';
+
+  @override
+  String get exportErrNotExport =>
+      'This is not a data overview saved by FamilyNexus.';
+
+  @override
+  String get exportErrVersion =>
+      'The file was created by a newer version of the app.';
+
+  @override
+  String get exportErrDamaged => 'The file is damaged.';
+
+  @override
+  String get exportErrTooLarge => 'The file is too large.';
+
+  @override
+  String get exportOpenAction => 'Open';
 
   @override
   String reportGenerated(String time, String version) {

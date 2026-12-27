@@ -3155,7 +3155,7 @@ abstract class AppLocalizations {
   /// No description provided for @privacy7Save.
   ///
   /// In de, this message translates to:
-  /// **'Speicherst du einen Anhang bewusst über „Speichern“, liegt die entschlüsselte Datei außerhalb der App in dem von dir gewählten Ordner. Auch gespeicherte Datenübersichten liegen unverschlüsselt in dem gewählten Ordner. Kopierst du eine Datenübersicht, versucht die App, die Zwischenablage nach einer Minute zu leeren.'**
+  /// **'Speicherst du einen Anhang bewusst über „Speichern“, liegt die entschlüsselte Datei außerhalb der App in dem von dir gewählten Ordner. Gespeicherte Datenübersichten verschlüsselt die App mit einem Passwort, das du beim Speichern festlegst. Kopierst du eine Datenübersicht, versucht die App, die Zwischenablage nach einer Minute zu leeren.'**
   String get privacy7Save;
 
   /// No description provided for @privacy7Logout.
@@ -5702,6 +5702,12 @@ abstract class AppLocalizations {
   /// **'Datenübersicht: alle online gespeicherten Daten zeigen'**
   String get settingsReportOnline;
 
+  /// No description provided for @settingsReportOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Datenübersicht: gespeicherte Datei öffnen'**
+  String get settingsReportOpen;
+
   /// No description provided for @reportLocalTitle.
   ///
   /// In de, this message translates to:
@@ -5717,7 +5723,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportWarning.
   ///
   /// In de, this message translates to:
-  /// **'Die Übersicht zeigt deine Daten im Klartext. Beim Kopieren oder Speichern verlassen sie den verschlüsselten Speicher der App.'**
+  /// **'Die Übersicht zeigt deine Daten im Klartext. Beim Kopieren verlassen sie den verschlüsselten Speicher der App. Eine gespeicherte Datei verschlüsselt die App mit einem Passwort.'**
   String get reportWarning;
 
   /// No description provided for @reportCopy.
@@ -5743,6 +5749,162 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Übersicht gespeichert.'**
   String get reportSaved;
+
+  /// No description provided for @exportPwTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Übersicht verschlüsseln'**
+  String get exportPwTitle;
+
+  /// No description provided for @exportPwHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ohne dieses Passwort kann niemand die Datei öffnen, auch du nicht. Die App speichert es nicht.'**
+  String get exportPwHint;
+
+  /// No description provided for @exportPwSuggested.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorgeschlagenes Passwort'**
+  String get exportPwSuggested;
+
+  /// No description provided for @exportPwSuggestedHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Sieben zufällige Wörter. Schreib sie genau so auf, mit den Bindestrichen.'**
+  String get exportPwSuggestedHint;
+
+  /// No description provided for @exportPwOther.
+  ///
+  /// In de, this message translates to:
+  /// **'Anderes vorschlagen'**
+  String get exportPwOther;
+
+  /// No description provided for @exportPwNoted.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich habe das Passwort notiert'**
+  String get exportPwNoted;
+
+  /// No description provided for @exportPwOwn.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigenes Passwort'**
+  String get exportPwOwn;
+
+  /// No description provided for @exportPwOwnHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestens 14 Zeichen'**
+  String get exportPwOwnHint;
+
+  /// No description provided for @exportPwRepeat.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort wiederholen'**
+  String get exportPwRepeat;
+
+  /// No description provided for @exportPwTooShort.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort muss mindestens 14 Zeichen haben.'**
+  String get exportPwTooShort;
+
+  /// No description provided for @exportPwTooLong.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort darf höchstens 512 Zeichen haben.'**
+  String get exportPwTooLong;
+
+  /// No description provided for @exportPwMismatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Passwörter stimmen nicht überein.'**
+  String get exportPwMismatch;
+
+  /// No description provided for @exportEncrypting.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird verschlüsselt … Das kann einige Sekunden dauern.'**
+  String get exportEncrypting;
+
+  /// No description provided for @exportDecrypting.
+  ///
+  /// In de, this message translates to:
+  /// **'Wird entschlüsselt … Das kann einige Sekunden dauern.'**
+  String get exportDecrypting;
+
+  /// No description provided for @exportTooLargeSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Übersicht ist zu groß zum Speichern (höchstens 8 MiB).'**
+  String get exportTooLargeSave;
+
+  /// No description provided for @exportOpenTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeicherte Übersicht'**
+  String get exportOpenTitle;
+
+  /// No description provided for @exportOpenPwTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort der Datei'**
+  String get exportOpenPwTitle;
+
+  /// No description provided for @exportOpenPwHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib das Passwort ein, das beim Speichern festgelegt wurde.'**
+  String get exportOpenPwHint;
+
+  /// No description provided for @exportOpenChoose.
+  ///
+  /// In de, this message translates to:
+  /// **'Datei wählen'**
+  String get exportOpenChoose;
+
+  /// No description provided for @exportOpenedNote.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus einer Datei geöffnet, nicht der aktuelle Stand.'**
+  String get exportOpenedNote;
+
+  /// No description provided for @exportErrWrongPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort falsch oder Datei beschädigt.'**
+  String get exportErrWrongPassword;
+
+  /// No description provided for @exportErrNotExport.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist keine gespeicherte Datenübersicht von FamilyNexus.'**
+  String get exportErrNotExport;
+
+  /// No description provided for @exportErrVersion.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei stammt aus einer neueren Version der App.'**
+  String get exportErrVersion;
+
+  /// No description provided for @exportErrDamaged.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist beschädigt.'**
+  String get exportErrDamaged;
+
+  /// No description provided for @exportErrTooLarge.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Datei ist zu groß.'**
+  String get exportErrTooLarge;
+
+  /// No description provided for @exportOpenAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffnen'**
+  String get exportOpenAction;
 
   /// No description provided for @reportGenerated.
   ///

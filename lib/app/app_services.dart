@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' show Database;
 
 import '../core/app_log.dart';
+import '../data/crypto/export_cipher.dart';
 import '../data/db/app_database.dart';
 import '../data/db/key_value_store.dart';
 import '../data/db/sql_anniversary_store.dart';
@@ -78,6 +79,7 @@ class AppServices {
     this.store = const SystemStoreLauncher(),
     this.browser = const SystemBrowserLauncher(),
     this.element = const SystemElementLauncher(),
+    this.exportCipher = const ExportCipher(),
     this.oauthRedirect,
     this.defaultProvider,
     GlobalKey<NavigatorState>? navigatorKey,
@@ -92,6 +94,9 @@ class AppServices {
 
   /// Öffnet das Mailprogramm für Einladungslinks (E-49).
   final MailLauncher mail;
+
+  /// Verschlüsselt und öffnet gespeicherte Datenübersichten (#563, E-120); nur Tests setzen einen geringeren Aufwand.
+  final ExportCipher exportCipher;
 
   /// Öffnet den Store-Eintrag zum Bewerten (#350).
   final StoreLauncher store;

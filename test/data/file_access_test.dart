@@ -176,6 +176,18 @@ void main() {
       expect(p.clears, 1);
     });
 
+    test('#563: eine eigene Grenze gilt vor dem Einlesen, der Standard bleibt', () async {
+      var reads = 0;
+      final p = _Picker(pickResult: _File(size: 11, onRead: () => reads++));
+      FilePickerPlatform.instance = p;
+      await expectLater(SystemFileAccess().pickFile(maxBytes: 10), throwsA(isA<FileTooLargeException>()));
+      expect(reads, 0);
+      expect(p.clears, 1);
+      expect((await SystemFileAccess().pickFile(maxBytes: 11))!.bytes, hasLength(11));
+      FilePickerPlatform.instance = _Picker(pickResult: _File(size: AttachmentPolicy.maxBytes));
+      expect((await pick())!.bytes, hasLength(AttachmentPolicy.maxBytes));
+    });
+
     test('#141: räumt bei einem Lesefehler auf', () async {
       final p = _Picker(pickResult: _File(size: 3, readError: StateError('lesen')));
       FilePickerPlatform.instance = p;

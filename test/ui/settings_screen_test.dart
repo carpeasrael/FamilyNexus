@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:family_nexus/app/app.dart';
 import 'package:family_nexus/app/app_services.dart';
 import 'package:family_nexus/app/app_version.dart';
@@ -8,6 +6,7 @@ import 'package:family_nexus/data/matrix/matrix_gateway.dart';
 import 'package:family_nexus/data/platform/reminder_scheduler.dart';
 import 'package:family_nexus/domain/app_settings.dart';
 import 'package:family_nexus/features/onboarding/onboarding_screen.dart';
+import 'package:family_nexus/features/settings/saved_report_screen.dart';
 import 'package:family_nexus/ui/theme/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -285,11 +284,33 @@ void main() {
     expect(report, contains('Familie „Familie Test“'));
     expect(report, contains('Anzeigename: Anna'), reason: '#261: eigener Anzeigename aus dem Matrix-Zwischenspeicher');
 
+    // #563: Die Datei ist verschlüsselt; mit dem vorgeschlagenen Passwort kommt genau der angezeigte Text zurück.
     await tester.tap(find.byTooltip('Als Datei speichern'));
     await tester.pumpAndSettle();
+    final password = tester.widgetList<Text>(find.byType(Text)).map((t) => t.data ?? '').singleWhere(RegExp(r'^[a-z]+(-[a-z]+){6}$').hasMatch);
+    await tester.tap(find.text('Ich habe das Passwort notiert'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Speichern'));
+    await pumpExport(tester);
     final files = app.services.files as FakeFileAccess;
     expect(files.saved.single, startsWith('familynexus-local-'));
-    expect(utf8.decode(files.contents[files.saved.single]!), report);
+    final opened = await testExportCipher.open(files.contents[files.saved.single]!, password: password);
+    expect(opened.text, report);
+  });
+
+  testWidgets('#563: der Eintrag „gespeicherte Datei öffnen“ führt zur gespeicherten Übersicht', (tester) async {
+    tester.view.physicalSize = const Size(900, 3600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final app = await buildTestApp(lang: 'de');
+    await tester.pumpWidget(FamilyNexusApp(services: app.services));
+    await tester.pumpAndSettle();
+    await openSettings(tester);
+    await tester.ensureVisible(find.text('Datenübersicht: gespeicherte Datei öffnen'));
+    await tester.tap(find.text('Datenübersicht: gespeicherte Datei öffnen'));
+    await tester.pumpAndSettle();
+    expect(find.byType(SavedReportScreen), findsOneWidget);
+    expect(find.text('Datei wählen'), findsOneWidget);
   });
 
   testWidgets('Datenübersicht der online gespeicherten Daten: Konto, Geräte, Räume, Hinweis zur Verschlüsselung', (tester) async {
