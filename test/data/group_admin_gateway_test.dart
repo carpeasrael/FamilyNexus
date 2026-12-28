@@ -474,6 +474,29 @@ void main() {
       });
     }
 
+    test('#797: Ein Zuhörer ruft groupMembers während der Meldung eines gescheiterten Abgleichs auf: der angemeldete Durchlauf läuft', () async {
+      final (hs, g) = await signedIn(_nobody);
+      g.debugOutboundPort = FakeOutboundSessionPort();
+      hs.members = <String>[_me, _fremd, _anna];
+      await settle(g, _groupJoined(_gr));
+      expect(g.debugGroups, isEmpty, reason: 'Vorbedingung: noch nicht abgeglichen');
+      var runs = 0;
+      g.debugBeforeRefresh = () async {
+        if (++runs == 1) throw StateError('Test');
+      };
+      Object? result;
+      var asked = false;
+      g.addListener(() {
+        if (asked || runs != 1) return;
+        asked = true;
+        g.groupMembers(_gr).then<void>((v) => result = v, onError: (Object e) => result = e);
+      });
+      g.setContactPolicy(_rec);
+      await _settled(until: () => result != null);
+      expect(runs, greaterThanOrEqualTo(2));
+      expect(result, isA<List<GroupMember>>());
+    });
+
     test('Raum ist beigetretene Gruppe mit Datensatz, aber der Abgleich lief noch nicht: einmal abgleichen, dann geht die Operation (Einladung unmittelbar nach createGroup)', () async {
       final (hs, g) = await signedIn(_nobody);
       g.debugOutboundPort = FakeOutboundSessionPort();
