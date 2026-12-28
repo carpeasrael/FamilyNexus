@@ -32,7 +32,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:matrix/encryption.dart' show Encryption, KeyVerification, KeyVerificationState;
-import 'package:matrix/matrix.dart' show BasicEvent, CrossSigningKey, DeviceKeys, DeviceKeysList, Event, Membership, SyncStatus, SyncStatusUpdate, SyncUpdate;
+import 'package:matrix/matrix.dart' show BasicEvent, CrossSigningKey, DeviceKeys, DeviceKeysList, Event, LoginState, Membership, Room, SyncStatus, SyncStatusUpdate, SyncUpdate;
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../support/fake_outbound_session_port.dart';
@@ -749,6 +749,79 @@ void main() {
       g.setContactPolicy(p);
       return g;
     }
+
+    // #794: Das SDK nimmt einen eingeladenen Raum in die Liste auf, bevor sein Zustand da ist. Läuft der Abgleich genau dann,
+    // darf er sich nichts merken.
+    group('#794: Abgleich vor dem Einladungszustand', () {
+      const room = '!rq:hs.example';
+      const other = '@neu:hs.example';
+
+      Future<void> refreshInGap(SdkMatrixGateway g) async {
+        final c = g.sdkClient!;
+        await _settled();
+        c.rooms.insert(0, Room(id: room, membership: Membership.invite, client: c));
+        c.onLoginStateChanged.add(LoginState.loggedIn); // plant einen Abgleich
+        await _settled();
+        expect(g.contactRequests, isEmpty);
+      }
+
+      Map<String, Object?> invite(String from, {bool direct = true, bool leaveFirst = false}) {
+        final update = dmInvite(room, from, direct: direct);
+        final rooms = update['rooms']! as Map<String, Object?>;
+        final state = ((rooms['invite']! as Map)[room]! as Map)['invite_state']! as Map;
+        (state['events']! as List).add(<String, Object?>{
+          'type': 'm.room.join_rules',
+          'state_key': '',
+          'sender': from,
+          'content': <String, Object?>{'join_rule': 'invite'},
+        });
+        if (leaveFirst) rooms['leave'] = <String, Object?>{room: <String, Object?>{}};
+        return update;
+      }
+
+      for (final direct in <bool>[true, false]) {
+        final kind = direct ? 'Kontaktanfrage' : 'Gruppeneinladung';
+        test('$kind erscheint trotzdem', () async {
+          final g = await signedIn(const ContactPolicy(enabled: true));
+          await refreshInGap(g);
+          await _sync(g, invite(_fremd, direct: direct));
+          await _settled();
+          expect(g.contactRequests.map((r) => (r.roomId, r.fromUserId, r.isGroup)), <(String, String, bool)>[(room, _fremd, !direct)]);
+        });
+
+        for (final leaveFirst in <bool>[true, false]) {
+          test('$kind einer zweiten Person ${leaveFirst ? 'nach Rücknahme in derselben Antwort' : 'in denselben Raum'}: Absender ist die zweite', () async {
+            final g = await signedIn(const ContactPolicy(enabled: true));
+            await _sync(g, invite(_fremd, direct: direct));
+            await _settled();
+            expect(g.contactRequests.single.fromUserId, _fremd);
+            await _sync(g, invite(other, direct: direct, leaveFirst: leaveFirst));
+            await _settled();
+            expect(g.contactRequests.map((r) => (r.roomId, r.fromUserId)), <(String, String)>[(room, other)]);
+          });
+        }
+      }
+
+      test('Einladung eines eigenen Kontakts wird trotzdem angenommen', () async {
+        final (hs, g) = await _signedIn(encryption: true);
+        g.setContactPolicy(policy);
+        await refreshInGap(g);
+        await _sync(g, invite(_fremd));
+        await _settled();
+        expect(hs.where('POST', '$room/join'), isNotEmpty);
+      });
+
+      test('Lädt nach einer fremden Person ein eigener Kontakt in denselben Raum ein, wird angenommen', () async {
+        final (hs, g) = await _signedIn(encryption: true);
+        g.setContactPolicy(policy);
+        await _sync(g, invite(other));
+        await _settled();
+        expect(hs.where('POST', '/join'), isEmpty);
+        await _sync(g, invite(_fremd));
+        await _settled();
+        expect(hs.where('POST', '$room/join'), isNotEmpty);
+      });
+    });
 
     test('Kontrollfall: Kontakt mit Datensatz, beigetreten, Megolm, zwei Personen ⇒ Kontakt-Thread mit Titel „Name · server“', () async {
       final g = await signedIn();

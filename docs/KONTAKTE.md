@@ -350,7 +350,9 @@ Megolm und Größe; sonst verlässt sie den Raum sofort (wie `_joinDirect`). **G
 Größe ist G = beigetreten + eingeladen; bei G > 50 mit bekannter Beitrittszahl verlässt sie den Raum, bei **unbekannter**
 Beitrittszahl bleibt die Gruppe sichtbar und sendegesperrt (Nutzerentscheidung 7); verlassen wird außerdem bei Regel ≠ `invite`
 und Verlauf ≠ `invited`. Höchstens 50 offene Anfragen werden angezeigt,
-ältere bleiben unbeantwortet liegen.
+ältere bleiben unbeantwortet liegen. **Wechselt der Absender** (eine andere Person lädt in denselben Raum ein), zeigt die Karte die neue
+Person. Eine Bestätigung gilt nur der Person im Dialog: Annehmen bricht dann mit einem Hinweis ab, Blockieren trifft die genannte
+Person, auch wenn ihre Einladung weg oder der Bereich inzwischen aus ist (#794).
 
 **Stand K4-4 (Anfragekarte einer Gruppe):** Eine Gruppenanfrage hat eine eigene Karte: „Gruppe: <Name>“, „Eingeladen von <Name · Server>“,
 die Kennung und ein **vierstufiges Kennzeichen** mit Symbol und Text: *Familie* (Einladender ist beigetretenes Familienmitglied, seit #653; Hinweis: die Gruppe

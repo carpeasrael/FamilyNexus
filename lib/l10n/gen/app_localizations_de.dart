@@ -630,6 +630,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ein anderer Moderator hat diese Einstellung inzwischen geändert. Bitte versuche es noch einmal.';
 
   @override
+  String get contactErrSenderChanged =>
+      'Die Einladung kommt inzwischen von einer anderen Person. Bitte prüfe sie noch einmal.';
+
+  @override
   String contactsNotYourFamily(String id) {
     return 'Nicht deine Familie: $id';
   }

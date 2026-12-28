@@ -159,6 +159,31 @@ void main() {
       expect(find.text('Anfragen'), findsNothing);
     });
 
+    ctest('Einladender wechselt bei offenem Dialog (#794): Annehmen bricht mit Hinweis ab, Blockieren trifft den im Dialog', (tester) async {
+      await show(tester);
+      final id = request(dora);
+      await settle(tester);
+      Future<void> swapDuring(String action, String to) async {
+        await tester.tap(find.text(action));
+        await tester.pumpAndSettle();
+        server.groupRooms[id]!.groupInviter = to;
+        server.notifyAll();
+        await settle(tester);
+        await tapDialog(tester, action);
+        await settle(tester);
+      }
+
+      await swapDuring('Annehmen', carla);
+      expect(find.text('Die Einladung kommt inzwischen von einer anderen Person. Bitte prüfe sie noch einmal.'), findsOneWidget);
+      expect(peer.gateway.acceptGroupCalls, 0);
+      expect(await peer.service.groups(), isEmpty);
+      expect(find.text('Eingeladen von ${isolateText('Carla · fake.test')}'), findsOneWidget);
+      await swapDuring('Blockieren', dora);
+      expect((await peer.service.contact(carla))!.state, ContactState.blocked);
+      expect(await peer.service.contact(dora), isNull);
+      expect(find.text('Eingeladen von ${isolateText('Dora · fake.test')}'), findsOneWidget);
+    });
+
     ctest('Ablehnen ruft declineGroup: kein Datensatz, die Karte verschwindet', (tester) async {
       await show(tester);
       request(dora);

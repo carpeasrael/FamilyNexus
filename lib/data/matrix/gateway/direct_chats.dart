@@ -53,7 +53,7 @@ mixin _DirectChatsModule on ChangeNotifier implements MatrixGateway, _ContactPor
 
   /// Kontaktzustand räumen. [full] `false` (Familienwechsel, Bereich aus): nur was an der Familie hängt (Räume, Zeitleisten,
   /// Anfragen, Zwischenspeicher der Prüfung und Erreichbarkeit); bewusst verlassene Räume (`failed`), laufende Anlagen
-  /// (`creating`), Einladungszustand, Missbrauchsgrenzen und Mitgliedszustand im Raum überleben (kein doppeltes Anlegen,
+  /// (`creating`), Reihenfolge der Anfragen, Missbrauchsgrenzen und Mitgliedszustand im Raum überleben (kein doppeltes Anlegen,
   /// nie wieder sichtbar). [full] `true` (Abmelden, Kontowechsel, `_resetLocal`): alles.
   void _resetContacts({required bool full}) {
     // Gruppen (K4-2a) folgen demselben Schnitt: voll nur bei Abmelden, sonst nur Räume (Anlagen und Beitritte bleiben).

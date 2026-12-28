@@ -81,6 +81,28 @@ void main() {
   }
 
   group('Anfragen (I6)', () {
+    test('Einladender wechselt (#794) ⇒ acceptGroup für den ersten: senderChanged, kein Datensatz, kein Beitritt', () async {
+      final room = await groupRequest();
+      server.groupRooms[room]!.groupInviter = dora;
+      server.notifyAll();
+      await c.idle();
+      expect(c.requests.single.fromUserId, dora);
+      await expectLater(c.acceptGroup(room, from: carla), fails(ContactError.senderChanged));
+      expect(await peer.service.groups(), isEmpty);
+      expect(peer.gateway.acceptGroupCalls, 0);
+      await c.acceptGroup(room, from: dora);
+      expect(await peer.service.groups(), hasLength(1));
+    });
+
+    test('Person und Art wechseln zugleich ⇒ senderChanged, nicht notAllowed (#794)', () async {
+      final room = await groupRequest();
+      await expectLater(c.accept(room, from: dora), fails(ContactError.senderChanged));
+      final single = server.createContactRoom(dora, me);
+      server.notifyAll();
+      await c.idle();
+      await expectLater(c.acceptGroup(single.id, from: carla), fails(ContactError.senderChanged));
+    });
+
     test('accept einer Gruppenanfrage ⇒ notAllowed, der Einladende wird nie zum bestätigten Kontakt, nichts wird geschrieben', () async {
       final room = await groupRequest();
       expect(c.requests.single.isGroup, isTrue);
