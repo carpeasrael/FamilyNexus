@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../../core/app_log.dart';
+import '../../core/coalesced_run.dart';
 import '../../data/matrix/matrix_gateway.dart';
 import '../../data/platform/file_access.dart';
 import '../../data/sync/cash_book_receipts.dart';
@@ -130,8 +131,14 @@ class CashBookController extends ChangeNotifier {
   bool _started = false;
   bool _disposed = false;
   bool _busy = false;
-  Future<void>? _loading;
-  bool _loadAgain = false;
+  late final CoalescedRun _load = CoalescedRun(
+    _loadOnce,
+    onError: (e) {
+      AppLog.e('cashbook', 'Kassenbuch-Ansicht konnte nicht aufgebaut werden', e);
+      _builtSig = null; // die nächste Meldung des Gateways versucht es erneut (#645)
+    },
+    stopped: () => _disposed,
+  );
 
   /// Signatur der zuletzt aufgebauten Ansicht (#645); `null` nach einem gescheiterten Aufbau.
   List<Object?>? _builtSig;
@@ -221,61 +228,44 @@ class CashBookController extends ChangeNotifier {
 
   // ------------------------------------------------------------------ Ansicht
 
-  /// Baut die Ansicht neu auf. Nie parallel: ein Aufruf während eines Laufs löst genau einen weiteren aus.
-  Future<void> load() {
-    final running = _loading;
-    if (running != null) {
-      _loadAgain = true;
-      return running;
-    }
-    final done = () async {
-      try {
-        do {
-          _loadAgain = false;
-          await _loadOnce();
-        } while (_loadAgain && !_disposed);
-      } catch (e) {
-        AppLog.e('cashbook', 'Kassenbuch-Ansicht konnte nicht aufgebaut werden', e);
-        _builtSig = null; // die nächste Meldung des Gateways versucht es erneut (#645)
-      } finally {
-        _loading = null;
-        _loadingSig = null;
-      }
-    }();
-    _loading = done;
-    return done;
-  }
+  /// Baut die Ansicht neu auf. Nie parallel: ein Aufruf während eines Laufs löst genau einen weiteren aus, auch wenn der laufende
+  /// scheitert (#800; nach zwei Fehlern in Folge ist Schluss, siehe [CoalescedRun]). Endet immer ohne Fehler.
+  Future<void> load() => _load.trigger();
 
   Future<void> _loadOnce() async {
     // Alle Gateway-Werte am Anfang lesen, damit Signatur und Ansicht zusammenpassen (#645).
     final sig = _gatewaySignature();
     _loadingSig = sig;
-    if (!available) {
-      _set(const <CashBookView>[], const <BookInvitationInfo>[], sig);
-      return;
+    try {
+      if (!available) {
+        _set(const <CashBookView>[], const <BookInvitationInfo>[], sig);
+        return;
+      }
+      // Schnittmenge: ein verlassenes Buch ist auch nach einem Neustart weg, weil das Gateway es nicht mehr listet.
+      final present = <String, BookRoomInfo>{for (final b in gateway.books) b.roomId: b};
+      final invitations = List<BookInvitationInfo>.of(gateway.bookInvitations);
+      _leaving.removeWhere((id) => !present.containsKey(id));
+      final month = CashMonth.of(_today());
+      final pending = await store.pendingCounts(me);
+      final out = <CashBookView>[];
+      for (final meta in await store.books()) {
+        if (!present.containsKey(meta.roomId) || _leaving.contains(meta.roomId)) continue;
+        out.add(CashBookView(
+          meta: meta,
+          mine: present[meta.roomId]!.creatorId == me,
+          isPlaceholder: meta.version == 0,
+          complete: await store.isComplete(meta.roomId),
+          blocked: sync.blockedRooms.contains(meta.roomId),
+          pendingOwn: pending[meta.roomId] ?? 0,
+          monthTotalCents: await store.monthTotal(meta.roomId, month.year, month.month),
+          month: month,
+        ));
+      }
+      out.sort((a, b) => a.meta.title.toLowerCase().compareTo(b.meta.title.toLowerCase()));
+      _set(out, invitations, sig);
+    } finally {
+      _loadingSig = null;
     }
-    // Schnittmenge: ein verlassenes Buch ist auch nach einem Neustart weg, weil das Gateway es nicht mehr listet.
-    final present = <String, BookRoomInfo>{for (final b in gateway.books) b.roomId: b};
-    final invitations = List<BookInvitationInfo>.of(gateway.bookInvitations);
-    _leaving.removeWhere((id) => !present.containsKey(id));
-    final month = CashMonth.of(_today());
-    final pending = await store.pendingCounts(me);
-    final out = <CashBookView>[];
-    for (final meta in await store.books()) {
-      if (!present.containsKey(meta.roomId) || _leaving.contains(meta.roomId)) continue;
-      out.add(CashBookView(
-        meta: meta,
-        mine: present[meta.roomId]!.creatorId == me,
-        isPlaceholder: meta.version == 0,
-        complete: await store.isComplete(meta.roomId),
-        blocked: sync.blockedRooms.contains(meta.roomId),
-        pendingOwn: pending[meta.roomId] ?? 0,
-        monthTotalCents: await store.monthTotal(meta.roomId, month.year, month.month),
-        month: month,
-      ));
-    }
-    out.sort((a, b) => a.meta.title.toLowerCase().compareTo(b.meta.title.toLowerCase()));
-    _set(out, invitations, sig);
   }
 
   void _set(List<CashBookView> books, List<BookInvitationInfo> invitations, List<Object?> sig) {

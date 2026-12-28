@@ -682,6 +682,25 @@ void main() {
       expect(viewOf('!zwei:fake.test'), isNotNull, reason: 'nach dem Verschwinden aus dem Gateway ist das Merken gelöscht');
     });
 
+    for (final disposed in <bool>[false, true]) {
+      test('#800: der laufende Aufbau scheitert, währenddessen kommt eine Änderung: ${disposed ? 'nach dispose kein weiterer Aufbau' : 'sie ist danach sichtbar'}', () async {
+        final gated = _GatedStore()..failFirst = true;
+        await gated.putBook(bookMeta(room: room, owner: me));
+        final c2 = CashBookController(gateway: gw, service: CashBookService(store: gated, myUserId: me), store: gated, sync: sync, receipts: receipts, enabled: true, today: () => today);
+        gated.gate = Completer<void>();
+        final first = c2.load();
+        await pumpEventQueue();
+        await gated.putEntry(room, own(cents: 4200), publishedVersion: 1);
+        final second = c2.load();
+        if (disposed) c2.dispose();
+        gated.gate!.complete();
+        await Future.wait<void>(<Future<void>>[first, second]);
+        expect(gated.booksCalls, disposed ? 1 : 2);
+        expect(c2.books.map((b) => b.monthTotalCents), disposed ? isEmpty : <int>[4200]);
+        if (!disposed) c2.dispose();
+      });
+    }
+
     test('eine Änderung während eines laufenden Aufbaus löst genau einen weiteren Aufbau aus (nichts geht verloren)', () async {
       final gated = _GatedStore();
       await gated.putBook(bookMeta(room: room, owner: me));
@@ -924,6 +943,24 @@ void main() {
       expect(viewOf(room)!.monthTotalCents, 1250);
     });
 
+    test('#800: scheitert jeder Aufbau und merkt den nächsten vor, ist nach zweien Schluss; die nächste Meldung des Gateways baut auf', () async {
+      await begin();
+      await store.putEntry(room, own(), publishedVersion: 1);
+      store.onBooks = () {
+        if (store.booksCalls < 9) c.load().ignore();
+        throw StateError('Ablage nicht lesbar');
+      };
+      await c.load();
+      await pumpEventQueue();
+      expect(store.booksCalls, 2);
+      store
+        ..onBooks = null
+        ..reset();
+      await gatewayReports();
+      expect(store.booksCalls, 1);
+      expect(viewOf(room)!.monthTotalCents, 1250);
+    });
+
     test('15: Sendeschutz fällt weg: „noch nicht gesendet“ sinkt auf 0, obwohl der Sendeschutz schon vorher meldet', () async {
       await store.putEntry(room, own(), publishedVersion: 0);
       await store.putEntry(room, own(id: kEntryId2, cents: 750), publishedVersion: 0);
@@ -1114,6 +1151,9 @@ class _CountingStore extends MemoryCashBookStore {
   /// Der nächste Aufruf von `books()` wirft (Test: gescheiterter Aufbau).
   bool failBooksOnce = false;
 
+  /// Läuft bei jedem Aufruf von `books()` und darf werfen (#800).
+  void Function()? onBooks;
+
   void reset() => booksCalls = entriesCalls =
       pendingCalls = monthTotalCalls = pendingCountCalls = entriesInMonthCalls = pendingKeyCalls = getEntryCalls = completeCalls = 0;
 
@@ -1156,6 +1196,7 @@ class _CountingStore extends MemoryCashBookStore {
   @override
   Future<List<CashBookMeta>> books() async {
     booksCalls++;
+    onBooks?.call();
     if (failBooksOnce) {
       failBooksOnce = false;
       throw StateError('Ablage nicht lesbar');
@@ -1181,11 +1222,15 @@ class _GatedStore extends MemoryCashBookStore {
   Completer<void>? gate;
   int booksCalls = 0;
 
+  /// Der erste Aufruf von `books()` wirft, nachdem das Tor offen ist (#800).
+  bool failFirst = false;
+
   @override
   Future<List<CashBookMeta>> books() async {
-    booksCalls++;
+    final first = ++booksCalls == 1;
     final g = gate;
-    if (g != null && booksCalls == 1) await g.future;
+    if (g != null && first) await g.future;
+    if (failFirst && first) throw StateError('Ablage nicht lesbar');
     return super.books();
   }
 }
