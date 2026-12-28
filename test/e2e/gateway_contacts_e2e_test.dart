@@ -25,8 +25,8 @@ import 'e2e_support.dart';
 /// im Einladungszustand (`join_rules`, K0, Abnahme 9); Sperre durch Moderatoren erreicht das Mitglied (Abnahme 10).
 const ContactPolicy _on = ContactPolicy(enabled: true);
 
-Future<SdkMatrixGateway> _login(String prefix, {bool secure = true}) async {
-  final a = await E2e.loggedIn(prefix);
+Future<SdkMatrixGateway> _login(String prefix, {bool secure = true, E2eDevice? device}) async {
+  final a = await E2e.loggedIn(prefix, device: device);
   await E2e.until(() => a.gateway.initialSyncDone, what: 'Sync $prefix');
   if (secure) {
     await a.gateway.setUpSecurity();
@@ -84,6 +84,43 @@ void main() {
         expect(e.originalSource?.type, EventTypes.Encrypted, reason: 'auf dem Server liegt nur Geheimtext');
         expect(e.originalSource?.content.containsKey('body'), isFalse);
       }
+    });
+
+    test('Neustart bei offenen Einladungen (#796): Anfrage und Familieneinladung mit Absender wieder da, beide annehmbar', () async {
+      final a = await _login('nsa');
+      final device = await E2e.newDevice();
+      final b = await _login('nsb', device: device);
+      final ida = a.userId!;
+      final idb = b.userId!;
+
+      // Familieneinladung von A an B (angefragt über den Link), dazu eine Kontaktanfrage von C.
+      await a.createFamily('Neustart');
+      final link = InviteLink.tryParse(await a.createInviteLink(), now: DateTime.now(), ownHost: 'localhost')!;
+      await b.requestToJoin(link);
+      await E2e.until(() => a.family?.member(idb)?.status == MemberStatus.requested, what: 'Moderator sieht Anfrage');
+      await a.approveRequest(idb);
+      await E2e.until(() => b.invitations.isNotEmpty, what: 'Familieneinladung bei B');
+      final c = await _login('nsc');
+      final idc = c.userId!;
+      c.setContactPolicy(ContactPolicy(enabled: true, contacts: <String, ContactState>{idb: ContactState.outgoing}));
+      final chat = await c.startContactChat(idb);
+      b.setContactPolicy(_on);
+      await E2e.until(() => b.contactRequests.any((r) => r.fromUserId == idc), what: 'Anfrage bei B');
+      final name = b.contactRequests.single.fromName;
+      final inviter = b.invitations.single.inviterName;
+      await b.close();
+
+      final again = await E2e.newGateway(device: device);
+      await again.restore();
+      again.setContactPolicy(_on);
+      await E2e.until(() => again.contactRequests.isNotEmpty, what: 'Anfrage nach dem Neustart');
+      expect(again.contactRequests.map((r) => (r.roomId, r.fromUserId, r.fromName, r.isGroup)), <(String, String, String, bool)>[(chat, idc, name, false)]);
+      expect(again.invitations.map((i) => (i.inviterId, i.inviterName)), <(String, String?)>[(ida, inviter)]);
+
+      again.setContactPolicy(ContactPolicy(enabled: true, contacts: <String, ContactState>{idc: ContactState.accepted}));
+      await E2e.until(() => again.threads.any((t) => t.id == chat && t.kind == ThreadKind.contact), what: 'Kontakt-Thread nach dem Neustart');
+      await again.acceptInvitation(again.invitations.single.roomId);
+      await E2e.until(() => again.family != null, what: 'Familie nach dem Neustart');
     });
 
     test('Kontakt ohne Cross-Signing ist nicht erreichbar (B5): kein Raum', () async {

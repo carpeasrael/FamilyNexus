@@ -1,6 +1,6 @@
 # Testplan FamilyNexus (Gesamtplan)
 
-**Planversion: 1.77** (27.12.2026) · Dokument-ID `TP-FN-001` · Änderungen siehe „Versionshistorie“ am Ende und Anhang E. Reports und Issues nennen Planversion und Git-Commit (z. B. „TP-FN-001 v1.0 @ 4abf400“).
+**Planversion: 1.78** (28.12.2026) · Dokument-ID `TP-FN-001` · Änderungen siehe „Versionshistorie“ am Ende und Anhang E. Reports und Issues nennen Planversion und Git-Commit (z. B. „TP-FN-001 v1.0 @ 4abf400“).
 
 Ersetzt: `Testplan_Nutzeranlage.md`, `Testplan_Pruefanleitung.md`, `Testplan_Einladung_Zweiter_Nutzer.md`, `Testdaten_Stammdaten.md` (Zuordnung der alten IDs: Anhang C)
 Bezug: `Massnahmenplan_App_Store_Review.md` (Maßnahme 6), Issues #10–#14, Nachtest #15
@@ -348,6 +348,7 @@ G2 zeigt nach D-06 „Willkommen“ (N2 ist abgemeldet und wird erst in F-01 wie
 | I-09 | G1 | Falls die Zeile „Test N2“ noch steht: „Entfernen“ → Dialog „Kontakt entfernen?“ („Du verlässt das Gespräch mit Test N2. Benutzer-ID: …“) → „Entfernen“; danach wie I-07 erneut hinzufügen. Zeigt die Zeile „Noch nicht gesendet“: „Erneut senden“ (erste Wiederholung innerhalb der Wartezeit: „Bitte kurz warten, bevor du es erneut sendest.“) | Zeile verschwindet nach „Entfernen“; neue Anfrage „Wartet auf Annahme“ | | I-09-G1 | |
 | I-10 | G2 | **Blockieren:** bei der neuen Anfrage „Blockieren“ → Dialog | Titel „Blockieren?“, Text „Test N1 wird ausgeblendet und erfährt nichts davon. Benutzer-ID: …“; nach „Blockieren“ verschwindet die Anfrage; in „Deine Kontakte“ steht „Test N1“ mit „Blockiert“ und „Entsperren“ (kein „Entfernen“, kein „Blockieren“). G1 erfährt von der Blockierung nichts (der Dialog sagt „erfährt nichts davon“): Zustand der Zeile „Test N2“ im Report notieren | | I-10a-G2, I-10b-G1 | |
 | I-11 | G2, G1 | G2: „Entsperren“. G1: Zeile „Test N2“ entfernen (I-09) und erneut hinzufügen | Zeile „Test N1“ auf G2 nicht mehr „Blockiert“; neue Anfrage von „Test N1“ erscheint bei G2 (sonst G1 „Erneut senden“ nach der Wartezeit) | | I-11-G2 | |
+| I-11a | G2 | **Neustart bei offener Anfrage (#796):** die Anfrage von „Test N1“ (I-11) offen lassen, die App ganz beenden (aus der App-Übersicht wischen bzw. am Desktop schließen) und neu starten; „Kontakte“ öffnen | Die Anfrage „Test N1 möchte dir schreiben“ mit der Benutzer-ID ist wieder da; sie wurde nicht von selbst angenommen, es gibt kein Gespräch mit „Test N1“ | | I-11a-G2 | |
 | I-12 | G2, G1 | G2: „Annehmen“ → Dialog | Titel „Anfrage annehmen?“, Text „Test N1 kann dir dann schreiben und sieht deinen Anzeigenamen und deine Benutzer-ID.“ und darunter in einer eigenen Zeile „Anfrage von: …“ (die ID von N1); nach „Annehmen“ steht „Test N1“ als „Bestätigt“; G1 zeigt „Test N2“ als „Bestätigt“ | | I-12a-G2, I-12b-G1 | |
 | I-13 | G1 | **Kontakt lokal blockieren und aufheben (Abnahme 3):** Kontakte → bei „Test N2“ „Blockieren“ → Dialog → bestätigen; „Kontakt hinzufügen“ mit der ID von N2 → „Prüfen“; danach bei „Test N2“ „Entsperren“ | Dialog „Blockieren?“: „Test N2 wird ausgeblendet und erfährt nichts davon. Benutzer-ID: …“; die Zeile zeigt „Blockiert“ mit „Entsperren“ (statt „Entfernen“ und „Blockieren“); „Prüfen“ meldet „Diese Person ist blockiert. Entsperre sie zuerst in der Liste.“; der Kontaktchat ist ausgeblendet; nach „Entsperren“ steht die Zeile nicht mehr als „Blockiert“ und der Chat steht wieder unter „Kontakte“ (sonst als Befund eintragen); bei G2 (N2) kommt keine Meldung an | | I-13a-G1, I-13b-G1 | |
 
@@ -756,6 +757,7 @@ Quelle (Planversion 1.6 → 1.7): Lauf vom 28.10.2026 mit Build 1.2.1 (19) (macO
 | P-120 | B-17 | Erwartung „keine gesicherte Bildschirmsperre“ galt ohne Einschränkung, unter Windows ist sie falsch (#780) | Schritt (c) und eigene Meldung für Windows (Plattform-Pflichtschritt Windows) |
 | P-121 | B-19, B-21, H-04, H-08, H-09, F.2 | Die Datenübersicht wurde als unverschlüsselte Textdatei gespeichert, H-04 und H-09 nutzten sie als Gegenprobe (#563) | Speichern mit Passwort und wieder öffnen (Plattform-Pflichtschritt je Plattform); Gegenprobe über die kopierte Übersicht (E-120) |
 | P-122 | E-17c, Abdeckungsmatrix | Fotos ließen sich im Chat nur über den Dateidialog anhängen, mit Orts- und Kameradaten (#626) | Neuer Schritt E-17c: Foto-Auswahl des Systems ohne Berechtigung, HEIC, Ausrichtung, keine Ortsangabe (Plattform-Pflichtschritt je Plattform) |
+| P-123 | I-11a | Der Plan prüfte Anfragen nur bei laufender App; nach einem Neustart waren offene Anfragen unsichtbar (#796) | Neuer Schritt I-11a: Anfrage offen lassen, App beenden und starten |
 
 ## Anhang F: Hilfsbefehle für Abschnitt H
 
@@ -957,5 +959,6 @@ Regel: Änderungen an Schritten, erwarteten Ergebnissen oder Reihenfolge erhöhe
 | 1.75 | 26.12.2026 | Basis `main` @ `3e19b302` + #777 + #779 + #780 | Meldung bei nicht verfügbarem Windows Hello (#780, P-120): B-17 |
 | 1.76 | 27.12.2026 | Basis `main` @ `a76c1ba4` + #563 | Datenübersicht verschlüsselt speichern und öffnen (#563, E-120, P-121): B-19, B-21, H-04, H-08, H-09, F.2 |
 | 1.77 | 27.12.2026 | Basis `main` @ `fedc0672` + #626 | „Foto senden“ im Chat (#626, E-19, P-122): E-17c |
+| 1.78 | 28.12.2026 | Basis `main` @ `701fc253` + #794 + #796 | Offene Anfrage nach einem Neustart der App (#796, P-123): I-11a |
 
 **Zuordnung Issues zur Planversion:** #23 bis #27 (Lauf 1) beziehen sich auf v1.0 (`4abf400`), #28 bis #30 (Lauf 2) auf v1.2 (`d6cecbf`), #31 bis #40 (Lauf 3, Linux/Android) auf v1.0 (`4abf400`); die Plantexte dazu stehen seit v1.1, v1.3 bzw. v1.4 im Plan. Seit v1.5 beschreibt der Plan das Verhalten nach den Fixes aus PR #41 (#23 bereits durch PR #22). #75 bis #78 (Lauf mit Build 19) beziehen sich auf v1.6 (`f4c358c`); #43 bis #46 und #56 bis #69 beziehen sich auf v1.5 (`bb7f347` bzw. `423a3db`); seit v1.6 beschreibt der Plan das Verhalten nach den Fixes vom 28.10.2026.
