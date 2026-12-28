@@ -622,6 +622,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Another moderator has changed this setting in the meantime. Please try again.';
 
   @override
+  String get contactErrSenderChanged =>
+      'This invitation now comes from someone else. Please check it again.';
+
+  @override
   String contactsNotYourFamily(String id) {
     return 'Not your family: $id';
   }

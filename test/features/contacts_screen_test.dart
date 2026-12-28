@@ -432,6 +432,36 @@ void main() {
       expect(find.text('Blockiert'), findsOneWidget);
     });
 
+    // #794: Die Bestätigung gilt der Person im Dialog, auch wenn die Einladung inzwischen von jemand anderem kommt.
+    for (final action in <String>['Annehmen', 'Blockieren']) {
+      ctest('Absender wechselt bei offenem Dialog „$action“', (tester) async {
+        await show(tester);
+        await turnOn(tester);
+        final room = server.createContactRoom(carla, me);
+        server.notifyAll();
+        await tester.pumpAndSettle();
+        await tester.tap(find.widgetWithText(action == 'Annehmen' ? FilledButton : TextButton, action));
+        await tester.pumpAndSettle();
+        room.dmMembers
+          ..remove(carla)
+          ..add(dora);
+        server.notifyAll();
+        await tester.pumpAndSettle();
+        await tapDialog(tester, action);
+        const hint = 'Die Einladung kommt inzwischen von einer anderen Person. Bitte prüfe sie noch einmal.';
+        if (action == 'Annehmen') {
+          expect(find.text(hint), findsOneWidget);
+          expect(await peer.service.contacts(), isEmpty);
+        } else {
+          expect(find.text(hint), findsNothing);
+          expect((await peer.service.contact(carla))!.state, ContactState.blocked);
+          expect(await peer.service.contact(dora), isNull);
+        }
+        expect(room.invitedUsers, contains(me));
+        expect(find.text('${isolateText('Dora · fake.test')} möchte dir schreiben'), findsOneWidget);
+      });
+    }
+
     ctest('„Weitere Anfragen: n“', (tester) async {
       await show(tester);
       await turnOn(tester);

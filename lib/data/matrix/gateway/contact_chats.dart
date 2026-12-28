@@ -29,8 +29,6 @@ class _ContactState {
   List<ContactRequest> requests = const <ContactRequest>[];
   int requestsHidden = 0;
 
-  /// Einladungszustand ist unveränderlich: Einladender und `is_direct` je Einladungsraum, solange er eine Einladung ist.
-  final Map<String, ({String? from, bool direct})> inviteMeta = <String, ({String? from, bool direct})>{};
   final Map<String, int> requestSeen = <String, int>{};
   int requestSeq = 0;
 
@@ -86,7 +84,6 @@ class _ContactState {
     opening.clear();
     failed.clear();
     retryAfter.clear();
-    inviteMeta.clear();
     requestSeen.clear();
     requestSeq = 0;
     peerLoading.clear();
@@ -201,14 +198,11 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
     return best;
   }
 
-  /// Einladender und `is_direct` einer Einladung, aus dem Zwischenspeicher oder einmal aus dem Zustand gelesen.
+  /// Einladender und `is_direct` einer Einladung, bei jedem Abgleich aus dem Zustand gelesen und nie gemerkt (#794): Das SDK
+  /// nimmt den Raum in die Liste auf, bevor sein Zustand da ist, und eine zweite Person kann in denselben Raum einladen.
   ({String? from, bool direct}) _inviteMetaOf(Room r, String me) {
-    final cached = _contacts.inviteMeta[r.id];
-    if (cached != null) return cached;
-    final f = _roomFacts(r, me);
-    final meta = (from: f.inviterId, direct: f.inviteIsDirect);
-    _contacts.inviteMeta[r.id] = meta;
-    return meta;
+    final own = r.getState(EventTypes.RoomMember, me);
+    return (from: own?.senderId, direct: own?.content['is_direct'] == true);
   }
 
   /// Kontakt-Threads und Gruppen-Threads (K4-2a) für `threads` (nach Titel sortiert).
@@ -237,7 +231,6 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
     if (me == null || !_contactMembersComplete() || !_contactPolicy.enabled) {
       c.clearRooms();
       _groups.clearRooms();
-      if (!_contactPolicy.enabled) c.inviteMeta.clear();
       return;
     }
     final ctx = _contactPolicyContext();
@@ -312,16 +305,18 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
       liveIds.add(r.id);
       invites.add(r);
     }
-    c.inviteMeta.removeWhere((id, _) => !liveIds.contains(id));
     c.requestSeen.removeWhere((id, _) => !liveIds.contains(id));
     // Aufwandsgrenze: nur die ersten 500 Direkteinladungen und die ersten 500 Gruppeneinladungen in der Reihenfolge der
     // Erstsichtung (stabil, nicht verdrängbar).
     final direct = <Room>[];
     final groupInvites = <Room>[];
+    final metas = <String, ({String from, bool direct})>{};
     for (final r in invites) {
       if (c.failed.contains(r.id)) continue;
       final meta = _inviteMetaOf(r, me);
-      if (meta.from == null) continue;
+      final from = meta.from;
+      if (from == null) continue; // Zustand nicht im Speicher; kommt er per Sync, sieht ihn der nächste Abgleich
+      metas[r.id] = (from: from, direct: meta.direct);
       if (!meta.direct) {
         // Gruppeneinladung (K4-2a): nur mit `join_rule: invite`; jede Einladung ist eine eigene Anfrage (nie automatisch
         // angenommen, auch nicht von einem Kontakt).
@@ -330,7 +325,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
         groupInvites.add(r);
         continue;
       }
-      if (_contactPolicy.contacts.containsKey(meta.from)) continue; // Kontakte nehmen den Weg der Auto-Annahme
+      if (_contactPolicy.contacts.containsKey(from)) continue; // Kontakte nehmen den Weg der Auto-Annahme
       c.requestSeen.putIfAbsent(r.id, () => c.requestSeq++);
       direct.add(r);
     }
@@ -344,7 +339,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
     final bySender = <String, Room>{};
     for (final r in direct.take(500)) {
       if (ConversationPolicy.classify(_roomFacts(r, me), ctx) != RoomClass.contactRequest) continue;
-      final from = c.inviteMeta[r.id]!.from!;
+      final from = metas[r.id]!.from;
       final cur = bySender[from];
       if (cur == null || r.id.compareTo(cur.id) < 0) bySender[from] = r;
     }
@@ -355,7 +350,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
     var hidden = 0;
     for (final r in groupInvites.take(500)) {
       if (ConversationPolicy.classify(_roomFacts(r, me), ctx) != RoomClass.contactRequest) continue;
-      final from = c.inviteMeta[r.id]!.from!;
+      final from = metas[r.id]!.from;
       final n = perInviter[from] ?? 0;
       if (n >= 3) {
         hidden++;
@@ -368,7 +363,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
     final perServer = <String, int>{};
     final out = <ContactRequest>[];
     for (final r in ordered) {
-      final from = c.inviteMeta[r.id]!.from!;
+      final from = metas[r.id]!.from;
       final server = MatrixIds.serverName(from) ?? '';
       final n = perServer[server] ?? 0;
       if (n >= 5 || out.length >= 50) {
@@ -377,7 +372,7 @@ mixin _ContactChatsModule on ChangeNotifier implements MatrixGateway, _ContactPo
       }
       perServer[server] = n + 1;
       final name = r.getState(EventTypes.RoomMember, from)?.content['displayname'];
-      final isGroup = !c.inviteMeta[r.id]!.direct;
+      final isGroup = !metas[r.id]!.direct;
       final groupName = r.getState(EventTypes.RoomName)?.content['name'];
       out.add(ContactRequest(
         roomId: r.id,

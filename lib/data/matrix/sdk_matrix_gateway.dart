@@ -1957,7 +1957,6 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
         // Wie bisher: kein Abo des privaten Raums, kein Signalverbuchen, keine Kontakt-Threads. Der Teilreset räumt auch,
         // was beim Ausschalten ohne Familie noch stand (Räume, Zeitleisten, Anfragen, `unreadCount`).
         _resetContacts(full: false);
-        _contacts.inviteMeta.clear();
         _privateTimeline?.cancelSubscriptions();
         _privateTimeline = null;
         _privateTimelineRoomId = null;

@@ -251,6 +251,7 @@ class ContactController extends ChangeNotifier {
             <bool>[
               for (var i = 0; i < requests.length; i++)
                 requests[i].roomId != _requests[i].roomId ||
+                    requests[i].fromUserId != _requests[i].fromUserId ||
                     requests[i].fromName != _requests[i].fromName ||
                     requests[i].isGroup != _requests[i].isGroup ||
                     requests[i].groupName != _requests[i].groupName ||
@@ -509,15 +510,23 @@ class ContactController extends ChangeNotifier {
 
   /// Nimmt eine Anfrage an: Datensatz `accepted` → Richtlinie; die Auto-Annahme des Gateways tritt dann bei (mit allen
   /// Grenzen und Nachprüfung). Scheitert sie, bleibt ein Eintrag „Gespräch wird gesucht“, den man entfernen kann.
-  Future<void> accept(String roomId) async {
+  /// [from] ist die Person, die der Dialog genannt hat: Kommt die Einladung inzwischen von jemand anderem, wird nichts
+  /// geschrieben (`senderChanged`, #794).
+  Future<void> accept(String roomId, {String? from}) async {
     _requireUnlocked();
     final r = _request(roomId);
     if (r == null) throw const ContactException(ContactError.notFound);
+    _requireSender(r, from);
     // Eine Gruppenanfrage macht den Einladenden nie zum bestätigten Kontakt (I6): sie wird über [acceptGroup] angenommen.
     if (r.isGroup) throw const ContactException(ContactError.notAllowed);
     await _service.addAccepted(r.fromUserId);
     await _pushPolicy();
     _onChanged();
+  }
+
+  /// Wer bestätigt, meint die angezeigte Person, nicht den Raum (#794).
+  void _requireSender(ContactRequest r, String? from) {
+    if (from != null && r.fromUserId != from) throw const ContactException(ContactError.senderChanged);
   }
 
   /// Lehnt eine Anfrage ab (verlässt die Einladung). Ist sie inzwischen weg (`notAllowed`), ist das kein Fehler.
@@ -575,10 +584,12 @@ class ContactController extends ChangeNotifier {
   /// aktiver Datensatz da (Absturz oder gescheiterte Richtlinie nach dem Schreiben), gilt das als gültiger Zustand und die
   /// Annahme läuft weiter. Scheitert sie, wird der Datensatz **nur zurückgenommen, wenn dieser Aufruf ihn geschrieben hat** (und
   /// nur mit dessen Version); sonst bleibt er und die Anfrage sichtbar.
-  Future<void> acceptGroup(String roomId) async {
+  /// [from] wie bei [accept].
+  Future<void> acceptGroup(String roomId, {String? from}) async {
     _requireUnlocked();
     final r = _request(roomId);
     if (r == null) throw const ContactException(ContactError.notFound);
+    _requireSender(r, from);
     if (!r.isGroup) throw const ContactException(ContactError.notAllowed);
     if (!_busy.add(roomId)) return; // Doppeltipp
     try {
@@ -625,8 +636,10 @@ class ContactController extends ChangeNotifier {
   }
 
   /// Blockiert den Absender einer Anfrage: **nur** der Datensatz; die Einladung bleibt unbeantwortet, der Absender erfährt
-  /// nichts (§9.3).
-  Future<void> blockRequest(String roomId) async {
+  /// nichts (§9.3). Mit [from] gilt die Bestätigung der im Dialog genannten Person, auch wenn die Einladung inzwischen von
+  /// jemand anderem kommt, zurückgezogen ist oder der Bereich aus ist (#794), wie bei [block].
+  Future<void> blockRequest(String roomId, {String? from}) async {
+    if (from != null) return _blockPerson(from);
     final r = _request(roomId);
     if (r == null) throw const ContactException(ContactError.notFound);
     await _blockPerson(r.fromUserId);

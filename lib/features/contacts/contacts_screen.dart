@@ -75,7 +75,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
   Future<void> _accept(ContactRequest r) async {
     final l = AppLocalizations.of(context);
     if (await _confirm(title: l.contactsAcceptTitle, body: l.contactsAcceptBody(isolateText(r.fromName), isolateText(r.fromUserId)), action: l.contactsAccept)) {
-      await _run(() => c.accept(r.roomId));
+      await _run(() => c.accept(r.roomId, from: r.fromUserId));
     }
   }
 
@@ -91,7 +91,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
       body = '$body\n\n${l.groupBlockLocalHint}';
     }
     if (await _confirm(title: l.contactsBlockTitle, body: body, action: l.contactsBlock)) {
-      await _run(() => c.blockRequest(r.roomId));
+      await _run(() => c.blockRequest(r.roomId, from: r.fromUserId));
     }
   }
 
@@ -102,7 +102,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
       body: l.contactsGroupAcceptBody(isolateText(r.groupName ?? ''), isolateText(r.fromUserId)),
       action: l.contactsAccept,
     )) {
-      await _run(() => c.acceptGroup(r.roomId));
+      await _run(() => c.acceptGroup(r.roomId, from: r.fromUserId));
     }
   }
 

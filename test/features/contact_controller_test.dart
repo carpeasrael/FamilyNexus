@@ -242,6 +242,76 @@ void main() {
       expect(room.invitedUsers, contains(me), reason: 'nicht abgelehnt, nicht verlassen');
       expect(room.dmMembers, contains(me));
     });
+
+    // #794: Eine zweite Person kann in denselben Raum einladen, während die Anfrage der ersten angezeigt wird.
+    group('Absender wechselt (gleicher Name, gleicher Server)', () {
+      late FakeRoom room;
+      late int notified;
+
+      setUp(() async {
+        server = FakeMatrixServer();
+        for (final n in <String>['anna', 'carla', 'dora']) {
+          server.addAccount(n, 'pw-$n', displayName: n == 'anna' ? 'Anna' : 'Oma');
+        }
+        c.dispose();
+        peer.dispose();
+        peer = await ContactPeer.create(server, 'anna', 'pw-anna');
+        me = peer.gateway.userId!;
+        c = ContactController(gateway: peer.gateway, sync: peer.sync)..start();
+        await on();
+        room = server.createContactRoom(carla, me);
+        server.notifyAll();
+        await c.idle();
+        expect(c.requests.single.fromUserId, carla);
+        notified = 0;
+        c.addListener(() => notified++);
+        room.dmMembers
+          ..remove(carla)
+          ..add(dora);
+        server.notifyAll();
+        await c.idle();
+      });
+
+      test('die Ansicht erfährt es und nennt die neue Person', () {
+        expect(notified, greaterThan(0));
+        expect(c.requests.single.fromUserId, dora);
+      });
+
+      test('annehmen für die erste Person ⇒ senderChanged, kein Datensatz, kein Beitritt; für die neue geht es', () async {
+        await expectLater(c.accept(room.id, from: carla), fails(ContactError.senderChanged));
+        expect(await peer.service.contacts(), isEmpty);
+        expect(room.invitedUsers, contains(me));
+        await c.accept(room.id, from: dora);
+        expect((await peer.service.contact(dora))!.state, ContactState.accepted);
+        expect(await peer.service.contact(carla), isNull);
+      });
+
+      test('blockieren trifft die bestätigte Person, nie die neue; auch nach Rücknahme der Einladung', () async {
+        await c.blockRequest(room.id, from: carla);
+        await c.idle();
+        expect((await peer.service.contact(carla))!.state, ContactState.blocked);
+        expect(await peer.service.contact(dora), isNull);
+        expect(c.requests.single.fromUserId, dora);
+        server.contactRooms.remove(room.id);
+        server.notifyAll();
+        await c.idle();
+        expect(c.requests, isEmpty);
+        await c.blockRequest(room.id, from: dora);
+        expect((await peer.service.contact(dora))!.state, ContactState.blocked);
+      });
+
+      test('Bereich inzwischen aus: Blockieren wirkt trotzdem, Annehmen schreibt nichts', () async {
+        await c.setEnabled(false);
+        await c.idle();
+        await expectLater(c.accept(room.id, from: dora), fails(ContactError.notFound));
+        expect(await peer.service.contacts(), isEmpty);
+        await c.blockRequest(room.id, from: dora);
+        await c.idle();
+        expect((await peer.service.contact(dora))!.state, ContactState.blocked);
+        expect(c.enabled, isFalse);
+        expect(room.invitedUsers, contains(me), reason: 'unbeantwortet');
+      });
+    });
   });
 
   group('#675: Namensgleichheit', () {

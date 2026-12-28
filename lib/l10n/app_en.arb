@@ -275,6 +275,7 @@
   "contactsLockedTitle": "Contacts are blocked",
   "contactsLockedBody": "A moderator of your family has blocked contacts outside the family for you. Chats and groups with other people are hidden; nothing was deleted. Talk to a moderator.",
   "contactErrStale": "Another moderator has changed this setting in the meantime. Please try again.",
+  "contactErrSenderChanged": "This invitation now comes from someone else. Please check it again.",
   "contactsNotYourFamily": "Not your family: {id}",
   "@contactsNotYourFamily": {
     "placeholders": {

@@ -573,7 +573,7 @@ void main() {
 
   test('K4-3 (Textwächter): der Controller weist Gruppenanfragen in accept ab (vor addAccepted) und entprellt das Aufräumen mit Versionsvergleich', () {
     final t = code(File('lib/features/contacts/contact_controller.dart').readAsStringSync());
-    final accept = methodBody(t, 'Future<void> accept(String roomId) async {');
+    final accept = methodBody(t, 'Future<void> accept(String roomId, {String? from}) async {');
     expect(accept.indexOf('r.isGroup'), greaterThan(0));
     expect(accept.indexOf('r.isGroup'), lessThan(accept.indexOf('addAccepted(')));
     expect(t, contains('static const int pruneRuns = 3;'));

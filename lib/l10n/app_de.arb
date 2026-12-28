@@ -275,6 +275,7 @@
   "contactsLockedTitle": "Kontakte sind gesperrt",
   "contactsLockedBody": "Ein Moderator deiner Familie hat Kontakte außerhalb der Familie für dich gesperrt. Chats und Gruppen mit anderen Personen sind ausgeblendet; nichts wurde gelöscht. Sprich mit einem Moderator.",
   "contactErrStale": "Ein anderer Moderator hat diese Einstellung inzwischen geändert. Bitte versuche es noch einmal.",
+  "contactErrSenderChanged": "Die Einladung kommt inzwischen von einer anderen Person. Bitte prüfe sie noch einmal.",
   "contactsNotYourFamily": "Nicht deine Familie: {id}",
   "@contactsNotYourFamily": {
     "placeholders": {

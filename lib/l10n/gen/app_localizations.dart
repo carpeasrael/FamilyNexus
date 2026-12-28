@@ -1178,6 +1178,12 @@ abstract class AppLocalizations {
   /// **'Ein anderer Moderator hat diese Einstellung inzwischen geändert. Bitte versuche es noch einmal.'**
   String get contactErrStale;
 
+  /// No description provided for @contactErrSenderChanged.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Einladung kommt inzwischen von einer anderen Person. Bitte prüfe sie noch einmal.'**
+  String get contactErrSenderChanged;
+
   /// No description provided for @contactsNotYourFamily.
   ///
   /// In de, this message translates to:
