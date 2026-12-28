@@ -224,56 +224,68 @@ class ContactController extends ChangeNotifier {
     _reloadDone = _reload();
   }
 
+  /// Lädt neu, solange Anstöße vorgemerkt sind. Ein vorgemerkter Durchlauf läuft auch nach einem Fehler, nach zwei Fehlern in
+  /// Folge ist Schluss (#797).
   Future<void> _reload() async {
+    var failedBefore = false;
     try {
       do {
         _again = false;
-        final locked = _sync.moderatorLocked;
-        final memberBlocked = <String>{..._sync.memberBlockedTargets};
-        final enabled = await _service.isEnabled() && !locked;
-        final records = await _service.contacts();
-        if (_disposed) return;
-        await _pruneGroups(enabled);
-        if (_disposed) return;
-        final entries = <ContactEntry>[for (final c in records) _entryOf(c)]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
-        final requests = enabled ? gateway.contactRequests : const <ContactRequest>[];
-        final hidden = enabled ? gateway.contactRequestsHidden : 0;
-        final colliding = <String>{for (final r in requests) if (collides(r.fromUserId, r.name)) r.roomId};
-        final groupSig = enabled ? _groupSignature() : const <Object>[];
-        final changed = !_loaded ||
-            !setEquals(colliding, _collidingRequests) ||
-            enabled != _enabled ||
-            locked != _locked ||
-            !setEquals(memberBlocked, _memberBlocked) ||
-            hidden != _hidden ||
-            !listEquals(entries, _contacts) ||
-            requests.length != _requests.length ||
-            <bool>[
-              for (var i = 0; i < requests.length; i++)
-                requests[i].roomId != _requests[i].roomId ||
-                    requests[i].fromUserId != _requests[i].fromUserId ||
-                    requests[i].fromName != _requests[i].fromName ||
-                    requests[i].isGroup != _requests[i].isGroup ||
-                    requests[i].groupName != _requests[i].groupName ||
-                    requests[i].inviterIsFamily != _requests[i].inviterIsFamily,
-            ].any((b) => b) ||
-            !listEquals(groupSig, _groupSig);
-        _loaded = true;
-        _enabled = enabled;
-        _locked = locked;
-        _memberBlocked = memberBlocked;
-        _contacts = entries;
-        _requests = List<ContactRequest>.unmodifiable(requests);
-        _collidingRequests = colliding;
-        _hidden = hidden;
-        _groupSig = groupSig;
-        if (changed) notifyListeners();
+        try {
+          await _reloadOnce();
+          failedBefore = false;
+        } catch (e) {
+          AppLog.e('contacts', 'Kontaktansicht konnte nicht geladen werden', e);
+          if (failedBefore) return;
+          failedBefore = true;
+        }
       } while (_again && !_disposed);
-    } catch (e) {
-      AppLog.e('contacts', 'Kontaktansicht konnte nicht geladen werden', e);
     } finally {
       _reloading = false;
     }
+  }
+
+  Future<void> _reloadOnce() async {
+    final locked = _sync.moderatorLocked;
+    final memberBlocked = <String>{..._sync.memberBlockedTargets};
+    final enabled = await _service.isEnabled() && !locked;
+    final records = await _service.contacts();
+    if (_disposed) return;
+    await _pruneGroups(enabled);
+    if (_disposed) return;
+    final entries = <ContactEntry>[for (final c in records) _entryOf(c)]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+    final requests = enabled ? gateway.contactRequests : const <ContactRequest>[];
+    final hidden = enabled ? gateway.contactRequestsHidden : 0;
+    final colliding = <String>{for (final r in requests) if (collides(r.fromUserId, r.name)) r.roomId};
+    final groupSig = enabled ? _groupSignature() : const <Object>[];
+    final changed = !_loaded ||
+        !setEquals(colliding, _collidingRequests) ||
+        enabled != _enabled ||
+        locked != _locked ||
+        !setEquals(memberBlocked, _memberBlocked) ||
+        hidden != _hidden ||
+        !listEquals(entries, _contacts) ||
+        requests.length != _requests.length ||
+        <bool>[
+          for (var i = 0; i < requests.length; i++)
+            requests[i].roomId != _requests[i].roomId ||
+                requests[i].fromUserId != _requests[i].fromUserId ||
+                requests[i].fromName != _requests[i].fromName ||
+                requests[i].isGroup != _requests[i].isGroup ||
+                requests[i].groupName != _requests[i].groupName ||
+                requests[i].inviterIsFamily != _requests[i].inviterIsFamily,
+        ].any((b) => b) ||
+        !listEquals(groupSig, _groupSig);
+    _loaded = true;
+    _enabled = enabled;
+    _locked = locked;
+    _memberBlocked = memberBlocked;
+    _contacts = entries;
+    _requests = List<ContactRequest>.unmodifiable(requests);
+    _collidingRequests = colliding;
+    _hidden = hidden;
+    _groupSig = groupSig;
+    if (changed) notifyListeners();
   }
 
   /// Räumt Datensätze von Gruppen auf, die verlassen oder entfernt wurden (`leftGroupRooms`), **mit Entprellung im Controller**

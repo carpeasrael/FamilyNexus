@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:family_nexus/data/matrix/matrix_gateway.dart';
 import 'package:family_nexus/domain/contact_service.dart';
 import 'package:family_nexus/domain/contacts.dart';
@@ -7,6 +9,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/contact_peer.dart';
 import '../support/fake_matrix.dart';
+import '../support/memory_contact_store.dart';
+
+/// Ablage, die beim Lesen der Einstellung [onPrefs] aufruft. Nur die Neuladung des Controllers liest sie (`isEnabled`); ein Fehler
+/// beim Lesen der Kontakte träfe zuerst den Abgleich in `ContactSync`.
+class _PrefsHookStore extends MemoryContactStore {
+  Future<void> Function()? onPrefs;
+
+  @override
+  Future<ContactRecord?> get(ContactKind kind, String id) async {
+    if (kind == ContactKind.prefs) await onPrefs?.call();
+    return super.get(kind, id);
+  }
+}
 
 /// #119, K3b-1 (E-114): Abläufe des Kontakt-Controllers gegen den Fake: Datensatz zuerst, Rücknahme, Entfernen, Blockieren
 /// und Entsperren, Anfragen, lokale Prüfungen vor jeder Netzabfrage.
@@ -653,6 +668,131 @@ void main() {
       peer.blockedList.list.add(carla);
       await expectLater(c.addAnyway(carla), fails(ContactError.notAllowed));
       expect(server.contactRooms, isEmpty);
+    });
+  });
+
+  group('#797: Neuladung scheitert, während eine weitere vorgemerkt ist', () {
+    late _PrefsHookStore store;
+    late ContactPeer own;
+    late ContactController ctl;
+    var disposed = false;
+
+    setUp(() async {
+      disposed = false;
+      store = _PrefsHookStore();
+      own = await ContactPeer.create(server, 'dora', 'pw-dora', store: store);
+      ctl = ContactController(gateway: own.gateway, sync: own.sync)..start();
+      await ctl.idle();
+      await ctl.setEnabled(true);
+      await own.sync.idle();
+      await ctl.idle();
+    });
+
+    tearDown(() {
+      store.onPrefs = null;
+      if (!disposed) ctl.dispose();
+      own.dispose();
+    });
+
+    Future<void> settled() async {
+      for (var i = 0; i < 5; i++) {
+        await own.sync.idle();
+        await ctl.idle();
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+    }
+
+    test('Lesefehler und neue Anfrage zugleich: die Anfrage ist ohne weiteren Anlass sichtbar', () async {
+      final reached = Completer<void>();
+      final gate = Completer<void>();
+      var runs = 0;
+      store.onPrefs = () async {
+        if (++runs > 1) return;
+        reached.complete();
+        await gate.future;
+        throw StateError('Test');
+      };
+      server.notifyAll();
+      await reached.future;
+      server.createContactRoom(carla, dora);
+      server.notifyAll();
+      await own.sync.idle();
+      expect(ctl.requests, isEmpty, reason: 'Vorbedingung: die Neuladung hält noch');
+      gate.complete();
+      await settled();
+      expect(ctl.requests.map((r) => r.fromUserId), <String>[carla]);
+      expect(runs, 2);
+    });
+
+    test('Scheitert jede Neuladung, ist nach zwei Fehlern Schluss; die nächste Änderung lädt wieder', () async {
+      var runs = 0;
+      store.onPrefs = () async {
+        // Notbremse: Ohne Obergrenze liefe die Schleife endlos.
+        if (++runs < 10) server.notifyAll();
+        throw StateError('Test');
+      };
+      server.notifyAll();
+      await settled();
+      expect(runs, 2);
+      store.onPrefs = null;
+      server.createContactRoom(carla, dora);
+      server.notifyAll();
+      await settled();
+      expect(ctl.requests, hasLength(1));
+    });
+
+    test('Eine gelungene Neuladung setzt den Zähler zurück', () async {
+      var runs = 0;
+      store.onPrefs = () async {
+        final run = ++runs;
+        if (run <= 3) server.notifyAll();
+        if (run == 1 || run == 3) throw StateError('Test');
+      };
+      server.notifyAll();
+      await settled();
+      expect(runs, 4);
+    });
+
+    test('Ohne Vormerkung kein neuer Versuch, die nächste Änderung lädt wieder', () async {
+      var runs = 0;
+      store.onPrefs = () async {
+        if (++runs == 1) throw StateError('Test');
+      };
+      server.notifyAll();
+      await settled();
+      expect(runs, 1);
+      server.createContactRoom(carla, dora);
+      server.notifyAll();
+      await settled();
+      expect(ctl.requests.map((r) => r.fromUserId), <String>[carla]);
+    });
+
+    test('dispose erst in der vorgemerkten Neuladung: keine dritte', () async {
+      var runs = 0;
+      store.onPrefs = () async {
+        if (++runs > 2) return;
+        server.notifyAll();
+        if (runs == 1) throw StateError('Test');
+        ctl.dispose();
+        disposed = true;
+      };
+      server.notifyAll();
+      await settled();
+      expect(runs, 2);
+    });
+
+    test('dispose während der scheiternden Neuladung: die vorgemerkte entfällt', () async {
+      var runs = 0;
+      store.onPrefs = () async {
+        runs++;
+        server.notifyAll();
+        ctl.dispose();
+        disposed = true;
+        throw StateError('Test');
+      };
+      server.notifyAll();
+      await settled();
+      expect(runs, 1);
     });
   });
 }

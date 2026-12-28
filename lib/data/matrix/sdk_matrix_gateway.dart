@@ -1896,6 +1896,8 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
 
   /// Zustandsabgleich, nie parallel: Ein Aufruf während eines laufenden Abgleichs löst genau
   /// einen weiteren Durchlauf aus und wartet auf dessen Ende. Nach [dispose] beginnt kein Durchlauf mehr (#744).
+  /// Der weitere Durchlauf läuft auch, wenn der laufende scheitert (#797). Nur nach zwei Fehlern in Folge ist Schluss, auch
+  /// wenn noch einer angemeldet ist. Das Future meldet das Ergebnis des letzten Durchlaufs.
   @override
   Future<void> _refresh() {
     // #744: Nach dispose beginnt kein Durchlauf mehr, auch nicht für direkte Aufrufer wie `login()` und `restore()`, die
@@ -1909,24 +1911,31 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     final done = Completer<void>();
     _refreshRun = done.future;
     () async {
+      var failedBefore = false;
       try {
         do {
           _refreshAgain = false;
-          await _refreshOnce();
+          try {
+            await _refreshOnce();
+            failedBefore = false;
+          } catch (e) {
+            // #744: Nach dispose still enden. Der Fehler (auch die Assertion von `notifyListeners()` nach dispose) betrifft ein
+            // Gateway, das niemand mehr nutzt: keine Meldung, kein Protokoll, `done` erfüllt statt mit Fehler.
+            if (_disposed) { done.complete(); return; }
+            // Der Abgleich hat Zeitleisten und Nachrichtenlisten womöglich schon aktualisiert, bevor ein
+            // späterer Schritt scheiterte. Ohne Meldung blieben neue Nachrichten unsichtbar, bis ein
+            // anderer Anlass die Oberfläche neu aufbaut (#77).
+            AppLog.e('gateway', 'Abgleich fehlgeschlagen', e);
+            notifyListeners();
+            // #797: Erst nach der Meldung geprüft, damit auch die Anmeldung eines Zuhörers zählt (z. B. über `groupMembers()`).
+            // Die Obergrenze beendet die Schleife, wenn jeder Durchlauf scheitert und dabei den nächsten anmeldet.
+            if (failedBefore || !_refreshAgain) { done.completeError(e); return; }
+            failedBefore = true;
+          }
           // #744: Ein während des Durchlaufs angemeldeter weiterer Durchlauf entfällt, wenn das Gateway inzwischen
           // abgebaut ist (in Release wirft `notifyListeners()` nach dispose nicht, die Schleife liefe sonst weiter).
         } while (_refreshAgain && !_disposed);
         done.complete();
-      } catch (e) {
-        // #744: Nach dispose still enden. Der Fehler (auch die Assertion von `notifyListeners()` nach dispose) betrifft ein
-        // Gateway, das niemand mehr nutzt: keine Meldung, kein Protokoll, `done` erfüllt statt mit Fehler.
-        if (_disposed) { done.complete(); return; }
-        // Der Abgleich hat Zeitleisten und Nachrichtenlisten womöglich schon aktualisiert, bevor ein
-        // späterer Schritt scheiterte. Ohne Meldung blieben neue Nachrichten unsichtbar, bis ein
-        // anderer Anlass die Oberfläche neu aufbaut (#77).
-        AppLog.e('gateway', 'Abgleich fehlgeschlagen', e);
-        notifyListeners();
-        done.completeError(e);
       } finally {
         _refreshRun = null;
       }
