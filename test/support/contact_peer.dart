@@ -59,6 +59,7 @@ class ContactPeer {
     MemoryMemberPolicyStore? memberPolicyStore,
     DateTime Function()? clock,
     MemberPolicyService Function(MemoryMemberPolicyStore store, DateTime Function() clock)? policyFactory,
+    Duration retryInterval = const Duration(hours: 1),
   }) async {
     final gw = gateway ?? server.newDevice();
     if (gateway == null) await gw.login(server: ServerUrl.tryParse(server.host)!, username: user, password: password);
@@ -68,7 +69,7 @@ class ContactPeer {
     final now = clock ?? () => server.now();
     final mpStore = memberPolicies || memberPolicyStore != null ? (memberPolicyStore ?? MemoryMemberPolicyStore()) : null;
     final mp = mpStore == null ? null : (policyFactory?.call(mpStore, now) ?? MemberPolicyService(store: mpStore, clock: now));
-    final sync = ContactSync(gateway: gw, service: svc, store: s, blockedList: blocked, memberPolicies: mp, retryInterval: const Duration(hours: 1), clock: now);
+    final sync = ContactSync(gateway: gw, service: svc, store: s, blockedList: blocked, memberPolicies: mp, retryInterval: retryInterval, clock: now);
     if (start) sync.start();
     return ContactPeer._(gw, s, svc, sync, blocked, mpStore, mp);
   }

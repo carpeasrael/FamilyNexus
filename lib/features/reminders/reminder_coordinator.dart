@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/widgets.dart';
 
 import '../../core/app_log.dart';
+import '../../core/coalesced_run.dart';
 import '../../data/platform/reminder_scheduler.dart';
 import '../../domain/app_settings.dart';
 import '../../domain/calendar_event.dart';
@@ -241,29 +242,27 @@ class ReminderCoordinator extends ChangeNotifier {
   /// Öffnet die Benachrichtigungs-Einstellungen des Systems; `false`, wenn das nicht geht.
   Future<bool> openSystemSettings() => scheduler.openSettings();
 
-  bool _running = false;
-  bool _again = false;
+  late final CoalescedRun _planRun = CoalescedRun(
+    _scheduleOnce,
+    onError: (e) => AppLog.e('reminders', 'Erinnerungen konnten nicht geplant werden', e),
+    stopped: () => _disposed,
+    reportsError: true,
+  );
 
-  /// Plant neu. Läufe überlappen nie: ein während der Planung eintreffender Auftrag
-  /// löst danach genau einen weiteren Lauf aus (kein Löschen durch veraltete Läufe).
-  Future<void> reschedule() async {
-    if (_running) {
-      _again = true;
-      return;
-    }
-    _running = true;
-    try {
-      do {
-        _again = false;
-        await _scheduleOnce();
-      } while (_again);
-    } finally {
-      _running = false;
-    }
+  /// Plant neu. Läufe überlappen nie: Ein während der Planung eintreffender Auftrag löst danach genau einen weiteren Lauf aus
+  /// (kein Löschen durch veraltete Läufe), auch wenn der laufende scheitert (#800; nach zwei Fehlern in Folge ist Schluss,
+  /// siehe [CoalescedRun]), und kehrt sofort zurück.
+  Future<void> reschedule() {
+    final busy = _planRun.running;
+    final done = _planRun.trigger();
+    return busy ? Future<void>.value() : done;
   }
 
   Future<void> _scheduleOnce() async {
-    _permission = await scheduler.permission();
+    final permission = await scheduler.permission();
+    // Nach dem Abbau nichts mehr planen: Beim Abmelden sind die Erinnerungen dieses Kontos dann schon gelöscht (#800).
+    if (_disposed) return;
+    _permission = permission;
     final plan = ReminderPlanner.plan(
       events: calendar.events,
       personal: calendar.reminders,
@@ -278,7 +277,7 @@ class ReminderCoordinator extends ChangeNotifier {
       title: l.reminderTitle,
       bodyFor: (m) => m == 0 ? l.reminderBodyNow : l.reminderBody(durationText(l, m)),
     );
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   /// „10 Minuten“, „1 Stunde“, „2 Tage“ – nur Dauer, nie Inhalt.

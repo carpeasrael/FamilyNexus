@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart' show ValueNotifier, visibleForTesting;
 
 import '../../core/app_log.dart';
+import '../../core/coalesced_run.dart';
 import '../../domain/calendar_signal.dart';
 import '../../domain/chat.dart' show ThreadKind;
 import '../../domain/contact_service.dart';
@@ -109,15 +110,23 @@ class ContactSync {
 
   // Richtlinie fürs Gateway (K3a-1): ein einziger Lauf, Anstöße während des Laufs werden zusammengefasst; jeder Lauf liest
   // den **aktuellen** Bestand, ein älterer Aufbau kann so nie nach einem neueren im Gateway landen.
-  bool _policyRunning = false;
-  bool _policyAgain = false;
-  Future<void> _policyDone = Future<void>.value();
+  late final CoalescedRun _policyRun = CoalescedRun(
+    _pushPolicy,
+    onError: (e) => AppLog.e('contacts', 'Kontaktrichtlinie konnte nicht aufgebaut werden', e),
+    stopped: () => _disposed,
+  );
+
+  /// Seit dem Beginn des letzten Aufbaus der Richtlinie ist keiner gelungen. Läuft gerade keiner, versucht es der Zeitgeber
+  /// erneut, sonst bliebe eine Blockierung bis zum nächsten Anlass ohne Wirkung (#800).
+  bool _policyStale = false;
   Set<String> _lastLocalBlocked = const <String>{};
 
   // Abgleich `outgoing` → `accepted` (K3a-2b): ein Lauf, Anstöße fassen zusammen.
-  bool _reconciling = false;
-  bool _reconcileAgain = false;
-  Future<void> _reconcileDone = Future<void>.value();
+  late final CoalescedRun _reconcileRun = CoalescedRun(
+    _reconcile,
+    onError: (e) => AppLog.e('contacts', 'Abgleich der Kontakte gescheitert', e),
+    stopped: () => _disposed,
+  );
   Object? _lastState;
 
   String get _me => service.myUserId;
@@ -136,8 +145,8 @@ class ContactSync {
   /// Wartet, bis alle bisher eingegangenen Signale verarbeitet sind (Schließen, Tests).
   Future<void> idle() async {
     await _queue;
-    await _policyDone;
-    await _reconcileDone;
+    await _policyRun.idle;
+    await _reconcileRun.idle;
   }
 
   /// Rückruf des Dienstes bei jeder inhaltlichen Änderung: Richtlinie neu bauen und den Abgleich prüfen.
@@ -147,104 +156,72 @@ class ContactSync {
     _bump();
   }
 
-  void _scheduleReconcile() {
-    if (_disposed) return;
-    if (_reconciling) {
-      _reconcileAgain = true;
-      return;
-    }
-    _reconciling = true;
-    _reconcileDone = _reconcile();
-  }
+  void _scheduleReconcile() => _reconcileRun.trigger();
 
   /// Setzt `outgoing` auf `accepted`, sobald das Gegenüber **positiv beigetreten** ist (Kontakt-Thread ohne `pending`,
   /// K3a-2a): auch wenn die Gegenseite den Raum zuerst angelegt hat und wir ihn per Auto-Annahme betreten haben
   /// (gegenseitiges Hinzufügen). Ein lokal Blockierter wird nie `accepted`. Abgelehnt/verlassen ⇒ kein Thread ⇒ nie.
   Future<void> _reconcile() async {
-    try {
-      do {
-        _reconcileAgain = false;
-        if (_disposed) return;
-        final outgoing = <Contact>[
-          for (final c in await service.contacts())
-            if (c.state == ContactState.outgoing) c,
-        ];
-        if (_disposed) return;
-        final blocked = blockedList?.blocked ?? const <String>{};
-        for (final c in outgoing) {
-          if (blocked.contains(c.id)) continue;
-          String? room;
-          for (final t in gateway.threads) {
-            if (t.kind == ThreadKind.contact && t.peerId == c.id && !t.pending) {
-              room = t.id;
-              break;
-            }
-          }
-          if (room == null) continue;
-          try {
-            await service.markAccepted(c.id, room: room);
-            if (_disposed) return;
-            kick();
-          } on ContactException {
-            // Zwischenzeitlich geändert (entfernt, blockiert, schon bestätigt): der nächste Lauf entscheidet neu.
-          }
+    final outgoing = <Contact>[
+      for (final c in await service.contacts())
+        if (c.state == ContactState.outgoing) c,
+    ];
+    if (_disposed) return;
+    final blocked = blockedList?.blocked ?? const <String>{};
+    for (final c in outgoing) {
+      if (blocked.contains(c.id)) continue;
+      String? room;
+      for (final t in gateway.threads) {
+        if (t.kind == ThreadKind.contact && t.peerId == c.id && !t.pending) {
+          room = t.id;
+          break;
         }
-      } while (_reconcileAgain);
-    } catch (e) {
-      AppLog.e('contacts', 'Abgleich der Kontakte gescheitert', e);
-    } finally {
-      _reconciling = false;
+      }
+      if (room == null) continue;
+      try {
+        await service.markAccepted(c.id, room: room);
+        if (_disposed) return;
+        kick();
+      } on ContactException {
+        // Zwischenzeitlich geändert (entfernt, blockiert, schon bestätigt): der nächste Lauf entscheidet neu.
+        if (_disposed) return;
+      }
     }
   }
 
   /// Plant den Aufbau der Richtlinie (läuft nie parallel; wirft nie).
-  void _schedulePolicy() {
-    if (_disposed) return;
-    if (_policyRunning) {
-      _policyAgain = true;
-      return;
-    }
-    _policyRunning = true;
-    _policyDone = _pushPolicy();
-  }
+  void _schedulePolicy() => _policyRun.trigger();
 
   /// Schiebt die Richtlinie jetzt und wartet, bis der Lauf (samt zwischenzeitlich angemeldeter Anstöße) fertig ist. Der
   /// Controller ruft das nach `addAccepted`/`addOutgoing` auf, bevor er das Gateway braucht (Datensatz **vor** Raum).
-  Future<void> pushPolicyNow() async {
-    _schedulePolicy();
-    await _policyDone;
-  }
+  Future<void> pushPolicyNow() => _policyRun.trigger();
 
   Future<void> _pushPolicy() async {
-    try {
-      do {
-        _policyAgain = false;
-        final local = blockedList?.blocked ?? const <String>{};
-        _lastLocalBlocked = <String>{...local};
-        final records = await store.all();
-        final family = gateway.family;
-        final mp = memberPolicies;
-        final locked = mp != null && await mp.locked(knowledge: _knowledge(), family: family, me: _me);
-        _memberBlocked = mp != null && family != null ? await mp.blockedTargets(family.roomId) : const <String>{};
-        final policy = ContactPolicy.of(records, localBlocked: local, moderatorLocked: locked);
-        _moderatorLocked = locked;
-        if (_disposed) break;
-        gateway.setContactPolicy(policy);
-        _scheduleReconcile();
-        _bump();
-      } while (_policyAgain);
-    } catch (e) {
-      AppLog.e('contacts', 'Kontaktrichtlinie konnte nicht aufgebaut werden', e);
-    } finally {
-      _policyRunning = false;
-    }
+    _policyStale = true;
+    final local = blockedList?.blocked ?? const <String>{};
+    _lastLocalBlocked = <String>{...local};
+    final records = await store.all();
+    final family = gateway.family;
+    final mp = memberPolicies;
+    final locked = mp != null && await mp.locked(knowledge: _knowledge(), family: family, me: _me);
+    _memberBlocked = mp != null && family != null ? await mp.blockedTargets(family.roomId) : const <String>{};
+    final policy = ContactPolicy.of(records, localBlocked: local, moderatorLocked: locked);
+    _moderatorLocked = locked;
+    if (_disposed) return;
+    gateway.setContactPolicy(policy);
+    _policyStale = false;
+    _scheduleReconcile();
+    _bump();
   }
 
   void start() {
     _disposed = false;
     service.onChanged = _onServiceChanged;
     _sub ??= gateway.calendarSignals.listen(_enqueue);
-    _timer ??= Timer.periodic(retryInterval, (_) => kick());
+    _timer ??= Timer.periodic(retryInterval, (_) {
+      if (_policyStale && !_policyRun.running) _schedulePolicy();
+      kick();
+    });
     _backoff.changed(_gatewayState());
     if (!_listening) {
       _listening = true; // start() darf mehrfach laufen: genau ein Zuhörer
@@ -379,8 +356,7 @@ class ContactSync {
     await gateway.publishMemberPolicy(record);
     _requireOpen();
     if (!await mp.applyLocal(family.roomId, record)) throw const ContactException(ContactError.stale);
-    _schedulePolicy();
-    await _policyDone;
+    await _policyRun.trigger();
     _bump();
   });
 

@@ -1,7 +1,10 @@
+import 'dart:async';
 import 'dart:ui';
 
+import 'package:family_nexus/core/app_log.dart';
 import 'package:family_nexus/data/platform/reminder_scheduler.dart';
 import 'package:family_nexus/domain/calendar_event.dart';
+import 'package:family_nexus/domain/reminder_planner.dart';
 import 'package:family_nexus/domain/time_zones.dart';
 import 'package:family_nexus/features/calendar/calendar_controller.dart';
 import 'package:family_nexus/features/reminders/reminder_coordinator.dart';
@@ -9,6 +12,32 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_scheduler.dart';
 import '../support/test_app.dart';
+
+/// Planer, dessen Abfrage der Berechtigung am Tor hält und danach scheitern kann (#800).
+class _GatedScheduler extends FakeReminderScheduler {
+  Completer<void>? gate;
+  Completer<void>? planGate;
+  bool failNext = false;
+  bool failAlways = false;
+  int calls = 0;
+  void Function()? onPermission;
+
+  @override
+  Future<void> replaceAll(List<PlannedReminder> planned, {required String title, required String Function(int) bodyFor}) async {
+    await planGate?.future;
+    return super.replaceAll(planned, title: title, bodyFor: bodyFor);
+  }
+
+  @override
+  Future<ReminderPermission> permission() async {
+    if (++calls < 9) onPermission?.call();
+    final fail = failNext || failAlways;
+    failNext = false;
+    await gate?.future;
+    if (fail) throw StateError('Geheimer Titel');
+    return super.permission();
+  }
+}
 
 void main() {
   setUpAll(TimeZones.ensureInitialized);
@@ -149,5 +178,89 @@ void main() {
     coord2.dispose();
     coord = ReminderCoordinator(calendar: cal, scheduler: sched, settings: app.services.settings, clock: () => now);
   });
-}
 
+  group('#800: vorgemerkte Planung', () {
+    late _GatedScheduler gated;
+
+    Future<ReminderCoordinator> open() async {
+      await setUpApp();
+      gated = _GatedScheduler();
+      return ReminderCoordinator(calendar: cal, scheduler: gated, settings: app.services.settings, clock: () => now);
+    }
+
+    test('Scheitert die laufende Planung, ist ein inzwischen angelegter Termin danach geplant', () async {
+      final c = await open();
+      addTearDown(c.dispose);
+      gated
+        ..gate = Completer<void>()
+        ..failNext = true;
+      final running = c.reschedule();
+      await pumpEventQueue();
+      await make('A');
+      await c.reschedule(); // kehrt sofort zurück, der Lauf hält noch
+      expect(gated.calls, 1);
+      gated.gate!.complete();
+      await running;
+      expect(gated.last, hasLength(1));
+      expect(gated.calls, 2);
+    });
+
+    test('Ein Fehler ohne Vormerkung erreicht den Aufrufer', () async {
+      final c = await open();
+      addTearDown(c.dispose);
+      gated.failNext = true;
+      await expectLater(c.reschedule(), throwsStateError);
+      expect(gated.calls, 1);
+    });
+
+    test('dispose während der Planung: Es wird nichts mehr geplant, auch nicht das Vorgemerkte', () async {
+      final c = await open();
+      await make('A');
+      gated.gate = Completer<void>();
+      final running = c.reschedule();
+      await pumpEventQueue();
+      await c.reschedule();
+      c.dispose();
+      gated.gate!.complete();
+      await running;
+      expect((gated.calls, gated.plans.length), (1, 0));
+      await c.reschedule();
+      expect(gated.calls, 1, reason: 'auch ein neuer Aufruf beginnt nichts mehr');
+    });
+
+    test('Scheitert jede Planung, ist nach zweien Schluss: protokolliert nur der Typ, danach plant ein neuer Auftrag', () async {
+      final c = await open();
+      addTearDown(c.dispose);
+      AppLog.capture = true;
+      addTearDown(() {
+        AppLog.capture = false;
+        AppLog.captured.clear();
+      });
+      gated
+        ..failAlways = true
+        ..onPermission = () => c.reschedule().ignore();
+      await expectLater(c.reschedule(), throwsStateError);
+      expect(gated.calls, 2);
+      final lines = AppLog.captured.where((l) => l.contains('reminders')).toList();
+      expect(lines, hasLength(2));
+      expect(lines.join(), allOf(contains('StateError'), isNot(contains('Geheim'))));
+      gated
+        ..failAlways = false
+        ..onPermission = null;
+      await c.reschedule();
+      expect(gated.plans, hasLength(1));
+    });
+
+    test('dispose, während die Erinnerungen übergeben werden: kein Fehler, kein weiterer Lauf', () async {
+      final c = await open();
+      gated.planGate = Completer<void>();
+      final running = c.reschedule();
+      await pumpEventQueue();
+      await c.reschedule();
+      c.dispose();
+      gated.planGate!.complete();
+      await running;
+      expect(gated.calls, 1);
+    });
+  });
+}

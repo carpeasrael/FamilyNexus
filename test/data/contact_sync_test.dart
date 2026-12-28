@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:family_nexus/core/app_log.dart';
 import 'package:family_nexus/data/sync/contact_sync.dart';
 import 'package:family_nexus/domain/calendar_signal.dart';
 import 'package:family_nexus/domain/contacts.dart';
@@ -36,6 +37,64 @@ class _StaleStore extends MemoryContactStore {
       _delayNext = false;
       gate = Completer<void>();
       await gate!.future;
+    }
+    return snapshot;
+  }
+}
+
+/// Ablage, deren Lesezugriffe gezielt scheitern: Die Richtlinie liest alle Arten, der Abgleich nur die Kontakte (#800).
+class _LoopStore extends MemoryContactStore {
+  /// Läuft im nächsten Lesezugriff der jeweiligen Art, nach dem Lesen des Standes.
+  Future<void> Function()? onAll;
+  Future<void> Function()? onContacts;
+  int allReads = 0;
+  int contactReads = 0;
+
+  /// So viele Aufbauten der Richtlinie scheitern nach dem nächsten Schreiben (das Blockieren selbst liest vorher).
+  int failAllAfterPut = 0;
+  int _failAll = 0;
+
+  /// Läuft bei jedem Abgleich; danach scheitert er.
+  void Function()? onEveryContacts;
+
+  /// Läuft nach dem Lesen eines einzelnen Datensatzes und darf ihn ersetzen.
+  ContactRecord? Function(String id, ContactRecord? record)? onGet;
+
+  @override
+  Future<void> put(ContactRecord record, {int? publishedVersion}) async {
+    await super.put(record, publishedVersion: publishedVersion);
+    _failAll += failAllAfterPut;
+    failAllAfterPut = 0;
+  }
+
+  @override
+  Future<ContactRecord?> get(ContactKind kind, String id) async {
+    final record = await super.get(kind, id);
+    final f = onGet;
+    return f == null ? record : f(id, record);
+  }
+
+  @override
+  Future<List<ContactRecord>> all([ContactKind? kind]) async {
+    final snapshot = await super.all(kind);
+    if (kind == null) {
+      allReads++;
+      final f = onAll;
+      onAll = null;
+      await f?.call();
+      if (_failAll > 0) {
+        _failAll--;
+        throw StateError('Test');
+      }
+    } else if (kind == ContactKind.contact) {
+      contactReads++;
+      final f = onContacts;
+      onContacts = null;
+      await f?.call();
+      if (onEveryContacts case final every?) {
+        every();
+        throw StateError('Test');
+      }
     }
     return snapshot;
   }
@@ -798,6 +857,244 @@ void main() {
       final sync = ContactSync(gateway: a.gateway, service: a.service, store: a.store);
       await sync.reconcileBlocked();
       expect(sync.rejected, 0);
+    });
+  });
+
+  group('#800: Ein Durchlauf scheitert', () {
+    late _LoopStore store;
+    late ContactPeer p;
+
+    Future<void> open({Duration retry = const Duration(hours: 1), bool memberPolicies = false}) async {
+      server.addAccount('dora', 'pw-dora', displayName: 'Dora');
+      store = _LoopStore();
+      p = await ContactPeer.create(server, 'dora', 'pw-dora', store: store, retryInterval: retry, memberPolicies: memberPolicies);
+      addTearDown(p.dispose);
+      await p.gateway.createFamily('Familie');
+      await p.service.setEnabled(true);
+      await p.sync.idle();
+    }
+
+    test('Richtlinie: eine Blockierung während des scheiternden Aufbaus steht danach im Gateway', () async {
+      await open();
+      final reached = Completer<void>();
+      final gate = Completer<void>();
+      store.onAll = () async {
+        reached.complete();
+        await gate.future;
+        throw StateError('Test');
+      };
+      final done = p.sync.pushPolicyNow();
+      await reached.future;
+      await p.service.block(_ben);
+      expect(p.gateway.contactPolicy.blocked, isEmpty, reason: 'Vorbedingung: der Aufbau hält noch');
+      gate.complete();
+      await done;
+      expect(p.gateway.contactPolicy.blocked, <String>{_ben});
+    });
+
+    test('Richtlinie: scheitert der einzige Aufbau, holt ihn der Zeitgeber nach und ruht dann', () async {
+      await open(retry: const Duration(milliseconds: 100));
+      store.onAll = () async => throw StateError('Test');
+      p.blockedList.list.add(_ben);
+      await p.sync.pushPolicyNow();
+      expect(p.gateway.contactPolicy.blocked, isEmpty, reason: 'Vorbedingung: der Aufbau ist gescheitert');
+      for (var i = 0; i < 100 && p.gateway.contactPolicy.blocked.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(p.gateway.contactPolicy.blocked, <String>{_ben});
+      await p.sync.idle();
+      final reads = store.allReads;
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      expect(store.allReads, reads, reason: 'nach dem Erfolg kein Aufbau je Takt');
+    });
+
+    test('Richtlinie: dispose während des scheiternden Aufbaus: kein weiterer, die Richtlinie bleibt aus', () async {
+      await open(retry: const Duration(milliseconds: 100));
+      final reached = Completer<void>();
+      final gate = Completer<void>();
+      store.onAll = () async {
+        reached.complete();
+        await gate.future;
+        throw StateError('Test');
+      };
+      final done = p.sync.pushPolicyNow();
+      await reached.future;
+      p.sync.pushPolicyNow().ignore();
+      final reads = store.allReads;
+      p.sync.dispose();
+      gate.complete();
+      await done;
+      await Future<void>.delayed(const Duration(milliseconds: 350));
+      expect(store.allReads, reads);
+      expect(p.gateway.contactPolicy, ContactPolicy.off);
+    });
+
+    for (final disposed in <bool>[false, true]) {
+      test('Abgleich: ein Kontakt tritt während des scheiternden Durchlaufs bei: ${disposed ? 'nach dispose kein weiterer Durchlauf' : 'danach bestätigt'}', () async {
+        await open();
+        await p.service.addOutgoing(_carla);
+        await p.sync.idle();
+        final reached = Completer<void>();
+        final gate = Completer<void>();
+        store.onContacts = () async {
+          reached.complete();
+          await gate.future;
+          throw StateError('Test');
+        };
+        server.notifyAll();
+        await reached.future;
+        server.createContactRoom('@dora:fake.test', _carla, toJoined: true);
+        server.notifyAll();
+        final reads = store.contactReads;
+        if (disposed) p.sync.dispose();
+        gate.complete();
+        await p.sync.idle();
+        await pumpEventQueue();
+        final state = (await p.service.contact(_carla))!.state;
+        if (disposed) {
+          expect((store.contactReads, state), (reads, ContactState.outgoing));
+        } else {
+          expect(state, ContactState.accepted);
+        }
+      });
+    }
+
+    test('Richtlinie: scheitert der Aufbau, den das Blockieren selbst auslöst, holt ihn erst der Zeitgeber nach', () async {
+      await open(retry: const Duration(milliseconds: 300));
+      store.failAllAfterPut = 3; // auch die ersten Versuche des Zeitgebers scheitern
+      await p.service.block(_ben);
+      await p.sync.idle();
+      server.notifyAll();
+      await pumpEventQueue();
+      expect(p.gateway.contactPolicy.blocked, isEmpty, reason: 'Vorbedingung: Meldungen des Gateways holen nichts nach');
+      for (var i = 0; i < 250 && p.gateway.contactPolicy.blocked.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      expect(p.gateway.contactPolicy.blocked, <String>{_ben});
+    });
+
+    test('Richtlinie: ein Aufbau über mehrere Takte bekommt vom Zeitgeber keinen weiteren vorgemerkt', () async {
+      await open(retry: const Duration(milliseconds: 100));
+      final gate = Completer<void>();
+      store
+        ..allReads = 0
+        ..onAll = () => gate.future;
+      final done = p.sync.pushPolicyNow();
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      gate.complete();
+      await done;
+      await p.sync.idle();
+      expect(store.allReads, 1);
+    });
+
+    test('Abgleich: scheitert jeder Durchlauf und merkt den nächsten vor, ist nach zweien Schluss; idle wartet darauf', () async {
+      await open();
+      store
+        ..contactReads = 0
+        ..onEveryContacts = () {
+          if (store.contactReads < 9) server.notifyAll();
+        };
+      server.notifyAll();
+      await p.sync.idle();
+      expect(store.contactReads, 2);
+    });
+
+    test('Beide Schleifen protokollieren den Fehler, nur mit dem Typ', () async {
+      await open();
+      AppLog.capture = true;
+      addTearDown(() {
+        AppLog.capture = false;
+        AppLog.captured.clear();
+      });
+      store
+        ..onAll = (() async => throw StateError('Geheim'))
+        ..onContacts = (() async => throw StateError('Geheim'));
+      await p.sync.pushPolicyNow();
+      server.notifyAll();
+      await p.sync.idle();
+      final lines = AppLog.captured.where((l) => l.contains('StateError')).join('\n');
+      expect(lines, allOf(contains('Kontaktrichtlinie'), contains('Abgleich der Kontakte'), isNot(contains('Geheim'))));
+    });
+
+    // Das echte Gateway aktualisiert `threads` erst mit dem nächsten Abgleich, die Attrappe sofort mit der Richtlinie „aus“
+    // von dispose. Der Test stellt sie deshalb wieder her, damit die Räume wie dort sichtbar bleiben.
+    for (final (name, atRead, removed) in <(String, bool, bool)>[
+      ('beim Lesen der Kontakte', true, false),
+      ('während einer Bestätigung', false, false),
+      ('während einer Bestätigung, die scheitert', false, true),
+    ]) {
+      test('Abgleich: dispose $name: der nächste Kontakt bleibt unberührt (#757)', () async {
+        await open();
+        await p.service.addOutgoing(_ben);
+        await p.service.addOutgoing(_carla);
+        await p.sync.idle();
+        var stopped = false;
+        void stop() {
+          if (stopped) return;
+          stopped = true;
+          final policy = p.gateway.contactPolicy;
+          p.sync.dispose();
+          p.gateway.setContactPolicy(policy);
+        }
+
+        if (atRead) {
+          store.onContacts = () async => stop();
+        } else {
+          store.onGet = (id, record) {
+            if (id != _ben) return record;
+            stop();
+            return removed ? null : record;
+          };
+        }
+        server.createContactRoom('@dora:fake.test', _ben, toJoined: true);
+        server.createContactRoom('@dora:fake.test', _carla, toJoined: true);
+        await p.sync.idle();
+        await pumpEventQueue();
+        store.onGet = null;
+        expect(stopped, isTrue, reason: 'Vorbedingung');
+        expect(p.gateway.threads.where((t) => t.peerId == _carla && !t.pending), hasLength(1), reason: 'Vorbedingung: der Raum ist sichtbar');
+        expect((await p.service.contact(_carla))!.state, ContactState.outgoing);
+        if (atRead) expect((await p.service.contact(_ben))!.state, ContactState.outgoing, reason: 'auch der erste bleibt unberührt');
+      });
+    }
+
+    test('Richtlinie: scheitert jeder Aufbau und merkt den nächsten vor, ist nach zweien Schluss; der nächste Anstoß wirkt wieder', () async {
+      await open();
+      void failAndMark() {
+        store.onAll = () async {
+          if (store.allReads < 9) {
+            failAndMark();
+            p.sync.pushPolicyNow().ignore();
+          }
+          throw StateError('Test');
+        };
+      }
+
+      store.allReads = 0;
+      failAndMark();
+      await p.sync.pushPolicyNow();
+      expect(store.allReads, 2);
+      store.onAll = null;
+      p.blockedList.list.add(_ben);
+      await p.sync.pushPolicyNow();
+      expect(p.gateway.contactPolicy.blocked, <String>{_ben});
+    });
+
+    test('Eine Sperre durch Moderatoren endet erst, wenn die Richtlinie aufgebaut ist', () async {
+      await open(memberPolicies: true);
+      const kid = '@kid:fake.test';
+      server.addMember(p.gateway.familyRoom!, kid);
+      server.notifyAll();
+      await p.sync.idle();
+      final gate = Completer<void>();
+      store.onAll = () => gate.future;
+      var ended = false;
+      final action = p.sync.setMemberContacts(kid, blocked: true).then((_) => ended = true);
+      await pumpEventQueue();
+      expect(ended, isFalse);
+      gate.complete();
+      await action;
+      expect(p.sync.memberContactsBlocked(kid), isTrue);
     });
   });
 }

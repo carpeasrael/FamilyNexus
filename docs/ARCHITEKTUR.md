@@ -4,7 +4,7 @@
 lib/
   main.dart            Start: Bootstrap, App starten; Datenlöschung (onFullReset)
   app/                 App-Widget, AppServices/AppScope (InheritedWidget), bootstrap, calendar_factory
-  core/                Querschnitt: AppLog (redigiert), Kontrastberechnung
+  core/                Querschnitt: AppLog (redigiert), Kontrastberechnung, CoalescedRun (ein Lauf zur Zeit)
   domain/              Reine Dart-Logik (per Architekturtest erzwungen): Termin, Wiederholung/Occurrence,
                        Event-Codec, Konflikte, Erinnerungsplaner, Kalenderdienst, Rechte, Einladungslink,
                        Familie, Chat (inkl. Gespräche), Online-Status (Format, Auswertung), Einkaufszettel

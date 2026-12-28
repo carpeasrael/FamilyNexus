@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 import 'package:timezone/timezone.dart' as tz;
 
+import '../../core/app_log.dart';
+import '../../core/coalesced_run.dart';
 import '../../data/matrix/matrix_gateway.dart';
 import '../../data/sync/anniversary_sync.dart';
 import '../../data/sync/avatar_photo_sync.dart';
@@ -169,34 +171,18 @@ class CalendarController extends ChangeNotifier {
         cashBookSync?.idle() ?? Future<void>.value(),
       ]);
 
-  Future<void>? _loading;
-  bool _loadAgain = false;
+  late final CoalescedRun _load = CoalescedRun(
+    _loadOnce,
+    onError: (e) => AppLog.e('calendar', 'Kalender konnte nicht geladen werden', e),
+    stopped: () => _disposed,
+    reportsError: true,
+  );
   bool _disposed = false;
 
   /// Lädt Termine, Zusagen, Farben und Erinnerungen. Läuft nie parallel: Ein Aufruf während eines laufenden
-  /// Ladens löst genau einen weiteren Durchlauf aus und wartet auf dessen Ende (#131).
-  Future<void> load() {
-    final running = _loading;
-    if (running != null) {
-      _loadAgain = true;
-      return running;
-    }
-    final done = _loadAll();
-    _loading = done;
-    return done;
-  }
-
-  Future<void> _loadAll() async {
-    try {
-      do {
-        _loadAgain = false;
-        await _loadOnce();
-      } while (_loadAgain && !_disposed);
-    } finally {
-      _loading = null;
-      _loadAgain = false;
-    }
-  }
+  /// Ladens löst genau einen weiteren Durchlauf aus und wartet auf dessen Ende (#131), auch wenn der laufende
+  /// scheitert (#800; nach zwei Fehlern in Folge ist Schluss, siehe [CoalescedRun]).
+  Future<void> load() => _load.trigger();
 
   Future<void> _loadOnce() async {
     _events = await store.all();
