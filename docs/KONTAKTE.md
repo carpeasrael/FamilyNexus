@@ -352,7 +352,8 @@ Beitrittszahl bleibt die Gruppe sichtbar und sendegesperrt (Nutzerentscheidung 7
 und Verlauf ≠ `invited`. Höchstens 50 offene Anfragen werden angezeigt,
 ältere bleiben unbeantwortet liegen. **Wechselt der Absender** (eine andere Person lädt in denselben Raum ein), zeigt die Karte die neue
 Person. Eine Bestätigung gilt nur der Person im Dialog: Annehmen bricht dann mit einem Hinweis ab, Blockieren trifft die genannte
-Person, auch wenn ihre Einladung weg oder der Bereich inzwischen aus ist (#794).
+Person, auch wenn ihre Einladung weg oder der Bereich inzwischen aus ist (#794). **Offene Anfragen überstehen einen Neustart der
+App.** Einladungen eigener Kontakte nimmt die App nach dem Start erst an, wenn der Server geantwortet hat (#796).
 
 **Stand K4-4 (Anfragekarte einer Gruppe):** Eine Gruppenanfrage hat eine eigene Karte: „Gruppe: <Name>“, „Eingeladen von <Name · Server>“,
 die Kennung und ein **vierstufiges Kennzeichen** mit Symbol und Text: *Familie* (Einladender ist beigetretenes Familienmitglied, seit #653; Hinweis: die Gruppe

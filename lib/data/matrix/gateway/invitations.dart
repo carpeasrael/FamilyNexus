@@ -24,8 +24,48 @@ mixin _InvitationsModule on ChangeNotifier implements MatrixGateway {
 
   /// Einladungsfilter, siehe [isFamilyInvitation]; der `join_rule` stammt aus dem Einladungszustand (`null` ohne Angabe).
   /// Seit K2a über die gemeinsame Einstufung ([ConversationPolicy]); unabhängig von der Familie (Einrichtung).
+  /// Ohne eigenes Mitgliedsereignis ist offen, ob es eine Einzelchat-Einladung ist: Dann erst, wenn auch die Datenbank
+  /// beim Lesen keines hatte (#796).
   bool _isFamilyInvitation(Room r, String me) =>
+      (r.getState(EventTypes.RoomMember, me) != null || _inviteWithoutMember.contains(r.id)) &&
       ConversationPolicy.classify(_roomFacts(r, me), PolicyContext(myUserId: me)) == RoomClass.familyInvite;
+
+  /// Eingeladene Räume, zu denen beim Lesen auch die Datenbank kein eigenes Mitgliedsereignis hatte: Server ohne diese Angabe,
+  /// kurz auch ein Raum, dessen Zustand noch unterwegs ist (#794).
+  final Set<String> _inviteWithoutMember = <String>{};
+
+  /// Nur für Tests: ersetzt das Lesen eines Mitglieds aus der Datenbank.
+  @visibleForTesting
+  Future<User?> Function(String userId, Room room)? debugReadInviteMember;
+
+  /// Holt für offene Einladungen das eigene Mitgliedsereignis und das des Einladenden aus der lokalen Datenbank (#796): Das SDK
+  /// speichert sie, lädt Mitglieder beim Start aber nicht, und der Server schickt eine unveränderte Einladung nicht erneut. Ein
+  /// Ereignis aus dem Sync gewinnt immer (Prüfung nach dem letzten `await`, danach synchron gesetzt).
+  Future<void> _loadInviteMembers(Client client, bool Function() ended) async {
+    final me = client.userID;
+    if (me == null) return;
+    final read = debugReadInviteMember ?? client.database.getUser;
+    bool missing(Room r) => r.membership == Membership.invite && r.getState(EventTypes.RoomMember, me) == null;
+    Object? failure;
+    for (final r in client.rooms.where(missing).toList()) {
+      try {
+        final own = await read(me, r);
+        if (ended()) return;
+        if (own == null) _inviteWithoutMember.add(r.id);
+        // Ein altes `leave` oder `join` aus einer früheren Zeit im Raum ist keine Einladung.
+        if (own == null || own.content['membership'] != 'invite') continue;
+        final inviter = await read(own.senderId, r);
+        if (ended()) return;
+        if (!missing(r)) continue;
+        if (inviter != null && r.getState(EventTypes.RoomMember, own.senderId) == null) r.setState(inviter);
+        r.setState(own);
+      } catch (e) {
+        if (ended()) return;
+        failure = e;
+      }
+    }
+    if (failure != null) AppLog.e('gateway', 'Offene Einladungen konnten nicht gelesen werden', failure);
+  }
 
   @override
   List<PendingInvitation> get invitations {

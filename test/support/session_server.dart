@@ -125,6 +125,9 @@ class SessionServer {
   /// Basisadresse in `/.well-known/matrix/client`; `null` = kein Eintrag.
   String? wellKnownBase;
 
+  /// Antwort auf `/messages` (Verlauf nachladen); `null` = 404.
+  Map<String, Object?>? history;
+
   /// Raum, mit dem `createRoom` je Konto antwortet.
   final Map<String, String> created = <String, String>{};
 
@@ -164,6 +167,14 @@ class SessionServer {
     final w = _wake[token];
     if (w != null && !w.isCompleted) w.complete();
   }
+
+  /// Hält keine weiteren Anfragen an. Die schon angehaltenen bleiben ohne Antwort, wie bei einer beendeten App: Freigegeben
+  /// liefe die alte Sitzung weiter und schickte ihre nächste Anfrage noch ab.
+  void dropHolds() => _holds.clear();
+
+  /// Vergisst wartende Syncs einer geschlossenen Sitzung. Sie hat dasselbe Token wie die neue und nähme ihr sonst die nächste
+  /// Antwort aus [push] weg, solange die neue noch nicht wartet.
+  void dropWaitingSyncs() => _wake.clear();
 
   void shutDown() {
     _closed = true;
@@ -226,6 +237,7 @@ class SessionServer {
       return _json(<String, Object?>{'room_id': id});
     }
     if (path.contains('/knock/')) return _json(<String, Object?>{'room_id': '!ziel:hs.example'});
+    if (path.endsWith('/messages') && history != null) return _json(history!);
     if (path.endsWith('/members')) {
       final id = RegExp(r'![^/]+').firstMatch(path)!.group(0)!;
       return _json(<String, Object?>{
@@ -304,10 +316,12 @@ class SessionRig {
         cashBooksEnabled: cashBooks,
       );
 
-  /// Ein zweites Gateway auf derselben Datei, wie nach einem Neustart der App.
-  Future<SdkMatrixGateway> restart() async {
+  /// Ein zweites Gateway auf derselben Datei, wie nach einem Neustart der App. [before] läuft vor `restore()`.
+  Future<SdkMatrixGateway> restart({bool? encryptionAvailable, bool cashBooks = false, void Function(SdkMatrixGateway g)? before}) async {
     await g.close();
-    final next = _gateway(const Duration(seconds: 9), null, false);
+    hs.dropWaitingSyncs();
+    final next = _gateway(const Duration(seconds: 9), encryptionAvailable, cashBooks);
+    before?.call(next);
     addTearDown(next.close);
     await next.restore();
     return next;

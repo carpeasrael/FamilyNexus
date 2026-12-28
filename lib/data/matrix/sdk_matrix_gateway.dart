@@ -347,9 +347,10 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   static const int contactRow2Syncs = 3;
   final Duration _contactRow2Delay;
 
-  /// Die erste Antwort des Servers dieser Sitzung ist über `client.onSync` eingetroffen (die lokale Datenbank löst `onSync` nicht
-  /// aus). Gesetzt als erste Anweisung im Listener, zurückgesetzt in [_resetLocal] und beim Anlegen eines Clients, **nicht**
-  /// beim Familienwechsel (Kontodaten gehören dem Konto). Bewusst weder `syncNeedsRefresh` (filtert leere Antworten) noch
+  /// Die erste Antwort des Servers dieser Sitzung ist über `client.onSync` eingetroffen. Das SDK meldet dort auch lokale
+  /// Vorgänge (Verlauf nachladen, Senden), dann ohne `next_batch`: Sie zählen nicht (#796). Gesetzt am Anfang des Listeners,
+  /// zurückgesetzt in [_resetLocal] und beim Anlegen eines Clients, **nicht** beim Familienwechsel (Kontodaten gehören dem
+  /// Konto). Bewusst weder `syncNeedsRefresh` (filtert leere Antworten) noch
   /// `_syncedOnce` (auch nach Zeitüberschreitung und für lokale Daten wahr).
   @override
   bool _accountDataFresh = false;
@@ -512,9 +513,10 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   /// Einladungen eigener Kontakte annehmen, privaten Raum abonnieren und nach Kontaktdatensätzen absuchen, `threads` nur aus
   /// Kontakten. Liefert `false`, wenn der Client unterwegs gewechselt hat (der Abgleich bricht dann ab).
   Future<bool> _syncContactsOnly(Client client) async {
+    final fresh = _accountDataFresh;
     await _syncContactChats(client);
     if (_client != client) return false;
-    _acceptContactInvites(client);
+    if (fresh) _acceptContactInvites(client);
     await _ensurePrivateTimeline(client);
     if (_client != client) return false;
     final private = _privateTimeline;
@@ -656,6 +658,14 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
   /// Nur für Tests: läuft als Erstes in jedem Abgleich (#412: ein scheiternder Abgleich nach der Anmeldung).
   @visibleForTesting
   Future<void> Function()? debugBeforeRefresh;
+
+  /// Nur für Tests: läuft im Abgleich, sobald die Familie gebaut ist, vor Einzelchats und Auto-Annahme (#796).
+  @visibleForTesting
+  Future<void> Function()? debugAfterFamilyBuilt;
+
+  /// Nur für Tests: Hat der Server in dieser Sitzung schon geantwortet?
+  @visibleForTesting
+  bool get debugServerAnswered => _accountDataFresh;
 
   /// Nur für Tests: läuft, wenn die Mitgliederliste da ist, vor der Prüfung der Generation.
   @visibleForTesting
@@ -1183,10 +1193,12 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     // Neuer Client: noch keine Antwort des Servers in dieser Sitzung (K3c-1).
     _accountDataFresh = false;
     _syncSub = client.onSync.stream.listen((update) {
-      // Erste Anweisung (vor `_firstRefresh()` und `_scheduleRefresh()`): Die Kontodaten, also der Zeiger auf die Familie, sind
-      // jetzt auf dem Stand des Servers (auch bei leerer Antwort).
-      final firstAnswer = !_accountDataFresh;
-      _accountDataFresh = true;
+      // Zuerst (vor `_firstRefresh()` und `_scheduleRefresh()`): Die Kontodaten, also der Zeiger auf die Familie, sind jetzt
+      // auf dem Stand des Servers (auch bei leerer Antwort). Lokale Meldungen des SDK (Verlauf nachladen,
+      // Senden) haben kein `next_batch` und sind keine Antwort des Servers (#796).
+      final answer = update.nextBatch.isNotEmpty;
+      final firstAnswer = answer && !_accountDataFresh;
+      if (answer) _accountDataFresh = true;
       _trackLive(client, update);
       if (!_syncedOnce) {
         // „Abgeglichen“ gilt erst, wenn Familie und Sicherheitsstatus aus den ersten Daten berechnet
@@ -1203,7 +1215,10 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
         _trackContactRow2(countSync: relevant);
         if (firstAnswer) _scheduleRefresh();
       }
-      if (!_syncedOnce || relevant) _scheduleRefresh();
+      // Automatisch angenommen wird erst nach der ersten Antwort: eine offene Einladung braucht danach einen Abgleich, auch
+      // wenn die Antwort leer ist (#796). Ohne Einladung bleibt es bei keinem (#150).
+      final openInvite = firstAnswer && client.rooms.any((r) => r.membership == Membership.invite);
+      if (!_syncedOnce || relevant || openInvite) _scheduleRefresh();
     });
     _loginSub = client.onLoginStateChanged.stream.listen(
       (_) => _scheduleRefresh(),
@@ -1533,6 +1548,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     _pinRetryTimer?.cancel();
     _pinRetryTimer = null;
     _accountDataFresh = false;
+    _inviteWithoutMember.clear();
     // Nur hier (Abmelden, Kontowechsel), nicht beim Familienwechsel: Kontakte gehören zum Konto (E-114).
     _contactPolicy = ContactPolicy.off;
     _presence.clear();
@@ -1928,6 +1944,12 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
       notifyListeners();
       return;
     }
+    // Vor jedem `await` gelesen: Trifft die erste Antwort während dieses Durchlaufs ein, beruht er noch auf dem alten Stand, und
+    // erst der nächste nimmt Einladungen an (#796).
+    final fresh = _accountDataFresh;
+    bool over() => _disposed || _client != client || !client.isLogged();
+    await _loadInviteMembers(client, over);
+    if (over()) return;
     final room = _familyRoom();
     if (_scope.enter(room?.id)) {
       _leaveFamilyScope();
@@ -2034,10 +2056,13 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
     if (_participantsLoaded) {
       _presence.retainOnly(<String>{for (final m in _family!.joined) m.userId});
     }
+    await debugAfterFamilyBuilt?.call();
     await _syncDirectChats(client, _family!, room);
     if (stale()) return;
-    _acceptDirectInvites(client, _family!);
-    _acceptContactInvites(client);
+    if (fresh) {
+      _acceptDirectInvites(client, _family!);
+      _acceptContactInvites(client);
+    }
     // Erst nach vollständig geladener Mitgliederliste als Basis (Lazy Loading liefert anfangs nur Teile).
     if (_participantsLoaded) _emitMemberJoins(_family!);
     await _ensurePrivateTimeline(client);
