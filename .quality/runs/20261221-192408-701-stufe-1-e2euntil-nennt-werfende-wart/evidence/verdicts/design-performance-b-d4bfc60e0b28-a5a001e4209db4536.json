@@ -1,0 +1,101 @@
+{
+  "agentId": "a5a001e4209db4536",
+  "agentType": "qg-rev-performance-b-medium",
+  "recordedAt": "2026-12-22T09:28:31.453Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "medium",
+  "stand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "startStand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": 307,
+      "title": "Eine hängende Bedingung wird weiterhin nicht abgebrochen",
+      "detail": "Die Frist wird nur zwischen den Abfragen geprüft. Hängt `await cond()` in `untilAsync` (z. B. ein Netzwerkaufruf ohne eigene Frist), greift nur die Testuhr des Test-Runners (30 s seit dem letzten heartbeat), und die Meldung nennt dann nicht die Wartebedingung. Das ist unverändert, im Entwurf (Fehlerbehandlung, Algorithmen) und im Nachtrag Punkt 1 und 5 offen benannt und für Stufe 1 ausdrücklich ausgeschlossen. Ein `.timeout(verbleibende Zeit)` um `cond()` würde die Semantik aller 516 Aufrufer ändern und gehört nicht in diesen Run.",
+      "fix": "Keine Änderung nötig. Optional in Stufe 2 oder einem Folge-Issue prüfen, ob `untilAsync` den Aufruf der Bedingung mit der Restfrist begrenzen soll."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 298,
+      "title": "Zeitschätzung für Test 3 zählt einen Aufruf zu viel",
+      "detail": "Der Entwurf schreibt für Test 3 „3 × 300 ms bis 450 ms sowie 2 × rund 150 ms“. Im Test sind es zwei Aufrufe mit 300 ms (until, untilAsync) und zwei mit 100 ms Frist, die nach 150 ms enden. Das ergibt etwa 0,9 bis 1,2 s, nicht 1,2 bis 1,65 s. Das Fazit („Datei etwa 2 bis 3 s, jeder Test unter 2 s, Datei unter 5 s“) stimmt trotzdem, auch mit der falschen Zahl.",
+      "fix": "Beim nächsten Überarbeiten „2 × 300 ms bis 450 ms“ schreiben. Die Messung des Testers bleibt maßgeblich."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-PERF-01",
+      "file": "design.md",
+      "line": 299,
+      "title": "T3 braucht nach dem Reaktivieren ein eigenes Zeitbudget",
+      "detail": "T3 ist deaktiviert und wird nicht gemessen. Nach Entfernen der Angabe zum Überspringen läuft der Test ohne eigene Frist unter der 30-s-Testuhr, und die Vorlage brauchte unter Last 18 bis 19 s. Dazu kommen vier Anmeldungen samt Sicherung, mehrere Wartepunkte und ein Sync-Neustart. Das Risiko ist im Entwurf (Risiken, Algorithmen) und in Q-01 benannt und nachweislich Stufe 2 zugeordnet. Es hängt kein Kriterium daran.",
+      "fix": "Keine Änderung jetzt. Beim Reaktivieren die Laufzeit unter Last messen und die Testgrenze zusammen mit der Stufe-2-Grenze je E2E-Datei festlegen, nicht per Einzelwert am Test."
+    }
+  ],
+  "summary": "Performance-Entwurf tragfähig. Das Budget mit Datenmenge ist vorhanden: 516 Aufrufer, 150 ms Intervall, 30 s Frist, höchstens etwa 201 Abfragen je Aufruf, Datei unter 5 s. Der Helfer fügt je Abfrage nur ein try/catch hinzu. Alle Wartefunktionen in e2e_support_test.dart tragen eine eigene Frist unter 30 s, die Schranken sind großzügig, und das Teardown in T3 gibt den Sync von A frei. Offen sind nur drei INFO-Punkte, kein Befund mit Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Entwurf tragfähig. Das Budget mit Datenmenge ist vorhanden: 516 Aufrufer, 150 ms Intervall, 30 s Frist, höchstens etwa 201 Abfragen je Aufruf, Datei unter 5 s. Der Helfer fügt je Abfrage nur ein try/catch hinzu. Alle Wartefunktionen in e2e_support_test.dart tragen eine eigene Frist unter 30 s, die Schranken sind großzügig, und das Teardown in T3 gibt den Sync von A frei. Offen sind nur drei INFO-Punkte, kein Befund mit Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": 307,
+        "title": "Eine hängende Bedingung wird weiterhin nicht abgebrochen",
+        "detail": "Die Frist wird nur zwischen den Abfragen geprüft. Hängt `await cond()` in `untilAsync` (z. B. ein Netzwerkaufruf ohne eigene Frist), greift nur die Testuhr des Test-Runners (30 s seit dem letzten heartbeat), und die Meldung nennt dann nicht die Wartebedingung. Das ist unverändert, im Entwurf (Fehlerbehandlung, Algorithmen) und im Nachtrag Punkt 1 und 5 offen benannt und für Stufe 1 ausdrücklich ausgeschlossen. Ein `.timeout(verbleibende Zeit)` um `cond()` würde die Semantik aller 516 Aufrufer ändern und gehört nicht in diesen Run.",
+        "fix": "Keine Änderung nötig. Optional in Stufe 2 oder einem Folge-Issue prüfen, ob `untilAsync` den Aufruf der Bedingung mit der Restfrist begrenzen soll."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 298,
+        "title": "Zeitschätzung für Test 3 zählt einen Aufruf zu viel",
+        "detail": "Der Entwurf schreibt für Test 3 „3 × 300 ms bis 450 ms sowie 2 × rund 150 ms“. Im Test sind es zwei Aufrufe mit 300 ms (until, untilAsync) und zwei mit 100 ms Frist, die nach 150 ms enden. Das ergibt etwa 0,9 bis 1,2 s, nicht 1,2 bis 1,65 s. Das Fazit („Datei etwa 2 bis 3 s, jeder Test unter 2 s, Datei unter 5 s“) stimmt trotzdem, auch mit der falschen Zahl.",
+        "fix": "Beim nächsten Überarbeiten „2 × 300 ms bis 450 ms“ schreiben. Die Messung des Testers bleibt maßgeblich."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-PERF-01",
+        "file": "design.md",
+        "line": 299,
+        "title": "T3 braucht nach dem Reaktivieren ein eigenes Zeitbudget",
+        "detail": "T3 ist deaktiviert und wird nicht gemessen. Nach Entfernen der Angabe zum Überspringen läuft der Test ohne eigene Frist unter der 30-s-Testuhr, und die Vorlage brauchte unter Last 18 bis 19 s. Dazu kommen vier Anmeldungen samt Sicherung, mehrere Wartepunkte und ein Sync-Neustart. Das Risiko ist im Entwurf (Risiken, Algorithmen) und in Q-01 benannt und nachweislich Stufe 2 zugeordnet. Es hängt kein Kriterium daran.",
+        "fix": "Keine Änderung jetzt. Beim Reaktivieren die Laufzeit unter Last messen und die Testgrenze zusammen mit der Stufe-2-Grenze je E2E-Datei festlegen, nicht per Einzelwert am Test."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md, design.md, test/e2e/e2e_support_test.dart, test/e2e/e2e_support.dart (Zeilen 1 bis 147), test/e2e/gateway_invite_e2e_test.dart (Stand mit T2 und T3), STANDARDS.md.",
+      "git diff --cached --stat: nur e2e_support_test.dart (+241, neu) und gateway_invite_e2e_test.dart (+60/-7), wie im Entwurf unter „Vorgefundener Stand“ beschrieben.",
+      "Rechnung: 30000 ms / 150 ms = 200 Abfragen, also etwa 201. Test 3 ist about 0,9 bis 1,2 s, Test 1 und 2 je etwa 0,3 s, Test 4 etwa 0,6 s. Zusammen etwa 2,1 bis 2,4 s, unter dem Budget von 5 s. Jede Wartefunktion trägt eine Frist (_guard 5 s, 300 ms, 100 ms), ein Weiterwarten fällt nach höchstens 5 s auf und nicht erst an der 30-s-Testuhr.",
+      "e2e_support.dart: `Duration(seconds: 30)` steht nur in den Zeilen 131 und 140, also genau zweimal vor T1 und einmal nach T1 an waitTimeout. `Minuten`, `minutes` und `@Timeout` kommen in der Datei nicht vor. Die statischen Felder (`enabled`, `_run`) werden lazy belegt, der Import startet nichts.",
+      "git grep backgroundSync: Das Muster aus T3 (false, abortSync, true) gibt es schon im Test „Pen-Test F-01“. T3 setzt es nur einmal nach dem Wiedereinschalten (Merker syncPaused). Das Teardown läuft vor allen anderen Teardowns, weil es zuletzt registriert wird. Ressourcenfreigabe (STD-PERF-07) ist damit gegeben.",
+      "git grep in tool/e2e.sh: `flutter test test/e2e --concurrency=1`. Die neue Datei läuft dort sequentiell mit und fügt etwa 3 s hinzu, ohne Synapse-Abhängigkeit.",
+      "Nicht ausgeführt: kein flutter analyze, kein flutter test (Prüfmodus DESIGN, schreibgeschützt). Aussagen zu Laufzeiten sind Rechnung, belegt erst durch den Tester."
+    ],
+    "ac_results": []
+  }
+}

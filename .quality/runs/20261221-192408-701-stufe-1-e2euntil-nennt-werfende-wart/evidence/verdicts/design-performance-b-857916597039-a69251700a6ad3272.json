@@ -1,0 +1,80 @@
+{
+  "agentId": "a69251700a6ad3272",
+  "agentType": "qg-rev-performance-b-medium",
+  "recordedAt": "2026-12-21T20:49:28.137Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "medium",
+  "stand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "startStand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": null,
+      "title": "Hängende Bedingung in untilAsync bleibt unbegrenzt, Meldung nennt dann nicht die Wartebedingung",
+      "detail": "Szenario: Eine Bedingung von untilAsync wartet selbst auf ein Future, das nie endet (z. B. eine Abfrage an den Server). Die Frist wird nur zwischen den Abfragen geprüft. Es trifft deshalb zuerst die 30-s-Testuhr des Test-Runners, und die Meldung nennt den Namen der Wartebedingung nicht. Das ist unverändert gegenüber dem Stand auf main. Der Entwurf legt es bewusst fest (Abschnitt Fehlerbehandlung, Dartdoc, Nachtrag Punkt 1 und 5), und Stufe 2 soll es angehen. STD-PERF-06 ist keine [M]-Regel, und das Issue (M0 bzw. Stufe 2) berührt es.",
+      "fix": "Kein Handlungsbedarf in Stufe 1. Für Stufe 2 ist ein Folgeschritt denkbar: Die Bedingung in untilAsync mit der verbleibenden Frist per Future.timeout begrenzen und die Meldung 'Zeitüberschreitung: <what>' ausgeben."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/e2e/e2e_support_test.dart",
+      "line": 83,
+      "title": "Zeitschranken unter Last: die 2-s-Obergrenze lässt den Fällen mit 300 ms Pflichtwartezeit rund 1,7 s Reserve",
+      "detail": "Die Fälle 'dritter Aufruf' (W1b und W2b) warten wegen der zwei Abfrageintervalle zwingend etwa 300 ms. Die Prüfung `elapsed < 2 s` hat dort rund 1,7 s Reserve. Test 3 mit 250 ms bis 5 s und Test 4 mit unter 5 s sind unkritisch. Die Gesamtdauer der Datei liegt nach Rechnung bei etwa 2,3 s (Test 1 und 2 je etwa 0,3 s, Test 3 etwa 0,9 bis 1,2 s, Test 4 etwa 0,6 s). Das bleibt unter den 5 s der Anforderung und sollte auch bei einer ausgelasteten CI genügen. Die Ausnahme von STD-TEST-04 ist im Entwurf begründet. Die Obergrenze von 2 s steht in AC-001 und AC-002 fest.",
+      "fix": "Keine Änderung nötig. Flackert es später, nur die Obergrenze anheben (der Entwurf sieht das vor). Die Untergrenzen nicht senken und kein retry einführen."
+    }
+  ],
+  "summary": "Aus Performance-Sicht trägt der Entwurf. Die Anforderungen enthalten ein Budget mit Datenmenge (516 Aufrufer, Abfrageintervall 150 ms, Frist 30 s, höchstens etwa 201 Abfragen je Aufruf). Der Helfer fügt je Abfrage nur ein try/catch hinzu, ohne neuen Wartepunkt. Die Fristen und Schranken der Tests sind großzügig und decken sich mit der erwarteten Laufzeit. Es gibt keinen belegbaren Verstoß gegen eine STD-PERF-Regel, nur zwei INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Aus Performance-Sicht trägt der Entwurf. Die Anforderungen enthalten ein Budget mit Datenmenge (516 Aufrufer, Abfrageintervall 150 ms, Frist 30 s, höchstens etwa 201 Abfragen je Aufruf). Der Helfer fügt je Abfrage nur ein try/catch hinzu, ohne neuen Wartepunkt. Die Fristen und Schranken der Tests sind großzügig und decken sich mit der erwarteten Laufzeit. Es gibt keinen belegbaren Verstoß gegen eine STD-PERF-Regel, nur zwei INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": null,
+        "title": "Hängende Bedingung in untilAsync bleibt unbegrenzt, Meldung nennt dann nicht die Wartebedingung",
+        "detail": "Szenario: Eine Bedingung von untilAsync wartet selbst auf ein Future, das nie endet (z. B. eine Abfrage an den Server). Die Frist wird nur zwischen den Abfragen geprüft. Es trifft deshalb zuerst die 30-s-Testuhr des Test-Runners, und die Meldung nennt den Namen der Wartebedingung nicht. Das ist unverändert gegenüber dem Stand auf main. Der Entwurf legt es bewusst fest (Abschnitt Fehlerbehandlung, Dartdoc, Nachtrag Punkt 1 und 5), und Stufe 2 soll es angehen. STD-PERF-06 ist keine [M]-Regel, und das Issue (M0 bzw. Stufe 2) berührt es.",
+        "fix": "Kein Handlungsbedarf in Stufe 1. Für Stufe 2 ist ein Folgeschritt denkbar: Die Bedingung in untilAsync mit der verbleibenden Frist per Future.timeout begrenzen und die Meldung 'Zeitüberschreitung: <what>' ausgeben."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/e2e/e2e_support_test.dart",
+        "line": 83,
+        "title": "Zeitschranken unter Last: die 2-s-Obergrenze lässt den Fällen mit 300 ms Pflichtwartezeit rund 1,7 s Reserve",
+        "detail": "Die Fälle 'dritter Aufruf' (W1b und W2b) warten wegen der zwei Abfrageintervalle zwingend etwa 300 ms. Die Prüfung `elapsed < 2 s` hat dort rund 1,7 s Reserve. Test 3 mit 250 ms bis 5 s und Test 4 mit unter 5 s sind unkritisch. Die Gesamtdauer der Datei liegt nach Rechnung bei etwa 2,3 s (Test 1 und 2 je etwa 0,3 s, Test 3 etwa 0,9 bis 1,2 s, Test 4 etwa 0,6 s). Das bleibt unter den 5 s der Anforderung und sollte auch bei einer ausgelasteten CI genügen. Die Ausnahme von STD-TEST-04 ist im Entwurf begründet. Die Obergrenze von 2 s steht in AC-001 und AC-002 fest.",
+        "fix": "Keine Änderung nötig. Flackert es später, nur die Obergrenze anheben (der Entwurf sieht das vor). Die Untergrenzen nicht senken und kein retry einführen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md und design.md vollständig: Budget (516 Aufrufer, 150 ms, 30 s, etwa 201 Abfragen, Dateidauer unter 5 s) ist vorhanden; Rechnung der Testdauern nachvollzogen (Test 3 etwa 0,9 bis 1,2 s, Test 4 etwa 0,6 s, Test 1 und 2 je etwa 0,3 s).",
+      "git diff --cached --stat: genau eine Datei gestaged (test/e2e/e2e_support_test.dart, 207 Zeilen). Die Testdatei wurde gelesen und gegen den Testvertrag geprüft.",
+      "Read test/e2e/e2e_support.dart (Stand main): until und untilAsync rufen die Bedingung ungeschützt auf. Die Importe haben keine Seiteneffekte, die Felder sind lazy, also läuft die neue Testdatei ohne Docker.",
+      "Read test/e2e/gateway_invite_e2e_test.dart (Zeilen 1 bis 70 und 136 bis 195): die sieben Bedingungen und das Muster backgroundSync/abortSync (Zeilen 153 bis 157) stimmen mit dem Entwurf überein.",
+      "Analyse der Stack-Kriterien (benannte Top-Level-Funktionen), der Teilfälle gegen ein Weiterwarten und Verschlucken (`_guard` 5 s, damit kein Hang bis zur 30-s-Testuhr) und der Grenzen der Zeitüberschreitung (300 ms gegen 250 ms und 5 s; 100 ms gegen 90 ms und 5 s): keine Lücke gefunden.",
+      "Nicht ausführbar im Prüfer-Modus: grep, ls und der Pub-Cache werden vom Hook gesperrt. Es konnte also weder die Suche nach Aufrufern, die Fehler von E2e.until abfangen, noch eine Gegenprobe an package:matcher gemacht werden. Ich habe die Aussage der Anforderungen, dass kein Aufrufer Fehler von E2e.until abfängt, nicht selbst nachgeprüft."
+    ],
+    "ac_results": []
+  }
+}

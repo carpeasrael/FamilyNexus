@@ -1,0 +1,84 @@
+{
+  "agentId": "a9355cd309629b88c",
+  "agentType": "qg-rev-standards-b-medium",
+  "recordedAt": "2026-12-21T20:51:52.061Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "medium",
+  "stand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "startStand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "design.md",
+      "line": 52,
+      "title": "Der dauerhaft deaktivierte Test T3 steht nicht unter den Ausnahmen",
+      "detail": "Unter „Ausnahmen von Standards“ steht nur STD-TEST-04 für das skip:. Ein unbedingt übersprungener Test ist faktisch nie ausgeführter Code. L-08 verwirft das Auskommentieren zu Recht mit Verweis auf STD-CODE-08. Der Test bleibt kompiliert und wird vom Analyzer geprüft, ist also kein toter Code im Sinn der Regel. Die Begründung (Anweisung des Herausgebers, Inhalt bleibt im Baum, Reaktivierung beschrieben) trägt das.",
+      "fix": "Optional: in „Ausnahmen von Standards“ einen Halbsatz ergänzen, dass die Deaktivierung per skip: bewusst gewählt ist und STD-CODE-08 deshalb nicht verletzt, weil nichts auskommentiert ist."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-09",
+      "file": "design.md",
+      "line": 128,
+      "title": "Das Vorbild für die Form des skip: ist ein group(, kein test(",
+      "detail": "Der Entwurf nennt gateway_account_e2e_test.dart Zeilen 216 bis 219 als Muster mit `test(` mehrzeilig. Dort steht `group(` mit mehrzeiligem skip: vor dem Funktionsliteral (am Stand gelesen). Die Form (benanntes skip: vor dem Funktionsliteral, mehrzeilig, nachgestelltes Komma) ist trotzdem dieselbe und gültig.",
+      "fix": "Beim Umsetzen „group(“ als Vorbild nennen oder den Verweis weglassen. Es ändert nichts am Code."
+    }
+  ],
+  "summary": "Der Entwurf passt zu den Projektmustern und ist minimal und typsicher. Er behält alle 516 Aufrufer bei und beschreibt die Fehlerbehandlung als Konzept (alle Fehlertypen, ursprünglicher Stack, kein leerer catch). Die vorab gestagte Datei e2e_support_test.dart besteht flutter analyze ohne Befund. Sie ist ohne T1 genau dort rot, wo sie rot sein muss. Es gibt keine Befunde der Stufe MINOR oder höher, nur zwei INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf passt zu den Projektmustern und ist minimal und typsicher. Er behält alle 516 Aufrufer bei und beschreibt die Fehlerbehandlung als Konzept (alle Fehlertypen, ursprünglicher Stack, kein leerer catch). Die vorab gestagte Datei e2e_support_test.dart besteht flutter analyze ohne Befund. Sie ist ohne T1 genau dort rot, wo sie rot sein muss. Es gibt keine Befunde der Stufe MINOR oder höher, nur zwei INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "design.md",
+        "line": 52,
+        "title": "Der dauerhaft deaktivierte Test T3 steht nicht unter den Ausnahmen",
+        "detail": "Unter „Ausnahmen von Standards“ steht nur STD-TEST-04 für das skip:. Ein unbedingt übersprungener Test ist faktisch nie ausgeführter Code. L-08 verwirft das Auskommentieren zu Recht mit Verweis auf STD-CODE-08. Der Test bleibt kompiliert und wird vom Analyzer geprüft, ist also kein toter Code im Sinn der Regel. Die Begründung (Anweisung des Herausgebers, Inhalt bleibt im Baum, Reaktivierung beschrieben) trägt das.",
+        "fix": "Optional: in „Ausnahmen von Standards“ einen Halbsatz ergänzen, dass die Deaktivierung per skip: bewusst gewählt ist und STD-CODE-08 deshalb nicht verletzt, weil nichts auskommentiert ist."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-09",
+        "file": "design.md",
+        "line": 128,
+        "title": "Das Vorbild für die Form des skip: ist ein group(, kein test(",
+        "detail": "Der Entwurf nennt gateway_account_e2e_test.dart Zeilen 216 bis 219 als Muster mit `test(` mehrzeilig. Dort steht `group(` mit mehrzeiligem skip: vor dem Funktionsliteral (am Stand gelesen). Die Form (benanntes skip: vor dem Funktionsliteral, mehrzeilig, nachgestelltes Komma) ist trotzdem dieselbe und gültig.",
+        "fix": "Beim Umsetzen „group(“ als Vorbild nennen oder den Verweis weglassen. Es ändert nichts am Code."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: nur test/e2e/e2e_support_test.dart (207 Zeilen, neu); keine fremden Dateien gestagt",
+      "flutter analyze test/e2e/e2e_support_test.dart: No issues found",
+      "flutter test test/e2e/e2e_support_test.dart gegen das unveränderte e2e_support.dart: AC-001 und AC-002 rot (roher _TypeError, kein StateError mit Präfix), AC-003 und AC-004 grün, vier Tests, keiner übersprungen, Dauer ca. 1 s. Das entspricht dem Testvertrag (rot ohne T1, Charakterisierung grün).",
+      "Stack-Kriterium und Mutationen gelesen: ein neu geworfener StateError im catch enthält den Rahmen der Bedingungsfunktion nicht. Weiterwarten, Verschlucken, on-TypeError-Filter und Aufruf der Bedingung außerhalb des try werden durch die Teilfälle W1 bis W1c und W2 bis W2d getrennt.",
+      "e2e_support.dart Zeilen 1 bis 147 gelesen: Duration(seconds: 30) steht nur in den zwei Signaturen (Zeilen 131 und 140), keine Treffer für Minuten, minutes, @Timeout oder skip:",
+      "gateway_invite_e2e_test.dart gelesen: genau sieben E2e.until-Bedingungen mit family! in den Zeilen 48, 59, 60, 89, 130, 175 und 188. Die T2-Tabelle im Entwurf stimmt zeichengleich, die expect-Zeilen 74 und 110 bleiben.",
+      "git grep nach expect(E2e.until, expectLater(E2e.until, on TypeError, on StateError und catch/then an E2E-Aufrufen in test/ und pen-Test/: kein Aufrufer wertet Typ oder Text des Fehlers aus (fremde Treffer sind fake_matrix und ein Quelltext-Scan)",
+      "git grep timeout: const Duration(seconds: 60): fünf Aufrufe (gateway_contacts 158, 190, 201; gateway_avatar_photo 187, 219), passend zu Punkt 1 des Nachtrags. Bekannte werfende Bedingungen für Punkt 4 am Stand bestätigt: registration:109, contacts:155 und 190, cashbook:176, read_receipts:40 und 52, pt_invite_race:108.",
+      "Codetestplan Zeile 3 (Stand), Zeile 76 (| #744) und Zeile 77 (| #715) gelesen; der Anfang der Stand-Zeile und die vorgeschlagene Einfügung passen zu den Wächtern in test/docs/storage_domain_docs_test.dart (startsWith, 2026-12-13, genau eine Zeile | #715). Nur diese beiden Tests lesen den Plan. ENTSCHEIDUNGEN.md-Wächter (release_markers, E-74, E-116) berühren E-36 nicht.",
+      "Nicht belegbar: Zeilenangaben zu test_api 0.7.14 (invoker.dart). Der Lesezugriff auf ~/.pub-cache ist für Prüfer gesperrt. Version 0.7.14 steht in pubspec.lock. Der Entwurf führt die Zeilen als Angabe des Herausgebers mit optionaler Gegenprobe."
+    ],
+    "ac_results": []
+  }
+}

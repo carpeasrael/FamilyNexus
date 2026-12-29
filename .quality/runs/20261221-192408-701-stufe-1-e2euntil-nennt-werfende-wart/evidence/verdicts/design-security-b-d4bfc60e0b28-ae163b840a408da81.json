@@ -1,0 +1,41 @@
+{
+  "agentId": "ae163b840a408da81",
+  "agentType": "qg-rev-security-b-medium",
+  "recordedAt": "2026-12-22T09:26:38.237Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "medium",
+  "stand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "startStand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Der Entwurf ändert nur Testcode und Dokumente: den Wartehelfer in test/e2e, zwei Testdateien und zwei Markdown-Dateien. Er berührt weder lib/ noch eine Vertrauensgrenze der App, hat keine neuen Abhängigkeiten und keine Geheimnisse. Im Modus DESIGN habe ich in der Domäne security keinen Befund.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf ändert nur Testcode und Dokumente: den Wartehelfer in test/e2e, zwei Testdateien und zwei Markdown-Dateien. Er berührt weder lib/ noch eine Vertrauensgrenze der App, hat keine neuen Abhängigkeiten und keine Geheimnisse. Im Modus DESIGN habe ich in der Domäne security keinen Befund.",
+    "findings": [],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: 'no leaks found' (gescannt wurden ca. 19 KB des gestagten Stands: e2e_support_test.dart und gateway_invite_e2e_test.dart).",
+      "git diff --cached --stat: nur test/e2e/e2e_support_test.dart (+241) und test/e2e/gateway_invite_e2e_test.dart (+67/-7). Nichts unter lib/, tool/, .github/, pubspec.*.",
+      "design.md 'Datenfluss und Vertrauensgrenzen': keine externe Eingabe, keine Autorisierung, keine Ausgabekodierung betroffen. Die Meldung 'Wartebedingung wirft (<what>): <Fehler>' übernimmt nur den Text des ohnehin ausgegebenen Fehlers, also keine neue Offenlegung. Die E2E-Konten sind künstlich und lokal (Synapse in Docker).",
+      "Fail-closed geprüft: `catch (e, st)` ohne `on`-Klausel fängt jedes Throwable, auch Exception, Error und geworfene Nicht-Error-Objekte. `Error.throwWithStackTrace(StateError(...), st)` verschluckt nichts und wiederholt nichts, der ursprüngliche Stack bleibt. Die Zeitüberschreitung liegt außerhalb der Helfer und bleibt fail-closed. Unklar bleibt nur der Fall, dass toString() des Fehlers selbst wirft: Der Entwurf nennt ihn pathologisch, er endet ohne Namen, aber ebenfalls mit einem Fehler.",
+      "Negativer Raum geprüft. Die Tests in e2e_support_test.dart decken ab: Wurf synchron, im Future und vor dem Future (W2c), TypeError, StateError und FormatException (W1d, W2e), Wurf erst beim dritten Aufruf mit calls == 3, mit und ohne `what`. Jeder Aufruf bekommt eine eigene 5-s-Frist, sodass ein Weiterwarten nicht erst an der 30-s-Testuhr auffällt. Es gibt kein leeres catch (STD-CODE-06).",
+      "T3 (gateway_invite_e2e_test.dart): Das `skip:` ist unbedingt. Das Teardown mit Merker `syncPaused` setzt `backgroundSync = true` höchstens einmal. Der Test nutzt `a.sdkClient!` und `client.backgroundSync` wie der bestehende Pen-Test F-01 (Zeilen 206 bis 210) und legt keine Zugangsdaten an: Konten kommen aus E2e.registerUser, das schon bestand.",
+      "e2e_support.dart (Stand main) gelesen: `badCertificateCallback => host == 'localhost'` und das synthetische Passwort 'pw-<user>-12345' sind bestehender, unveränderter Testcode ohne Bezug zu #701 und kein Befund dieses Runs.",
+      "Nicht ausgeführt: semgrep und npm audit. Im Modus DESIGN sind sie nicht verlangt, und es gibt keine geänderten Abhängigkeiten.",
+      "Eine Gegenprobe zur Aussage 'kein Aufrufer fängt den Fehlertyp' per Suche war mir hier nicht möglich: Der Prüfer-Bash lässt kein grep zu (reviewerBashAllow). Ich stütze mich auf die Suche in requirements.md. Eine Abweichung wäre ein Korrektheitsproblem, kein Sicherheitsproblem."
+    ],
+    "ac_results": []
+  }
+}

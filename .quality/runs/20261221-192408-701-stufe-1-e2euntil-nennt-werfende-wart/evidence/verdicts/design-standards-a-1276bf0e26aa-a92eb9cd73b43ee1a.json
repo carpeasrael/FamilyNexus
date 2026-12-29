@@ -1,0 +1,123 @@
+{
+  "agentId": "a92eb9cd73b43ee1a",
+  "agentType": "qg-rev-standards-a-medium",
+  "recordedAt": "2026-12-21T21:12:26.324Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "medium",
+  "stand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "startStand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "design.md",
+      "line": 52,
+      "title": "Ausnahmen von STD-TEST-04 sind dokumentiert",
+      "detail": "Das `skip:` an T3 (Anweisung des Herausgebers, 2026-12-21) und die echte Zeit in e2e_support_test.dart (A-02) sind unter „Ausnahmen von Standards“ begründet. Die Anforderungen (AC-007, A-02) verlangen sie ausdrücklich. Der Nachtrag zu E-36 (Punkt 6) und die Zeile #701 im Codetestplan führen das `skip:` als „deaktiviert, nicht getestet, kein Beleg“. Die echte Zeit steht nur im Codetestplan und im Entwurf, nicht im Nachtrag zu E-36.",
+      "fix": "Keine Änderung nötig. Im Code-Gate sollen die Prüfer das `skip:` an T3 als genehmigte Ausnahme lesen (genau ein neues `skip:` im Dart-Quelltext unter test/). Optional kann der Nachtrag zu E-36 die echte Zeit in e2e_support_test.dart in einem Halbsatz erwähnen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-06",
+      "file": "design.md",
+      "line": 27,
+      "title": "Ursache als Text und Stack, nicht als Objekt",
+      "detail": "`_conditionError` bildet einen StateError mit `$error` im Text. Die ursprüngliche Fehlerinstanz geht verloren; der ursprüngliche Stack bleibt über `Error.throwWithStackTrace` erhalten. Das ist die in AC-001 geforderte Form. Eine eigene Fehlerklasse mit `cause` ist mit L-02 bewusst verworfen (STD-CODE-10).",
+      "fix": "Keine Änderung nötig."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "design.md",
+      "line": 145,
+      "title": "T3 wiederholt den Aufbau des Vorgängertests",
+      "detail": "Etwa zehn Zeilen Aufbau (promote, createInviteLink, requestToJoin von C, Bestätigung) stehen wie im Test davor. Der Teil, der schon als Hilfsfunktion `_join` existiert, wird wiederverwendet. AC-007 verlangt ausdrücklich „wie der Test davor“. Der restliche Aufbau bleibt im Test, weil ein Helfer sonst bestehende Tests anfassen müsste.",
+      "fix": "Keine Änderung nötig. Beim Reaktivieren von T3 kann man erwägen, den gemeinsamen Aufbau in eine Hilfsfunktion der Datei zu ziehen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "design.md",
+      "line": 83,
+      "title": "Name des privaten Helfers `_checked`",
+      "detail": "`_checked` liefert den Wahrheitswert der Bedingung und übersetzt deren Fehler. Der Name sagt das nur vage. Ein Name wie `_evaluate` und `_evaluateAsync` wäre sprechender. Das ist Geschmack ohne Regelverstoß, die Dartdoc am Helfer gleicht es aus.",
+      "fix": "Optional umbenennen. Der Dartdoc-Satz zum Warum (Stack erhalten, `await` im `try`) bleibt in jedem Fall."
+    }
+  ],
+  "summary": "Der Entwurf passt zu den bestehenden Mustern. Er bleibt in der Test-Infrastruktur (kein lib/, keine Schichtverletzung). Die Signaturen der 516 Aufrufer bleiben unverändert, die Fehlerbehandlung ist als Konzept beschrieben, und die Ausnahmen von STD-TEST-01, -02 und -04 sind begründet. Die vorab geschriebene Testdatei ist analysefrei und verhält sich gegen den Stand von main wie verlangt: Test 1 und 2 sind rot, Test 3 und 4 grün. Es gibt nur INFO-Anregungen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf passt zu den bestehenden Mustern. Er bleibt in der Test-Infrastruktur (kein lib/, keine Schichtverletzung). Die Signaturen der 516 Aufrufer bleiben unverändert, die Fehlerbehandlung ist als Konzept beschrieben, und die Ausnahmen von STD-TEST-01, -02 und -04 sind begründet. Die vorab geschriebene Testdatei ist analysefrei und verhält sich gegen den Stand von main wie verlangt: Test 1 und 2 sind rot, Test 3 und 4 grün. Es gibt nur INFO-Anregungen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "design.md",
+        "line": 52,
+        "title": "Ausnahmen von STD-TEST-04 sind dokumentiert",
+        "detail": "Das `skip:` an T3 (Anweisung des Herausgebers, 2026-12-21) und die echte Zeit in e2e_support_test.dart (A-02) sind unter „Ausnahmen von Standards“ begründet. Die Anforderungen (AC-007, A-02) verlangen sie ausdrücklich. Der Nachtrag zu E-36 (Punkt 6) und die Zeile #701 im Codetestplan führen das `skip:` als „deaktiviert, nicht getestet, kein Beleg“. Die echte Zeit steht nur im Codetestplan und im Entwurf, nicht im Nachtrag zu E-36.",
+        "fix": "Keine Änderung nötig. Im Code-Gate sollen die Prüfer das `skip:` an T3 als genehmigte Ausnahme lesen (genau ein neues `skip:` im Dart-Quelltext unter test/). Optional kann der Nachtrag zu E-36 die echte Zeit in e2e_support_test.dart in einem Halbsatz erwähnen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-06",
+        "file": "design.md",
+        "line": 27,
+        "title": "Ursache als Text und Stack, nicht als Objekt",
+        "detail": "`_conditionError` bildet einen StateError mit `$error` im Text. Die ursprüngliche Fehlerinstanz geht verloren; der ursprüngliche Stack bleibt über `Error.throwWithStackTrace` erhalten. Das ist die in AC-001 geforderte Form. Eine eigene Fehlerklasse mit `cause` ist mit L-02 bewusst verworfen (STD-CODE-10).",
+        "fix": "Keine Änderung nötig."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "design.md",
+        "line": 145,
+        "title": "T3 wiederholt den Aufbau des Vorgängertests",
+        "detail": "Etwa zehn Zeilen Aufbau (promote, createInviteLink, requestToJoin von C, Bestätigung) stehen wie im Test davor. Der Teil, der schon als Hilfsfunktion `_join` existiert, wird wiederverwendet. AC-007 verlangt ausdrücklich „wie der Test davor“. Der restliche Aufbau bleibt im Test, weil ein Helfer sonst bestehende Tests anfassen müsste.",
+        "fix": "Keine Änderung nötig. Beim Reaktivieren von T3 kann man erwägen, den gemeinsamen Aufbau in eine Hilfsfunktion der Datei zu ziehen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "design.md",
+        "line": 83,
+        "title": "Name des privaten Helfers `_checked`",
+        "detail": "`_checked` liefert den Wahrheitswert der Bedingung und übersetzt deren Fehler. Der Name sagt das nur vage. Ein Name wie `_evaluate` und `_evaluateAsync` wäre sprechender. Das ist Geschmack ohne Regelverstoß, die Dartdoc am Helfer gleicht es aus.",
+        "fix": "Optional umbenennen. Der Dartdoc-Satz zum Warum (Stack erhalten, `await` im `try`) bleibt in jedem Fall."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md, design.md, STANDARDS.md, die gestagte test/e2e/e2e_support_test.dart (241 Zeilen, vier test()-Aufrufe), e2e_support.dart (Stand main), gateway_invite_e2e_test.dart (Zeilen 1 bis 200), analysis_options.yaml, .github/workflows/dart.yml, test/support/release_markers.dart.",
+      "`flutter analyze test/e2e/e2e_support_test.dart`: No issues found!",
+      "`flutter test test/e2e/e2e_support_test.dart` gegen e2e_support.dart aus main: AC-003 und AC-004 grün; AC-001 und AC-002 rot, weil der rohe `_TypeError` ohne Präfix `Wartebedingung wirft` durchkommt. Das entspricht der Rot-Gegenprobe aus AC-008.",
+      "`git diff --cached --stat`: nur test/e2e/e2e_support_test.dart (241 Zeilen). Das Arbeitsverzeichnis stimmt mit dem Staging überein.",
+      "`git grep` auf `on TypeError`, `on StateError`, `expect(E2e.until` und `expectLater(E2e.until` in test, pen-Test und tool: kein Aufrufer wertet den Fehlertyp von E2e.until aus. Die Treffer in fake_matrix.dart und contact_signal_scan_test.dart betreffen E2e.until nicht.",
+      "`git grep` auf `skip:`/`.skip`/`.only` in e2e_support.dart und gateway_invite_e2e_test.dart: nur das Gruppen-`skip:` in Zeile 31 der Datei gateway_invite_e2e_test.dart. e2e_support.dart enthält keinen Treffer.",
+      "Ankerzeilen geprüft: gateway_invite_e2e_test.dart hat die sieben Bedingungen in den Zeilen 48, 59, 60, 89, 130, 175 und 188. Im Codetestplan liegt `| #744` in Zeile 76, `| #715` in Zeile 77, und die Zeile `Stand:` beginnt wie im Entwurf angenommen. In ENTSCHEIDUNGEN.md stehen E-36 in den Zeilen 217 und 218 und E-37 in Zeile 220.",
+      "tool/e2e.sh ruft `flutter test test/e2e --concurrency=1`; die neue Datei läuft dort ohne Besonderheit mit. dart.yml hat keinen Format-Schritt; der Bestandscode nutzt Zeilen über 80 Zeichen, die neue Datei bleibt im selben Stil.",
+      "Nicht ausgeführt, nicht erlaubt oder nicht anwendbar: dart format, ESLint und Prettier (Dart-Projekt, keine Konfiguration). Lesezugriff auf ~/.pub-cache (test_api 0.7.14) ist für Agenten gesperrt; die Zeilenangaben in Punkt (5) des Nachtrags bleiben Angabe des Herausgebers (im Entwurf offen ausgewiesen)."
+    ],
+    "ac_results": []
+  }
+}

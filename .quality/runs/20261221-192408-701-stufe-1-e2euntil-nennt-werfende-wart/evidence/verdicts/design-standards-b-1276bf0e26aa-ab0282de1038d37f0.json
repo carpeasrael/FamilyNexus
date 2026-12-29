@@ -1,0 +1,123 @@
+{
+  "agentId": "ab0282de1038d37f0",
+  "agentType": "qg-rev-standards-b-medium",
+  "recordedAt": "2026-12-21T21:15:44.726Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "medium",
+  "stand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "startStand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 21,
+      "title": "Abschnitt „Vorgefundener Stand“ ist veraltet",
+      "detail": "Er nennt 207 Zeilen und sagt, der Test-Autor ergänze die Exception-Teilfälle noch. Die gestagte Datei hat 241 Zeilen und enthält W1d und W2e schon. Der Testvertrag ist damit vollständig erfüllt, das steht im Entwurf nicht.",
+      "fix": "Beim nächsten Überarbeiten des Entwurfs Zeilenzahl und Satz zum Vertrag aktualisieren. Kein Gate-Hindernis."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "design.md",
+      "line": 83,
+      "title": "Namen _checked und _checkedAsync sind wenig aussagekräftig",
+      "detail": "Die Helfer werten die Bedingung aus und benennen einen geworfenen Fehler. Das sagt der Name nicht. Private Helfer, Dartdoc ist vorgesehen.",
+      "fix": "Optional umbenennen, etwa in _evaluate und _evaluateAsync."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": "design.md",
+      "line": 55,
+      "title": "AC-005 (waitTimeout) ohne Test, nur Review",
+      "detail": "Der Wert von waitTimeout und die Defaults wären mit einem Einzeiler testbar. Das ist aber ausgeschlossen, weil die Tests 1 bis 4 gegen e2e_support.dart aus main übersetzen müssen (AC-008). Die Ausnahme steht in den Anforderungen und im Entwurf, und der Reviewer prüft die Zeilen.",
+      "fix": "Keine Änderung nötig. Beim Code-Gate gezielt prüfen: Konstante 30 s, Default in beiden Signaturen, Literal genau einmal."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-DOC-04",
+      "file": "design.md",
+      "line": 250,
+      "title": "Zeilenangaben zu test_api 0.7.14 in Punkt (5) von mir nicht prüfbar",
+      "detail": "Mir war der Lesezugriff auf ~/.pub-cache verwehrt. Ich habe nur die Version 0.7.14 in pubspec.lock gesehen. Die Zeilen von invoker.dart stützen sich auf die Mitteilung des Herausgebers. Der Entwurf legt das offen und sieht eine optionale Gegenprobe des Testers vor.",
+      "fix": "Gegenprobe des Testers am Pub-Cache, wo zugänglich. Bei Abweichung die Zeilen anpassen, nicht den Sinn von Punkt (5)."
+    }
+  ],
+  "summary": "Der Entwurf ist mit Anforderungen, Standards und Projektmustern vereinbar. Die gestagte Testdatei ist test-first (Test 1 und 2 rot auf main, Test 3 und 4 grün), analyzer-sauber und trennt die typischen Fehlimplementierungen von T1. Es gibt nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf ist mit Anforderungen, Standards und Projektmustern vereinbar. Die gestagte Testdatei ist test-first (Test 1 und 2 rot auf main, Test 3 und 4 grün), analyzer-sauber und trennt die typischen Fehlimplementierungen von T1. Es gibt nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 21,
+        "title": "Abschnitt „Vorgefundener Stand“ ist veraltet",
+        "detail": "Er nennt 207 Zeilen und sagt, der Test-Autor ergänze die Exception-Teilfälle noch. Die gestagte Datei hat 241 Zeilen und enthält W1d und W2e schon. Der Testvertrag ist damit vollständig erfüllt, das steht im Entwurf nicht.",
+        "fix": "Beim nächsten Überarbeiten des Entwurfs Zeilenzahl und Satz zum Vertrag aktualisieren. Kein Gate-Hindernis."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "design.md",
+        "line": 83,
+        "title": "Namen _checked und _checkedAsync sind wenig aussagekräftig",
+        "detail": "Die Helfer werten die Bedingung aus und benennen einen geworfenen Fehler. Das sagt der Name nicht. Private Helfer, Dartdoc ist vorgesehen.",
+        "fix": "Optional umbenennen, etwa in _evaluate und _evaluateAsync."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": "design.md",
+        "line": 55,
+        "title": "AC-005 (waitTimeout) ohne Test, nur Review",
+        "detail": "Der Wert von waitTimeout und die Defaults wären mit einem Einzeiler testbar. Das ist aber ausgeschlossen, weil die Tests 1 bis 4 gegen e2e_support.dart aus main übersetzen müssen (AC-008). Die Ausnahme steht in den Anforderungen und im Entwurf, und der Reviewer prüft die Zeilen.",
+        "fix": "Keine Änderung nötig. Beim Code-Gate gezielt prüfen: Konstante 30 s, Default in beiden Signaturen, Literal genau einmal."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-DOC-04",
+        "file": "design.md",
+        "line": 250,
+        "title": "Zeilenangaben zu test_api 0.7.14 in Punkt (5) von mir nicht prüfbar",
+        "detail": "Mir war der Lesezugriff auf ~/.pub-cache verwehrt. Ich habe nur die Version 0.7.14 in pubspec.lock gesehen. Die Zeilen von invoker.dart stützen sich auf die Mitteilung des Herausgebers. Der Entwurf legt das offen und sieht eine optionale Gegenprobe des Testers vor.",
+        "fix": "Gegenprobe des Testers am Pub-Cache, wo zugänglich. Bei Abweichung die Zeilen anpassen, nicht den Sinn von Punkt (5)."
+      }
+    ],
+    "evidence": [
+      "flutter test test/e2e/e2e_support_test.dart (unveränderter Helfer auf main): +2 -2. #701 AC-001 und AC-002 rot (Actual: _TypeError, Which: is not an instance of 'StateError'), AC-003 und AC-004 grün",
+      "flutter analyze test/e2e/e2e_support_test.dart: No issues found",
+      "git diff --cached --stat: nur test/e2e/e2e_support_test.dart (241 Zeilen neu)",
+      "git grep E2e.until: 16 Dateien, kein expect/expectLater/on StateError/on TypeError/throwsA um E2e.until; tool/ und docs werten Fehlertext oder -typ nicht aus",
+      "git grep E2e.until mit family!: genau die sieben Zeilen 48, 59, 60, 89, 130, 175, 188 in gateway_invite_e2e_test.dart",
+      "Read e2e_support.dart (ganze Datei): Duration(seconds: 30) steht zweimal (Signaturen), jetzt einmal geplant; weder Minuten, minutes noch @Timeout",
+      "Read Codetestplan und ENTSCHEIDUNGEN.md: Zeile Stand, Zeile | #744 (76) und E-36 (Zeile 218) stimmen mit den Einfügestellen im Entwurf überein; Wächter-Tests (AC 029, AC 092, removed_paths_state, architecture_contacts) bleiben mit dem Wortlaut grün",
+      "Read pubspec.lock Zeilen 948 bis 955: test_api 0.7.14",
+      "Nicht ausführbar im Prüfer-Modus: dart format, rg, grep (Hook), Lesezugriff auf ~/.pub-cache (verweigert)"
+    ],
+    "ac_results": []
+  }
+}

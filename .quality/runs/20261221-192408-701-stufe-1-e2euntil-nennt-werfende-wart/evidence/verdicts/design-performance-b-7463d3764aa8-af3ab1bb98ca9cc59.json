@@ -1,0 +1,101 @@
+{
+  "agentId": "af3ab1bb98ca9cc59",
+  "agentType": "qg-rev-performance-b-medium",
+  "recordedAt": "2026-12-22T08:57:55.536Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "medium",
+  "stand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "startStand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-07",
+      "file": "design.md",
+      "line": 66,
+      "title": "STD-TEST-07 (Benchmark bei Budget) fehlt in der Liste der begründeten Ausnahmen",
+      "detail": "Die Anforderungen nennen ein Performance-Budget (516 Aufrufer, höchstens etwa 201 Abfragen je Aufruf, Testdauer unter 2 s je Test und unter 5 s je Datei). Sie halten ausdrücklich fest: 'Kein Lasttest'. Der Abschnitt 'Ausnahmen von Standards' im Entwurf nennt STD-TEST-04, -02, -01 und -05, aber nicht STD-TEST-07. Ein Benchmark wäre hier ohne Aussagekraft: Der Helfer wartet 150 ms je Abfrage, ein try/catch fällt dagegen nicht ins Gewicht. Die Dauer sichern die Obergrenzen in den Tests und die Messung des Testers ab. Ein Prüfer der Code-Phase könnte die fehlende Begründung dennoch als Lücke werten.",
+      "fix": "Einen Satz bei 'Ausnahmen von Standards' ergänzen: STD-TEST-07 entfällt, weil nur ein try/catch je 150-ms-Abfrage hinzukommt. Das Budget decken die Zeitgrenzen in e2e_support_test.dart (Abbruch unter 2 s, Fristen von 5 s) und die Messung des Testers ab."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": 303,
+      "title": "Eine hängende Bedingung (besonders bei untilAsync) wird weiterhin nicht abgebrochen",
+      "detail": "Die Frist wird nur zwischen den Abfragen geprüft. Hängt eine asynchrone Bedingung selbst, etwa bei einer Serverabfrage, endet der Aufruf nie mit 'Zeitüberschreitung: <what>' oder 'Wartebedingung wirft'. Zuerst greift die Testuhr des Test-Runners, und deren Meldung nennt den Namen nicht. Das ist unverändert, im Entwurf (Fehlerbehandlung, Nachtrag Punkt 1 und 5) dokumentiert und bewusst Stufe 2 (#710, Issue bleibt offen). Es ist deshalb kein Verstoß dieses Entwurfs.",
+      "fix": "Keine Änderung in Stufe 1. Für Stufe 2 vormerken: ein per-Abfrage-Timeout in untilAsync, damit auch hängende Bedingungen den Namen der Wartebedingung melden."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/e2e/e2e_support_test.dart",
+      "line": 220,
+      "title": "Untergrenzen messen mit Stopwatch, die Frist des Helfers mit DateTime.now()",
+      "detail": "Die Frist im Helfer läuft über die Wanduhr (DateTime.now()), die Prüfung im Test über die monotone Stopwatch. Springt die Wanduhr während eines Aufrufs von Test 3 um mehr als 10 ms vor (Zeitsync oder Ruhezustand), meldet der Helfer die Zeitüberschreitung früher. Die Untergrenze von 90 ms (Frist 100 ms, ohne what) wäre dann unterschritten. Das ist ein theoretischer Randfall mit Abstand von nur 10 ms; die Untergrenze von 250 ms bei 300 ms hat 50 ms Abstand. Die Annahme A-02 deckt das Muster ab.",
+      "fix": "Optional: die Untergrenze ohne what auf 50 ms senken (der Test prüft nur, dass überhaupt gewartet wurde). Keine Pflicht."
+    }
+  ],
+  "summary": "Ich habe den Entwurf und die vorab geschriebenen Tests auf Performance geprüft und keinen Befund mit Regelverstoß gefunden. Der Helfer fügt je Abfrage nur einen try/catch hinzu; Intervall (150 ms), Frist (30 s) und Abfragezahl (höchstens etwa 201) bleiben gleich. Die Tests nutzen echte Zeit, aber mit klaren Ober- und Untergrenzen, und kein Weiterwarten kann bis zur 30-s-Testuhr durchschlagen. Es bleiben drei INFO-Hinweise ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Ich habe den Entwurf und die vorab geschriebenen Tests auf Performance geprüft und keinen Befund mit Regelverstoß gefunden. Der Helfer fügt je Abfrage nur einen try/catch hinzu; Intervall (150 ms), Frist (30 s) und Abfragezahl (höchstens etwa 201) bleiben gleich. Die Tests nutzen echte Zeit, aber mit klaren Ober- und Untergrenzen, und kein Weiterwarten kann bis zur 30-s-Testuhr durchschlagen. Es bleiben drei INFO-Hinweise ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-07",
+        "file": "design.md",
+        "line": 66,
+        "title": "STD-TEST-07 (Benchmark bei Budget) fehlt in der Liste der begründeten Ausnahmen",
+        "detail": "Die Anforderungen nennen ein Performance-Budget (516 Aufrufer, höchstens etwa 201 Abfragen je Aufruf, Testdauer unter 2 s je Test und unter 5 s je Datei). Sie halten ausdrücklich fest: 'Kein Lasttest'. Der Abschnitt 'Ausnahmen von Standards' im Entwurf nennt STD-TEST-04, -02, -01 und -05, aber nicht STD-TEST-07. Ein Benchmark wäre hier ohne Aussagekraft: Der Helfer wartet 150 ms je Abfrage, ein try/catch fällt dagegen nicht ins Gewicht. Die Dauer sichern die Obergrenzen in den Tests und die Messung des Testers ab. Ein Prüfer der Code-Phase könnte die fehlende Begründung dennoch als Lücke werten.",
+        "fix": "Einen Satz bei 'Ausnahmen von Standards' ergänzen: STD-TEST-07 entfällt, weil nur ein try/catch je 150-ms-Abfrage hinzukommt. Das Budget decken die Zeitgrenzen in e2e_support_test.dart (Abbruch unter 2 s, Fristen von 5 s) und die Messung des Testers ab."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": 303,
+        "title": "Eine hängende Bedingung (besonders bei untilAsync) wird weiterhin nicht abgebrochen",
+        "detail": "Die Frist wird nur zwischen den Abfragen geprüft. Hängt eine asynchrone Bedingung selbst, etwa bei einer Serverabfrage, endet der Aufruf nie mit 'Zeitüberschreitung: <what>' oder 'Wartebedingung wirft'. Zuerst greift die Testuhr des Test-Runners, und deren Meldung nennt den Namen nicht. Das ist unverändert, im Entwurf (Fehlerbehandlung, Nachtrag Punkt 1 und 5) dokumentiert und bewusst Stufe 2 (#710, Issue bleibt offen). Es ist deshalb kein Verstoß dieses Entwurfs.",
+        "fix": "Keine Änderung in Stufe 1. Für Stufe 2 vormerken: ein per-Abfrage-Timeout in untilAsync, damit auch hängende Bedingungen den Namen der Wartebedingung melden."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/e2e/e2e_support_test.dart",
+        "line": 220,
+        "title": "Untergrenzen messen mit Stopwatch, die Frist des Helfers mit DateTime.now()",
+        "detail": "Die Frist im Helfer läuft über die Wanduhr (DateTime.now()), die Prüfung im Test über die monotone Stopwatch. Springt die Wanduhr während eines Aufrufs von Test 3 um mehr als 10 ms vor (Zeitsync oder Ruhezustand), meldet der Helfer die Zeitüberschreitung früher. Die Untergrenze von 90 ms (Frist 100 ms, ohne what) wäre dann unterschritten. Das ist ein theoretischer Randfall mit Abstand von nur 10 ms; die Untergrenze von 250 ms bei 300 ms hat 50 ms Abstand. Die Annahme A-02 deckt das Muster ab.",
+        "fix": "Optional: die Untergrenze ohne what auf 50 ms senken (der Test prüft nur, dass überhaupt gewartet wurde). Keine Pflicht."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: e2e_support_test.dart (+241, neu) und gateway_invite_e2e_test.dart (+60/-7) sind gestaged. e2e_support.dart (T1) ist erwartungsgemäß unverändert (Phase Tests).",
+      "Gelesen: requirements.md, design.md, e2e_support_test.dart, e2e_support.dart (Zeilen 1 bis 147), gateway_invite_e2e_test.dart (Zeilen 1 bis 140 und 195 bis 245) und das vollständige Diff dieser Datei. Die sieben Bedingungen sind auf ?. umgestellt, der neue Test trägt ein skip: mit dem verlangten Text.",
+      "Hot Path E2e.until/untilAsync: je Abfrage ein try/catch, bei untilAsync ein zusätzliches Future. Intervall 150 ms und Frist 30 s unverändert, also höchstens etwa 201 Abfragen je Aufruf, Komplexität O(Abfragen). Keine Sammlungen, keine Datenbank, keine Paginierung betroffen.",
+      "Dauer von e2e_support_test.dart nach Lesart: Test 1 etwa 0,3 s, Test 2 etwa 0,3 s, Test 3 etwa 1,2 s, Test 4 etwa 0,6 s. Zusammen etwa 2,5 s, also unter dem Budget von 5 s. Jeder Aufruf der Tests 1 und 2 trägt eine Frist von 5 s (_guard). Ein Weiterwarten ohne Fix endet beim ersten Aufruf nach 5 s mit einer Fehlermeldung und erreicht die 30-s-Testuhr nicht.",
+      "Statische Felder von E2e sind lazy. Der Import startet weder Synapse noch vodozemac; dasselbe Muster laden die 15 bestehenden E2E-Dateien in der CI.",
+      "Neuer Test T3: abortSync() verwirft laut lib/data/matrix/sdk_matrix_gateway.dart:1171 einen hängenden Long-Poll und blockiert deshalb nicht. Das Muster steht schon im Test 'Pen-Test F-01' (Zeilen 206 bis 210). Das Teardown gibt den Sync frei (STD-PERF-07), ohne ihn doppelt zu starten.",
+      "Nicht ausgeführt: flutter test und flutter analyze waren für Prüfer nicht freigegeben (Befehl nicht in reviewerBashAllow). Die Dauer- und Analyzer-Aussagen sind Lesart."
+    ],
+    "ac_results": []
+  }
+}

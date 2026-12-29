@@ -1,0 +1,118 @@
+{
+  "agentId": "a8f397abcee91e53a",
+  "agentType": "qg-reqcheck-medium",
+  "recordedAt": "2026-12-21T19:36:25.900Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "medium",
+  "stand": "ea79dbc16109bbd50a2d5ed14207fbd0101ffdd343a70404825541480210d546",
+  "startStand": "ea79dbc16109bbd50a2d5ed14207fbd0101ffdd343a70404825541480210d546",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "AC-010: „jede Nummer genau einmal“ widerspricht dem vorgeschriebenen Text von Punkt (3)",
+      "detail": "AC-010 verlangt „die eindeutig nummerierten Punkte (1) bis (6) in dieser Reihenfolge, jede Nummer genau einmal“. Der vorgeschriebene Inhalt von Punkt (3) endet aber mit „aber deaktiviert (Punkt (6))“. Wer den Text wie beschrieben übernimmt, hat die Zeichenfolge „(6)“ zweimal im Nachtrag. Eine Zählung der Nummern fällt dann durch, oder der Tester muss gegen den Wortlaut des Kriteriums entscheiden. Die doppelte „(5)“ in der Vorlage war der Anlass der Vorgabe (3) des Herausgebers („eindeutig nummeriert“). Ein Querverweis in derselben Schreibweise wie die Gliederungsnummer schwächt genau diese Eindeutigkeit.",
+      "fix": "Den Querverweis in Punkt (3) ohne Klammerzahl schreiben, z. B. „aber deaktiviert (siehe Punkt 6)“ oder „siehe letzter Punkt“. Alternativ in AC-010 festlegen, dass nur die Gliederungsnummern am Anfang eines Punktes zählen. Die erste Lösung ist einfacher zu prüfen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-001: Stack-Kriterium trennt nur mit benannter Bedingungsfunktion",
+      "detail": "„Der Stack enthält den Rahmen der Bedingungsfunktion im Test, nicht nur den der Wartefunktion“ ist prüfbar. `until` ist aber `async`, und der synchrone Teil läuft auf dem Stack des Aufrufers. Ein Test, der nur die Datei `e2e_support_test.dart` im Stack sucht, wäre auch bei einem frisch mit `StackTrace.current` erzeugten Stack grün. Das Kriterium trennt nur, wenn die Bedingung eine benannte Funktion ist und der Test deren Namen im Stack sucht.",
+      "fix": "Im Entwurf festlegen: Die werfende Bedingung ist eine benannte Funktion auf oberster Ebene im Test, und der Test sucht deren Namen im Stack."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "AC-007 und AC-011: „einzige neue skip:-Angabe im Diff“ meint nur den Dart-Code",
+      "detail": "AC-009 und AC-010 (6) schreiben die Zeichenfolge `skip:` in Prosa des Codetestplans und von `docs/ENTSCHEIDUNGEN.md` vor. Eine Suche nach `skip:` im ganzen Diff liefert deshalb mehr als einen Treffer. Gemeint ist ersichtlich nur der Dart-Quelltext unter `test/`.",
+      "fix": "In AC-007 und AC-011 „im Dart-Quelltext unter `test/`“ ergänzen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "REQ-COMPLETE",
+      "file": "requirements.md",
+      "title": "Q-02: Zeilenangabe zu `pubspec.lock` ungenau",
+      "detail": "Der Eintrag `test_api` in `pubspec.lock` steht in Zeile 948 bis 955, nicht 950 bis 955. Die Version 0.7.14 ist richtig. Die Zeilen von `invoker.dart` in AC-010 Punkt (5) konnte ich ohne Zugriff auf den Pub-Cache nicht prüfen. Die Anforderung sieht dafür eine optionale Gegenprobe vor und erlaubt, die Zeilen anzupassen.",
+      "fix": "In Q-02 „Zeilen 948 bis 955“ schreiben."
+    }
+  ],
+  "summary": "Die Anforderung ist vollständig, testbar und deckt sich mit den Vorgaben des Herausgebers (T3 eingecheckt und deaktiviert, kein Docker-Kriterium, Stand-Zeile, STD-TEST-04-Ausnahme). Ein blockierender Befund: AC-010 verlangt jede Punktnummer genau einmal, schreibt aber im Text von Punkt (3) den Querverweis „(Punkt (6))“ vor, sodass „(6)“ zweimal vorkommt. Drei INFO-Hinweise zur Schärfung.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Die Anforderung ist vollständig, testbar und deckt sich mit den Vorgaben des Herausgebers (T3 eingecheckt und deaktiviert, kein Docker-Kriterium, Stand-Zeile, STD-TEST-04-Ausnahme). Ein blockierender Befund: AC-010 verlangt jede Punktnummer genau einmal, schreibt aber im Text von Punkt (3) den Querverweis „(Punkt (6))“ vor, sodass „(6)“ zweimal vorkommt. Drei INFO-Hinweise zur Schärfung.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "AC-010: „jede Nummer genau einmal“ widerspricht dem vorgeschriebenen Text von Punkt (3)",
+        "detail": "AC-010 verlangt „die eindeutig nummerierten Punkte (1) bis (6) in dieser Reihenfolge, jede Nummer genau einmal“. Der vorgeschriebene Inhalt von Punkt (3) endet aber mit „aber deaktiviert (Punkt (6))“. Wer den Text wie beschrieben übernimmt, hat die Zeichenfolge „(6)“ zweimal im Nachtrag. Eine Zählung der Nummern fällt dann durch, oder der Tester muss gegen den Wortlaut des Kriteriums entscheiden. Die doppelte „(5)“ in der Vorlage war der Anlass der Vorgabe (3) des Herausgebers („eindeutig nummeriert“). Ein Querverweis in derselben Schreibweise wie die Gliederungsnummer schwächt genau diese Eindeutigkeit.",
+        "fix": "Den Querverweis in Punkt (3) ohne Klammerzahl schreiben, z. B. „aber deaktiviert (siehe Punkt 6)“ oder „siehe letzter Punkt“. Alternativ in AC-010 festlegen, dass nur die Gliederungsnummern am Anfang eines Punktes zählen. Die erste Lösung ist einfacher zu prüfen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-001: Stack-Kriterium trennt nur mit benannter Bedingungsfunktion",
+        "detail": "„Der Stack enthält den Rahmen der Bedingungsfunktion im Test, nicht nur den der Wartefunktion“ ist prüfbar. `until` ist aber `async`, und der synchrone Teil läuft auf dem Stack des Aufrufers. Ein Test, der nur die Datei `e2e_support_test.dart` im Stack sucht, wäre auch bei einem frisch mit `StackTrace.current` erzeugten Stack grün. Das Kriterium trennt nur, wenn die Bedingung eine benannte Funktion ist und der Test deren Namen im Stack sucht.",
+        "fix": "Im Entwurf festlegen: Die werfende Bedingung ist eine benannte Funktion auf oberster Ebene im Test, und der Test sucht deren Namen im Stack."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "AC-007 und AC-011: „einzige neue skip:-Angabe im Diff“ meint nur den Dart-Code",
+        "detail": "AC-009 und AC-010 (6) schreiben die Zeichenfolge `skip:` in Prosa des Codetestplans und von `docs/ENTSCHEIDUNGEN.md` vor. Eine Suche nach `skip:` im ganzen Diff liefert deshalb mehr als einen Treffer. Gemeint ist ersichtlich nur der Dart-Quelltext unter `test/`.",
+        "fix": "In AC-007 und AC-011 „im Dart-Quelltext unter `test/`“ ergänzen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "REQ-COMPLETE",
+        "file": "requirements.md",
+        "title": "Q-02: Zeilenangabe zu `pubspec.lock` ungenau",
+        "detail": "Der Eintrag `test_api` in `pubspec.lock` steht in Zeile 948 bis 955, nicht 950 bis 955. Die Version 0.7.14 ist richtig. Die Zeilen von `invoker.dart` in AC-010 Punkt (5) konnte ich ohne Zugriff auf den Pub-Cache nicht prüfen. Die Anforderung sieht dafür eine optionale Gegenprobe vor und erlaubt, die Zeilen anzupassen.",
+        "fix": "In Q-02 „Zeilen 948 bis 955“ schreiben."
+      }
+    ],
+    "evidence": [
+      ".quality/runs/20261221-192408-701-stufe-1-e2euntil-nennt-werfende-wart/requirements.md",
+      "build/qg-input/issue-701.txt",
+      "test/e2e/e2e_support.dart",
+      "test/e2e/gateway_invite_e2e_test.dart",
+      "pen-Test/tests/pt_invite_race_e2e_test.dart",
+      "User E2E Test/Codetestplan_Offene_Issues.md",
+      "docs/ENTSCHEIDUNGEN.md",
+      "test/docs/storage_format_docs_test.dart",
+      "test/docs/storage_domain_docs_test.dart",
+      "test/support/release_markers.dart",
+      "analysis_options.yaml",
+      "pubspec.lock",
+      ".quality/standards/STANDARDS.md"
+    ]
+  }
+}

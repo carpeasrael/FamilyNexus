@@ -1,0 +1,64 @@
+{
+  "agentId": "a5b30f9fe508ef442",
+  "agentType": "qg-rev-security-a-medium",
+  "recordedAt": "2026-12-22T09:53:29.728Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "a",
+  "level": "medium",
+  "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "startStand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC",
+      "file": "test/e2e/e2e_support.dart",
+      "line": 0,
+      "title": "semgrep im Prüfumfeld nicht verfügbar",
+      "detail": "`semgrep` liegt in dieser Umgebung nicht im PATH (Exit 127). Ersatz war eine manuelle Durchsicht des gesamten Diffs plus eine Mustersuche (`git grep --cached`) über die drei Dart-Dateien. Die Treffer dieser Suche liegen alle in unverändertem Bestandscode (`registerUser`, `loggedIn`, `loginAs`, synthetische lokale Testkonten) und nicht im Diff. Das ist ein Hinweis auf die Umgebung, kein Befund zum Code.",
+      "fix": "Keine Korrektur am Code nötig. Falls gewünscht, semgrep in der Prüfumgebung bereitstellen, damit der Katalogpunkt künftig per Werkzeug belegt ist."
+    }
+  ],
+  "summary": "Der Diff besteht aus reinem Testcode und zwei Dokumenten, ohne Änderung an lib/, an Abhängigkeiten oder an Vertrauensgrenzen der App. gitleaks fand nichts, und die manuelle Mustersuche fand keine neuen Geheimnisse, keine Injection- oder Krypto-Muster. Die neue Fehlerbehandlung in E2e.until und E2e.untilAsync ist fail-closed: Sie benennt jeden Fehler, reicht ihn mit dem ursprünglichen Stack weiter und verschluckt nichts. semgrep ist hier nicht installiert und konnte nicht laufen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Diff besteht aus reinem Testcode und zwei Dokumenten, ohne Änderung an lib/, an Abhängigkeiten oder an Vertrauensgrenzen der App. gitleaks fand nichts, und die manuelle Mustersuche fand keine neuen Geheimnisse, keine Injection- oder Krypto-Muster. Die neue Fehlerbehandlung in E2e.until und E2e.untilAsync ist fail-closed: Sie benennt jeden Fehler, reicht ihn mit dem ursprünglichen Stack weiter und verschluckt nichts. semgrep ist hier nicht installiert und konnte nicht laufen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC",
+        "file": "test/e2e/e2e_support.dart",
+        "line": 0,
+        "title": "semgrep im Prüfumfeld nicht verfügbar",
+        "detail": "`semgrep` liegt in dieser Umgebung nicht im PATH (Exit 127). Ersatz war eine manuelle Durchsicht des gesamten Diffs plus eine Mustersuche (`git grep --cached`) über die drei Dart-Dateien. Die Treffer dieser Suche liegen alle in unverändertem Bestandscode (`registerUser`, `loggedIn`, `loginAs`, synthetische lokale Testkonten) und nicht im Diff. Das ist ein Hinweis auf die Umgebung, kein Befund zum Code.",
+        "fix": "Keine Korrektur am Code nötig. Falls gewünscht, semgrep in der Prüfumgebung bereitstellen, damit der Katalogpunkt künftig per Werkzeug belegt ist."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --name-only: genau die fünf Dateien des Runs (Codetestplan, ENTSCHEIDUNGEN.md, e2e_support.dart, e2e_support_test.dart, gateway_invite_e2e_test.dart). Nichts aus lib/, tool/, pubspec.* oder .quality/ ist gestaged.",
+      "gitleaks protect --staged --redact --no-banner: 'no leaks found'.",
+      "semgrep scan ...: nicht ausführbar, 'command not found: semgrep' (Exit 127). Ersatz: vollständige manuelle Durchsicht aller gestagten Hunks.",
+      "git grep --cached -n -iE 'password|passwd|secret|api[_-]?key|PRIVATE KEY|eval\\(|Process\\.|dart:mirrors|http://|innerHTML|Math\\.random' über die drei Dart-Dateien: nur Treffer in e2e_support.dart Zeilen 44 bis 125 (registerUser, loggedIn, loginAs). Das ist Bestandscode außerhalb des Diffs mit synthetischen Konten (`pw-$user-12345`) gegen den lokalen Docker-Synapse.",
+      "npm audit: nicht anwendbar. pubspec.yaml und pubspec.lock sind nicht geändert, und es gibt keine neue Abhängigkeit. e2e_support_test.dart importiert nur flutter_test und e2e_support.dart.",
+      "A10 (Ausnahmebehandlung): `_checked` und `_checkedAsync` fangen mit `catch (e, st)` und werfen per `Error.throwWithStackTrace(_conditionError(e, what), st)` weiter. Der Aufruf liefert `Never`. Fehler werden benannt statt verschluckt, die Bedingung wird nicht wiederholt, der Stack bleibt erhalten. Die Zeitüberschreitung steht weiter außerhalb der Helfer. Das ist fail-closed.",
+      "A09 und Geheimnisse: Der neue Meldungstext enthält `$error` des ursprünglichen Fehlers. Dieser Text erschien vorher ungefiltert in der Testausgabe, es gibt also keine neue Offenlegung. Der Helfer schreibt nichts in Logs (kein print).",
+      "Neue Dokumenttexte (Nachtrag E-36, Codetestplan-Zeile) enthalten keine Zugangsdaten, Schlüssel oder personenbezogenen Daten.",
+      "A01 bis A08 (Zugriffskontrolle, Konfiguration, Injection, Krypto, Auth, Integrität): nicht anwendbar. Es gibt keine neue Eingabe aus Request, Datei, Umgebung oder Drittsystem, und der Diff enthält weder eval noch child_process, Deserialisierung, Zufall oder Krypto.",
+      "gateway_invite_e2e_test.dart, Test T3: Er ist per `skip:` deaktiviert. `a.sdkClient`, `backgroundSync` und `abortSync` existieren bereits im Bestand (lib/data/matrix/sdk_matrix_gateway.dart:210, 1172, 1173). Das Teardown gibt den Sync von A nur frei, solange der Merker `syncPaused` gesetzt ist. Es werden keine neuen Konten oder Zugangsdaten eingeführt (nur `_login` des bestehenden Musters)."
+    ],
+    "ac_results": []
+  }
+}

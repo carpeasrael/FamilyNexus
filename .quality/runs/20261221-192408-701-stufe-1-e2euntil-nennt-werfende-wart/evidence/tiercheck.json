@@ -1,0 +1,22 @@
+{
+  "agentId": "a6e37d5826faa221b",
+  "agentType": "qg-tiercheck",
+  "recordedAt": "2026-12-21T19:24:39.601Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-opus-5-5"
+  ],
+  "effortObserved": {
+    "level": "high"
+  },
+  "valid": true,
+  "tier": "medium",
+  "reasons": [
+    "Mehrere Module: Testhelfer test/e2e/e2e_support.dart, E2E-Test test/e2e/gateway_invite_e2e_test.dart, neue Unit-Testdatei test/e2e/e2e_support_test.dart, docs/ENTSCHEIDUNGEN.md (E-36), User E2E Test/Codetestplan_Offene_Issues.md = 5 Dateien (Untergrenze medium)",
+    "Öffentliche/gemeinsame Schnittstelle: E2e.until/untilAsync (e2e_support.dart:131-146) mit 503 Aufrufen in 15 E2E-Dateien; T1 ändert den Ausnahmetyp werfender Bedingungen (StateError statt TypeError) und führt die Konstante E2e.waitTimeout ein",
+    "Zustandslogik im E2E-Matrix-Ablauf: T3 hält A's Sync an (backgroundSync/abortSync) und setzt ihn per addTearDown zurück; per skip: deaktiviert, Rot/Grün-Beleg aber gegen lokalen Synapse nötig",
+    "Umfang voraussichtlich 150-250 Zeilen (neue Testdatei mit 4 Tests, neuer E2E-Test, 7 Bedingungen, Helfer, Doku-Nachträge)",
+    "Kein high-Kriterium: kein lib/-Code, keine Sicherheit/Krypto/Datenmodell/App-Nebenläufigkeit, keine Test-/Build-Konfiguration, kein tool/, unter 15 Dateien und 600 Zeilen"
+  ],
+  "invalidReason": null
+}

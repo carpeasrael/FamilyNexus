@@ -1,0 +1,82 @@
+{
+  "agentId": "a3fe65b1202214e44",
+  "agentType": "qg-rev-standards-a-medium",
+  "recordedAt": "2026-12-22T09:28:29.506Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "medium",
+  "stand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "startStand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-06",
+      "file": "design.md",
+      "line": 0,
+      "title": "Ursprüngliche Fehlerklasse geht in der neuen Meldung verloren",
+      "detail": "`StateError` hat kein `cause`-Feld. Die Ursache bleibt über den Text des Fehlers (`$error`) und den ursprünglichen Stack (`Error.throwWithStackTrace`) erhalten, nicht als Objekt. Das ist in L-01 bis L-03 begründet und entspricht dem gesperrten Kriterium AC-001.",
+      "fix": "Keine Änderung nötig."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/e2e/gateway_invite_e2e_test.dart",
+      "line": 65,
+      "title": "Dokumentierte Ausnahme: `skip:` an T3 und echte Zeit in `e2e_support_test.dart`",
+      "detail": "STD-TEST-04 ist eine [M]-Regel. Das `skip:` folgt der Anweisung des Herausgebers vom 21.12.2026 und betrifft einen neuen Test. Der Entwurf führt es unter „Ausnahmen von Standards“ mit Begründung und Reaktivierungsweg auf (AC-007). Die echte Zeit ist über L-09 und A-02 begründet, weil `fake_async` die Uhr `DateTime.now()` nicht ersetzt. Außer dem T3-`skip:` gibt es keine neue `skip:`-Angabe (`git grep skip:` in `e2e_support_test.dart` und `e2e_support.dart` ohne Treffer).",
+      "fix": "Keine Änderung nötig. Die Ausnahmen müssen im PR-Text und im Codetestplan stehen bleiben."
+    }
+  ],
+  "summary": "Der Entwurf passt zu Architektur und Mustern von `test/e2e`. Die Signaturen bleiben für alle 516 Aufrufer unverändert, und die Fehlerbehandlung ist als Konzept beschrieben (jeder Fehler wird gefangen und benannt, ursprünglicher Stack, kein Verschlucken). Die gestagten Tests sind analyze-sauber und verhalten sich wie zugesagt: Test 1 und 2 sind ohne T1 rot, Test 3 und 4 grün. `skip:` und echte Zeit sind als Ausnahmen von STD-TEST-04 begründet und durch die Anforderungen gedeckt. Es gibt keine Befunde ab MINOR.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf passt zu Architektur und Mustern von `test/e2e`. Die Signaturen bleiben für alle 516 Aufrufer unverändert, und die Fehlerbehandlung ist als Konzept beschrieben (jeder Fehler wird gefangen und benannt, ursprünglicher Stack, kein Verschlucken). Die gestagten Tests sind analyze-sauber und verhalten sich wie zugesagt: Test 1 und 2 sind ohne T1 rot, Test 3 und 4 grün. `skip:` und echte Zeit sind als Ausnahmen von STD-TEST-04 begründet und durch die Anforderungen gedeckt. Es gibt keine Befunde ab MINOR.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-06",
+        "file": "design.md",
+        "line": 0,
+        "title": "Ursprüngliche Fehlerklasse geht in der neuen Meldung verloren",
+        "detail": "`StateError` hat kein `cause`-Feld. Die Ursache bleibt über den Text des Fehlers (`$error`) und den ursprünglichen Stack (`Error.throwWithStackTrace`) erhalten, nicht als Objekt. Das ist in L-01 bis L-03 begründet und entspricht dem gesperrten Kriterium AC-001.",
+        "fix": "Keine Änderung nötig."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/e2e/gateway_invite_e2e_test.dart",
+        "line": 65,
+        "title": "Dokumentierte Ausnahme: `skip:` an T3 und echte Zeit in `e2e_support_test.dart`",
+        "detail": "STD-TEST-04 ist eine [M]-Regel. Das `skip:` folgt der Anweisung des Herausgebers vom 21.12.2026 und betrifft einen neuen Test. Der Entwurf führt es unter „Ausnahmen von Standards“ mit Begründung und Reaktivierungsweg auf (AC-007). Die echte Zeit ist über L-09 und A-02 begründet, weil `fake_async` die Uhr `DateTime.now()` nicht ersetzt. Außer dem T3-`skip:` gibt es keine neue `skip:`-Angabe (`git grep skip:` in `e2e_support_test.dart` und `e2e_support.dart` ohne Treffer).",
+        "fix": "Keine Änderung nötig. Die Ausnahmen müssen im PR-Text und im Codetestplan stehen bleiben."
+      }
+    ],
+    "evidence": [
+      "flutter analyze test/e2e/e2e_support_test.dart test/e2e/gateway_invite_e2e_test.dart test/e2e/e2e_support.dart -> No issues found",
+      "flutter test test/e2e/e2e_support_test.dart (ohne Umgebungsvariablen, e2e_support.dart = Stand main) -> +2 -2: AC-001 und AC-002 rot (roher _TypeError, kein StateError mit Präfix), AC-003 und AC-004 grün. Das entspricht der Rot-Erwartung des Entwurfs (Test-first, Charakterisierung für Test 3 und 4).",
+      "flutter test test/e2e/gateway_invite_e2e_test.dart ohne FN_E2E -> All tests skipped, kein Fehler. T3 zeigt den eigenen Text „Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)“, die übrigen Tests den Gruppentext.",
+      "git diff --cached: genau sieben Zeilen von `x.family!.member(y)!.request` zu `x.family?.member(y)?.request` (Tabelle in Komponenten 2 stimmt), plus der neue, deaktivierte T3 an der genannten Stelle. Die expect-Zeilen sind unverändert.",
+      "git grep skip: in e2e_support_test.dart und e2e_support.dart -> keine Treffer. git grep Minuten|minutes|@Timeout|seconds: 30 in e2e_support.dart -> nur die zwei Literale in Zeile 131 und 140, die T1 durch waitTimeout ersetzt.",
+      "Faktenprüfung der Entwurfsangaben: fünf `timeout: const Duration(seconds: 60)` (3x gateway_contacts, 2x gateway_avatar_photo); E-36 Zeile 218 und `## E-37` Zeile 220; test_api 0.7.14 in pubspec.lock Zeilen 948 bis 955; fake_async nur transitiv in pubspec.lock; kein Test oder Tool scannt `test/e2e/*_test.dart` und würde die neue Datei erfassen.",
+      "Lint: `analysis_options.yaml` (strict-*, prefer_single_quotes, require_trailing_commas, unawaited_futures, directives_ordering) wird eingehalten; die CI hat keinen Format-Schritt und die Zeilenbreite entspricht dem Bestand. ESLint und Prettier sind für dieses Dart-Projekt nicht anwendbar. `dart format` und `mcp__ide__getDiagnostics` sind für den Prüfer nicht freigegeben bzw. nicht verfügbar.",
+      "Entwurfs-Lesung von T1: `catch (e, st)` ohne `on`-Klausel, `Error.throwWithStackTrace` (Typ Never), `cond()` und `await` beide im `try` von `_checkedAsync`, Zeitüberschreitung außerhalb der Helfer, Signaturen unverändert. Das ist konsistent mit den Teilfällen W1 bis W1d und W2 bis W2e. Der Lauf nach T1 gehört dem Tester."
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "agentId": "a6dcfef2d1831b71a",
+  "agentType": "qg-rev-security-b-medium",
+  "recordedAt": "2026-12-22T08:56:01.726Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "medium",
+  "stand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "startStand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "design.md (Datenfluss und Vertrauensgrenzen)",
+      "line": 287,
+      "title": "Die neue Meldung enthält den Fehlertext der Bedingung (`$error`) und landet in Testberichten",
+      "detail": "Die Aussage „keine neue Offenlegung“ trifft zu: Derselbe Fehler stand vorher roh in der Ausgabe des Test-Runners. Die Testberichte unter `User E2E Test Report/` sammeln diese Ausgabe aber, und E2E-Konten werden mit `E2e.registerUser` erzeugt. Heute liefern die Bedingungen nur Null-check- und StateError-Texte und keine Zugangsdaten. Der Entwurf legt für künftige Bedingungen nicht fest, dass `$error` keine Secrets enthalten darf.",
+      "fix": "Kein Handlungsbedarf in Stufe 1. Optional: im Dartdoc von `E2e.until` und `E2e.untilAsync` einen Satz ergänzen, dass Bedingungen keine Zugangsdaten in Ausnahmetexten tragen sollen."
+    }
+  ],
+  "summary": "Die Änderung betrifft nur Test-Hilfscode und E2E-Tests und berührt keine Vertrauensgrenze der App (kein lib/, keine neue Abhängigkeit, keine Nutzereingabe). Mit Gegenbeispielen zu Geheimnissen, zusätzlicher Offenlegung, Verschlucken von Fehlern und Fail-closed-Verhalten habe ich keinen sicherheitsrelevanten Befund gefunden.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Änderung betrifft nur Test-Hilfscode und E2E-Tests und berührt keine Vertrauensgrenze der App (kein lib/, keine neue Abhängigkeit, keine Nutzereingabe). Mit Gegenbeispielen zu Geheimnissen, zusätzlicher Offenlegung, Verschlucken von Fehlern und Fail-closed-Verhalten habe ich keinen sicherheitsrelevanten Befund gefunden.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "design.md (Datenfluss und Vertrauensgrenzen)",
+        "line": 287,
+        "title": "Die neue Meldung enthält den Fehlertext der Bedingung (`$error`) und landet in Testberichten",
+        "detail": "Die Aussage „keine neue Offenlegung“ trifft zu: Derselbe Fehler stand vorher roh in der Ausgabe des Test-Runners. Die Testberichte unter `User E2E Test Report/` sammeln diese Ausgabe aber, und E2E-Konten werden mit `E2e.registerUser` erzeugt. Heute liefern die Bedingungen nur Null-check- und StateError-Texte und keine Zugangsdaten. Der Entwurf legt für künftige Bedingungen nicht fest, dass `$error` keine Secrets enthalten darf.",
+        "fix": "Kein Handlungsbedarf in Stufe 1. Optional: im Dartdoc von `E2e.until` und `E2e.untilAsync` einen Satz ergänzen, dass Bedingungen keine Zugangsdaten in Ausnahmetexten tragen sollen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: 0 commits scanned, ~18,95 KB, no leaks found",
+      "semgrep scan: nicht ausführbar, `command not found: semgrep` (in dieser Umgebung nicht installiert); die Regelsätze p/owasp-top-ten und p/typescript greifen auf Dart-Quelltext ohnehin nicht. Ersatz: Handprüfung der zwei gestagten Dateien (git diff --cached, 2 Dateien, +301/-7) auf eval, Shell-Aufrufe, Netzwerk, Krypto und Zufall: kein Treffer.",
+      "Gelesen: test/e2e/e2e_support_test.dart (komplett, 4 Tests, nur flutter_test und e2e_support.dart), staged Diff von test/e2e/gateway_invite_e2e_test.dart (7 Zeilen `!` zu `?.`, T3 mit `skip:` und addTearDown-Merker), test/e2e/e2e_support.dart (Stand main, Zeilen 100–147), requirements.md, design.md.",
+      "Fail-closed geprüft: `_checked` und `_checkedAsync` fangen jeden Fehler und reichen ihn mit `Error.throwWithStackTrace` samt Stack weiter, ohne leeren catch, ohne Retry und ohne Verschlucken (STD-CODE-06, STD-SEC-10). Die Zeitüberschreitung bleibt außerhalb der Helfer.",
+      "Lieferkette (STD-SEC-09): keine Änderung an pubspec.yaml oder pubspec.lock; `fake_async` wird bewusst nicht verwendet.",
+      "Geheimnisse (STD-SEC-04): keine Zugangsdaten, Tokens oder Schlüssel in den gestagten Dateien. T3 nutzt nur die vorhandenen Muster `_login(...)` und `E2e.registerUser` mit lokalen Wegwerf-Konten.",
+      "Ressourcen (STD-PERF-07): Das T3-Teardown schaltet A's Sync nur ein, solange er angehalten ist. Es wird vor den Teardowns der Konten eingetragen und läuft damit zuerst, also vor dem Abbau des Gateways. T3 ist zudem per `skip:` deaktiviert."
+    ],
+    "ac_results": []
+  }
+}

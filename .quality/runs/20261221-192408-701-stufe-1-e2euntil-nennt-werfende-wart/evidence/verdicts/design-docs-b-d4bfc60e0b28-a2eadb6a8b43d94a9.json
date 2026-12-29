@@ -1,0 +1,183 @@
+{
+  "agentId": "a2eadb6a8b43d94a9",
+  "agentType": "qg-rev-docs-b-medium",
+  "recordedAt": "2026-12-22T09:32:29.829Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "medium",
+  "stand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "startStand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/e2e/e2e_support_test.dart",
+      "line": 114,
+      "title": "Der Standardweg von `timeout` und der Wert von `waitTimeout` sind durch keinen Test gesichert",
+      "detail": "Jeder Aufruf in den vier Tests übergibt ein eigenes `timeout:` (`_guard`, 300 ms oder 100 ms). Ein Mutant mit `waitTimeout = Duration(seconds: 3)` oder `timeout = Duration.zero` bliebe grün. Das betrifft den Weg, den alle 516 Aufrufer nehmen. Die Anforderungen sichern AC-005 bewusst nur per Review und Suche, damit die Datei auch gegen `main` übersetzt und es genau vier Tests bleiben.",
+      "fix": "Keine Änderung nötig. Optional in Stufe 2 oder bei der nächsten Änderung an `e2e_support.dart` einen Test ergänzen, der `E2e.waitTimeout == Duration(seconds: 30)` prüft. Bis dahin gilt: Der Review prüft die zwei Default-Parameter und den Wert."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 257,
+      "title": "Codetestplan-Zeile: 'roher StateError' passt nicht zu den tatsächlichen Rot-Meldungen",
+      "detail": "Gegen `main` scheitern Test 1 und Test 2 jeweils an der ersten Prüfung mit einem rohen `TypeError` (Null-check). Ein roher `StateError` käme erst in den Teilfällen W1c und W2d, die nach dem ersten Fehlschlag nicht mehr erreicht werden. Die Formulierung '(roher `TypeError` bzw. roher `StateError` ohne Namen)' übernimmt die Anforderungsformulierung. Der Entwurf stellt sie selbst als Behauptung über Läufe des Testers unter den Vorbehalt 'Weicht ein Lauf ab, wird der Text angepasst'.",
+      "fix": "Der Implementierer schreibt es nach dem Rot-Beleg genau: Test 1 und Test 2 sind gegen `main` an der Präfixprüfung mit rohem `TypeError` rot."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 270,
+      "title": "Nachtrag Punkt (5) nennt den Standard von 30 s je Test, verschweigt aber die vorhandenen eigenen Testgrenzen",
+      "detail": "`gateway_cashbook_e2e_test.dart` (Zeilen 130, 178, 190, 208) und `pen-Test/tests/pt_invite_race_e2e_test.dart` (Zeilen 72, 97, 134) setzen je Test ein eigenes `timeout: const Timeout(...)`. 'Standard 30 s je Test' bleibt richtig, kann aber so gelesen werden, als gelte die 30 s für alle E2E-Tests. Das AC-010-Verbot von 'Minuten', 'minutes' und '@Timeout' verbietet nur diese Wörter, nicht den Hinweis auf ein eigenes `timeout:` je Test.",
+      "fix": "Optional ein Halbsatz in Punkt (5): 'einzelne Tests setzen ein eigenes `timeout:`', ohne Zahlen und ohne die verbotenen Wörter."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 270,
+      "title": "Zeilenangaben zu `package:test_api` 0.7.14 sind von keinem Agenten gelesen und veralten bei einem Update",
+      "detail": "Die Angaben `invoker.dart:333–338`, `:278`, `:289`, `:310` stammen aus der Mitteilung des Herausgebers (Q-02). Die Version 0.7.14 habe ich in `pubspec.lock` (Zeilen 948 bis 955) bestätigt. Der Pub-Cache war für mich nicht lesbar. Die Zeilenzahlen im Nachtrag sind bei einem Upgrade von `test_api` falsch.",
+      "fix": "Keine Änderung nötig; der Entwurf sieht die optionale Gegenprobe am Pub-Cache und die Anpassung der Zeilenangaben bei Abweichung vor. Bei einem späteren Update von `test_api` die Zeilen im Nachtrag nachziehen."
+    }
+  ],
+  "summary": "Entwurf und gestagte Tests sind in sich stimmig und decken AC-001 bis AC-004 inhaltlich ab. Die Ausnahmen von STD-TEST-01, -02 und -04 sind in Anforderungen und Entwurf begründet. Der Dokumentationsplan ist vollständig und stimmt mit dem Repository-Bestand überein. Es bleiben nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und gestagte Tests sind in sich stimmig und decken AC-001 bis AC-004 inhaltlich ab. Die Ausnahmen von STD-TEST-01, -02 und -04 sind in Anforderungen und Entwurf begründet. Der Dokumentationsplan ist vollständig und stimmt mit dem Repository-Bestand überein. Es bleiben nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/e2e/e2e_support_test.dart",
+        "line": 114,
+        "title": "Der Standardweg von `timeout` und der Wert von `waitTimeout` sind durch keinen Test gesichert",
+        "detail": "Jeder Aufruf in den vier Tests übergibt ein eigenes `timeout:` (`_guard`, 300 ms oder 100 ms). Ein Mutant mit `waitTimeout = Duration(seconds: 3)` oder `timeout = Duration.zero` bliebe grün. Das betrifft den Weg, den alle 516 Aufrufer nehmen. Die Anforderungen sichern AC-005 bewusst nur per Review und Suche, damit die Datei auch gegen `main` übersetzt und es genau vier Tests bleiben.",
+        "fix": "Keine Änderung nötig. Optional in Stufe 2 oder bei der nächsten Änderung an `e2e_support.dart` einen Test ergänzen, der `E2e.waitTimeout == Duration(seconds: 30)` prüft. Bis dahin gilt: Der Review prüft die zwei Default-Parameter und den Wert."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 257,
+        "title": "Codetestplan-Zeile: 'roher StateError' passt nicht zu den tatsächlichen Rot-Meldungen",
+        "detail": "Gegen `main` scheitern Test 1 und Test 2 jeweils an der ersten Prüfung mit einem rohen `TypeError` (Null-check). Ein roher `StateError` käme erst in den Teilfällen W1c und W2d, die nach dem ersten Fehlschlag nicht mehr erreicht werden. Die Formulierung '(roher `TypeError` bzw. roher `StateError` ohne Namen)' übernimmt die Anforderungsformulierung. Der Entwurf stellt sie selbst als Behauptung über Läufe des Testers unter den Vorbehalt 'Weicht ein Lauf ab, wird der Text angepasst'.",
+        "fix": "Der Implementierer schreibt es nach dem Rot-Beleg genau: Test 1 und Test 2 sind gegen `main` an der Präfixprüfung mit rohem `TypeError` rot."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 270,
+        "title": "Nachtrag Punkt (5) nennt den Standard von 30 s je Test, verschweigt aber die vorhandenen eigenen Testgrenzen",
+        "detail": "`gateway_cashbook_e2e_test.dart` (Zeilen 130, 178, 190, 208) und `pen-Test/tests/pt_invite_race_e2e_test.dart` (Zeilen 72, 97, 134) setzen je Test ein eigenes `timeout: const Timeout(...)`. 'Standard 30 s je Test' bleibt richtig, kann aber so gelesen werden, als gelte die 30 s für alle E2E-Tests. Das AC-010-Verbot von 'Minuten', 'minutes' und '@Timeout' verbietet nur diese Wörter, nicht den Hinweis auf ein eigenes `timeout:` je Test.",
+        "fix": "Optional ein Halbsatz in Punkt (5): 'einzelne Tests setzen ein eigenes `timeout:`', ohne Zahlen und ohne die verbotenen Wörter."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 270,
+        "title": "Zeilenangaben zu `package:test_api` 0.7.14 sind von keinem Agenten gelesen und veralten bei einem Update",
+        "detail": "Die Angaben `invoker.dart:333–338`, `:278`, `:289`, `:310` stammen aus der Mitteilung des Herausgebers (Q-02). Die Version 0.7.14 habe ich in `pubspec.lock` (Zeilen 948 bis 955) bestätigt. Der Pub-Cache war für mich nicht lesbar. Die Zeilenzahlen im Nachtrag sind bei einem Upgrade von `test_api` falsch.",
+        "fix": "Keine Änderung nötig; der Entwurf sieht die optionale Gegenprobe am Pub-Cache und die Anpassung der Zeilenangaben bei Abweichung vor. Bei einem späteren Update von `test_api` die Zeilen im Nachtrag nachziehen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: genau test/e2e/e2e_support_test.dart (neu, 241 Zeilen) und test/e2e/gateway_invite_e2e_test.dart (60 Zeilen neu, 7 ersetzt)",
+      "git diff --cached -U0: T2 ändert exakt die sieben Zeilen der Tabelle im Entwurf; T3 trägt genau ein neues skip: ('Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)')",
+      "git grep --cached -E 'E2e\\.until\\(.*family!|skip:' in gateway_invite_e2e_test.dart: nur das Gruppen-skip (Zeile 31) und das T3-skip (Zeile 65), kein 'family!' in einer E2e.until-Bedingung",
+      "git grep -i 'skip|waitTimeout|.only' in test/e2e/e2e_support_test.dart: keine Treffer",
+      "e2e_support.dart gelesen (Zeilen 1 bis 147): unverändert, Stand main; E2e hat keine Elemente namens _checked oder _conditionError; statische Felder sind lazy, der Import startet nichts",
+      "git grep nach expect/expectLater/throwsA mit E2e.until, catch/try in test/e2e und pen-Test: kein Aufrufer fängt oder wertet den Fehlertyp von E2e.until aus (das on-GatewayException in gateway_contacts Zeile 197 liegt innerhalb der Bedingung)",
+      "git grep Duration(seconds: 60): fünf Aufrufe (contacts 158, 190, 201; avatar_photo 187, 219), passt zum Nachtrag",
+      "git grep nach den Mustern aus Nachtrag Punkt (4): alle Fundstellen vorhanden (displayName registration:109, 'Link M gültig' pt_invite_race:108, getEntry cashbook:175/176, firstWhere/idle/'Weggang sichtbar, Senden frei' contacts:155/190, _byBody read_receipts:40)",
+      "Wächter gelesen: storage_domain_docs_test (startsWith 'Stand: 2026-12-15 (Eintrag #715, PR 2a)', genau eine Zeile '| #715'), storage_format_docs_test (enthält 2026-12-13 und #715), release_markers.dart, testplan_1_56_test, read_receipts_claim_test, restore_chat_claim_test: durch den geplanten Nachtrag und die Zeile '| #701' nicht berührt",
+      "git ls-files CHANGELOG.md docs/adr: leer; README.md vorhanden, kein README-Bedarf (nur Testcode)",
+      "analysis_options.yaml gelesen: kein avoid_catches_without_on_clauses, kein only_throw_errors; prefer_final_locals, require_trailing_commas, directives_ordering in den gestagten Dateien eingehalten (Lesart)",
+      "Kein flutter analyze, kein flutter test ausgeführt (Prüfer-Shell gesperrt); Rot-/Grün-Aussagen sind Lesart des Quelltextes",
+      "pubspec.lock Zeilen 948 bis 955: test_api 0.7.14"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-001' prüft Präfix, Originaltext, Stack-Rahmen, unter 2 s und Aufrufzahl 3 (Lesart); gegen main rot (roher TypeError)."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-002' enthält W2 bis W2e mit synchronem Wurf vor dem Future (W2c) und Exception-Fall (W2e) (Lesart); gegen main rot."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-003' prüft 'Zeitüberschreitung: W3' und 'Zeitüberschreitung' mit Unter- und Obergrenze, beide Methoden; gegen main grün (Charakterisierung)."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-004' prüft Rückkehr ab dem dritten Aufruf ohne Fehler, beide Methoden; gegen main grün."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Entwurf: waitTimeout, Defaults, Dartdoc-Inhalte und Suchverbote (Minuten, minutes, @Timeout, skip:) festgelegt; per Review und analyze zu belegen. Wert und Default sind nicht per Test gesichert (F-1)."
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "git diff: genau die sieben Zeilen der Tabelle geändert; Suche 'E2e.until(.*family!' ohne Treffer."
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Name wörtlich, genau ein neues skip: mit '#701' und 'Deaktiviert auf Anweisung des Herausgebers', Einfügestelle korrekt; der Test wird nicht ausgeführt, die Ausnahme von STD-TEST-04 steht im Entwurf."
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Genau vier test(-Aufrufe, kein skip:, kein waitTimeout, nur flutter_test und e2e_support importiert; Rot-Beleg und Gegenprobe sind Aufgabe von Implementierer und Tester."
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "Wortlaut der Zeile '| #701' und des Eintrags in 'Stand:' im Entwurf; mit den Wächtern zu #715 verträglich. Hinweis F-2."
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "Nachtrag mit Punkten (1) bis (6), Fakten in Punkt (4) am Repository bestätigt; Zeilen zu test_api sind Herausgeber-Angabe (F-4)."
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "Gestagt sind nur zwei der fünf Dateien; die Basis 862f20ed ist festgelegt; die Dokumente und e2e_support.dart folgen in der Implementierung."
+      }
+    ]
+  }
+}

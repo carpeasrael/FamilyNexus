@@ -1,0 +1,115 @@
+{
+  "id": "20261212-110441-709-tests-zu-geloschten-ordnern-store-un",
+  "title": "#709: Tests zu gelöschten Ordnern store/ und docs/export-compliance/ entfernen, Wächter und .gitignore",
+  "createdAt": "2026-12-12T11:04:41.999Z",
+  "kitVersion": "2.0.0",
+  "phase": "design",
+  "tier": "high",
+  "level": "high",
+  "tierHistory": [
+    {
+      "at": "2026-12-12T11:05:17.299Z",
+      "from": null,
+      "to": "high",
+      "reason": "Eigene Bewertung und Gegenprüfung übereinstimmend high: rund 31 Dateien (> 15), Löschung von 8 Testdateien > 600 Zeilen; inhaltlich medium (kein lib/-Code, Risiko Testabschwächung nach STD-TEST).",
+      "floor": "low",
+      "tierCheck": "high"
+    }
+  ],
+  "levelHistory": [
+    {
+      "at": "2026-12-12T11:05:17.300Z",
+      "from": null,
+      "to": "high",
+      "cause": "Komplexität"
+    }
+  ],
+  "tierCheck": {
+    "tier": "high",
+    "reasons": [
+      "> 15 Dateien: 8 gelöschte Testdateien unter test/store/, 10 gekürzte Testdateien (test/store/play_screenshots_test.dart, test/l10n/*_claim(s)_test.dart, terminology_test.dart), 2 neue Tests (test/l10n/notifications_claim_test.dart, test/tool/removed_paths_test.dart), test/l10n/wording_test.dart, .gitignore, 10 Doku-Dateien, zusammen etwa 31 Dateien",
+      "> 600 Zeilen wahrscheinlich: Grep in test/ ergibt 109 Treffer für store/|export-compliance in 20 Dateien, darunter contacts_drafts_test.dart (19), description_test.dart (19), store_wording_test.dart (17), release_notes_test.dart (10); das Löschen von 8 ganzen Testdateien übersteigt 600 Zeilen sehr wahrscheinlich",
+      "Inhaltlich medium: Testabdeckung kann geschwächt werden, wenn die Kürzung Zusicherungen mitnimmt, die die gelöschten Dateien nicht lesen (STD-TEST); neuer Wächtertest; viele Doku-Dateien müssen gleich nachgezogen werden, einschließlich docs/ENTSCHEIDUNGEN.md",
+      "Mindert das Risiko: kein App-Code unter lib/, keine Wirkung auf Sicherheit, Daten oder Nebenläufigkeit",
+      "Lücke im Auftrag: test/architecture_contacts_test.dart (1 Treffer) und test/features/settings_recommend_test.dart (3 Treffer) nennen die gelöschten Pfade, stehen aber nicht in der Liste; klären, ob sie die gelöschten Dateien lesen, sonst bleiben sie rot",
+      "Möglicher Widerspruch: test/store/docs_consistency_test.dart hat keinen Treffer; gehört es zu den 8 Löschungen, wird eine Datei ohne Bezug zu den gelöschten Ordnern entfernt; bleibt es stehen, müssen die 8 Löschungen play_screenshots_test.dart einschließen, das der Auftrag als gekürzt nennt"
+    ],
+    "at": "2026-12-12T11:05:12.404Z",
+    "agentId": "ac295c8244a792efa"
+  },
+  "reqLock": {
+    "hash": "1d93caa1a200029aaacfff1dda2c3c0e050f2f296a2973a69fb5ff1b7e43bcdd",
+    "acs": [
+      "AC-001",
+      "AC-002",
+      "AC-003",
+      "AC-004",
+      "AC-005",
+      "AC-006",
+      "AC-007",
+      "AC-008",
+      "AC-009",
+      "AC-010",
+      "AC-011",
+      "AC-012",
+      "AC-013",
+      "AC-014",
+      "AC-015",
+      "AC-016",
+      "AC-017",
+      "AC-018",
+      "AC-019",
+      "AC-020",
+      "AC-021",
+      "AC-022",
+      "AC-023",
+      "AC-024",
+      "AC-025",
+      "AC-026",
+      "AC-027",
+      "AC-028",
+      "AC-029",
+      "AC-030",
+      "AC-031",
+      "AC-032",
+      "AC-033",
+      "AC-034",
+      "AC-035",
+      "AC-036",
+      "AC-037",
+      "AC-038",
+      "AC-039",
+      "AC-040"
+    ],
+    "approvedBy": "Carpe Asrael",
+    "at": "2026-12-12T11:36:57.879Z",
+    "version": 1,
+    "level": "high"
+  },
+  "designGate": null,
+  "codeGate": null,
+  "iterations": {
+    "req": [
+      {
+        "n": 1,
+        "stand": "1d93caa1a200029aaacfff1dda2c3c0e050f2f296a2973a69fb5ff1b7e43bcdd",
+        "level": "high",
+        "result": "PASS",
+        "at": "2026-12-12T11:19:24.308Z"
+      }
+    ],
+    "design": [
+      {
+        "n": 1,
+        "stand": "1d777f0ed4074c68272728ce133e3d827447ec4adc60ea4f8dc9a4577a223fd6",
+        "level": "high",
+        "result": "FAIL",
+        "at": "2026-12-12T12:44:39.621Z"
+      }
+    ],
+    "code": []
+  },
+  "escalations": [],
+  "closedAt": "2026-12-12T12:53:07.616Z",
+  "aborted": "Option A des Herausgebers (12.12.2026): Anforderungen v2 mit echten Tests für AC-012/024/028 und freigegebener Ausnahme von STD-TEST-01; qg kann gesperrte Anforderungen nicht wieder öffnen"
+}

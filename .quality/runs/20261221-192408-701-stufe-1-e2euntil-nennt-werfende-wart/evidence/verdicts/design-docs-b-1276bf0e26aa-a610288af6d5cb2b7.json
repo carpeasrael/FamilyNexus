@@ -1,0 +1,103 @@
+{
+  "agentId": "a610288af6d5cb2b7",
+  "agentType": "qg-rev-docs-b-medium",
+  "recordedAt": "2026-12-21T21:17:24.034Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "medium",
+  "stand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "startStand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": "design.md",
+      "line": 131,
+      "title": "AC-006 (sieben null-sichere Bedingungen) und AC-005 (waitTimeout = 30 s) haben keinen automatischen Wächter",
+      "detail": "Eine Rücknahme von ?. in einer der sieben Zeilen oder eine Änderung des Wertes von E2e.waitTimeout lässt jeden Test grün. Der Entwurf benennt das offen (Teststrategie, Risiken) und hält die Ausnahme von STD-TEST-01 begründet fest. Ein Quelltext-Scan-Test wäre möglich, widerspricht aber AC-011 (Dateiliste) und AC-008 (genau vier test()).",
+      "fix": "Keine Änderung in diesem Run nötig. Optional in Stufe 2: ein Quelltextprüfer (Suche nach E2e.until(.*family! in gateway_invite_e2e_test.dart, Wert von waitTimeout) in einer eigenen Datei."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 21,
+      "title": "Abschnitt „Vorgefundener Stand im Arbeitsbaum“ ist veraltet",
+      "detail": "Der Entwurf spricht von 207 Zeilen und davon, dass der Test-Autor die Teilfälle mit Exception (W1d, W2e) noch ergänzt. Die gestagte Datei hat 241 Zeilen und enthält W1d und W2e bereits. Der Testvertrag in Komponenten Punkt 3 passt dazu; nur die Bestandsbeschreibung stimmt nicht mehr.",
+      "fix": "Beim nächsten Überarbeiten des Entwurfs die Bestandsangabe auf 241 Zeilen und „Teilfälle mit Exception vorhanden“ setzen, oder den Satz streichen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 250,
+      "title": "Zeilenangaben zu package:test_api 0.7.14 in Nachtrag Punkt (5) sind von keinem Agenten belegt",
+      "detail": "Die Angaben invoker.dart :333–338, :278, :289, :310 stammen von der Mitteilung des Herausgebers (Q-02). Kein Agent hat sie am Pub-Cache gelesen (auch ich nicht, der Zugriff war gesperrt), die Gegenprobe des Testers ist als optional geführt. Stimmen die Zeilen nicht, steht eine falsche Fundstelle in ENTSCHEIDUNGEN.md.",
+      "fix": "Wenn der Pub-Cache zugänglich ist, die fünf Zeilen vor dem Commit prüfen. Weicht der Quelltext ab, nur die Zeilenangaben anpassen, wie im Entwurf vorgesehen."
+    }
+  ],
+  "summary": "Der Entwurf bildet AC-001 bis AC-011 vollständig ab; die vorab geschriebenen Tests (4 Tests, ohne Docker) trennen nach Lesart jede der durchgespielten Fehlimplementierungen, und die Ausnahmen von STD-TEST-01/-02/-04 samt skip: an T3 sind begründet. Der Dokumentationsplan (Dartdoc, Nachtrag zu E-36, Codetestplan) ist vollständig und mit Wächtern und Bestand konsistent. Es gibt nur drei INFO-Hinweise ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf bildet AC-001 bis AC-011 vollständig ab; die vorab geschriebenen Tests (4 Tests, ohne Docker) trennen nach Lesart jede der durchgespielten Fehlimplementierungen, und die Ausnahmen von STD-TEST-01/-02/-04 samt skip: an T3 sind begründet. Der Dokumentationsplan (Dartdoc, Nachtrag zu E-36, Codetestplan) ist vollständig und mit Wächtern und Bestand konsistent. Es gibt nur drei INFO-Hinweise ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": "design.md",
+        "line": 131,
+        "title": "AC-006 (sieben null-sichere Bedingungen) und AC-005 (waitTimeout = 30 s) haben keinen automatischen Wächter",
+        "detail": "Eine Rücknahme von ?. in einer der sieben Zeilen oder eine Änderung des Wertes von E2e.waitTimeout lässt jeden Test grün. Der Entwurf benennt das offen (Teststrategie, Risiken) und hält die Ausnahme von STD-TEST-01 begründet fest. Ein Quelltext-Scan-Test wäre möglich, widerspricht aber AC-011 (Dateiliste) und AC-008 (genau vier test()).",
+        "fix": "Keine Änderung in diesem Run nötig. Optional in Stufe 2: ein Quelltextprüfer (Suche nach E2e.until(.*family! in gateway_invite_e2e_test.dart, Wert von waitTimeout) in einer eigenen Datei."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 21,
+        "title": "Abschnitt „Vorgefundener Stand im Arbeitsbaum“ ist veraltet",
+        "detail": "Der Entwurf spricht von 207 Zeilen und davon, dass der Test-Autor die Teilfälle mit Exception (W1d, W2e) noch ergänzt. Die gestagte Datei hat 241 Zeilen und enthält W1d und W2e bereits. Der Testvertrag in Komponenten Punkt 3 passt dazu; nur die Bestandsbeschreibung stimmt nicht mehr.",
+        "fix": "Beim nächsten Überarbeiten des Entwurfs die Bestandsangabe auf 241 Zeilen und „Teilfälle mit Exception vorhanden“ setzen, oder den Satz streichen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 250,
+        "title": "Zeilenangaben zu package:test_api 0.7.14 in Nachtrag Punkt (5) sind von keinem Agenten belegt",
+        "detail": "Die Angaben invoker.dart :333–338, :278, :289, :310 stammen von der Mitteilung des Herausgebers (Q-02). Kein Agent hat sie am Pub-Cache gelesen (auch ich nicht, der Zugriff war gesperrt), die Gegenprobe des Testers ist als optional geführt. Stimmen die Zeilen nicht, steht eine falsche Fundstelle in ENTSCHEIDUNGEN.md.",
+        "fix": "Wenn der Pub-Cache zugänglich ist, die fünf Zeilen vor dem Commit prüfen. Weicht der Quelltext ab, nur die Zeilenangaben anpassen, wie im Entwurf vorgesehen."
+      }
+    ],
+    "evidence": [
+      "Read requirements.md und design.md des Runs vollständig; Read test/e2e/e2e_support_test.dart (241 Zeilen, 4 test(), Namen '#701 AC-001' bis '#701 AC-004', kein skip, kein waitTimeout)",
+      "git diff --cached --stat: nur test/e2e/e2e_support_test.dart (241 Zeilen neu) ist gestaged",
+      "Read test/e2e/e2e_support.dart (Zeilen 1-60, 100-147): until/untilAsync wie im Entwurf beschrieben, Duration(seconds: 30) steht heute zweimal, kein skip:/Minuten/@Timeout",
+      "Read gateway_invite_e2e_test.dart vollständig: die sieben Zeilen 48/59/60/89/130/175/188 und die Einfügestelle Zeile 62/63 stimmen; sonst kein E2e.until mit family!",
+      "git grep nach timeout: in test/e2e und pen-Test: fünf 60-s-Aufrufer (contacts 158/190/201, avatar_photo 187/219); keine Fehlertyp-Behandlung von E2e.until in test/e2e und pen-Test",
+      "git grep nach Wächtern: storage_domain_docs_test (AC 092) und storage_format_docs_test (AC 029) prüfen Stand-Zeile (startsWith/2026-12-13/#715) und Zeilenzahl | #715; read_receipts_claim_test, restore_chat_claim_test, store/docs_consistency_test lesen feste E-Überschriften; keine Kollision mit dem geplanten Nachtrag oder der Zeile | #701",
+      "Read ENTSCHEIDUNGEN.md Z. 212-222 (E-36 endet in Z. 218, E-37 in Z. 220) und Codetestplan Z. 1-8 und 60-80 (| #744 Z. 76, | #715 Z. 77): Einfügestellen passen zum Entwurf",
+      "git ls-files: kein docs/adr, kein CHANGELOG.md, keine dart_test.yaml; .github/workflows/dart.yml führt flutter analyze und flutter test aus",
+      "Nicht ausführbar durch Prüfer (Bash-Allowlist, Pub-Cache und evidence/ gesperrt): flutter analyze/test, Rot-Gegenprobe, test_api-Zeilen. Entsprechende Aussagen sind Lesart."
+    ],
+    "ac_results": []
+  }
+}

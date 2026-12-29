@@ -1,0 +1,62 @@
+{
+  "agentId": "a81f942c1e19c4426",
+  "agentType": "qg-rev-performance-a-medium",
+  "recordedAt": "2026-12-22T09:53:32.865Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "a",
+  "level": "medium",
+  "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "startStand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "test/e2e/e2e_support.dart",
+      "line": 163,
+      "title": "Hängende Bedingung wird weiter nicht abgebrochen (unverändert, dokumentiert)",
+      "detail": "untilAsync prüft die Frist nur zwischen den Abfragen. Ein cond(), das selbst hängt, wird nicht abgebrochen, bis die Testuhr des Test-Runners greift. Das war vor dem Diff so und steht in Dartdoc und Nachtrag Punkt 1. Die Anforderungen schließen eine Änderung ausdrücklich aus.",
+      "fix": "Keine Änderung in Stufe 1. Ein Timeout um cond() bei Stufe 2 oder nach #710 ist optional."
+    }
+  ],
+  "summary": "Performance-Prüfung des Codes: Der Hot Path von E2e.until/untilAsync (Intervall 150 ms, Frist 30 s) bleibt unverändert. Je Abfrage kommt nur ein try/catch hinzu, bei untilAsync zusätzlich ein Future. Es gibt keine Sammlungen, keine Datenbank und keinen neuen Wartepunkt. Das Zeitbudget von e2e_support_test.dart ist belegt (vier Tests in etwa 2 s), und das Teardown in T3 gibt den Sync frei. Keine Befunde.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Prüfung des Codes: Der Hot Path von E2e.until/untilAsync (Intervall 150 ms, Frist 30 s) bleibt unverändert. Je Abfrage kommt nur ein try/catch hinzu, bei untilAsync zusätzlich ein Future. Es gibt keine Sammlungen, keine Datenbank und keinen neuen Wartepunkt. Das Zeitbudget von e2e_support_test.dart ist belegt (vier Tests in etwa 2 s), und das Teardown in T3 gibt den Sync frei. Keine Befunde.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "test/e2e/e2e_support.dart",
+        "line": 163,
+        "title": "Hängende Bedingung wird weiter nicht abgebrochen (unverändert, dokumentiert)",
+        "detail": "untilAsync prüft die Frist nur zwischen den Abfragen. Ein cond(), das selbst hängt, wird nicht abgebrochen, bis die Testuhr des Test-Runners greift. Das war vor dem Diff so und steht in Dartdoc und Nachtrag Punkt 1. Die Anforderungen schließen eine Änderung ausdrücklich aus.",
+        "fix": "Keine Änderung in Stufe 1. Ein Timeout um cond() bei Stufe 2 oder nach #710 ist optional."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 5 Dateien (e2e_support.dart, e2e_support_test.dart, gateway_invite_e2e_test.dart, Codetestplan, ENTSCHEIDUNGEN.md), kein lib/, kein tool/.",
+      "flutter test test/e2e/e2e_support_test.dart (ohne FN_E2E): '+4: All tests passed!', Gesamtlauf in etwa 2 s und damit unter dem 5-s-Budget der Datei. Auch AC-003 und AC-004 mit echter Zeit liegen im Rahmen.",
+      "flutter analyze test/e2e: 'No issues found!'",
+      "flutter test test/e2e (ohne FN_E2E): die E2E-Tests sind übersprungen. Ein Fehlschlag ist in dem gelesenen Ausschnitt nicht aufgetaucht. Das vollständige Ergebnis habe ich nicht ausgewertet.",
+      "Gelesen: Komplexität je Aufruf unverändert O(Abfragen), höchstens etwa 201 Abfragen bei 30 s. _checked ist ein try/catch ohne Allokation. _checkedAsync legt je 150-ms-Abfrage ein Future an, was gegenüber der Wartezeit vernachlässigbar ist. waitTimeout ist const mit unverändertem Wert 30 s. Das Abfrageintervall bleibt 150 ms.",
+      "Gelesen: In e2e_support_test.dart hat jeder Aufruf der Tests 1 und 2 eine eigene Frist _guard (5 s). Bei einer Regression (Weiterwarten) bricht schon die erste Prüfung nach höchstens 5 s ab, die 30-s-Testuhr greift nicht vor dem Helfer.",
+      "Gelesen: T3 ist per skip deaktiviert und läuft nicht. Das addTearDown mit dem Merker syncPaused gibt den Sync von A frei (STD-PERF-07), ohne ihn doppelt zu starten.",
+      "Es gibt kein package.json und kein npm run bench. Eine Benchmark-Messung entfällt wie im Entwurf begründet (STD-TEST-07), weil das Budget nur Testcode betrifft."
+    ],
+    "ac_results": []
+  }
+}

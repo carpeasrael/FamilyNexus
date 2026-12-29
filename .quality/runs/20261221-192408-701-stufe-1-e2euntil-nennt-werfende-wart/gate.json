@@ -1,0 +1,40 @@
+{
+  "phase": "code",
+  "pass": true,
+  "complete": true,
+  "reasons": [],
+  "domains": {
+    "standards": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "security": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "performance": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "docs": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "acceptance": {
+      "a": "PASS",
+      "b": "PASS"
+    }
+  },
+  "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "level": "medium",
+  "evaluatedAt": "2026-12-22T10:02:05.029Z",
+  "runId": "20261221-192408-701-stufe-1-e2euntil-nennt-werfende-wart",
+  "designGate": {
+    "stand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+    "stagedHash": "407a21d6ad8c290a6a22c7038f00324df29860bdb5ea9b69358999b9c9cf02d3",
+    "testsHash": "a3a294545bf569a6652e228f3be3a95191b7f9752779f702ffece281482069e7",
+    "designHash": "9264755384f175440cff07c2202e25d2d9a1a65a753b7030a487f3eea63b7a16",
+    "level": "medium",
+    "at": "2026-12-22T09:33:53.594Z"
+  }
+}

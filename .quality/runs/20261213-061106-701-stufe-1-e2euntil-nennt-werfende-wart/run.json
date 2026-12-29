@@ -1,0 +1,153 @@
+{
+  "id": "20261213-061106-701-stufe-1-e2euntil-nennt-werfende-wart",
+  "title": "#701 Stufe 1: E2e.until nennt werfende Wartebedingungen, null-sichere Bedingungen in gateway_invite, Regressionstests",
+  "createdAt": "2026-12-13T06:11:06.849Z",
+  "kitVersion": "2.0.0",
+  "phase": "design",
+  "tier": "medium",
+  "level": "medium",
+  "tierHistory": [
+    {
+      "at": "2026-12-13T06:11:53.283Z",
+      "from": null,
+      "to": "medium",
+      "reason": "5 Dateien, ca. 150-300 Zeilen; zentraler Test-Helfer E2e.until/untilAsync (503 Aufrufe in 15 E2E-Dateien) ändert Fehlerverhalten; Timing-abhängiger E2E-Test; kein lib/-Code, keine Sicherheits-/Datenwirkung. Eigene Bewertung und qg-tiercheck übereinstimmend medium.",
+      "floor": "low",
+      "tierCheck": "medium"
+    }
+  ],
+  "levelHistory": [
+    {
+      "at": "2026-12-13T06:11:53.284Z",
+      "from": null,
+      "to": "medium",
+      "cause": "Komplexität"
+    }
+  ],
+  "tierCheck": {
+    "tier": "medium",
+    "reasons": [
+      "Zentraler Helfer und Fehlerverhalten: E2e.until/untilAsync in test/e2e/e2e_support.dart (Z. 131-146) haben 503 Aufrufe in 15 E2E-Dateien; werfende Bedingungen werden neu als StateError mit Namen und Stack gemeldet, dazu neue Konstante E2e.waitTimeout",
+      "Zustand/Timing: neuer E2E-Regressionstest hält A's Sync an (bestehendes Muster backgroundSync/abortSync in test/e2e/gateway_invite_e2e_test.dart Z. 154-157); Testablauf vom Timing abhängig",
+      "Umfang 5 Dateien (2 Testdateien, 1 neue Unit-Testdatei, Codetestplan, ENTSCHEIDUNGEN.md), geschätzt 150-300 Zeilen: Bereich 5-15 Dateien bzw. 150-600 Zeilen",
+      "Kein high: kein lib/-Code, keine Sicherheits-, Daten- oder Produktionsschnittstelle, Nebenläufigkeit nur im Testcode",
+      "Offener Punkt: keine dart_test.yaml; zu klären, ob flutter test die neue Datei test/e2e/e2e_support_test.dart ausführt"
+    ],
+    "at": "2026-12-13T06:11:50.160Z",
+    "agentId": "abee468d9aa87beeb"
+  },
+  "reqLock": {
+    "hash": "627e6cdf7ff04d732387425ddd9af5d8746e33c7a2648224dd97b1e7f122ee58",
+    "acs": [
+      "AC-001",
+      "AC-002",
+      "AC-003",
+      "AC-004",
+      "AC-005",
+      "AC-006",
+      "AC-007",
+      "AC-008",
+      "AC-009",
+      "AC-010",
+      "AC-011",
+      "AC-012"
+    ],
+    "approvedBy": "<Ihr Name>",
+    "at": "2026-12-20T13:53:22.327Z",
+    "version": 1,
+    "level": "medium"
+  },
+  "designGate": null,
+  "codeGate": null,
+  "iterations": {
+    "req": [
+      {
+        "n": 1,
+        "stand": "627e6cdf7ff04d732387425ddd9af5d8746e33c7a2648224dd97b1e7f122ee58",
+        "level": "medium",
+        "result": "PASS",
+        "at": "2026-12-13T06:25:26.396Z"
+      }
+    ],
+    "design": [
+      {
+        "n": 1,
+        "stand": "8ccca7a8508012dff2ea8c99fa2677763ceaaa8636c4ae7d4a5b0d1a16d89d13",
+        "level": "medium",
+        "result": "FAIL",
+        "at": "2026-12-20T14:26:55.044Z"
+      },
+      {
+        "n": 2,
+        "stand": "8375bfaf981f287c8da8cd895ffb8d499c09feef6d0dc1ac5535b0a14fce568d",
+        "level": "medium",
+        "result": "FAIL",
+        "at": "2026-12-20T14:51:32.034Z"
+      },
+      {
+        "n": 3,
+        "stand": "5f1a17ada641816d75d54b43a0ed346bc45a4399211b8407b345038569f18319",
+        "level": "medium",
+        "result": "FAIL",
+        "at": "2026-12-20T15:18:35.734Z"
+      },
+      {
+        "n": 4,
+        "stand": "24d33c7f605faab1d49fb9b36c3cbfb9edd18c15098cc2c350c732ce7ed90d99",
+        "level": "medium",
+        "result": "FAIL",
+        "at": "2026-12-20T15:46:45.970Z"
+      },
+      {
+        "n": 5,
+        "stand": "dfe845a8ee4a27ef5adb1a0092a1d825c9c999d588f1dbbeecdbe625414d1130",
+        "level": "medium",
+        "result": "PASS",
+        "at": "2026-12-20T16:09:58.544Z"
+      },
+      {
+        "n": 6,
+        "stand": "3dda1685e1cbb43f6ec772a3b3d6eda54bba399f3a3b5dfa92dbc60ddc0bbc3e",
+        "level": "medium",
+        "result": "FAIL",
+        "at": "2026-12-20T21:58:53.228Z"
+      },
+      {
+        "n": 7,
+        "stand": "488b20c4c30cb8b461153d8a0bad533d687318391777439068e89b3fdebc7a41",
+        "level": "medium",
+        "result": "PASS",
+        "at": "2026-12-20T22:28:39.583Z"
+      }
+    ],
+    "code": [
+      {
+        "n": 1,
+        "stand": "10fbaa0adbd32566d067f0662059422efb34eff7795a63d47e5ba878d9846f6f",
+        "level": "medium",
+        "result": "FAIL",
+        "at": "2026-12-20T17:33:07.825Z"
+      },
+      {
+        "n": 2,
+        "stand": "03e2aa98c5ff555d890d228dc7fdf53e2d4566e16582c106d20851a0f8bf930c",
+        "level": "medium",
+        "result": "FAIL",
+        "at": "2026-12-21T06:42:48.020Z"
+      }
+    ]
+  },
+  "escalations": [],
+  "closedAt": "2026-12-21T19:22:55.327Z",
+  "reopened": [
+    {
+      "at": "2026-12-20T18:39:39.617Z",
+      "reason": "Entscheidung Herausgeber 20.12.2026: AC-011 (5) aufnehmen (am Pub-Cache test_api 0.7.14 belegt); T1 und T2 vom Herausgeber per Patch eingetragen (Weg B)"
+    },
+    {
+      "at": "2026-12-21T18:44:50.343Z",
+      "reason": "T1 und T2 nach der Freigabe eingespielt (Weg B); Test AC-007 deaktiviert"
+    }
+  ],
+  "aborted": "Phasenregeln passen nicht zum Stand: T1, T2 und Dokumente vor der Freigabe eingespielt, AC-007 deaktiviert; Neuaufsetzung mit angepassten Anforderungen (Herausgeber 2026-12-21)"
+}

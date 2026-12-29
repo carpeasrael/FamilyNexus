@@ -1,0 +1,43 @@
+{
+  "agentId": "a0b72518335fed7ac",
+  "agentType": "qg-rev-security-b-medium",
+  "recordedAt": "2026-12-21T20:48:19.396Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "b",
+  "level": "medium",
+  "stand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "startStand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Entwurf (DESIGN) und der gestagte Test `test/e2e/e2e_support_test.dart` berühren keine Vertrauensgrenze der App. Es gibt weder neue Abhängigkeiten noch Geheimnisse noch eine Abschwächung von Prüfungen. Der Helfer bleibt fail-closed, und die sieben Umstellungen auf `?.` verändern die Wartebedingung nicht zu einer Freigabe. Ich habe keinen belegbaren Sicherheitsbefund gefunden.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf (DESIGN) und der gestagte Test `test/e2e/e2e_support_test.dart` berühren keine Vertrauensgrenze der App. Es gibt weder neue Abhängigkeiten noch Geheimnisse noch eine Abschwächung von Prüfungen. Der Helfer bleibt fail-closed, und die sieben Umstellungen auf `?.` verändern die Wartebedingung nicht zu einer Freigabe. Ich habe keinen belegbaren Sicherheitsbefund gefunden.",
+    "findings": [],
+    "evidence": [
+      "Gelesen: requirements.md und design.md des Runs sowie `test/e2e/e2e_support_test.dart` (gestagt), `test/e2e/e2e_support.dart` (Ist-Stand `until`/`untilAsync`), `test/e2e/gateway_invite_e2e_test.dart` (die sieben Zielzeilen 48, 59, 60, 89, 130, 175, 188 und die Einfügestelle für T3), `analysis_options.yaml`, `.quality/standards/STANDARDS.md`.",
+      "`git diff --cached --stat`: nur `test/e2e/e2e_support_test.dart` (207 Zeilen neu) ist gestaged. Das ist der Teststand vor der Implementierung.",
+      "`gitleaks protect --staged --redact --no-banner`: no leaks found.",
+      "`semgrep` ist in dieser Umgebung nicht installiert (exit 127). Das gestagte Dart-Testfile enthält weder `eval`, Shell, Netzwerk, Datei-I/O noch Zufall noch Secrets (Lesart). Die Regeln `p/typescript` und `p/owasp-top-ten` greifen auf Dart-Code ohnehin nicht.",
+      "STD-SEC-01/-02/-03/-05/-07/-08/-12: nicht einschlägig. Der Helfer verarbeitet nur Funktionen und Konstanten des Testcodes und berührt weder `lib/` noch eine Eingabe von außen.",
+      "STD-SEC-04: Die neue Meldung `Wartebedingung wirft (<what>): <Fehler>` übernimmt den Text des ursprünglichen Fehlers. Der Text erschien vorher roh an derselben Stelle (Testausgabe). Es entsteht keine neue Offenlegung. Die E2E-Konten sind künstlich und lokal (Synapse in Docker). Die E2E-Tests laufen in der CI als übersprungen. Die vier neuen Tests erzeugen nur synthetische Fehler ('Keine Daten', Null-check).",
+      "STD-SEC-09: keine neue Abhängigkeit. `fake_async` bleibt transitiv und wird nicht verwendet.",
+      "STD-SEC-10/STD-CODE-06: Der Entwurf fängt mit `catch (e, st)` ohne `on`-Klausel und wirft per `Error.throwWithStackTrace` mit ursprünglichem Stack neu. Kein leerer `catch`, kein Verschlucken, kein Weiterwarten, also fail-closed. Die Zeitüberschreitung bleibt außerhalb der Helfer und wird nicht als werfende Bedingung gemeldet.",
+      "Gegenbeispiel-Suche zu T2: Jede der sieben Bedingungen vergleicht `x.family?.member(y)?.request` mit einem `RequestCheck`-Enum-Wert. `null == Wert` ist falsch, die Bedingung wartet weiter und endet nach 30 s mit `Zeitüberschreitung`. Ein Test kann dadurch nicht fälschlich grün werden. Der geprüfte Zustand (z. B. `unknown` für einen verbrauchten Link, Einmaligkeit des Links) bleibt derselbe.",
+      "T3 (`skip:`): Er deaktiviert nur einen neuen Test. Die bestehenden Tests zu verbrauchtem Link, Ablauf und Pen-Test F-01 bleiben unverändert aktiv, und die sicherheitsrelevanten `expect`-Zeilen (74, 110, 163, 164, 171, 177) bleiben unberührt. Das `addTearDown` läuft LIFO vor den bei `_login` registrierten Aufräumschritten. Der Merker `syncPaused` verhindert ein doppeltes `backgroundSync = true`.",
+      "Bash des Prüfers erlaubt nur freigegebene Befehle. `grep`/`rg` über `test/` und `pen-Test/` waren gesperrt. Die Behauptung, dass kein Aufrufer `E2e.until` mit `expect`/`on TypeError`/`on StateError` fängt, habe ich deshalb nicht selbst gegengeprüft. Sie stützt sich auf die Suche in den Anforderungen und fällt in die Domäne Korrektheit."
+    ],
+    "ac_results": []
+  }
+}

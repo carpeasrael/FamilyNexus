@@ -1,0 +1,80 @@
+{
+  "agentId": "a6fd878205cc18442",
+  "agentType": "qg-rev-performance-a-medium",
+  "recordedAt": "2026-12-22T09:26:40.100Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "medium",
+  "stand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "startStand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": 298,
+      "title": "Rechenfehler in der Dauerschätzung zu Test 3",
+      "detail": "Der Abschnitt „Algorithmen, Datenmengen und Ressourcen“ nennt für Test 3 „3 × 300 ms bis 450 ms“. Der gestagte Test in e2e_support_test.dart (Zeilen 212 bis 222) ruft mit 300 ms Frist zweimal auf (until und untilAsync, je 300 bis 450 ms) und mit 100 ms Frist ebenfalls zweimal (je etwa 150 ms). Das ergibt etwa 0,9 bis 1,2 s. Das Ergebnis „rund 1 s“ und die Grenzen (jeder Test unter 2 s, Datei unter 5 s) bleiben davon unberührt. Nur die Herleitung ist ungenau.",
+      "fix": "Beim nächsten Überarbeiten der Prosa „2 × 300 ms bis 450 ms“ schreiben. Keine Auswirkung auf Kriterien oder Tests."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": 299,
+      "title": "T3 ist bis zur Reaktivierung ohne Laufzeitmessung, 30-s-Testuhr offen",
+      "detail": "T3 enthält vier Anmeldungen, Familienaufbau, einen Sync-Stopp und mehrere Wartepunkte und läuft ohne eigenes timeout: unter der 30-s-Testuhr. Die Vorlage brauchte unter Last 18 bis 19 s. Das ist im Entwurf offen benannt (Risikotabelle, Q-01). Weil der Test wegen des skip: nicht läuft, hat er keine Performance-Wirkung. Beim Reaktivieren muss die Laufzeit nachgemessen werden.",
+      "fix": "Keine Änderung nötig. Die Messung der Laufzeit bleibt im Reaktivierungsschritt, wie im Entwurf festgehalten."
+    }
+  ],
+  "summary": "Performance-Sicht (DESIGN): Der Entwurf ändert nur Test-Hilfscode. Die Hot-Path-Komplexität bleibt unverändert (Intervall 150 ms, Frist 30 s, höchstens etwa 201 Abfragen je Aufruf, zusätzlich je Abfrage ein try/catch). Die Anforderungen haben ein ausreichendes Budget mit Datenmenge (516 Aufrufer) und Zeitgrenzen für die neue Testdatei. Es gibt keine Sammlungen, keine Datenbank und keinen Request-Pfad, und ich habe nichts gefunden, was das Budget gefährdet.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Sicht (DESIGN): Der Entwurf ändert nur Test-Hilfscode. Die Hot-Path-Komplexität bleibt unverändert (Intervall 150 ms, Frist 30 s, höchstens etwa 201 Abfragen je Aufruf, zusätzlich je Abfrage ein try/catch). Die Anforderungen haben ein ausreichendes Budget mit Datenmenge (516 Aufrufer) und Zeitgrenzen für die neue Testdatei. Es gibt keine Sammlungen, keine Datenbank und keinen Request-Pfad, und ich habe nichts gefunden, was das Budget gefährdet.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": 298,
+        "title": "Rechenfehler in der Dauerschätzung zu Test 3",
+        "detail": "Der Abschnitt „Algorithmen, Datenmengen und Ressourcen“ nennt für Test 3 „3 × 300 ms bis 450 ms“. Der gestagte Test in e2e_support_test.dart (Zeilen 212 bis 222) ruft mit 300 ms Frist zweimal auf (until und untilAsync, je 300 bis 450 ms) und mit 100 ms Frist ebenfalls zweimal (je etwa 150 ms). Das ergibt etwa 0,9 bis 1,2 s. Das Ergebnis „rund 1 s“ und die Grenzen (jeder Test unter 2 s, Datei unter 5 s) bleiben davon unberührt. Nur die Herleitung ist ungenau.",
+        "fix": "Beim nächsten Überarbeiten der Prosa „2 × 300 ms bis 450 ms“ schreiben. Keine Auswirkung auf Kriterien oder Tests."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": 299,
+        "title": "T3 ist bis zur Reaktivierung ohne Laufzeitmessung, 30-s-Testuhr offen",
+        "detail": "T3 enthält vier Anmeldungen, Familienaufbau, einen Sync-Stopp und mehrere Wartepunkte und läuft ohne eigenes timeout: unter der 30-s-Testuhr. Die Vorlage brauchte unter Last 18 bis 19 s. Das ist im Entwurf offen benannt (Risikotabelle, Q-01). Weil der Test wegen des skip: nicht läuft, hat er keine Performance-Wirkung. Beim Reaktivieren muss die Laufzeit nachgemessen werden.",
+        "fix": "Keine Änderung nötig. Die Messung der Laufzeit bleibt im Reaktivierungsschritt, wie im Entwurf festgehalten."
+      }
+    ],
+    "evidence": [
+      "requirements.md und design.md vollständig gelesen. Das Budget steht in „Nicht-funktionale Anforderungen / Performance“: 516 Aufrufer, Intervall 150 ms, Frist 30 s, je Test unter 2 s, Datei unter 5 s. Der Entwurf wiederholt es unter „Algorithmen, Datenmengen und Ressourcen“.",
+      "Aktueller Stand von test/e2e/e2e_support.dart (Zeilen 131 bis 146) gelesen: Die Schleife ist unverändert. Der Entwurf fügt nur _checked, _checkedAsync und _conditionError hinzu, ohne zusätzlichen Wartepunkt und ohne neue Sammlung. Die Hot-Path-Komplexität bleibt O(Abfragen) je Aufruf.",
+      "Gestagten test/e2e/e2e_support_test.dart gelesen: Jeder Aufruf der Tests 1 und 2 trägt eine 5-s-Frist (_guard), sodass ein Weiterwarten nicht erst an der 30-s-Testuhr auffällt. Geschätzte Dauer: Test 1 und 2 je etwa 0,3 s, Test 3 etwa 0,9 bis 1,2 s, Test 4 etwa 0,6 s, die Datei insgesamt etwa 2 bis 3 s. Das liegt unter den Grenzen von 2 s je Test und 5 s je Datei. Die Untergrenzen (250 ms, 90 ms) sind durch die Fristlogik gesichert, weil die Stopwatch vor dem Aufruf startet und die Frist erst bei isAfter(end) greift.",
+      "Gestagten Diff von test/e2e/gateway_invite_e2e_test.dart gelesen: Es gibt sieben Zeilenänderungen von ! zu ?. und den neuen, per skip: deaktivierten Test T3. Das Teardown schaltet den Sync von A wieder ein (STD-PERF-07), ohne doppeltes backgroundSync = true.",
+      "Import von e2e_support.dart gelesen: E2e.enabled, E2e.server und E2e._run sind lazy statische Felder, und E2e.init() wird nicht aufgerufen. Der Import löst keinen Docker-, Netz- oder vodozemac-Start aus. Die 15 bestehenden E2E-Dateien importieren denselben Helfer und laufen in der CI als übersprungen.",
+      "Keine Läufe ausgeführt: Im Prüfer-Modus sind Läufe von flutter test und flutter analyze nicht freigegeben, im Modus DESIGN verlangt der Katalog auch keine. Ein Aufruf von git diff --cached --stat bestätigte nur zwei gestagte Dateien (e2e_support_test.dart neu, gateway_invite_e2e_test.dart geändert)."
+    ],
+    "ac_results": []
+  }
+}

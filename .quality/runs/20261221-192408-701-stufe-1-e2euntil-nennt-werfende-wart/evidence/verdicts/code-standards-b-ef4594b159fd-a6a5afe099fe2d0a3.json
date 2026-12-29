@@ -1,0 +1,104 @@
+{
+  "agentId": "a6a5afe099fe2d0a3",
+  "agentType": "qg-rev-standards-b-medium",
+  "recordedAt": "2026-12-22T09:55:11.265Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "b",
+  "level": "medium",
+  "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "startStand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/e2e/gateway_invite_e2e_test.dart",
+      "line": 65,
+      "title": "Neues skip: an T3 ist eine dokumentierte Ausnahme, kein Verstoß",
+      "detail": "Der Katalog stuft jedes neue `.skip` als MAJOR ein. Hier ist es ausdrücklich verlangt: AC-007 und Q-03 stützen sich auf die Anweisung des Herausgebers vom 21.12.2026, `design.md` führt es unter „Ausnahmen von Standards“, und der Nachtrag Punkt 6 in `ENTSCHEIDUNGEN.md` sowie die Zeile #701 im Codetestplan nennen den Test „deaktiviert, nicht getestet, kein Beleg“. Es betrifft nur den neuen Test (genau eine neue `skip:`-Zeile unter `test/`), das Gruppen-`skip:` und alle bestehenden Tests bleiben unverändert. Der Lauf ohne FN_E2E zeigt für T3 den eigenen Text „Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)“. Dieser Lauf belegt nur, dass der Runner das `skip:` liest, nicht das Verhalten von T3.",
+      "fix": "Keine Korrektur nötig. Beim Reaktivieren das `skip:` entfernen und die zurückgestellten Belege nachholen: Lauf gegen Synapse, Rot-Gegenprobe, Laufzeit unter der 30-s-Testuhr."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/ENTSCHEIDUNGEN.md",
+      "line": 219,
+      "title": "Zeilenangaben zu package:test_api 0.7.14 sind für mich nicht nachprüfbar",
+      "detail": "Der Nachtrag Punkt (5) nennt `invoker.dart` `:333–338`, `:278`, `:289` und `:310`. Der Lesezugriff auf `~/.pub-cache` war mir verwehrt, ich konnte die Zeilen nicht gegenlesen. Die Anforderungen (Q-02) führen sie als Mitteilung des Herausgebers, der sie am Pub-Cache geprüft hat. Zeilennummern in fremdem Quelltext veralten bei einem Versionssprung. Die Version steht im selben Satz und in `pubspec.lock`, damit ist die Aussage eindeutig zuordenbar.",
+      "fix": "Keine Korrektur nötig. Der Tester kann die Zeilen optional am Pub-Cache gegenlesen und bei Abweichung die Zahlen anpassen, nicht den Sinn."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "test/e2e/gateway_invite_e2e_test.dart",
+      "line": 107,
+      "title": "T3 bleibt ungeprüft; die Erwartung `a.family!.member(d.userId!) isNull` ist ohne Lauf nicht belegt",
+      "detail": "Die Voraussetzung („A kennt D nach dem Anhalten des Syncs noch nicht“) hängt davon ab, dass das Gateway A's Familie nicht über einen eigenen Abgleich außerhalb des SDK-Syncs aktualisiert. Das ist ohne Docker nicht prüfbar. Im Bestand setzt `Pen-Test F-01` (Zeilen 206 bis 210) dasselbe Muster ein, `backgroundSync = false; await client.abortSync(); … backgroundSync = true;`, und T3 hält sich daran. Der Test ist deaktiviert und erzeugt keinen Beleg. Die Zeilenangabe „Zeile 153 bis 155“ in Entwurf und Anforderungen passt nicht zum Stand der Datei (Zeile 153 ist ein `sendEvent`). Das Muster steht tatsächlich in den Zeilen 206 bis 210. Das ist ein Schönheitsfehler der Dokumente, kein Codefehler.",
+      "fix": "Keine Korrektur nötig. Beim Reaktivieren die Erwartung im Lauf prüfen."
+    }
+  ],
+  "summary": "Der gestagte Code erfüllt die Standards der Domäne. `flutter analyze` ist ohne Befund, die vier Tests in `e2e_support_test.dart` laufen ohne Docker grün, und die Dokumentwächter sind grün. Ich habe die Änderung auf Typsicherheit, Fehlerbehandlung, Stack-Erhalt, Unterdrückungen, Umfang und Hygiene geprüft und keinen Befund gefunden. Das neue `skip:` an T3 ist eine im Entwurf begründete Ausnahme auf Anweisung des Herausgebers und deshalb nur INFO.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Code erfüllt die Standards der Domäne. `flutter analyze` ist ohne Befund, die vier Tests in `e2e_support_test.dart` laufen ohne Docker grün, und die Dokumentwächter sind grün. Ich habe die Änderung auf Typsicherheit, Fehlerbehandlung, Stack-Erhalt, Unterdrückungen, Umfang und Hygiene geprüft und keinen Befund gefunden. Das neue `skip:` an T3 ist eine im Entwurf begründete Ausnahme auf Anweisung des Herausgebers und deshalb nur INFO.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/e2e/gateway_invite_e2e_test.dart",
+        "line": 65,
+        "title": "Neues skip: an T3 ist eine dokumentierte Ausnahme, kein Verstoß",
+        "detail": "Der Katalog stuft jedes neue `.skip` als MAJOR ein. Hier ist es ausdrücklich verlangt: AC-007 und Q-03 stützen sich auf die Anweisung des Herausgebers vom 21.12.2026, `design.md` führt es unter „Ausnahmen von Standards“, und der Nachtrag Punkt 6 in `ENTSCHEIDUNGEN.md` sowie die Zeile #701 im Codetestplan nennen den Test „deaktiviert, nicht getestet, kein Beleg“. Es betrifft nur den neuen Test (genau eine neue `skip:`-Zeile unter `test/`), das Gruppen-`skip:` und alle bestehenden Tests bleiben unverändert. Der Lauf ohne FN_E2E zeigt für T3 den eigenen Text „Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)“. Dieser Lauf belegt nur, dass der Runner das `skip:` liest, nicht das Verhalten von T3.",
+        "fix": "Keine Korrektur nötig. Beim Reaktivieren das `skip:` entfernen und die zurückgestellten Belege nachholen: Lauf gegen Synapse, Rot-Gegenprobe, Laufzeit unter der 30-s-Testuhr."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/ENTSCHEIDUNGEN.md",
+        "line": 219,
+        "title": "Zeilenangaben zu package:test_api 0.7.14 sind für mich nicht nachprüfbar",
+        "detail": "Der Nachtrag Punkt (5) nennt `invoker.dart` `:333–338`, `:278`, `:289` und `:310`. Der Lesezugriff auf `~/.pub-cache` war mir verwehrt, ich konnte die Zeilen nicht gegenlesen. Die Anforderungen (Q-02) führen sie als Mitteilung des Herausgebers, der sie am Pub-Cache geprüft hat. Zeilennummern in fremdem Quelltext veralten bei einem Versionssprung. Die Version steht im selben Satz und in `pubspec.lock`, damit ist die Aussage eindeutig zuordenbar.",
+        "fix": "Keine Korrektur nötig. Der Tester kann die Zeilen optional am Pub-Cache gegenlesen und bei Abweichung die Zahlen anpassen, nicht den Sinn."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "test/e2e/gateway_invite_e2e_test.dart",
+        "line": 107,
+        "title": "T3 bleibt ungeprüft; die Erwartung `a.family!.member(d.userId!) isNull` ist ohne Lauf nicht belegt",
+        "detail": "Die Voraussetzung („A kennt D nach dem Anhalten des Syncs noch nicht“) hängt davon ab, dass das Gateway A's Familie nicht über einen eigenen Abgleich außerhalb des SDK-Syncs aktualisiert. Das ist ohne Docker nicht prüfbar. Im Bestand setzt `Pen-Test F-01` (Zeilen 206 bis 210) dasselbe Muster ein, `backgroundSync = false; await client.abortSync(); … backgroundSync = true;`, und T3 hält sich daran. Der Test ist deaktiviert und erzeugt keinen Beleg. Die Zeilenangabe „Zeile 153 bis 155“ in Entwurf und Anforderungen passt nicht zum Stand der Datei (Zeile 153 ist ein `sendEvent`). Das Muster steht tatsächlich in den Zeilen 206 bis 210. Das ist ein Schönheitsfehler der Dokumente, kein Codefehler.",
+        "fix": "Keine Korrektur nötig. Beim Reaktivieren die Erwartung im Lauf prüfen."
+      }
+    ],
+    "evidence": [
+      "flutter analyze: No issues found! (alle Aufrufer von E2e.until/untilAsync übersetzen unverändert, auch pen-Test/)",
+      "flutter test test/e2e/e2e_support_test.dart: 4 Tests, All tests passed (rund 2 s, keiner übersprungen)",
+      "flutter test test/e2e/gateway_invite_e2e_test.dart (ohne FN_E2E): kein Fehler; T3 zeigt den eigenen skip-Text, die übrigen Tests den Gruppentext",
+      "flutter test test/e2e: lädt alle E2E-Dateien samt der neuen Testdatei ohne Fehler",
+      "flutter test test/docs test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart test/architecture_contacts_test.dart: All tests passed",
+      "git diff --cached --name-only: genau die fünf Dateien aus AC-011, Arbeitsbaum ohne ungestagte Änderungen an ihnen",
+      "Gelesen: `e2e_support.dart` enthält `Duration(seconds: 30)` genau einmal (waitTimeout), kein `Minuten`, `minutes`, `@Timeout` oder `skip:`. Der Helfer fängt ohne `on`-Klausel und reicht den Fehler mit `Error.throwWithStackTrace` samt ursprünglichem Stack weiter. Es gibt keinen leeren catch, kein print, kein debugger und keine eslint-/ignore-Unterdrückung.",
+      "Gelesen: In `gateway_invite_e2e_test.dart` tragen die sieben Wartebedingungen `?.`. Im ganzen Dateistand steht keine `E2e.until`-Bedingung mit `family!`, übrig sind nur `expect`-Zeilen. T3 hat jede `E2e.until`-Bedingung null-sicher und einen addTearDown mit Merker `syncPaused`.",
+      "Nicht ausführbar für mich (Allowlist): `dart format --output=none`, grep/rg, Zugriff auf den Pub-Cache. Die CI prüft keine Formatierung (`dart.yml`: analyze, lib-size, flutter test).",
+      "Rot-Gegenprobe zu AC-008 (e2e_support.dart aus main) nicht von mir ausgeführt, das ist Aufgabe des Testers. Nach Lesart sind Test 1 und 2 ohne T1 rot (roher TypeError hat nicht den Typ der benannten Meldung)."
+    ],
+    "ac_results": []
+  }
+}

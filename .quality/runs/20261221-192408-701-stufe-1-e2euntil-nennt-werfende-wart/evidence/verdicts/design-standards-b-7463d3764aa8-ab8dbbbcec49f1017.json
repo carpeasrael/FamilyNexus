@@ -1,0 +1,144 @@
+{
+  "agentId": "ab8dbbbcec49f1017",
+  "agentType": "qg-rev-standards-b-medium",
+  "recordedAt": "2026-12-22T09:00:02.644Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "medium",
+  "stand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "startStand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 36,
+      "title": "Entwurf behauptet, Codetestplan und ENTSCHEIDUNGEN.md lägen mit dem #701-Inhalt im Arbeitsbaum",
+      "detail": "design.md nennt die Dokumente 'ungestaged im Arbeitsbaum' und 'gelesen' (Abschnitt Vorgefundener Stand, letzter Punkt; Komponenten 4 und 5, jeweils erster Absatz; Reihenfolge Schritt 7; Abbildung AC-009 und AC-010; Risiken-Zeile 'Die Dokumente liegen vor T1 im Baum'). Tatsächlich sind beide Dateien unverändert. 'git grep -E \"#701|2026-12-21\"' findet in beiden Dateien nur die bestehende Zeile 76 des Codetestplans (#744), die #701 im Text nennt. Die Zeile 'Stand' endet nicht auf einen Eintrag #701, in E-36 steht kein Nachtrag (Zeile 218, danach Leerzeile und '## E-37'). Der Auftrag nennt den Stand selbst so. Die Anweisung 'stimmt sie, schreibt er nichts neu' und 'stagen' würde unveränderte Dateien stagen; AC-009 und AC-010 blieben unerfüllt und müssten im Code-Gate nachgearbeitet werden.",
+      "fix": "In 'Vorgefundener Stand', Komponenten 4 und 5, Schritt 7, Abbildung AC-009 und AC-010 und den Risiken festhalten: Die Dokumente sind im Arbeitsbaum unverändert. Der Implementierer legt Zeile 'Stand', Zeile '| #701' und den Nachtrag zu E-36 nach dem verbindlichen Wortlaut neu an und stagt beide Dateien mit 'git add <Pfad>'. Den Satz 'stimmt sie, schreibt er nichts neu' streichen. Den Punkt 'T3 fehlt noch' ebenfalls streichen, T2 und T3 liegen inzwischen gestaged vor."
+    },
+    {
+      "id": "F-2",
+      "severity": "MINOR",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 276,
+      "title": "Die Änderung an .quality/config.json ist als Commit 862f20ed auf dem Branch und damit Teil des PR-Diffs gegen main",
+      "detail": "design.md (Vorgefundener Stand, Komponenten 6, Offene Punkte Nr. 6) beschreibt die Änderung an .quality/config.json und .quality/agents.manifest.json als ungestagte Änderung im Arbeitsbaum, die 'nicht von diesem Run gestaged' wird. 'git log --oneline main..HEAD' zeigt 862f20ed 'chore(quality): e2e_support.dart nicht mehr in testGlobs (#701)'. 'git show --stat' zeigt, dass der Commit beide .quality-Dateien ändert, 'git diff --stat' im Arbeitsbaum ist leer. Der PR-Diff gegen main enthält deshalb zwei Dateien unter .quality/. Komponenten 6 ('Geändert oder neu sind nur ...') und AC-011 ('Nichts unter .quality/ außer Artefakten') widersprechen dem. Ein Tester, der AC-011 gegen main misst, findet beide Dateien und meldet FAIL, obwohl der Herausgeber sie bewusst vorangestellt hat.",
+      "fix": "In Komponenten 6 und Offene Punkte Nr. 6 den tatsächlichen Stand nennen: Commit 862f20ed (testGlobs, Manifest) liegt als Vorlauf auf dem Branch. Festlegen, wogegen AC-011 gemessen wird, z. B. gegen 862f20ed als Basis, oder dass der Herausgeber diese zwei Dateien ausdrücklich als Ausnahme von AC-011 im PR freigibt. Die gesperrten Anforderungen bleiben unverändert, die Auslegung steht im Entwurf und im Testplan des Testers."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "design.md",
+      "line": 214,
+      "title": "Aussage 'skip: von T3 ist ohne FN_E2E nicht per Lauf belegbar' stimmt nur zur Hälfte",
+      "detail": "'flutter test test/e2e/gateway_invite_e2e_test.dart' ohne FN_E2E gibt für T3 die eigene Begründung aus ('Skip: Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)'), obwohl das Gruppen-skip aktiv ist. Alle anderen Tests der Gruppe zeigen den Gruppentext ('Setze FN_E2E=1 ...'). Das eigene skip ist also an der Testausgabe ablesbar, die Zählung '~10' belegt es dagegen nicht. Das ergänzt den Quelltext-Beleg und macht aus T3 weiter keinen Beleg.",
+      "fix": "Im Entwurf und im Testplan ergänzen: Der Tester vermerkt die ausgegebene Skip-Zeile für T3 als Ergänzung zum Quelltext-Beleg. Ein Lauf des Tests selbst bleibt ausgeschlossen."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "design.md",
+      "line": 321,
+      "title": "Wert und Verdrahtung von E2e.waitTimeout sind durch keinen Test geschützt",
+      "detail": "AC-005 wird nur per Review und Suche belegt. Ein Tippfehler im Wert (z. B. 3 s statt 30 s) oder ein Default, der nicht auf waitTimeout zeigt, ließe alle vier Tests grün. Die Tests dürfen waitTimeout nach AC-008 nicht verwenden, damit sie gegen main übersetzen. Das ist von den Anforderungen so gedeckt.",
+      "fix": "Keine Änderung nötig. Im Code-Gate den Wert 30 s und den Default in beiden Signaturen ausdrücklich per Diff prüfen."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "design.md",
+      "line": 100,
+      "title": "Der Helfername _checked sagt nicht, dass er die Bedingung auswertet und Fehler benennt",
+      "detail": "_checked und _checkedAsync werten die Bedingung aus und wandeln jeden Fehler in den benannten StateError um. Der Name beschreibt das nicht. Der Aufbau von T3 wiederholt außerdem rund 15 Zeilen des Vorgängertests, das passt aber zum Muster der Datei, in der jeder Test eigenständig aufgebaut ist.",
+      "fix": "Optional umbenennen, z. B. _evaluate/_evaluateAsync. Der Dartdoc-Satz zu den Helfern nennt das Warum bereits."
+    }
+  ],
+  "summary": "Entwurf und vorab geschriebene Tests sind in sich stimmig: flutter analyze ist sauber, Test 1 und 2 sind erwartungsgemäß rot, Test 3 und 4 grün, T2 und T3 entsprechen dem Entwurf. Zwei Aussagen in design.md zum Stand des Arbeitsbaums sind aber falsch: Die beiden Dokumente liegen nicht im Baum, und die Änderung an .quality/config.json ist bereits als Commit auf dem Branch. Beides führt zu Nacharbeit in der Implementierung bzw. bei AC-011.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Entwurf und vorab geschriebene Tests sind in sich stimmig: flutter analyze ist sauber, Test 1 und 2 sind erwartungsgemäß rot, Test 3 und 4 grün, T2 und T3 entsprechen dem Entwurf. Zwei Aussagen in design.md zum Stand des Arbeitsbaums sind aber falsch: Die beiden Dokumente liegen nicht im Baum, und die Änderung an .quality/config.json ist bereits als Commit auf dem Branch. Beides führt zu Nacharbeit in der Implementierung bzw. bei AC-011.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 36,
+        "title": "Entwurf behauptet, Codetestplan und ENTSCHEIDUNGEN.md lägen mit dem #701-Inhalt im Arbeitsbaum",
+        "detail": "design.md nennt die Dokumente 'ungestaged im Arbeitsbaum' und 'gelesen' (Abschnitt Vorgefundener Stand, letzter Punkt; Komponenten 4 und 5, jeweils erster Absatz; Reihenfolge Schritt 7; Abbildung AC-009 und AC-010; Risiken-Zeile 'Die Dokumente liegen vor T1 im Baum'). Tatsächlich sind beide Dateien unverändert. 'git grep -E \"#701|2026-12-21\"' findet in beiden Dateien nur die bestehende Zeile 76 des Codetestplans (#744), die #701 im Text nennt. Die Zeile 'Stand' endet nicht auf einen Eintrag #701, in E-36 steht kein Nachtrag (Zeile 218, danach Leerzeile und '## E-37'). Der Auftrag nennt den Stand selbst so. Die Anweisung 'stimmt sie, schreibt er nichts neu' und 'stagen' würde unveränderte Dateien stagen; AC-009 und AC-010 blieben unerfüllt und müssten im Code-Gate nachgearbeitet werden.",
+        "fix": "In 'Vorgefundener Stand', Komponenten 4 und 5, Schritt 7, Abbildung AC-009 und AC-010 und den Risiken festhalten: Die Dokumente sind im Arbeitsbaum unverändert. Der Implementierer legt Zeile 'Stand', Zeile '| #701' und den Nachtrag zu E-36 nach dem verbindlichen Wortlaut neu an und stagt beide Dateien mit 'git add <Pfad>'. Den Satz 'stimmt sie, schreibt er nichts neu' streichen. Den Punkt 'T3 fehlt noch' ebenfalls streichen, T2 und T3 liegen inzwischen gestaged vor."
+      },
+      {
+        "id": "F-2",
+        "severity": "MINOR",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 276,
+        "title": "Die Änderung an .quality/config.json ist als Commit 862f20ed auf dem Branch und damit Teil des PR-Diffs gegen main",
+        "detail": "design.md (Vorgefundener Stand, Komponenten 6, Offene Punkte Nr. 6) beschreibt die Änderung an .quality/config.json und .quality/agents.manifest.json als ungestagte Änderung im Arbeitsbaum, die 'nicht von diesem Run gestaged' wird. 'git log --oneline main..HEAD' zeigt 862f20ed 'chore(quality): e2e_support.dart nicht mehr in testGlobs (#701)'. 'git show --stat' zeigt, dass der Commit beide .quality-Dateien ändert, 'git diff --stat' im Arbeitsbaum ist leer. Der PR-Diff gegen main enthält deshalb zwei Dateien unter .quality/. Komponenten 6 ('Geändert oder neu sind nur ...') und AC-011 ('Nichts unter .quality/ außer Artefakten') widersprechen dem. Ein Tester, der AC-011 gegen main misst, findet beide Dateien und meldet FAIL, obwohl der Herausgeber sie bewusst vorangestellt hat.",
+        "fix": "In Komponenten 6 und Offene Punkte Nr. 6 den tatsächlichen Stand nennen: Commit 862f20ed (testGlobs, Manifest) liegt als Vorlauf auf dem Branch. Festlegen, wogegen AC-011 gemessen wird, z. B. gegen 862f20ed als Basis, oder dass der Herausgeber diese zwei Dateien ausdrücklich als Ausnahme von AC-011 im PR freigibt. Die gesperrten Anforderungen bleiben unverändert, die Auslegung steht im Entwurf und im Testplan des Testers."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "design.md",
+        "line": 214,
+        "title": "Aussage 'skip: von T3 ist ohne FN_E2E nicht per Lauf belegbar' stimmt nur zur Hälfte",
+        "detail": "'flutter test test/e2e/gateway_invite_e2e_test.dart' ohne FN_E2E gibt für T3 die eigene Begründung aus ('Skip: Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)'), obwohl das Gruppen-skip aktiv ist. Alle anderen Tests der Gruppe zeigen den Gruppentext ('Setze FN_E2E=1 ...'). Das eigene skip ist also an der Testausgabe ablesbar, die Zählung '~10' belegt es dagegen nicht. Das ergänzt den Quelltext-Beleg und macht aus T3 weiter keinen Beleg.",
+        "fix": "Im Entwurf und im Testplan ergänzen: Der Tester vermerkt die ausgegebene Skip-Zeile für T3 als Ergänzung zum Quelltext-Beleg. Ein Lauf des Tests selbst bleibt ausgeschlossen."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "design.md",
+        "line": 321,
+        "title": "Wert und Verdrahtung von E2e.waitTimeout sind durch keinen Test geschützt",
+        "detail": "AC-005 wird nur per Review und Suche belegt. Ein Tippfehler im Wert (z. B. 3 s statt 30 s) oder ein Default, der nicht auf waitTimeout zeigt, ließe alle vier Tests grün. Die Tests dürfen waitTimeout nach AC-008 nicht verwenden, damit sie gegen main übersetzen. Das ist von den Anforderungen so gedeckt.",
+        "fix": "Keine Änderung nötig. Im Code-Gate den Wert 30 s und den Default in beiden Signaturen ausdrücklich per Diff prüfen."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "design.md",
+        "line": 100,
+        "title": "Der Helfername _checked sagt nicht, dass er die Bedingung auswertet und Fehler benennt",
+        "detail": "_checked und _checkedAsync werten die Bedingung aus und wandeln jeden Fehler in den benannten StateError um. Der Name beschreibt das nicht. Der Aufbau von T3 wiederholt außerdem rund 15 Zeilen des Vorgängertests, das passt aber zum Muster der Datei, in der jeder Test eigenständig aufgebaut ist.",
+        "fix": "Optional umbenennen, z. B. _evaluate/_evaluateAsync. Der Dartdoc-Satz zu den Helfern nennt das Warum bereits."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 2 Dateien, 301 Einfügungen, 7 Löschungen (e2e_support_test.dart neu, gateway_invite_e2e_test.dart)",
+      "flutter analyze test/e2e/e2e_support_test.dart test/e2e/gateway_invite_e2e_test.dart: No issues found",
+      "flutter test test/e2e/e2e_support_test.dart: +2 -2; AC-001 und AC-002 rot (rohe _TypeError, kein StateError mit Präfix), AC-003 und AC-004 grün, wie im Entwurf erwartet",
+      "flutter test test/e2e/gateway_invite_e2e_test.dart ohne FN_E2E: alle 10 übersprungen, kein Fehler; T3 zeigt 'Skip: Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)'",
+      "git diff --cached test/e2e/gateway_invite_e2e_test.dart: genau 7 geänderte Bedingungszeilen laut Tabelle, T3 entspricht dem Codeblock im Entwurf, genau ein neues skip:",
+      "git grep nach throwsA, catch und on-Klauseln im Zusammenhang mit E2e.until in test/ und pen-Test/: kein Treffer",
+      "git grep nach e2e_support und test/e2e in test/, tool/ und .github/: keine Wächter-Tests über test/e2e; tool/e2e.sh ruft 'flutter test test/e2e --concurrency=1', e2e_support_test.dart läuft dort mit",
+      "git grep nach #701 und 2026-12-21 in Codetestplan und ENTSCHEIDUNGEN.md: nur bestehende Zeile 76 (#744); Zeile 3 und E-36 enthalten keinen Eintrag zu #701",
+      "git log --oneline main..HEAD: 862f20ed (.quality/config.json und agents.manifest.json); git diff --stat im Arbeitsbaum leer",
+      "Nicht ausführbar: dart format (nicht in reviewerBashAllow); im Projekt gibt es keine Formatter-Konfiguration, die Bestandsdateien überschreiten 80 Zeichen durchgängig"
+    ],
+    "ac_results": []
+  }
+}

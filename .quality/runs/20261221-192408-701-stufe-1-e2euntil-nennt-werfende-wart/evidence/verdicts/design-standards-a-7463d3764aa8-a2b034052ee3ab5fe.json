@@ -1,0 +1,81 @@
+{
+  "agentId": "a2b034052ee3ab5fe",
+  "agentType": "qg-rev-standards-a-medium",
+  "recordedAt": "2026-12-22T08:59:08.216Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "medium",
+  "stand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "startStand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/e2e/gateway_invite_e2e_test.dart",
+      "line": 65,
+      "title": "Neues skip: an T3 ist eine angeordnete, dokumentierte Ausnahme",
+      "detail": "STD-TEST-04 [M] verbietet .skip. Das skip: in Zeile 65 ist das einzige neue skip: im Dart-Quelltext, wie AC-007 und AC-011 es verlangen. Die Anweisung des Herausgebers vom 21.12.2026 (Q-03) liegt vor. Der Entwurf führt die Ausnahme ausdrücklich auf und begründet sie. Er hält fest, dass T3 kein Rot-Test ist und nichts belegt. Codetestplan und Nachtrag zu E-36 Punkt 6 führen T3 als „deaktiviert, nicht getestet, kein Beleg“. Der Katalog stuft jedes neue .skip als MAJOR ein. Ich werte es hier nicht als Verstoß, weil die gesperrten Anforderungen es vorschreiben.",
+      "fix": "Keine Änderung nötig. Ein Prüfer in der Phase CODE soll das skip: gegen die Ausnahme in design.md (Abschnitt „Ausnahmen von Standards“) und AC-007 abgleichen. Es darf kein weiteres skip: hinzukommen. Das bestätigt `git grep -n -e \"skip:\"` auf den drei Dart-Dateien: Es treffen nur Zeile 31 (Gruppe, unverändert) und Zeile 65."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-05",
+      "file": "design.md",
+      "line": 100,
+      "title": "Der Name des Helfers _checked sagt wenig über seinen Zweck",
+      "detail": "`_checked` und `_checkedAsync` werten die Bedingung aus und benennen einen Fehler der Bedingung. Der Name verrät das nicht. Der geplante Dartdoc-Satz zum Warum mildert das. Dasselbe gilt für die Konstante `_guard` im Test, die ebenfalls dokumentiert ist. Eine Regelverletzung ist es nicht, nur eine Anregung.",
+      "fix": "Optional umbenennen, z. B. in `_evaluate` und `_evaluateAsync`. Nötig ist das nicht."
+    }
+  ],
+  "summary": "Der Entwurf passt zu den bestehenden Mustern und lässt Signaturen, Rückgabetyp und alle 516 Aufrufer unverändert. Seine Fehlerbehandlung ist als Konzept beschrieben. Die gestagten Tests (e2e_support_test.dart, T2, T3) analysieren ohne Befund und verhalten sich wie im Entwurf beschrieben: Test 1 und 2 sind rot, Test 3 und 4 grün, T3 ist übersprungen. Ich habe keinen belegbaren Standardverstoß gefunden, der später nachgearbeitet werden müsste.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf passt zu den bestehenden Mustern und lässt Signaturen, Rückgabetyp und alle 516 Aufrufer unverändert. Seine Fehlerbehandlung ist als Konzept beschrieben. Die gestagten Tests (e2e_support_test.dart, T2, T3) analysieren ohne Befund und verhalten sich wie im Entwurf beschrieben: Test 1 und 2 sind rot, Test 3 und 4 grün, T3 ist übersprungen. Ich habe keinen belegbaren Standardverstoß gefunden, der später nachgearbeitet werden müsste.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/e2e/gateway_invite_e2e_test.dart",
+        "line": 65,
+        "title": "Neues skip: an T3 ist eine angeordnete, dokumentierte Ausnahme",
+        "detail": "STD-TEST-04 [M] verbietet .skip. Das skip: in Zeile 65 ist das einzige neue skip: im Dart-Quelltext, wie AC-007 und AC-011 es verlangen. Die Anweisung des Herausgebers vom 21.12.2026 (Q-03) liegt vor. Der Entwurf führt die Ausnahme ausdrücklich auf und begründet sie. Er hält fest, dass T3 kein Rot-Test ist und nichts belegt. Codetestplan und Nachtrag zu E-36 Punkt 6 führen T3 als „deaktiviert, nicht getestet, kein Beleg“. Der Katalog stuft jedes neue .skip als MAJOR ein. Ich werte es hier nicht als Verstoß, weil die gesperrten Anforderungen es vorschreiben.",
+        "fix": "Keine Änderung nötig. Ein Prüfer in der Phase CODE soll das skip: gegen die Ausnahme in design.md (Abschnitt „Ausnahmen von Standards“) und AC-007 abgleichen. Es darf kein weiteres skip: hinzukommen. Das bestätigt `git grep -n -e \"skip:\"` auf den drei Dart-Dateien: Es treffen nur Zeile 31 (Gruppe, unverändert) und Zeile 65."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-05",
+        "file": "design.md",
+        "line": 100,
+        "title": "Der Name des Helfers _checked sagt wenig über seinen Zweck",
+        "detail": "`_checked` und `_checkedAsync` werten die Bedingung aus und benennen einen Fehler der Bedingung. Der Name verrät das nicht. Der geplante Dartdoc-Satz zum Warum mildert das. Dasselbe gilt für die Konstante `_guard` im Test, die ebenfalls dokumentiert ist. Eine Regelverletzung ist es nicht, nur eine Anregung.",
+        "fix": "Optional umbenennen, z. B. in `_evaluate` und `_evaluateAsync`. Nötig ist das nicht."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: zwei Dateien gestaged, e2e_support_test.dart (neu, 241 Zeilen) und gateway_invite_e2e_test.dart (+60/-7). Die sieben T2-Zeilen stimmen mit der Tabelle in Komponenten 2 überein.",
+      "flutter analyze test/e2e/e2e_support_test.dart test/e2e/gateway_invite_e2e_test.dart: „No issues found!“ (Regeln des Projekts: strict-casts, strict-inference, require_trailing_commas, directives_ordering, unawaited_futures, avoid_dynamic_calls).",
+      "flutter test test/e2e/e2e_support_test.dart (e2e_support.dart unverändert, Stand main): +2 -2. AC-001 und AC-002 rot, weil ein roher _TypeError statt eines StateError ankommt. AC-003 und AC-004 grün (Charakterisierung). Das entspricht dem Test-first-Zustand im Entwurf.",
+      "flutter test test/e2e/gateway_invite_e2e_test.dart ohne FN_E2E: „All tests skipped“, kein Fehler. T3 steht mit dem skip:-Text „Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)“ in der Gruppe.",
+      "git grep auf die drei Dart-Dateien nach den fünf Zeichenfolgen des Wächters aus #709, nach `skip:`, `Minuten` und `@Timeout`: keine Treffer außer den zwei skip:-Zeilen (31 und 65) in gateway_invite_e2e_test.dart. git diff --cached --check ohne Befund.",
+      "Gelesen und abgeglichen: analysis_options.yaml, dart.yml (CI führt flutter analyze und flutter test aus, kein dart format), tool/e2e.sh (flutter test test/e2e lädt die neue Datei ohne Besonderheit), test/tool/material_ui_guard_test.dart (nicht berührt), pubspec.yaml/pubspec.lock (fake_async nur transitiv, wie im Testkommentar behauptet).",
+      "Nicht ausführbar im Prüfer-Modus: `dart format` (Befehl nicht freigegeben) und der Pub-Cache-Zugriff für die test_api-Zeilen in Punkt (5) des Nachtrags. Zeilenlängen über 120 Zeichen entsprechen dem Bestand der Projektdateien, und die CI prüft sie nicht."
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "agentId": "abb828a166bb84ff7",
+  "agentType": "qg-rev-security-a-medium",
+  "recordedAt": "2026-12-21T21:09:56.530Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "medium",
+  "stand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "startStand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [],
+  "summary": "Der Entwurf betrifft nur Test-Hilfscode und Dokumente und berührt keine Vertrauensgrenze der App. Er hat keine neuen Abhängigkeiten, keine Geheimnisse und kein Logging. Der Fehlerpfad bricht fail-closed ab (jede werfende Bedingung endet sofort mit einem StateError, ohne Wiederholen oder Verschlucken). Das einzige gestagte File `test/e2e/e2e_support_test.dart` ist frei von Geheimnissen (gitleaks ohne Fund), und der Test-Zustand wird sicher wiederhergestellt (T3-Teardown mit Merker).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf betrifft nur Test-Hilfscode und Dokumente und berührt keine Vertrauensgrenze der App. Er hat keine neuen Abhängigkeiten, keine Geheimnisse und kein Logging. Der Fehlerpfad bricht fail-closed ab (jede werfende Bedingung endet sofort mit einem StateError, ohne Wiederholen oder Verschlucken). Das einzige gestagte File `test/e2e/e2e_support_test.dart` ist frei von Geheimnissen (gitleaks ohne Fund), und der Test-Zustand wird sicher wiederhergestellt (T3-Teardown mit Merker).",
+    "findings": [],
+    "evidence": [
+      "Gelesen: requirements.md, design.md, test/e2e/e2e_support_test.dart (gestagt, 241 Zeilen), test/e2e/e2e_support.dart (Zeilen 100 bis 147, Stand vor T1), test/e2e/gateway_invite_e2e_test.dart (Zeilen 25 bis 65 und 140 bis 165).",
+      "git diff --cached --stat: nur test/e2e/e2e_support_test.dart (+241), kein lib/, keine Abhängigkeitsdateien.",
+      "gitleaks protect --staged --redact --no-banner: 0 commits scanned, no leaks found.",
+      "Vertrauensgrenzen: keine berührt. Eingaben des Helfers (Bedingung, timeout, what) sind Konstanten im Testcode, es gibt keine externe Eingabe, Schema-Validierung und Autorisierung sind nicht einschlägig. design.md, Abschnitt „Datenfluss und Vertrauensgrenzen“, hält das fest.",
+      "Geheimnisse: Entwurf, Tests und Dokumenttexte enthalten keine Zugangsdaten. T3 nutzt `_login('insa')` bis `_login('insd')` mit den bestehenden E2E-Konten (künstlich, lokaler Synapse).",
+      "Lieferkette: keine neuen Pakete, kein Eintrag in pubspec.*; `fake_async` wird bewusst nicht aufgenommen (L-09).",
+      "Fehlerverhalten: `catch (e, st)` ohne `on`-Klausel mit `Error.throwWithStackTrace`. Das ist kein leerer catch, nichts wird verschluckt, der Aufruf endet fail-closed. Die Zeitüberschreitung bleibt außerhalb der Helfer. `cond()` und `await` stehen beide im `try`, daher entkommt kein synchroner Wurf.",
+      "Zustandskonsistenz (A10): Das T3-Teardown schaltet A's Sync nur wieder ein, solange der Merker `syncPaused` gesetzt ist. Er wird vor `abortSync()` gesetzt und danach ohne `await` zurückgesetzt, ein doppeltes `backgroundSync = true` kommt nicht vor. Das Anhalten über `a.sdkClient!` entspricht dem bestehenden Muster in gateway_invite_e2e_test.dart (Zeilen 153 bis 155).",
+      "Logging und Ausgabe: kein Logging, kein print. Der Fehlertext des Originals erscheint nur in der Ausgabe des Test-Runners. Es entsteht keine neue Offenlegung, und die Konten sind lokal und künstlich.",
+      "Missbrauchstests: Für Test-Hilfscode entfällt die Anforderung nach Tests zu fehlenden Rechten, Injection und Übergrößen. Die vier Tests decken die relevanten Fehlerpfade ab (synchroner Wurf, Wurf im Future, Wurf vor dem Future, `Error` und `Exception`, wirft erst beim dritten Aufruf, ohne `what`)."
+    ],
+    "ac_results": []
+  }
+}

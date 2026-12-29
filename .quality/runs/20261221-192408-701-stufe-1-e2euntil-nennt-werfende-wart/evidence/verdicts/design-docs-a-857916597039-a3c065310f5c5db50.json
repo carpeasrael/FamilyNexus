@@ -1,0 +1,142 @@
+{
+  "agentId": "a3c065310f5c5db50",
+  "agentType": "qg-rev-docs-a-medium",
+  "recordedAt": "2026-12-21T20:51:27.928Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "medium",
+  "stand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "startStand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/e2e/e2e_support_test.dart",
+      "line": 72,
+      "title": "Direkter Anschluss des Originaltextes wird nicht geprüft",
+      "detail": "AC-001 verlangt, dass auf das Präfix unmittelbar der Text des ursprünglichen Fehlers folgt. Die Assertion `allOf(startsWith(prefix), isNot(startsWith('$prefix ')), contains(original))` fängt ein doppeltes Leerzeichen und eine leere Klammer. Sie ließe aber eine Meldung wie `Wartebedingung wirft (W1): TypeError: Null check operator …` durch. Das ist ein Randfall und kein Fehler im Entwurf, denn der geplante Helfer schreibt `$error` direkt hinter das Präfix.",
+      "fix": "Optional für die TypeError-Fälle zusätzlich `startsWith('$prefix$original')` prüfen. Beim StateError-Fall geht das nicht, weil `StateError.toString()` mit `Bad state: ` beginnt."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-05",
+      "file": "design.md",
+      "line": null,
+      "title": "Coverage der geänderten Zeilen in e2e_support.dart ist nur Lesart",
+      "detail": "Der Entwurf verzichtet auf eine Messung. Das Projekt hat keinen Coverage-Check in `.quality/config.json`. Ob die vier Tests alle Zweige von `_checked`, `_checkedAsync` und `_conditionError` erreichen, ist nur durch Lesen begründet.",
+      "fix": "Optional im Code-Gate `flutter test --coverage test/e2e/e2e_support_test.dart` ausführen und die geänderten Zeilen in `test/e2e/e2e_support.dart` im lcov-Bericht prüfen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 242,
+      "title": "Zeilenangaben zu package:test_api in Punkt (5) des Nachtrags sind unbelegt",
+      "detail": "`invoker.dart :333–338, :278, :289, :310` stammen laut Entwurf und Anforderungen (Q-02) aus der Mitteilung des Herausgebers, und kein Agent hat sie gelesen. Auch dieser Prüfer konnte den Pub-Cache nicht lesen (Lesezugriff verweigert). Der Nachtrag führt sie als „Beleg“, ohne die Herkunft zu nennen. Der Entwurf legt das offen und sieht eine optionale Gegenprobe des Testers vor. Das Risiko einer veralteten Zeilenangabe bleibt dokumentiert.",
+      "fix": "Beim Code-Gate die Gegenprobe am Pub-Cache machen, wo zugänglich. Bei Abweichung die Zeilenzahlen anpassen, nicht den Sinn von Punkt (5)."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "design.md",
+      "line": 104,
+      "title": "Dartdoc-Plan nennt die Parameter cond, timeout und what nicht ausdrücklich",
+      "detail": "Der Plan verlangt Zweck, Frist je Aufruf und beide Fehlerfälle mit Meldungsformat (mit und ohne `what`). `what` ist damit abgedeckt. `cond` und `timeout` ergeben sich nur indirekt. Das genügt für AC-005 und die Dart-Form.",
+      "fix": "Optional im Dartdoc `[cond]`, `[timeout]` und `[what]` mit eckigen Klammern ansprechen, so wie der bestehende Kommentar `[cond]`."
+    }
+  ],
+  "summary": "Der Entwurf bildet alle 11 AC ab. Die Ausnahmen von STD-TEST-01, -02, -04 und -05 sind begründet, und die Dokumentation (Dartdoc, Nachtrag zu E-36, Codetestplan) ist vollständig geplant. Die vier vorab gestagten Tests sind rot ohne T1 (AC-001 und AC-002) bzw. als Charakterisierung grün (AC-003 und AC-004), analysieren ohne Befund und prüfen inhaltlich. Es gibt nur INFO-Anregungen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf bildet alle 11 AC ab. Die Ausnahmen von STD-TEST-01, -02, -04 und -05 sind begründet, und die Dokumentation (Dartdoc, Nachtrag zu E-36, Codetestplan) ist vollständig geplant. Die vier vorab gestagten Tests sind rot ohne T1 (AC-001 und AC-002) bzw. als Charakterisierung grün (AC-003 und AC-004), analysieren ohne Befund und prüfen inhaltlich. Es gibt nur INFO-Anregungen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/e2e/e2e_support_test.dart",
+        "line": 72,
+        "title": "Direkter Anschluss des Originaltextes wird nicht geprüft",
+        "detail": "AC-001 verlangt, dass auf das Präfix unmittelbar der Text des ursprünglichen Fehlers folgt. Die Assertion `allOf(startsWith(prefix), isNot(startsWith('$prefix ')), contains(original))` fängt ein doppeltes Leerzeichen und eine leere Klammer. Sie ließe aber eine Meldung wie `Wartebedingung wirft (W1): TypeError: Null check operator …` durch. Das ist ein Randfall und kein Fehler im Entwurf, denn der geplante Helfer schreibt `$error` direkt hinter das Präfix.",
+        "fix": "Optional für die TypeError-Fälle zusätzlich `startsWith('$prefix$original')` prüfen. Beim StateError-Fall geht das nicht, weil `StateError.toString()` mit `Bad state: ` beginnt."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-05",
+        "file": "design.md",
+        "line": null,
+        "title": "Coverage der geänderten Zeilen in e2e_support.dart ist nur Lesart",
+        "detail": "Der Entwurf verzichtet auf eine Messung. Das Projekt hat keinen Coverage-Check in `.quality/config.json`. Ob die vier Tests alle Zweige von `_checked`, `_checkedAsync` und `_conditionError` erreichen, ist nur durch Lesen begründet.",
+        "fix": "Optional im Code-Gate `flutter test --coverage test/e2e/e2e_support_test.dart` ausführen und die geänderten Zeilen in `test/e2e/e2e_support.dart` im lcov-Bericht prüfen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 242,
+        "title": "Zeilenangaben zu package:test_api in Punkt (5) des Nachtrags sind unbelegt",
+        "detail": "`invoker.dart :333–338, :278, :289, :310` stammen laut Entwurf und Anforderungen (Q-02) aus der Mitteilung des Herausgebers, und kein Agent hat sie gelesen. Auch dieser Prüfer konnte den Pub-Cache nicht lesen (Lesezugriff verweigert). Der Nachtrag führt sie als „Beleg“, ohne die Herkunft zu nennen. Der Entwurf legt das offen und sieht eine optionale Gegenprobe des Testers vor. Das Risiko einer veralteten Zeilenangabe bleibt dokumentiert.",
+        "fix": "Beim Code-Gate die Gegenprobe am Pub-Cache machen, wo zugänglich. Bei Abweichung die Zeilenzahlen anpassen, nicht den Sinn von Punkt (5)."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "design.md",
+        "line": 104,
+        "title": "Dartdoc-Plan nennt die Parameter cond, timeout und what nicht ausdrücklich",
+        "detail": "Der Plan verlangt Zweck, Frist je Aufruf und beide Fehlerfälle mit Meldungsformat (mit und ohne `what`). `what` ist damit abgedeckt. `cond` und `timeout` ergeben sich nur indirekt. Das genügt für AC-005 und die Dart-Form.",
+        "fix": "Optional im Dartdoc `[cond]`, `[timeout]` und `[what]` mit eckigen Klammern ansprechen, so wie der bestehende Kommentar `[cond]`."
+      }
+    ],
+    "evidence": [
+      "flutter test test/e2e/e2e_support_test.dart --reporter expanded, ohne T1 auf main: 2 bestanden, 2 fehlgeschlagen. AC-001 und AC-002 sind rot, weil der rohe `_TypeError` ankommt statt eines StateError mit Präfix `Wartebedingung wirft (W1/W2): `. AC-003 und AC-004 sind grün (Charakterisierung). Das entspricht dem Rot-Nachweis (tests-red) und der Beschreibung im Entwurf.",
+      "flutter analyze test/e2e/e2e_support_test.dart: No issues found.",
+      "Gelesen: requirements.md, design.md, test/e2e/e2e_support_test.dart (207 Zeilen, vier test-Aufrufe, kein skip/only, Namen `#701 AC-00x`), test/e2e/e2e_support.dart (Stand main, `Duration(seconds: 30)` zweimal, keine Treffer für Minuten/@Timeout), test/e2e/gateway_invite_e2e_test.dart (genau sieben Bedingungen `E2e.until(... family!(...)! .request ...)` in den Zeilen 48, 59, 60, 89, 130, 175, 188, passend zur Tabelle im Entwurf), Codetestplan (Zeile `Stand`, Zeile `| #744` bei 76, `| #715` bei 77), docs/ENTSCHEIDUNGEN.md (E-36 hat genau einen Punkt in Zeile 218, danach `## E-37`), analysis_options.yaml, pubspec.yaml (fake_async nicht direkt).",
+      "Gedankliche Prüfung gegen den geplanten T1-Helfer (try/catch, Error.throwWithStackTrace): Alle vier Tests würden bestehen, auch W2c (Wurf vor dem Future) und der Stack-Rahmen `_syncConditionThrows`/`_asyncConditionThrows`. `_syncConditionThrows` ist kein Teilstring von `_asyncConditionThrows`.",
+      "STD-TEST-01 gilt für AC-005, AC-006 und AC-008 bis AC-011 nur als begründete Ausnahme (Quelltext, Dokumente, Läufe des Testers). Das ist in den gesperrten Anforderungen und im Entwurf festgehalten und entspricht der Praxis im Codetestplan (Zeile #744).",
+      "Die Ausnahmen von STD-TEST-04 (echte Zeit; `skip:` an T3) sind im Entwurf ausdrücklich begründet: Anweisung des Herausgebers, kein bestehender Test abgeschwächt, Reaktivierung beschrieben. Das gilt ebenso für T3 ist kein Rot-Test (STD-TEST-02).",
+      "Ein Lauf von `flutter analyze` und `flutter test` ganz oder ein Lauf von T3 ist in dieser Phase nicht möglich oder nicht vorgesehen. T2 und T3 stehen noch nicht im Diff und sind nur als Entwurf geprüft."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test `#701 AC-001: E2e.until meldet eine werfende Bedingung sofort mit Namen` vorhanden. Er prüft Präfix mit und ohne what, ursprünglichen Stack, Dauer unter 2 s, den dritten Aufruf (calls == 3) und StateError statt TypeError. Er ist rot ohne T1 (roher _TypeError)."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Test `#701 AC-002: E2e.untilAsync …` vorhanden. Er prüft dieselben Fälle plus synchronen Wurf ohne async (W2c) und StateError im Future (W2d). Er ist rot ohne T1."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test `#701 AC-003 …` vorhanden. Er prüft Zeitüberschreitung bei beiden Methoden, mit und ohne what, mit Unter- und Obergrenze. Er ist grün auf main (Charakterisierung)."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test `#701 AC-004 …` vorhanden. Er prüft die Rückkehr ohne Fehler bei beiden Methoden, mindestens drei Aufrufe, unter 5 s. Er ist grün auf main (Charakterisierung)."
+      }
+    ]
+  }
+}

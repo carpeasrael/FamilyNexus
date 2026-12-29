@@ -1,0 +1,105 @@
+{
+  "agentId": "a1529a0e7994f9343",
+  "agentType": "qg-rev-docs-a-medium",
+  "recordedAt": "2026-12-21T21:14:23.858Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "medium",
+  "stand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "startStand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md (Komponenten 4, Codetestplan-Zeile #701)",
+      "line": 233,
+      "title": "Zeile #701 nennt die Exception-Teilfälle der Tests nicht",
+      "detail": "Die Beschreibung von Test 1 und Test 2 zählt TypeError, StateError und den synchronen Wurf bei untilAsync auf, nicht die Teilfälle mit FormatException (W1d, W2e), die e2e_support_test.dart jetzt enthält.",
+      "fix": "Optional einen Halbsatz ergänzen („auch wenn sie eine Exception wirft, die kein Error ist“); der Wortlaut ist im Entwurf als verbindlich markiert, daher nur mit Freigabe."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": "design.md (Ausnahmen von Standards)",
+      "line": 55,
+      "title": "AC-005, AC-006 und AC-008 bis AC-011 ohne Test mit AC-ID im Namen",
+      "detail": "Ausnahme ist im Entwurf begründet und in den gesperrten Anforderungen vorgesehen (Quelltext, Dokumente, Umfang, Läufe des Testers). AC-005 und AC-006 sind allein durch Review und flutter analyze belegt, ein zurückgenommenes `?.` fängt kein Test.",
+      "fix": "Keine Änderung nötig; der Code-Review muss die sieben Zeilen gegen die Tabelle in Komponenten Punkt 2 prüfen."
+    }
+  ],
+  "summary": "Entwurf und vorab geschriebene Tests bestehen die Docs-Prüfung: AC-001 bis AC-004 haben Tests mit AC-ID, Test 1 und 2 sind ohne T1 nachweislich rot (Test 3 und 4 grün, als Charakterisierung begründet), die Ausnahmen von STD-TEST-01, -02 und -04 sind im Entwurf ausdrücklich begründet, und der Dokumentationsplan (Dartdoc, Nachtrag zu E-36, Codetestplan) ist vollständig und mit Code und Wächtern konsistent. Es bleiben nur zwei INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Entwurf und vorab geschriebene Tests bestehen die Docs-Prüfung: AC-001 bis AC-004 haben Tests mit AC-ID, Test 1 und 2 sind ohne T1 nachweislich rot (Test 3 und 4 grün, als Charakterisierung begründet), die Ausnahmen von STD-TEST-01, -02 und -04 sind im Entwurf ausdrücklich begründet, und der Dokumentationsplan (Dartdoc, Nachtrag zu E-36, Codetestplan) ist vollständig und mit Code und Wächtern konsistent. Es bleiben nur zwei INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md (Komponenten 4, Codetestplan-Zeile #701)",
+        "line": 233,
+        "title": "Zeile #701 nennt die Exception-Teilfälle der Tests nicht",
+        "detail": "Die Beschreibung von Test 1 und Test 2 zählt TypeError, StateError und den synchronen Wurf bei untilAsync auf, nicht die Teilfälle mit FormatException (W1d, W2e), die e2e_support_test.dart jetzt enthält.",
+        "fix": "Optional einen Halbsatz ergänzen („auch wenn sie eine Exception wirft, die kein Error ist“); der Wortlaut ist im Entwurf als verbindlich markiert, daher nur mit Freigabe."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": "design.md (Ausnahmen von Standards)",
+        "line": 55,
+        "title": "AC-005, AC-006 und AC-008 bis AC-011 ohne Test mit AC-ID im Namen",
+        "detail": "Ausnahme ist im Entwurf begründet und in den gesperrten Anforderungen vorgesehen (Quelltext, Dokumente, Umfang, Läufe des Testers). AC-005 und AC-006 sind allein durch Review und flutter analyze belegt, ein zurückgenommenes `?.` fängt kein Test.",
+        "fix": "Keine Änderung nötig; der Code-Review muss die sieben Zeilen gegen die Tabelle in Komponenten Punkt 2 prüfen."
+      }
+    ],
+    "evidence": [
+      "flutter test test/e2e/e2e_support_test.dart (ohne T1, e2e_support.dart unverändert): +2 -2; rot: AC-001 und AC-002 (rohes _TypeError statt StateError mit Präfix), grün: AC-003 und AC-004",
+      "flutter analyze test/e2e/e2e_support_test.dart: No issues found",
+      "git diff --stat (ungestaged): leer; git diff --cached --stat: nur test/e2e/e2e_support_test.dart, 241 Zeilen",
+      "Read gateway_invite_e2e_test.dart: die sieben Zeilen 48, 59, 60, 89, 130, 175, 188 entsprechen der Tabelle im Entwurf; Zeile 153 bis 157 belegt sdkClient, backgroundSync und abortSync",
+      "Read gateway_account_e2e_test.dart 216 bis 219: Muster mit skip: vor dem Rumpf bestätigt",
+      "Read e2e_support.dart: Duration(seconds: 30) zweimal in den Signaturen (Zeilen 131 und 140), keine Treffer für minutes, Minuten, @Timeout, skip:",
+      "Read storage_domain_docs_test.dart (229 bis 274) und storage_format_docs_test.dart (322 bis 341): Wächter prüfen Stand-Zeile (startsWith, 2026-12-13, #715) und genau eine Zeile | #715, vom Entwurf eingehalten",
+      "Read release_markers.dart: Der Nachtrag enthält keine MARKE:-Zeile",
+      "git grep nach E2e.until in docs, README, CLAUDE.md und User E2E Test: keine weitere Dokumentation betroffen; git grep nach test/e2e in test, tool, .github: keine Struktur-Wächter über test/e2e",
+      "Nicht prüfbar: test_api 0.7.14 invoker.dart (Zugriff auf ~/.pub-cache verweigert), laut Anforderung optional"
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-001' vorhanden, ohne T1 rot (rohes _TypeError), prüft Präfix, Text, Stack, Dauer, calls==3, StateError, FormatException"
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-002' vorhanden, ohne T1 rot, inkl. synchronem Wurf vor dem Future (W2c) und async-Fällen"
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-003' grün ohne T1 (Charakterisierung), beide Methoden, mit und ohne what"
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-004' grün ohne T1 (Charakterisierung), beide Methoden"
+      }
+    ]
+  }
+}

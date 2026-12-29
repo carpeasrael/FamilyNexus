@@ -1,0 +1,100 @@
+{
+  "agentId": "ae552085f9a9a6ba6",
+  "agentType": "qg-rev-standards-b-medium",
+  "recordedAt": "2026-12-22T09:29:18.159Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "b",
+  "level": "medium",
+  "stand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "startStand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "design.md",
+      "line": 69,
+      "title": "Dokumentierte Ausnahmen von STD-TEST-04 (echte Zeit, skip:)",
+      "detail": "Der Entwurf weicht in zwei Punkten von einer MUSS-Regel ab: echte Zeit mit Schranken von 250 ms bis 5 s in e2e_support_test.dart, und das unbedingte skip: an T3. Beides steht in den gesperrten Anforderungen (A-02, Q-03) und ist im Entwurf unter „Ausnahmen von Standards“ begründet. Die echte Zeit ist unvermeidbar, weil die Wartefunktion mit DateTime.now() misst und fake_async diese Uhr nicht steuert. Das skip: ist eine Anweisung des Herausgebers, kein bestehender Test wird abgeschwächt, und der Inhalt bleibt kompiliert und analysiert im Baum. Es gibt keinen Befund, solange der Mensch die Ausnahmen mit der Freigabe bestätigt.",
+      "fix": "Keine Korrektur nötig. Die Ausnahmen müssen im PR-Text oder in der Codetestplan-Zeile stehen bleiben, wie im Entwurf vorgesehen."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-08",
+      "file": "test/e2e/gateway_invite_e2e_test.dart",
+      "line": 73,
+      "title": "T3 wiederholt den Aufbau des Vorgängertests (rund 15 Zeilen)",
+      "detail": "Die Zeilen 73 bis 88 entsprechen den Zeilen 33 bis 52 des Tests davor. Die Anforderung (AC-007) verlangt diesen Aufbau, und AC-006 verbietet es, den bestehenden Test zu ändern. Ein gemeinsamer Helfer wäre also nur für T3 möglich und würde nichts zusammenführen. Die Datei wiederholt ihren Aufbau in allen Tests, daher entspricht das dem Projektmuster.",
+      "fix": "Keine. Beim späteren Reaktivieren von T3 wäre ein gemeinsamer Helfer für „A gründet, B wird Moderator, C verbraucht den Link“ zu erwägen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-CODE-06",
+      "file": "design.md",
+      "line": 119,
+      "title": "Die Ursache einer werfenden Bedingung bleibt nur als Text und Stack erhalten",
+      "detail": "StateError hat kein cause-Feld. Der Helfer reicht den Fehler als Text ($error) und mit dem ursprünglichen Stack (Error.throwWithStackTrace) weiter, das Fehlerobjekt selbst geht verloren. Das ist die bewusste Entscheidung L-02 und L-03. Kein Aufrufer wertet den Typ aus (Suche in den Anforderungen: kein expect(E2e.until, kein on StateError, kein on TypeError auf E2e.until). Es gibt kein leeres catch und keinen verschluckten Fehler.",
+      "fix": "Keine. Braucht ein Aufrufer später den Typ der Ursache, wäre eine eigene Fehlerklasse mit cause nachzurüsten."
+    }
+  ],
+  "summary": "Der Entwurf und die gestagten Tests (e2e_support_test.dart, T2, T3) halten die Standards ein. Der Analyzer ist sauber, und Test 1 und 2 sind ohne T1 rot, Test 3 und 4 grün, wie der Entwurf es verlangt. Die Stellen, an denen der Entwurf von STD-TEST-01, -02 und -04 abweicht, sind in den gesperrten Anforderungen und im Entwurf begründet. Ich habe keinen Befund über INFO gefunden.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf und die gestagten Tests (e2e_support_test.dart, T2, T3) halten die Standards ein. Der Analyzer ist sauber, und Test 1 und 2 sind ohne T1 rot, Test 3 und 4 grün, wie der Entwurf es verlangt. Die Stellen, an denen der Entwurf von STD-TEST-01, -02 und -04 abweicht, sind in den gesperrten Anforderungen und im Entwurf begründet. Ich habe keinen Befund über INFO gefunden.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "design.md",
+        "line": 69,
+        "title": "Dokumentierte Ausnahmen von STD-TEST-04 (echte Zeit, skip:)",
+        "detail": "Der Entwurf weicht in zwei Punkten von einer MUSS-Regel ab: echte Zeit mit Schranken von 250 ms bis 5 s in e2e_support_test.dart, und das unbedingte skip: an T3. Beides steht in den gesperrten Anforderungen (A-02, Q-03) und ist im Entwurf unter „Ausnahmen von Standards“ begründet. Die echte Zeit ist unvermeidbar, weil die Wartefunktion mit DateTime.now() misst und fake_async diese Uhr nicht steuert. Das skip: ist eine Anweisung des Herausgebers, kein bestehender Test wird abgeschwächt, und der Inhalt bleibt kompiliert und analysiert im Baum. Es gibt keinen Befund, solange der Mensch die Ausnahmen mit der Freigabe bestätigt.",
+        "fix": "Keine Korrektur nötig. Die Ausnahmen müssen im PR-Text oder in der Codetestplan-Zeile stehen bleiben, wie im Entwurf vorgesehen."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-08",
+        "file": "test/e2e/gateway_invite_e2e_test.dart",
+        "line": 73,
+        "title": "T3 wiederholt den Aufbau des Vorgängertests (rund 15 Zeilen)",
+        "detail": "Die Zeilen 73 bis 88 entsprechen den Zeilen 33 bis 52 des Tests davor. Die Anforderung (AC-007) verlangt diesen Aufbau, und AC-006 verbietet es, den bestehenden Test zu ändern. Ein gemeinsamer Helfer wäre also nur für T3 möglich und würde nichts zusammenführen. Die Datei wiederholt ihren Aufbau in allen Tests, daher entspricht das dem Projektmuster.",
+        "fix": "Keine. Beim späteren Reaktivieren von T3 wäre ein gemeinsamer Helfer für „A gründet, B wird Moderator, C verbraucht den Link“ zu erwägen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-CODE-06",
+        "file": "design.md",
+        "line": 119,
+        "title": "Die Ursache einer werfenden Bedingung bleibt nur als Text und Stack erhalten",
+        "detail": "StateError hat kein cause-Feld. Der Helfer reicht den Fehler als Text ($error) und mit dem ursprünglichen Stack (Error.throwWithStackTrace) weiter, das Fehlerobjekt selbst geht verloren. Das ist die bewusste Entscheidung L-02 und L-03. Kein Aufrufer wertet den Typ aus (Suche in den Anforderungen: kein expect(E2e.until, kein on StateError, kein on TypeError auf E2e.until). Es gibt kein leeres catch und keinen verschluckten Fehler.",
+        "fix": "Keine. Braucht ein Aufrufer später den Typ der Ursache, wäre eine eigene Fehlerklasse mit cause nachzurüsten."
+      }
+    ],
+    "evidence": [
+      "flutter analyze test/e2e/e2e_support_test.dart test/e2e/gateway_invite_e2e_test.dart test/e2e/e2e_support.dart: No issues found (strict-casts, strict-raw-types, strict-inference, require_trailing_commas, unawaited_futures, directives_ordering aktiv)",
+      "flutter test test/e2e/e2e_support_test.dart gegen e2e_support.dart aus main (ohne T1): AC-001 und AC-002 rot (roher _TypeError „Null check operator used on a null value“ statt StateError mit Präfix „Wartebedingung wirft (W1): “), AC-003 und AC-004 grün (+2 -2). Das ist der erwartete Test-first-Zustand. Lessthan/greaterThanOrEqualTo mit Duration funktionieren (Test 3 läuft durch).",
+      "git diff --cached --stat: nur test/e2e/e2e_support_test.dart (neu, +241) und test/e2e/gateway_invite_e2e_test.dart (+67/-7). T1 und die Dokumente liegen noch nicht im Baum, wie die Phasenaufteilung es vorsieht.",
+      "git diff --cached der Datei gateway_invite_e2e_test.dart: genau sieben Bedingungen von x.family!.member(y)!.request auf x.family?.member(y)?.request umgestellt (Zeilen 48, 59, 60, 89, 130, 175, 188 am Stand main, what und Wert unverändert). Dazu ein neuer Test T3 mit genau einem neuen skip: („Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)“). T3 entspricht dem Codeblock im Entwurf (Komponenten Punkt 2) und folgt dem Muster der Sync-Pause aus Pen-Test F-01 (Zeilen 206 bis 210).",
+      "e2e_support.dart (Stand main) gelesen: Duration(seconds: 30) steht nur in den Zeilen 131 und 140, die Datei hat kein Minuten, minutes, @Timeout oder skip:. Der T1-Entwurf (_checked, _checkedAsync, _conditionError, waitTimeout) kommt ohne on-Klausel aus und beendet das catch mit Never (Error.throwWithStackTrace), das ist Dart-konform.",
+      "CI dart.yml: Schritte flutter analyze und flutter test, kein dart-format-Schritt. Ein Formatlauf war mir nicht freigegeben (reviewerBashAllow), es gibt dafür aber keine CI-Regel. Der Zugriff auf ~/.pub-cache (test_api-Zeilen in Nachtrag Punkt 5) war mir nicht freigegeben. Der Entwurf führt diese Zeilen als Mitteilung des Herausgebers."
+    ],
+    "ac_results": []
+  }
+}

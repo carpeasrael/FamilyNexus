@@ -1,0 +1,126 @@
+{
+  "agentId": "ad41905b8f0938475",
+  "agentType": "qg-rev-standards-a-medium",
+  "recordedAt": "2026-12-22T09:54:40.433Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "standards",
+  "slot": "a",
+  "level": "medium",
+  "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "startStand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-CODE-03 / STD-TEST-04",
+      "file": "test/e2e/gateway_invite_e2e_test.dart",
+      "line": 65,
+      "title": "Neues `skip:` an T3 ist eine genehmigte Ausnahme",
+      "detail": "Der Prüfkatalog wertet jedes neue `.skip` als MAJOR, solange keine genehmigte Ausnahme vorliegt. Die Ausnahme liegt vor. Q-03 und AC-007 der gesperrten Anforderungen verlangen das `skip:` auf Anweisung des Herausgebers. design.md führt es unter „Ausnahmen von Standards“ (STD-TEST-04) mit Begründung und Reaktivierungsweg. Der Nachtrag zu E-36 (Punkt 6) hält die Deaktivierung als Ersatz für einen ADR fest, die #701-Zeile im Codetestplan führt den Test als „deaktiviert, nicht getestet, kein Beleg“. `git diff --cached -U0 -- test` zeigt genau eine neue `skip:`-Zeile im Dart-Quelltext, sie trägt `#701` und „Deaktiviert auf Anweisung des Herausgebers“. Das Gruppen-`skip:` und alle bestehenden Tests sind unverändert. Der Test bleibt kompiliert und analysiert, ist also kein auskommentierter Code.",
+      "fix": "Keine Korrektur nötig. Beim späteren Reaktivieren das `skip:` entfernen und die zurückgestellten Belege nachholen (Lauf gegen den lokalen Synapse, Rot-Gegenprobe, Laufzeit unter der 30-s-Testuhr)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-CODE-02",
+      "file": "test/e2e/e2e_support.dart",
+      "line": 0,
+      "title": "Formatprüfung mit `dart format` im Prüfer-Sandbox nicht ausführbar",
+      "detail": "`dart format` steht nicht in `reviewerBashAllow`, und das Projekt hat weder `.editorconfig` noch eine `dart format`-Prüfung in CI oder `tool/`. Der Bestandscode ist ebenfalls nicht auf 80 Spalten umbrochen. Die neuen Zeilen folgen dem Bestandsstil: einfache Anführungszeichen, nachgestellte Kommas bei mehrzeiligen Aufrufen, `directives_ordering`. `flutter analyze` ist sauber, die Regeln `require_trailing_commas`, `prefer_single_quotes` und `directives_ordering` sind aktiv.",
+      "fix": "Keine."
+    }
+  ],
+  "summary": "Der gestagte Stand (T1, T2, T3, T6, T7, T8) hält die Projekt-Standards ein. `flutter analyze` meldet keine Befunde, die vier neuen Hilfstests laufen grün und die Dokument-Wächter bleiben grün. Das einzige neue `skip:` (T3) ist die ausdrücklich verlangte und im Entwurf begründete Ausnahme (AC-007, Q-03). Es bleibt ein INFO.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Stand (T1, T2, T3, T6, T7, T8) hält die Projekt-Standards ein. `flutter analyze` meldet keine Befunde, die vier neuen Hilfstests laufen grün und die Dokument-Wächter bleiben grün. Das einzige neue `skip:` (T3) ist die ausdrücklich verlangte und im Entwurf begründete Ausnahme (AC-007, Q-03). Es bleibt ein INFO.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-CODE-03 / STD-TEST-04",
+        "file": "test/e2e/gateway_invite_e2e_test.dart",
+        "line": 65,
+        "title": "Neues `skip:` an T3 ist eine genehmigte Ausnahme",
+        "detail": "Der Prüfkatalog wertet jedes neue `.skip` als MAJOR, solange keine genehmigte Ausnahme vorliegt. Die Ausnahme liegt vor. Q-03 und AC-007 der gesperrten Anforderungen verlangen das `skip:` auf Anweisung des Herausgebers. design.md führt es unter „Ausnahmen von Standards“ (STD-TEST-04) mit Begründung und Reaktivierungsweg. Der Nachtrag zu E-36 (Punkt 6) hält die Deaktivierung als Ersatz für einen ADR fest, die #701-Zeile im Codetestplan führt den Test als „deaktiviert, nicht getestet, kein Beleg“. `git diff --cached -U0 -- test` zeigt genau eine neue `skip:`-Zeile im Dart-Quelltext, sie trägt `#701` und „Deaktiviert auf Anweisung des Herausgebers“. Das Gruppen-`skip:` und alle bestehenden Tests sind unverändert. Der Test bleibt kompiliert und analysiert, ist also kein auskommentierter Code.",
+        "fix": "Keine Korrektur nötig. Beim späteren Reaktivieren das `skip:` entfernen und die zurückgestellten Belege nachholen (Lauf gegen den lokalen Synapse, Rot-Gegenprobe, Laufzeit unter der 30-s-Testuhr)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-CODE-02",
+        "file": "test/e2e/e2e_support.dart",
+        "line": 0,
+        "title": "Formatprüfung mit `dart format` im Prüfer-Sandbox nicht ausführbar",
+        "detail": "`dart format` steht nicht in `reviewerBashAllow`, und das Projekt hat weder `.editorconfig` noch eine `dart format`-Prüfung in CI oder `tool/`. Der Bestandscode ist ebenfalls nicht auf 80 Spalten umbrochen. Die neuen Zeilen folgen dem Bestandsstil: einfache Anführungszeichen, nachgestellte Kommas bei mehrzeiligen Aufrufen, `directives_ordering`. `flutter analyze` ist sauber, die Regeln `require_trailing_commas`, `prefer_single_quotes` und `directives_ordering` sind aktiv.",
+        "fix": "Keine."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --name-only: genau fünf Dateien (Codetestplan, ENTSCHEIDUNGEN.md, e2e_support.dart, e2e_support_test.dart, gateway_invite_e2e_test.dart); `git diff --stat` des Arbeitsbaums ist leer, Prüfstand und Arbeitsbaum stimmen überein.",
+      "flutter analyze: „No issues found!“ (strict-casts, strict-raw-types, strict-inference, unawaited_futures, avoid_dynamic_calls, require_trailing_commas, directives_ordering aktiv).",
+      "flutter test test/e2e/e2e_support_test.dart (ohne FN_E2E): 4 Tests bestanden, keiner übersprungen („All tests passed!“, 2 s).",
+      "flutter test test/e2e/gateway_invite_e2e_test.dart (ohne FN_E2E): kein Fehler, „All tests skipped“. T3 zeigt den eigenen Text „Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)“, die übrigen Tests den Gruppentext.",
+      "flutter test test/tool/removed_paths_test.dart test/tool/removed_paths_state_test.dart test/docs/storage_format_docs_test.dart test/docs/storage_domain_docs_test.dart test/docs/testplan_1_56_test.dart test/architecture_contacts_test.dart: „All tests passed!“.",
+      "git grep in e2e_support.dart und e2e_support_test.dart: `Duration(seconds: 30)` genau einmal (Zeile 139, `waitTimeout`); kein Treffer für `Minuten`, `minutes`, `@Timeout`, `skip:`, `ignore`, `TODO`, `print(`.",
+      "git diff --cached -U0 -- test: T2 ändert genau sieben `E2e.until`-Zeilen von `x.family!.member(y)!.request` zu `x.family?.member(y)?.request` (Zeilen 48, 59, 60, 142, 183, 228, 241). `what`, Werte und `expect`-Zeilen sind unverändert. In T3 trägt keine `E2e.until`-Bedingung `family!`, das `!` steht nur in der `expect`-Zeile.",
+      "T1 entspricht dem Entwurf (L-01 bis L-05): `catch (e, st)` ohne `on`-Klausel, `Error.throwWithStackTrace`, `cond()` und `await` beide im `try` von `_checkedAsync`, Zeitüberschreitung außerhalb der Helfer. Kein leerer `catch`, keine Debug-Reste. Signaturen und Rückgabetyp sind unverändert, alle Aufrufer übersetzen (analyze sauber).",
+      "ENTSCHEIDUNGEN.md Zeile 219: ein Nachtragspunkt in E-36 mit den Klammerzahlen (1) bis (6) je genau einmal; kein `Minuten`, `minutes`, `@Timeout`, `Q-02`, `MARKE:` in dieser Zeile.",
+      "Codetestplan: genau eine Zeile `| #701` (Zeile 77, vier Spalten, direkt hinter `| #744`), genau eine Zeile `Stand:` mit unverändertem Anfang und genau einem neuen Eintrag `2026-12-21 (Eintrag #701)`; `| #715` weiterhin einmal.",
+      "Nicht ausgeführt: mcp__ide__getDiagnostics (im Prüfer-Sandbox nicht verfügbar), Rot-Gegenprobe von AC-008 mit `e2e_support.dart` aus main (Aufgabe des Testers), volles `flutter test` (13 bis 15 min, Aufgabe des Testers)."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test „#701 AC-001“ grün, deckt W1, ohne what, W1b (drei Aufrufe), W1c (StateError), W1d (FormatException) und den Stack über benannte Top-Level-Funktionen ab; Implementierung nach Entwurf."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Test „#701 AC-002“ grün, deckt W2, ohne what, W2b, W2c (synchroner Wurf ohne async), W2d und W2e ab."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test „#701 AC-003“ grün (Zeitüberschreitung mit und ohne what, beide Methoden, Schranken 250 ms bis 5 s)."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test „#701 AC-004“ grün (wahr ab dem dritten Aufruf, beide Methoden)."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "`waitTimeout` einmalig als `Duration(seconds: 30)`, beide Methoden nutzen sie als Default, Dartdoc an allen dreien, keine Treffer für Minuten, minutes, @Timeout; flutter analyze ohne Befund."
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "Sieben Zeilen laut Diff auf `?.` umgestellt, keine `E2e.until(...family!`-Bedingung mehr; sonst nur der neue Test. Schutz bleibt allein der Review."
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Test steht an der vorgesehenen Stelle, trägt das `skip:` mit `#701` und „Deaktiviert auf Anweisung des Herausgebers“. Er ist die einzige neue `skip:`-Zeile im Dart-Quelltext unter test/. Nach Quelltext, analyze und dem Lauf ohne FN_E2E ohne Fehler übersprungen; nicht ausgeführt, kein Beleg."
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Vier Tests, ohne Docker und FN_E2E grün, keiner übersprungen. Die Rot-Gegenprobe mit e2e_support.dart aus main steht aus und ist Aufgabe des Testers."
+      }
+    ]
+  }
+}
