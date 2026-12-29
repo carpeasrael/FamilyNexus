@@ -14,6 +14,7 @@ import '../../l10n/gen/app_localizations.dart';
 import '../../ui/theme/tokens.dart';
 import '../../ui/widgets/glass.dart';
 import '../calendar/event_editor_screen.dart' show kReminderChoices;
+import '../calendar/time_off_screen.dart';
 import '../cashbook/cash_book_entry_points.dart';
 import '../common/error_text.dart';
 import '../contacts/contact_entry_points.dart';
@@ -50,6 +51,10 @@ class SettingsScreen extends StatelessWidget {
           children: <Widget>[
             _DisplaySection(settings: s, controller: controller),
             const SizedBox(height: 16),
+            if (AppScope.of(context).calendar case final calendar? when calendar.timeOff != null) ...<Widget>[
+              _Section(title: AppLocalizations.of(context).settingsSectionCalendar, children: <Widget>[TimeOffSettingsTile(controller: calendar)]),
+              const SizedBox(height: 16),
+            ],
             _AccountSection(),
             const SizedBox(height: 16),
             _SecuritySection(),

@@ -1175,6 +1175,167 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eventTypeTimeOff => 'Holidays and leave';
 
   @override
+  String get settingsSectionCalendar => 'Calendar';
+
+  @override
+  String get timeOffSettingsSubtitle => 'Family holidays and members’ leave';
+
+  @override
+  String get timeOffHolidays => 'Holidays';
+
+  @override
+  String get timeOffLeave => 'Leave';
+
+  @override
+  String timeOffHolidayLine(String name) {
+    return 'Holidays: $name';
+  }
+
+  @override
+  String timeOffLeaveLine(String person) {
+    return 'Leave: $person';
+  }
+
+  @override
+  String timeOffLeaveNamedLine(String person, String name) {
+    return 'Leave: $person · $name';
+  }
+
+  @override
+  String timeOffMore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'and $n more',
+      one: 'and 1 more',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeOffHolidaysHint => 'Holidays apply to the whole family.';
+
+  @override
+  String get timeOffHolidaysModeratorsOnly =>
+      'Moderators maintain the holidays.';
+
+  @override
+  String get timeOffHolidaysEmpty => 'No holidays entered yet.';
+
+  @override
+  String get timeOffLeaveVisible => 'All family members can see your leave.';
+
+  @override
+  String get timeOffLeaveEmpty => 'You have not entered any leave yet.';
+
+  @override
+  String get timeOffOthers => 'Other members’ leave';
+
+  @override
+  String timeOffFormer(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Former members ($n entries)',
+      one: 'Former members (1 entry)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeOffPast(int n) {
+    return 'Past ($n)';
+  }
+
+  @override
+  String get timeOffHidden => 'Hidden by a moderator';
+
+  @override
+  String timeOffHiddenCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n entries',
+      one: '1 entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeOffHiddenHint =>
+      'Hidden in the family. Deleting it also removes it on devices that still show it.';
+
+  @override
+  String get timeOffHolidayAdd => 'Add holidays';
+
+  @override
+  String get timeOffHolidayEdit => 'Edit holidays';
+
+  @override
+  String get timeOffHolidayDelete => 'Delete holidays';
+
+  @override
+  String get timeOffLeaveAdd => 'Add leave';
+
+  @override
+  String get timeOffLeaveEdit => 'Edit leave';
+
+  @override
+  String get timeOffLeaveDelete => 'Delete leave';
+
+  @override
+  String get timeOffLeaveRemove => 'Remove leave';
+
+  @override
+  String get timeOffRemove => 'Remove';
+
+  @override
+  String timeOffDeleteBody(String name, String range) {
+    return 'Delete “$name” ($range) for all family members?';
+  }
+
+  @override
+  String timeOffRemoveBody(String person, String range) {
+    return 'Hide $person’s leave ($range) in the family? This cannot be undone.';
+  }
+
+  @override
+  String get timeOffSaved => 'Entry saved.';
+
+  @override
+  String get timeOffDeleted => 'Entry deleted.';
+
+  @override
+  String get timeOffRemoved => 'Leave removed.';
+
+  @override
+  String get timeOffHolidayName => 'Name of the holidays';
+
+  @override
+  String get timeOffLeaveName => 'Name (optional)';
+
+  @override
+  String get timeOffFrom => 'From';
+
+  @override
+  String get timeOffTo => 'To';
+
+  @override
+  String get timeOffNameEmpty => 'Please enter a name.';
+
+  @override
+  String get timeOffNameInvalid =>
+      'The name contains characters that are not allowed.';
+
+  @override
+  String get timeOffOrder => 'The end must not be before the start.';
+
+  @override
+  String timeOffTooLong(int days) {
+    return 'At most $days days are possible.';
+  }
+
+  @override
   String calendarYearText(int day, int total, int left, int percent) {
     String _temp0 = intl.Intl.pluralLogic(
       left,

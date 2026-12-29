@@ -22,6 +22,10 @@ String formatDateNumeric(DateTime d, String locale) {
   return DateFormat(pattern, locale).format(d);
 }
 
+/// Zeitraum in ganzen Tagen: ein Datum, wenn beide gleich sind, sonst „03.07.2026 – 14.08.2026“.
+String formatDateRange(DateTime from, DateTime to, String locale) =>
+    from == to ? formatDateNumeric(from, locale) : '${formatDateNumeric(from, locale)} – ${formatDateNumeric(to, locale)}';
+
 /// Tag und Monat ohne Jahr in der Schreibweise der App-Sprache, zweistellig: `03.11.` (de) bzw. `11/03` (en);
 /// für Daten ohne Jahr (Geburts- und Gedenktage, E-104).
 String formatDayMonthNumeric(DateTime d, String locale) {

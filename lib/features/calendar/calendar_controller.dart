@@ -497,6 +497,12 @@ class CalendarController extends ChangeNotifier {
     return _timeOffCache[key] = TimeOffCalc.between(_timeOff, from, to, showsLeaveOf: shown.contains);
   }
 
+  /// Ferien und nicht entfernte Urlaube aller Personen nach Art und Beginn, auch vergangene und die Ausgetretener (Pflege).
+  List<TimeOff> timeOffEntries() => TimeOffCalc.managed(_timeOff);
+
+  /// Darf Ferien pflegen und fremden Urlaub entfernen; dieselbe Quelle wie die Prüfung im Dienst.
+  bool get managesTimeOff => timeOff?.roleOf(me) == Role.moderator;
+
   /// Eigene Urlaube, die ein Moderator entfernt hat und die noch nicht gelöscht sind, nach Beginn.
   List<TimeOff> ownRemovedLeaves() {
     final removed = TimeOffCalc.removedLeaves(_timeOff);

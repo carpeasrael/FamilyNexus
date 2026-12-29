@@ -71,4 +71,11 @@ void main() {
     final others = <TimeOff>[holiday(), leave(owner: timeOffCara)];
     expect(hits(<TimeOff>[...others, removal()], day, day)[day], others);
   });
+
+  test('managed: lebende Ferien und nicht entfernte Urlaube nach Art und Beginn, auch vergangene', () {
+    final early = holiday(id: timeOffId(2), from: DateTime.utc(2025, 1, 1), to: DateTime.utc(2025, 1, 2));
+    final cara = leave(owner: timeOffCara);
+    final entries = <TimeOff>[cara, holiday(), leave(), removal(), early, tombstoneOf(holiday(id: timeOffId(3)))];
+    expect(TimeOffCalc.managed(entries), <TimeOff>[early, holiday(), cara], reason: 'Bens Urlaub ist entfernt, Caras gleiche id nicht');
+  });
 }
