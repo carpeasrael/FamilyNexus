@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 
 import 'package:family_nexus/data/matrix/matrix_gateway.dart';
 import 'package:family_nexus/data/matrix/sdk_matrix_gateway.dart';
@@ -15,11 +17,13 @@ import 'package:family_nexus/domain/security.dart';
 import 'package:family_nexus/domain/shopping.dart';
 import 'package:family_nexus/domain/time_zones.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:matrix/matrix.dart' hide Role;
 
 import '../support/events.dart';
 import '../support/memory_event_store.dart';
 import '../support/memory_shopping_store.dart';
+import '../support/photo_builder.dart' show cameraText, gpsText;
 import 'e2e_support.dart';
 
 /// Wie in der App: Anmeldung, dann Pflicht-Schlüsselsicherung (nur verifizierte Geräte erhalten Schlüssel).
@@ -479,6 +483,39 @@ void main() {
       final event = (await a.sdkClient!.getRoomById(a.family!.roomId)!.getEventById(message.id))!;
       expect(event.type, 'm.room.message');
       expect(event.content.tryGetMap<String, Object?>('info')?['thumbnail_file'], isNotNull, reason: 'Vorschaubild verschlüsselt');
+    });
+
+    test('#705: Anhang mit Ortsangabe kommt unverändert an, sein Vorschaubild trägt weder Ort noch Kamera', () async {
+      final a = await _login('exifa');
+      await a.createFamily('Familie Exif');
+      await E2e.until(() => a.family != null);
+      final b = await _login('exifb');
+      await _join(a, b);
+
+      // Rauschen: Das SDK verwirft ein Vorschaubild, das größer als die Datei ist.
+      final noise = Random(705);
+      final picture = img.Image(width: 1600, height: 1200);
+      for (final p in picture) {
+        p.setRgb(noise.nextInt(256), noise.nextInt(256), noise.nextInt(256));
+      }
+      picture.exif.imageIfd[0x010F] = cameraText;
+      picture.exif.gpsIfd[0x001D] = img.IfdValueAscii(gpsText);
+      final photo = img.encodeJpg(picture);
+      bool contains(List<int> bytes, String text) => latin1.decode(bytes).contains(text);
+      expect(contains(photo, gpsText) && contains(photo, cameraText), isTrue);
+
+      await a.sendAttachment(fileName: 'ort.jpg', bytes: photo);
+      await E2e.until(() => b.messages.any((m) => m.attachment?.name == 'ort.jpg'), what: 'Foto beim Mitglied');
+      final message = b.messages.lastWhere((m) => m.attachment?.name == 'ort.jpg');
+      expect(await b.loadAttachment(message.id), photo, reason: '„Datei anhängen“ sendet unverändert (E-19)');
+
+      final event = (await b.sdkClient!.getRoomById(b.family!.roomId)!.getEventById(message.id))!;
+      expect(event.content.tryGetMap<String, Object?>('info')?['thumbnail_file'], isNotNull, reason: 'ohne Vorschaubild prüft der Test nichts');
+      final thumbnail = (await event.downloadAndDecryptAttachment(getThumbnail: true)).bytes;
+      expect(img.decodeJpg(thumbnail)!.width, 800);
+      for (final trace in <String>['Exif', gpsText, cameraText]) {
+        expect(contains(thumbnail, trace), isFalse, reason: trace);
+      }
     });
 
     test('Beitritt per Link: Anfrage → Bestätigung → Annahme; Chat wird entschlüsselt', () async {

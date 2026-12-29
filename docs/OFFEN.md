@@ -18,7 +18,7 @@ Stand: 2026-11-18. Alles, was nicht (oder nur eingeschränkt) umgesetzt ist, mit
 | Registrierung mit Telefonnummer, SSO-Registrierung | Nicht unterstützte Abläufe führen zum Hinweis „auf der Webseite des Anbieters anlegen“ (E-55). |
 | Verifizierung per QR-Code | Nur Emoji-Vergleich (SAS). |
 | Lokalisierte Emoji-Namen bei der Verifizierung | Emojis werden mit englischen Namen angezeigt (Symbole sind maßgeblich). |
-| EXIF-Entfernung bei „Datei anhängen“ | „Foto senden“ entfernt Orts- und Kameradaten (#626, E-19). „Datei anhängen“ und GIF werden unverändert (verschlüsselt) gesendet. |
+| EXIF-Entfernung bei „Datei anhängen“ | „Foto senden“ entfernt Orts- und Kameradaten (#626, E-19). „Datei anhängen“ und GIF werden unverändert (verschlüsselt) gesendet; das Vorschaubild dazu entsteht ohne diese Angaben (#705). |
 | Mehrere Familien je Konto | Eine Familie je Konto. |
 | Mehrere Einkaufslisten, eigene Gruppen-Datensätze, Preise | Eine gemeinsame Liste je Familie, freie Gruppennamen je Eintrag (E-40, #211). |
 | Erinnerungen und Benachrichtigung zum Periodenwechsel bei Aufgabenlisten | Der Erinnerungs-Planer kennt nur Termine und ersetzt bei `replaceAll` alle geplanten Benachrichtigungen (E-51). |
