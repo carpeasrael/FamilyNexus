@@ -3,10 +3,10 @@ import 'server.dart';
 import 'task_models.dart' show hasBadTitleText, isBlankTitleText;
 
 /// Schalter von Ferien und Urlaub (#604, E-121). Mit `false` baut die Factory weder Dienst noch Sync: kein Einstieg, kein
-/// Zugriff auf Ablage oder Gateway. Wird erst mit dem Freigabe-PR eingeschaltet.
+/// Zugriff auf Ablage oder Gateway. Freigegeben mit #604, PR 3.
 class TimeOffFlags {
   const TimeOffFlags._();
-  static const bool enabled = false;
+  static const bool enabled = true;
 }
 
 /// Ferien der Familie, Urlaub eines Mitglieds, Entfernen eines Urlaubs durch einen Moderator.

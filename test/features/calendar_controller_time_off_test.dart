@@ -100,9 +100,11 @@ void main() {
 
     test('ohne Ablage gibt es die Funktion auch mit Schalter nicht', () => expect(build(withStore: false).timeOff, isNull));
 
-    test('PR 1 und 2: die Funktion ist im Standard gesperrt', () {
-      expect(TimeOffFlags.enabled, isFalse);
-      expect(build(enabled: null).timeOff, isNull);
+    test('die Funktion ist im Standard freigegeben (PR 3)', () {
+      expect(TimeOffFlags.enabled, isTrue);
+      final c = build(enabled: null);
+      expect(c.timeOff, isNotNull);
+      expect(c.timeOffSync, isNotNull);
     });
 
     test('Dienst und Controller rechnen mit demselben „heute“', () {

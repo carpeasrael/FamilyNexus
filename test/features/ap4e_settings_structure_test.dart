@@ -8,7 +8,7 @@ import '../support/semantics_snapshot.dart';
 import '../support/test_app.dart';
 
 /// AP-4e: Die Zerlegung von `SettingsScreen.build` ändert nicht, was ein Screenreader liest und bedienen kann.
-/// Der Schnappschuss wurde vor dem Umbau am unveränderten Code aufgenommen.
+/// Der Schnappschuss wurde vor dem Umbau am unveränderten Code aufgenommen; „Kalender“ kam mit der Freigabe von #604 dazu.
 void main() {
   testWidgets('Einstellungen: alle Abschnitte in der Standardausstattung', (tester) async {
     final handle = tester.ensureSemantics();
@@ -48,6 +48,7 @@ const List<String> _expectedSettings = <String>[
   'tap',
   'L=Letztes Gespräch wieder öffnen | Öffnet im Chat-Tab das zuletzt offene Gespräch statt der Liste. Wird nur auf diesem Gerät gemerkt und beim Abmelden gelöscht. tap',
   'tap',
+  'L=Kalender | Ferien und Urlaub | Ferien der Familie und Urlaub der Mitglieder button tap',
   'L=Konto',
   'L=Server | fake.test',
   'L=Benutzer-ID | @anna:fake.test',

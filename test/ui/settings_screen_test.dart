@@ -161,7 +161,7 @@ void main() {
   });
 
   testWidgets('Alle lokalen Daten löschen: nur nach Bestätigung', (tester) async {
-    tester.view.physicalSize = const Size(900, 3400);
+    tester.view.physicalSize = const Size(900, 3700);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final app = await buildTestApp(lang: 'de');
@@ -185,7 +185,7 @@ void main() {
   });
 
   testWidgets('#272 Alle lokalen Daten löschen zeigt keine Anmeldung und prüft keinen Anbieter', (tester) async {
-    tester.view.physicalSize = const Size(900, 3400);
+    tester.view.physicalSize = const Size(900, 3700);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final app = await buildTestApp(lang: 'de', matrixOrgDefault: true);

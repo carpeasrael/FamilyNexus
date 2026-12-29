@@ -20,7 +20,7 @@ import 'e2e_support.dart';
 /// #604, E-121: Ferien und Urlaub gegen den echten Synapse, über die ganze Kette (Gateway, Signal-Scan, Sync, lokale
 /// Ablage). Läuft nur mit `tool/e2e.sh` (Docker, Synapse, vodozemac).
 ///
-/// Der Schalter `TimeOffFlags.enabled` ist in diesem Stand `false`; er wirkt nur in der Factory. Die Tests bauen Dienst
+/// Der Schalter `TimeOffFlags.enabled` wirkt nur in der Factory. Die Tests bauen Dienst
 /// und Sync unmittelbar.
 Future<SdkMatrixGateway> _login(String prefix) async {
   final a = await E2e.loggedIn(prefix, ensureAvatarPermission: false);
