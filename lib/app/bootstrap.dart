@@ -17,6 +17,7 @@ import '../data/db/sql_event_theme_store.dart';
 import '../data/db/sql_member_policy_store.dart';
 import '../data/db/sql_shopping_store.dart';
 import '../data/db/sql_task_store.dart';
+import '../data/db/sql_time_off_store.dart';
 import '../data/matrix/matrix_gateway.dart';
 import '../data/matrix/sdk_matrix_gateway.dart';
 import '../data/platform/activity_notifications.dart';
@@ -235,6 +236,7 @@ Future<AppServices> bootstrap({
         zoneName: zone,
         themeStore: SqlEventThemeStore(database.db),
         anniversaryStore: SqlAnniversaryStore(database.db),
+        timeOffStore: SqlTimeOffStore(database.db),
         avatarPhotoStore: SqlAvatarPhotoStore(database.db),
         cashBookStore: SqlCashBookStore(database.db),
         files: fileAccess,

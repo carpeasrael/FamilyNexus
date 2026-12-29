@@ -56,6 +56,8 @@ import '../../domain/server.dart';
 import '../../domain/shopping.dart';
 import '../../domain/tasks.dart';
 import '../../domain/text_sanitizer.dart';
+import '../../domain/time_off.dart';
+import '../../domain/time_off_codec.dart';
 import '../../domain/username_suggestion.dart';
 import '../../domain/verification_policy.dart';
 import '../db/app_database.dart';

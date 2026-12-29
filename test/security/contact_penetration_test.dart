@@ -16,6 +16,7 @@ import 'package:family_nexus/domain/member_policy.dart';
 import 'package:family_nexus/domain/presence.dart';
 import 'package:family_nexus/domain/shopping.dart';
 import 'package:family_nexus/domain/task_codec.dart';
+import 'package:family_nexus/domain/time_off_codec.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matrix/matrix.dart';
 // ignore: implementation_imports
@@ -53,6 +54,7 @@ void main() {
       AvatarPhotoCodec.type,
       AvatarResetCodec.type,
       MemberPolicyCodec.type,
+      TimeOffCodec.type,
       CashBookCodec.metaType,
       CashBookCodec.entryType,
     ];

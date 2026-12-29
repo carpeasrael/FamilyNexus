@@ -38,7 +38,7 @@ void main() {
   const familyData = <String>{
     'publishSharedEvent', 'publishPrivateEvent', 'publishRsvp', 'shareEventInChat', 'announcePresence', 'publishShoppingItem',
     'publishTaskList', 'publishTaskLog', 'publishEventTheme', 'publishAvatarPhoto', 'publishAvatarReset', 'publishMemberPolicy',
-    'publishAnniversary', 'publishContactRecord',
+    'publishAnniversary', 'publishTimeOff', 'publishContactRecord',
   };
 
   String code(String t) => t.split('\n').where((l) => !l.trimLeft().startsWith('//')).join('\n');

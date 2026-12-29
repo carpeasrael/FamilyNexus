@@ -1570,3 +1570,54 @@ MARKE: K6 abgeschlossen
   - Der Vorschlag ist nicht markierbar und hat keinen Kopieren-Knopf (Zwischenablage, SA-11). Solange ein Passwort lesbar ist, ist der Bildschirmschutz erzwungen wie beim Notfall-Schlüssel. Ein Tipp neben den Dialog verwirft den Vorschlag nicht.
   - Die App wartet vor der Rechnung, bis der Dialog ausgeblendet und der Hinweis gezeichnet ist (`afterHintIsVisible`): Im Browser bliebe sonst der Dialog samt lesbarem Passwort so lange stehen. Wer den Bildschirm vorher verlässt oder sich abmeldet, bricht das Speichern ab, auch während der Seitenübergang noch läuft.
   - Alte `.txt`-Dateien bleiben, wo sie liegen; die App kennt ihren Ort nicht.
+
+## E-121 Ferien und Urlaub im Kalender (2026-12-29, Issue #604, Entscheidungen des Herausgebers vom 06. und 11.12.2026), ergänzt E-13, E-20, E-99, E-104, E-111, E-113; **schwer rückholbar** (Ereignisformat, Tabelle `time_off`, Migration 12)
+
+- **Anlass:** Der Kalender kannte nur Termine, Themen und Gedenktage. Schulferien und Urlaub sind Zeiträume ohne Termin-Charakter: keine Uhrzeit, keine Teilnehmer, keine Zusage.
+- **Stand:** PR 1 bringt Datenmodell, Ablage, Senden und Empfang; der Schalter `TimeOffFlags.enabled` ist **aus**. Es folgen die Oberfläche (PR 2, Schalter aus) und die Freigabe (PR 3). Der Abmeldedialog nennt „Ferien und Urlaub“ schon ab PR 1, weil die Tabelle ab dann mit gelöscht wird.
+- **Entscheidungen des Herausgebers:**
+  1. Ferien werden von Hand eingetragen, keine eingebaute Liste, kein Abruf.
+  2. Ferien gelten für die Familie, Moderatoren pflegen sie. Urlaub trägt jedes Mitglied für sich ein, die Familie sieht ihn. Beides läuft über den Familienraum.
+  3. Darstellung als getönte Tage in Monat und Woche, Name in der Tagesansicht, Legende. Es sind keine Termine.
+  4. Nicht in der Agenda.
+  5. Moderatoren dürfen fremden Urlaub entfernen (nicht anlegen oder ändern), auch den Ausgetretener. Urlaub Ausgetretener ist ausgeblendet und belastet keine fremden Grenzen.
+  6. Urlaub hat einen optionalen Namen (bis 60 Zeichen).
+  7. Einstieg nur unter Einstellungen → Kalender.
+  8. Für die Schreibgrenze (50 Urlaube je Mitglied, 100 Ferien) zählen nur laufende und künftige Einträge.
+  9. Entfernen heißt Ausblenden auf den Geräten, kein Schwärzen im Raumverlauf.
+  10. Freigabe erst mit E2E-Beleg.
+  11. Eine sechste Prüf-Iteration der Lösung.
+  12. Jedes Gerät sendet beim Beitritt eines Mitglieds nur, was es selbst zuletzt bearbeitet hat. Niemand sendet fremde Einträge neu.
+  13. Keine besondere Anzeigeregel für eigene Zeilen eines Herabgestuften: Jedes Gerät zeigt, was gespeichert ist.
+  14. Die Löschmarke eines eigenen Urlaubs wird immer gesendet, auch wenn er schon entfernt ist.
+  15. Eine achte Prüf-Iteration der Lösung.
+  16. Alle drei PRs kommen in 1.3.0.
+  17. Migration und E-Nummer: die nächste freie (12 und E-121).
+  18. Der Besitzer kann einen vom Moderator entfernten Urlaub löschen.
+  19. Wochenansicht: „Keine Termine“ entfällt an Tagen mit Ferien oder Urlaub.
+  20. PR 3 ändert nur Texte der App, `docs/STORE.md`, Testplan und README. Datenschutzerklärung und Store-Texte pflegt der Herausgeber lokal (E-116).
+  21. Auch in der Tagesansicht entfällt „Keine Termine“ an solchen Tagen.
+  22. Der Besitzer sieht entfernten eigenen Urlaub in einem eingeklappten Abschnitt „Von einem Moderator ausgeblendet“, nur mit „Löschen“.
+  23. Verfehlt #604 den Code-Freeze, wird der Freeze verschoben.
+  24. PR 3 wird erst gemergt, wenn die ergänzte Datenschutzerklärung online ist oder gleichzeitig erscheint.
+- **Datenmodell** (`lib/domain/time_off.dart`): drei Arten, `holiday` (Ferien), `leave` (Urlaub) und `removal` (ein Moderator hat den Urlaub `owner`/`id` entfernt). Zeitraum mit beiden Tagen eingeschlossen und ohne Zeitzone (E-20), höchstens 366 Tage, 2000 bis 2100. Ein `removal` hat immer Version 1 und trägt weder Namen noch Zeitraum.
+- **Schlüsselräume:** Der Schlüssel ist `(kind, owner, id)`. Niemand trifft mit derselben `id` Ferien oder den Urlaub anderer, gleich in welcher Reihenfolge Ereignisse ankommen.
+- **Ordnung:** Eine Löschmarke schlägt jede lebende Fassung, unabhängig von der Version (wie E-113); sonst höhere Version, dann Zeit, Absender, Inhalt. Gelöschtes lebt nicht wieder auf. Kein Aufräumen nach Zeit, keine Grenze für Versionssprünge: Beides hinge vom Bestand oder von der Geräteuhr ab.
+- **Ereignisformat v1:** `de.inneso.familynexus.timeoff`, verschlüsselt im Familienraum, streng geprüft (`TimeOffCodec`); `by` muss der Absender sein, Ferien nennen keinen `owner`. Im Klartext eingetroffene Ereignisse zählen nie.
+- **Rechte:** Beim Empfang gelten Ferien (auch ihre Löschmarke) und `removal` nur von Moderatoren, Urlaub nur vom Besitzer. Maßgeblich ist die Rolle beim Empfang, wie E-99, nie der gespeicherte Bestand. Das Gateway prüft vor dem Senden dasselbe. Eine unbekannte Rolle gilt als „kein Moderator“, beim Senden wartet der Eintrag dann aber, statt als erledigt zu gelten.
+- **Entfernen:** „Entfernt“ ist abgeleitet: Urlaub und `removal` stehen nebeneinander in der Ablage. Der Urlaub erscheint nicht im Kalender und in keiner Liste der Pflege, auch nicht bei den Ausgetretenen; einzige Ausnahme ist der Abschnitt des Besitzers. Er zählt nicht als laufend, und seine lebende Fassung geht nicht mehr hinaus. Zurücknehmen lässt es sich nicht; ein neuer Urlaub bleibt möglich. Eigenen Urlaub löscht ein Moderator, statt ihn zu entfernen.
+- **Senden:** eigener Urlaub zuerst, dann Ferien und `removal`. Bin ich sicher kein Moderator mehr, gelten wartende Ferien und `removal` als erledigt und bleiben gespeichert. Der Vermerk „gesendet“ gilt genau für die gesendete Fassung samt ihrem Löschzustand.
+- **Anzeigeregel:** Ferien immer. Urlaub nur von beigetretenen Mitgliedern und nur, wenn er nicht entfernt ist; der Personenfilter blendet Urlaub aus, Ferien nicht.
+- **Grenzen je Schlüsselraum** (alle Datensätze, auch Löschmarken): 500 Ferien, 300 Urlaube je Besitzer, 300 `removal` je Besitzer und 3000 insgesamt. Ein Platz wird nicht wieder frei. Beim Empfang zählt nur das, nie „laufend oder künftig“.
+- **Bekannt:**
+  - **Moderatorwechsel:** Geräte, die den Verlauf erst lesen, nachdem ein Moderator ausgetreten oder herabgestuft ist, verwerfen seine Ferien, Löschmarken und `removal`. Seine Ferien fehlen dort, Gelöschtes und Entferntes erscheint wieder. Gelöschte Ferien kann nur ein Moderator erneut löschen, dessen Gerät sie zeigt. Wieder erschienenen Urlaub kann ein Moderator erneut entfernen, und der Besitzer kann ihn von jedem seiner Geräte löschen, auf dem er gespeichert ist; seine Löschmarke gilt unabhängig von Rollen.
+  - **Umgekehrt** gelten nach einem Neulesen auch Ereignisse eines späteren Moderators aus der Zeit vor seiner Ernennung, auch vorab gesendete Löschmarken und `removal` (wie E-99).
+  - **Herabgestufter mit Ungesendetem:** Seine nie gesendeten Ferien oder Entfernungen wirken nur auf seinem Gerät. Wird er wieder Moderator, gehen sie erst mit dem nächsten Beitritt eines Mitglieds oder seiner nächsten Änderung hinaus.
+  - **Leeres Gerät** (Ab- und Anmelden, Wiedereintritt): Eigener Urlaub außerhalb des geladenen Verlaufs fehlt dort und lässt sich von dort weder ändern noch löschen. Die Familie sieht ihn weiter, ein Moderator kann ihn entfernen.
+  - **Mengengrenzen:** Welcher Datensatz der erste über der Grenze ist, hängt von der Reihenfolge ab. Ein Mitglied mit verändertem Client kann mit mehr als 300 Urlauben je Gerät verschiedene Bestände erzeugen; Abhilfe ist das Entfernen aus der Familie. Ein Moderator kann die gemeinsamen Räume füllen; Moderatoren gelten als vertrauenswürdig (wie E-99).
+  - **Signalverlauf:** Viele wiederholte Ferien- und Urlaubsereignisse verdrängen im gemeinsamen Verlauf des Gateways (5000 Einträge) auch Signale anderer Arten für später gebaute Dienste.
+  - **Kontolöschung:** Eine Löschmarke wirkt nur, wenn sie vorher gesendet war. Nach dem Löschen mit „Nachrichten entfernen“ liefert der Server die Ereignisse jedem geschwärzt, der beim Senden nicht beigetreten war. Ferien eines Moderators, der danach sein Konto löscht, sehen spätere Leser nur geschwärzt oder verwerfen sie.
+  - Ändern zwei denselben Eintrag gleichzeitig, gewinnt eine ganze Fassung. Entfernt ein Moderator einen Urlaub, bekommt das Mitglied keine Meldung.
+  - **Kein Downgrade:** Frühere Builds öffnen eine Datenbank mit Stand 12 nicht (`onDowngrade` wirft). Gehört in die Übergabe an #636.
+- **Ausgeschlossen:** Ferien je Bundesland oder aus dem Netz, Feiertage, Karte auf „Heute“, Erinnerungen, jährliche Wiederholung, halbe Tage, Urlaub für andere, privater Urlaub, Export, Verknüpfung mit Terminen.
+- **Tests:** `test/domain/time_off_test.dart`, `time_off_codec_test.dart`, `time_off_service_test.dart`, `time_off_calc_test.dart`; `test/data/sql_time_off_store_test.dart` (SQL- und Speicher-Ablage gegen denselben Vertrag), `time_off_sync_test.dart`; `test/features/calendar_controller_time_off_test.dart`; Gateway in `test/data/book_gateway_sync_test.dart` („#604“); E2E `test/e2e/gateway_time_off_e2e_test.dart`.

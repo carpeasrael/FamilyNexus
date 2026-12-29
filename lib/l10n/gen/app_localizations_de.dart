@@ -919,7 +919,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get logoutBody =>
-      'Termine, Einkaufszettel, Aufgaben, Geburts- und Gedenktage, Avatar-Fotos, Kassenbücher und Kontakte werden beim Beenden der Sitzung von diesem Gerät entfernt. Was schon gesendet ist, bleibt verschlüsselt in deiner Familie und kommt nach der nächsten Anmeldung zurück; noch nicht gesendete Änderungen gehen verloren.';
+      'Termine, Einkaufszettel, Aufgaben, Geburts- und Gedenktage, Ferien und Urlaub, Avatar-Fotos, Kassenbücher und Kontakte werden beim Beenden der Sitzung von diesem Gerät entfernt. Was schon gesendet ist, bleibt verschlüsselt in deiner Familie und kommt nach der nächsten Anmeldung zurück; noch nicht gesendete Änderungen gehen verloren.';
 
   @override
   String get settingsAccount => 'Konto';
@@ -1177,6 +1177,17 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String timeOffInvalid(int count, int days) {
+    return 'Bitte Name (höchstens $count Zeichen, bei Ferien Pflicht) und Zeitraum prüfen: Ende nicht vor dem Anfang, höchstens $days Tage.';
+  }
+
+  @override
+  String get timeOffLimit => 'Es sind keine weiteren Einträge möglich.';
+
+  @override
+  String get eventTypeTimeOff => 'Ferien und Urlaub';
 
   @override
   String calendarYearText(int day, int total, int left, int percent) {

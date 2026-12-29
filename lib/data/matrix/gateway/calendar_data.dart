@@ -127,6 +127,8 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
         _emit(EventThemeSignal(e.senderId, e.originServerTs, c));
       } else if (shared && e.type == AnniversaryCodec.type) {
         _emit(AnniversarySignal(e.senderId, e.originServerTs, c));
+      } else if (shared && e.type == TimeOffCodec.type) {
+        _emit(TimeOffSignal(e.senderId, e.originServerTs, c));
       } else if (shared && e.type == AvatarPhotoCodec.type) {
         _emit(AvatarPhotoSignal(e.senderId, e.originServerTs, c, eventId: e.eventId));
       } else if (shared && e.type == AvatarResetCodec.type) {
@@ -160,6 +162,7 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
     TaskCodec.logType,
     EventThemeCodec.type,
     AnniversaryCodec.type,
+    TimeOffCodec.type,
     AvatarPhotoCodec.type,
     AvatarResetCodec.type,
     MemberPolicyCodec.type,
@@ -439,6 +442,34 @@ mixin _CalendarDataModule on ChangeNotifier implements MatrixGateway {
       rethrow;
     } catch (e) {
       AppLog.e('gateway', 'Geburtstagseintrag konnte nicht gesendet werden', e);
+      throw _map(e);
+    }
+  }
+
+  @override
+  Future<void> publishTimeOff(TimeOff entry) async {
+    // Die Rechteprüfung zuerst (fail-closed), dann der verschlüsselte Familienraum.
+    final me = _client?.userID;
+    if (me == null) throw const GatewayException(GatewayError.notAllowed);
+    if (entry.by != me || (entry.kind == TimeOffKind.leave && entry.owner != me)) {
+      throw const GatewayException(GatewayError.invalidInput);
+    }
+    if (entry.kind != TimeOffKind.leave && !Permissions.isModeratorId(family, me)) {
+      throw const GatewayException(GatewayError.notAllowed);
+    }
+    final room = _requireEncryptedRoom();
+    final Map<String, Object?> content;
+    try {
+      content = TimeOffCodec.encode(entry);
+    } on StateError {
+      throw const GatewayException(GatewayError.invalidInput);
+    }
+    try {
+      await _sendCalendar(room, TimeOffCodec.type, content);
+    } on GatewayException {
+      rethrow;
+    } catch (e) {
+      AppLog.e('gateway', 'Ferien- oder Urlaubseintrag konnte nicht gesendet werden', e);
       throw _map(e);
     }
   }

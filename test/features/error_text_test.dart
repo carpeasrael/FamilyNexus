@@ -2,6 +2,7 @@ import 'package:family_nexus/data/matrix/matrix_gateway.dart' show GatewayError,
 import 'package:family_nexus/domain/anniversaries.dart';
 import 'package:family_nexus/domain/anniversary_service.dart';
 import 'package:family_nexus/domain/contact_service.dart';
+import 'package:family_nexus/domain/time_off_service.dart';
 import 'package:family_nexus/features/common/error_text.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:family_nexus/l10n/gen/app_localizations_de.dart';
@@ -24,6 +25,27 @@ void main() {
     final en = AppLocalizationsEn();
     expect(errorText(de, const AnniversaryException(AnniversaryError.notFound)), de.errNotFound);
     expect(errorText(en, const AnniversaryException(AnniversaryError.notFound)), en.errNotFound);
+  });
+
+  test('E-121: Fehler bei Ferien und Urlaub, de und en', () {
+    final de = AppLocalizationsDe();
+    final en = AppLocalizationsEn();
+    const invalid = TimeOffException(TimeOffError.invalid);
+    const limit = TimeOffException(TimeOffError.limit);
+    expect(
+      errorText(de, invalid),
+      'Bitte Name (höchstens 60 Zeichen, bei Ferien Pflicht) und Zeitraum prüfen: Ende nicht vor dem Anfang, höchstens 366 Tage.',
+    );
+    expect(
+      errorText(en, invalid),
+      'Please check the name (at most 60 characters, required for holidays) and the period: end not before start, at most 366 days.',
+    );
+    expect(errorText(de, limit), 'Es sind keine weiteren Einträge möglich.');
+    expect(errorText(en, limit), 'No more entries are possible.');
+    for (final l in <AppLocalizations>[de, en]) {
+      expect(errorText(l, const TimeOffException(TimeOffError.notAllowed)), l.errNotAllowed);
+      expect(errorText(l, const TimeOffException(TimeOffError.notFound)), l.errNotFound);
+    }
   });
 
   test('peerNotReachable (#119, K3a-2b): eigener Text, de und en, nie der allgemeine', () {

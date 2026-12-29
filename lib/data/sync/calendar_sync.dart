@@ -199,6 +199,8 @@ class CalendarSync {
           break; // gehört EventThemeSync (E-99)
         case AnniversarySignal():
           break; // gehört AnniversarySync (E-104)
+        case TimeOffSignal():
+          break; // gehört TimeOffSync (#604, E-121)
         case ContactSignal():
           break; // gehört ContactSync (#119, E-114)
         case MemberPolicySignal():

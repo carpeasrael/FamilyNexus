@@ -12,6 +12,8 @@ import '../../domain/event_themes.dart';
 import '../../domain/receipt_photo_processing.dart';
 import '../../domain/shopping.dart';
 import '../../domain/tasks.dart';
+import '../../domain/time_off.dart';
+import '../../domain/time_off_service.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 /// Ob [error] nur ein Hinweis ist, kein Fehler: Die Anmeldung beim Anbieter wurde nicht abgeschlossen (#430).
@@ -102,6 +104,14 @@ String errorText(AppLocalizations l, Object error) {
       AnniversaryError.invalid => l.anniversaryInvalid(AnniversaryPerson.maxName),
       AnniversaryError.notFound => l.errNotFound,
       AnniversaryError.limit => l.anniversaryLimit(AnniversaryPerson.maxActive),
+    };
+  }
+  if (error is TimeOffException) {
+    return switch (error.error) {
+      TimeOffError.invalid => l.timeOffInvalid(TimeOff.maxName, TimeOff.maxDays),
+      TimeOffError.notAllowed => l.errNotAllowed,
+      TimeOffError.notFound => l.errNotFound,
+      TimeOffError.limit => l.timeOffLimit,
     };
   }
   if (error is CashBookException) {

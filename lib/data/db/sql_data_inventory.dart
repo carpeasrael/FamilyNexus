@@ -41,6 +41,7 @@ class SqlDataInventory implements LocalDataInventory {
     'task_log',
     'event_themes',
     'anniversaries',
+    'time_off',
     'avatar_photos',
     'avatar_resets',
     'cash_books',

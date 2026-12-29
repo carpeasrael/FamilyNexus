@@ -9,6 +9,7 @@ import 'package:family_nexus/data/db/sql_event_store.dart';
 import 'package:family_nexus/data/db/sql_event_theme_store.dart';
 import 'package:family_nexus/data/db/sql_shopping_store.dart';
 import 'package:family_nexus/data/db/sql_task_store.dart';
+import 'package:family_nexus/data/db/sql_time_off_store.dart';
 import 'package:family_nexus/data/matrix/matrix_gateway.dart';
 import 'package:family_nexus/data/sync/shopping_sync.dart';
 import 'package:family_nexus/data/sync/task_sync.dart';
@@ -19,6 +20,7 @@ import 'package:family_nexus/domain/permissions.dart';
 import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/domain/shopping.dart';
 import 'package:family_nexus/domain/tasks.dart';
+import 'package:family_nexus/domain/time_off_codec.dart';
 import 'package:family_nexus/domain/time_zones.dart';
 import 'package:family_nexus/features/lock/app_lock_controller.dart';
 import 'package:family_nexus/features/settings/settings_controller.dart';
@@ -35,6 +37,7 @@ import '../support/peer.dart';
 import '../support/shopping_peer.dart';
 import '../support/task_peer.dart';
 import '../support/test_app.dart' show FakeFileAccess;
+import '../support/time_off_fixtures.dart' show holiday, timeOffId;
 
 /// #671: Endet die Sitzung, während die Familiendienste noch eingegangene Signale abarbeiten, löschte
 /// `AppServices.wipeAccountData` die Ablage, ohne auf die Warteschlangen der eben geschlossenen Dienste zu warten.
@@ -93,6 +96,9 @@ void main() {
         retryInterval: const Duration(hours: 1),
         themeStore: SqlEventThemeStore(db),
         anniversaryStore: SqlAnniversaryStore(db),
+        timeOffStore: SqlTimeOffStore(db),
+        timeOffEnabled: true,
+        roleOf: (id) => Permissions.roleOf(mac.family, id),
         familyRoom: room,
         isModerator: (id) => Permissions.isModeratorId(mac.family, id),
       ),
@@ -244,6 +250,22 @@ void main() {
     expect(leftItems, isEmpty, reason: reason);
     expect(leftLists, isEmpty, reason: reason);
     expect(leftLog, 0, reason: reason);
+  });
+
+  test('#604 Ferien und Urlaub: gespeicherte und noch wartende Einträge sind nach dem Kontowechsel weg', () async {
+    await services.openCalendar();
+    final store = SqlTimeOffStore(db);
+    await services.calendar!.timeOff!.createLeave(from: DateTime.utc(2026, 12, 3), to: DateTime.utc(2026, 12, 4));
+    for (var i = 0; i < 25; i++) {
+      final t = holiday(id: timeOffId(100 + i), by: anna);
+      mac.injectSignal(TimeOffSignal(anna, DateTime.utc(2026, 12, 1), TimeOffCodec.encode(t)));
+    }
+    expect(await store.all(), isNotEmpty, reason: 'Kontrolle');
+    mac.endSessionByServer();
+    await appRootWithoutSession();
+    await loginBen();
+    await services.calendar!.idle();
+    expect(await store.all(), isEmpty);
   });
 
   test('#671 Gegenprobe: Sind die Warteschlangen beim Sitzungsende leer, bleibt nichts liegen', () async {

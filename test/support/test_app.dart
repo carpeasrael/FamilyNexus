@@ -20,6 +20,7 @@ import 'package:family_nexus/domain/permissions.dart';
 import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/domain/shopping.dart';
 import 'package:family_nexus/domain/tasks.dart';
+import 'package:family_nexus/domain/time_off.dart';
 import 'package:family_nexus/features/calendar/calendar_controller.dart';
 import 'package:family_nexus/features/lock/app_lock_controller.dart';
 import 'package:family_nexus/features/settings/settings_controller.dart';
@@ -46,6 +47,7 @@ import 'memory_member_policy_store.dart';
 import 'memory_shopping_store.dart';
 import 'memory_stores.dart';
 import 'memory_task_store.dart';
+import 'memory_time_off_store.dart';
 
 class TestApp {
   TestApp({
@@ -59,6 +61,7 @@ class TestApp {
     required this.taskStore,
     required this.themeStore,
     required this.anniversaryStore,
+    required this.timeOffStore,
     this.avatarPhotoStore,
     this.contactStore,
     this.contactBlockedList,
@@ -90,6 +93,7 @@ class TestApp {
   final MemoryTaskStore taskStore;
   final MemoryEventThemeStore themeStore;
   final MemoryAnniversaryStore anniversaryStore;
+  final MemoryTimeOffStore timeOffStore;
   final MemoryAvatarPhotoStore? avatarPhotoStore;
 
   /// Kontakte (#119): nur mit `contactsEnabled: true` gesetzt (Ablage und lokale Blockierliste des Tests).
@@ -147,6 +151,9 @@ Future<TestApp> buildTestApp({
   MemoryTaskStore? taskItems,
   MemoryEventThemeStore? themeItems,
   MemoryAnniversaryStore? anniversaryItems,
+  // Test (#604): Ablage und Freischaltung von Ferien und Urlaub (Standard wie in der Produktion).
+  MemoryTimeOffStore? timeOffItems,
+  bool timeOffEnabled = TimeOffFlags.enabled,
   // Test (#434): Ablage der Avatar-Fotos. Ohne Angabe gibt es keine Foto-Funktion im Kalender-Controller.
   MemoryAvatarPhotoStore? avatarPhotoItems,
   bool avatarPhotosEnabled = true,
@@ -204,6 +211,7 @@ Future<TestApp> buildTestApp({
   final taskStore = taskItems ?? MemoryTaskStore();
   final themeStore = themeItems ?? MemoryEventThemeStore();
   final anniversaryStore = anniversaryItems ?? MemoryAnniversaryStore();
+  final timeOffStore = timeOffItems ?? MemoryTimeOffStore();
   final scheduler = FakeReminderScheduler();
   final links = FakeLinkSource();
   final auth = FakeDeviceAuth();
@@ -297,6 +305,8 @@ Future<TestApp> buildTestApp({
         retryInterval: const Duration(hours: 1),
         themeStore: themeStore,
         anniversaryStore: anniversaryStore,
+        timeOffStore: timeOffStore,
+        timeOffEnabled: timeOffEnabled,
         avatarPhotoStore: avatarPhotoItems,
         familyRoom: room,
         avatarPhotosEnabled: avatarPhotosEnabled,
@@ -324,6 +334,7 @@ Future<TestApp> buildTestApp({
     taskStore: taskStore,
     themeStore: themeStore,
     anniversaryStore: anniversaryStore,
+    timeOffStore: timeOffStore,
     avatarPhotoStore: avatarPhotoItems,
     contactStore: contactsEnabled ? contactStoreInUse : null,
     contactBlockedList: contactsEnabled ? contactBlockedInUse : null,

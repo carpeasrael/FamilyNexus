@@ -1655,7 +1655,7 @@ abstract class AppLocalizations {
   /// No description provided for @logoutBody.
   ///
   /// In de, this message translates to:
-  /// **'Termine, Einkaufszettel, Aufgaben, Geburts- und Gedenktage, Avatar-Fotos, Kassenbücher und Kontakte werden beim Beenden der Sitzung von diesem Gerät entfernt. Was schon gesendet ist, bleibt verschlüsselt in deiner Familie und kommt nach der nächsten Anmeldung zurück; noch nicht gesendete Änderungen gehen verloren.'**
+  /// **'Termine, Einkaufszettel, Aufgaben, Geburts- und Gedenktage, Ferien und Urlaub, Avatar-Fotos, Kassenbücher und Kontakte werden beim Beenden der Sitzung von diesem Gerät entfernt. Was schon gesendet ist, bleibt verschlüsselt in deiner Familie und kommt nach der nächsten Anmeldung zurück; noch nicht gesendete Änderungen gehen verloren.'**
   String get logoutBody;
 
   /// No description provided for @settingsAccount.
@@ -2023,6 +2023,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{count, plural, =0{Keine Termine} =1{1 Termin} other{{count} Termine}}'**
   String calendarEventsOnDay(int count);
+
+  /// No description provided for @timeOffInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte Name (höchstens {count} Zeichen, bei Ferien Pflicht) und Zeitraum prüfen: Ende nicht vor dem Anfang, höchstens {days} Tage.'**
+  String timeOffInvalid(int count, int days);
+
+  /// No description provided for @timeOffLimit.
+  ///
+  /// In de, this message translates to:
+  /// **'Es sind keine weiteren Einträge möglich.'**
+  String get timeOffLimit;
+
+  /// No description provided for @eventTypeTimeOff.
+  ///
+  /// In de, this message translates to:
+  /// **'Ferien und Urlaub'**
+  String get eventTypeTimeOff;
 
   /// No description provided for @calendarYearText.
   ///

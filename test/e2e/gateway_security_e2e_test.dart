@@ -16,6 +16,7 @@ import 'package:family_nexus/domain/invite_ticket.dart';
 import 'package:family_nexus/domain/security.dart';
 import 'package:family_nexus/domain/shopping.dart';
 import 'package:family_nexus/domain/tasks.dart';
+import 'package:family_nexus/domain/time_off_codec.dart';
 import 'package:family_nexus/domain/time_zones.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -568,7 +569,7 @@ void main() {
       final raw = t.peer.sdkClient!;
       final own = t.g.sdkClient!;
       const junk = <String, Object?>{'x': 'KLARTEXT'};
-      for (final type in <String>[EventCodec.sharedType, EventCodec.rsvpType, ShoppingCodec.type, TaskCodec.listType, TaskCodec.logType, EventThemeCodec.type, AnniversaryCodec.type]) {
+      for (final type in <String>[EventCodec.sharedType, EventCodec.rsvpType, ShoppingCodec.type, TaskCodec.listType, TaskCodec.logType, EventThemeCodec.type, AnniversaryCodec.type, TimeOffCodec.type]) {
         await raw.sendMessage(t.roomId, type, raw.generateUniqueTransactionId(), junk);
       }
       await own.sendMessage(privateId, EventCodec.privateType, own.generateUniqueTransactionId(), junk);
@@ -586,6 +587,7 @@ void main() {
       expect(got.whereType<ShoppingSignal>(), isEmpty);
       expect(got.whereType<TaskListSignal>(), isEmpty);
       expect(got.whereType<TaskLogSignal>(), isEmpty);
+      expect(got.whereType<TimeOffSignal>(), isEmpty);
       expect(got.whereType<PrivateEventSignal>(), hasLength(1), reason: 'nur der echte');
     });
 

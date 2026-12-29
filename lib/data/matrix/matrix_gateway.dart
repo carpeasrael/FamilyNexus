@@ -25,6 +25,7 @@ import '../../domain/security.dart';
 import '../../domain/server.dart';
 import '../../domain/shopping.dart';
 import '../../domain/tasks.dart';
+import '../../domain/time_off.dart';
 
 enum SessionState { loggedOut, ready }
 
@@ -531,6 +532,12 @@ abstract class MatrixGateway implements Listenable {
 
   /// Sendet einen Geburts-/Gedenktag-Eintrag (ein Ereignis je Person) verschlüsselt in den Familienraum (E-104).
   Future<void> publishAnniversary(AnniversaryPerson person);
+
+  // ------------------------------------------------------------ Ferien und Urlaub (#604, E-121)
+
+  /// Sendet einen Eintrag verschlüsselt in den Familienraum. Fremder Bearbeiter oder fremder Urlaub liefern `invalidInput`,
+  /// Ferien oder ein Entfernen ohne Moderatorrolle `notAllowed`.
+  Future<void> publishTimeOff(TimeOff entry);
 
   // ------------------------------------------------------------ Kontakte (#119, E-114)
 

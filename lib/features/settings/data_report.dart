@@ -14,6 +14,7 @@ import '../../domain/reaction_codec.dart';
 import '../../domain/server.dart';
 import '../../domain/shopping.dart';
 import '../../domain/tasks.dart';
+import '../../domain/time_off_codec.dart';
 import '../../l10n/gen/app_localizations.dart';
 
 /// Baut die Textprotokolle „lokal gespeicherte Daten“ und „online gespeicherte Daten“. Schlüsselwerte,
@@ -70,6 +71,7 @@ class DataReport {
       TaskCodec.logType => l.eventTypeTaskDone,
       EventThemeCodec.type => l.eventTypeEventTheme,
       AnniversaryCodec.type => l.eventTypeAnniversary,
+      TimeOffCodec.type => l.eventTypeTimeOff,
       AvatarPresets.type => l.eventTypeAvatar,
       AvatarPhotoCodec.type => l.eventTypeAvatarPhoto,
       AvatarResetCodec.type => l.eventTypeAvatarPhoto,

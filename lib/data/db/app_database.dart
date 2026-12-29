@@ -234,6 +234,21 @@ class AppDatabase {
       await db.execute('CREATE INDEX cash_entries_day ON cash_entries (room_id, deleted, day, amount_cents)');
       await db.execute('CREATE INDEX cash_entries_pending ON cash_entries (author, room_id) WHERE version > published');
     },
+    // v12: Ferien und Urlaub (#604, E-121): ein Datensatz je (Art, Besitzer, id), damit niemand den Eintrag eines anderen trifft.
+    (db) async {
+      await db.execute('''
+        CREATE TABLE time_off (
+          kind TEXT NOT NULL,
+          owner TEXT NOT NULL,
+          id TEXT NOT NULL,
+          version INTEGER NOT NULL,
+          published INTEGER NOT NULL DEFAULT 0,
+          deleted INTEGER NOT NULL,
+          author TEXT NOT NULL,
+          data TEXT NOT NULL,
+          PRIMARY KEY (kind, owner, id)
+        )''');
+    },
   ];
 
   /// Rückfüllung zu v11, seitenweise. Eine nicht auswertbare Zeile behält `''`/`0` und darf die Migration nie
