@@ -8,6 +8,7 @@ import 'package:family_nexus/data/crypto/export_cipher.dart';
 import 'package:family_nexus/data/platform/browser_launcher.dart';
 import 'package:family_nexus/data/platform/file_access.dart';
 import 'package:family_nexus/data/platform/oauth_redirect.dart';
+import 'package:family_nexus/data/platform/reminder_scheduler.dart';
 import 'package:family_nexus/data/platform/screen_protection.dart';
 import 'package:family_nexus/data/sync/activity_notifier.dart';
 import 'package:family_nexus/data/sync/shopping_sync.dart';
@@ -132,6 +133,8 @@ Future<TestApp> buildTestApp({
   bool matrixOrgDefault = false,
   // false: wie im Browser (E-53) – AppServices ohne Scheduler, `services.reminders` ist null. `TestApp.scheduler` bleibt befüllt.
   bool withReminders = true,
+  // Test (#802): eigener Scheduler für `AppServices` statt des Fakes. `TestApp.scheduler` bleibt der Fake.
+  ReminderScheduler? reminderScheduler,
   // Test: Familiendienste schlagen beim Öffnen fehl (#153).
   Future<void> Function(String uid)? beforeCalendarBuild,
   Future<void> Function(String uid)? beforeShoppingBuild,
@@ -225,7 +228,7 @@ Future<TestApp> buildTestApp({
     dataInventory: dataInventory ?? FakeLocalDataInventory(),
     links: links,
     lock: AppLockController(settings: settingsController, auth: auth),
-    scheduler: withReminders ? scheduler : null,
+    scheduler: withReminders ? reminderScheduler ?? scheduler : null,
     activityPlatform: activity,
     badge: badge,
     mail: mail,

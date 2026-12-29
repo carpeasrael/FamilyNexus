@@ -65,6 +65,13 @@ class LocalReminderScheduler implements ReminderScheduler {
   String _channelDescription = '';
   bool _ready = false;
 
+  /// Zählt die Aufrufe von [cancelAll]: Eine Übergabe von davor plant nichts mehr ein (#802).
+  int _epoch = 0;
+
+  /// Ende der letzten Übergabe an das System, nie mit Fehler. Übergaben laufen nacheinander (#802): Die IDs sind stabil, das
+  /// Aufräumen einer abgebrochenen entfernte sonst eine neu geplante Erinnerung mit derselben ID.
+  Future<void> _handover = Future<void>.value();
+
   /// Linux (E-50) und Windows (E-52): Das Plugin kann dort nicht verlässlich im Voraus planen (Linux: `zonedSchedule`
   /// fehlt; Windows: geplante Toasts werden bei der Zustellung mit „Element nicht gefunden“ verworfen, auch bei
   /// laufender App, geprüft mit Plugin 22.3.2; vermutlich fehlt eine Startmenü-Verknüpfung mit der App-Kennung). Die
@@ -221,8 +228,20 @@ class LocalReminderScheduler implements ReminderScheduler {
   }) async {
     if (!_ready) return;
     if (_inAppTimers) return _replaceInApp(planned, title: title, bodyFor: bodyFor);
-    final android = _android;
+    final epoch = _epoch;
+    await (_handover = _handover.then((_) => _handOver(planned, epoch, title: title, bodyFor: bodyFor)));
+  }
+
+  /// Übergibt [planned] an das System. Endet nie mit einem Fehler: Darauf baut die Reihenfolge in [_handover].
+  Future<void> _handOver(
+    List<PlannedReminder> planned,
+    int epoch, {
+    required String title,
+    required String Function(int minutesBefore) bodyFor,
+  }) async {
+    if (epoch != _epoch) return;
     try {
+      final android = _android;
       await _plugin.cancelAllPendingNotifications();
       final exact = (await android?.canScheduleExactNotifications()) ?? false;
       const darwin = DarwinNotificationDetails(
@@ -249,14 +268,20 @@ class LocalReminderScheduler implements ReminderScheduler {
           ? planned
           : (List<PlannedReminder>.of(planned)..sort((a, b) => a.fireAt.compareTo(b.fireAt))).take(iosMaxPending).toList();
       for (final r in list) {
-        await _plugin.zonedSchedule(
-          id: r.id,
-          title: title,
-          body: bodyFor(r.minutesBefore),
-          scheduledDate: tz.TZDateTime.from(r.fireAt, tz.UTC),
-          notificationDetails: details,
-          androidScheduleMode: exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
-        );
+        if (epoch != _epoch) return;
+        try {
+          await _plugin.zonedSchedule(
+            id: r.id,
+            title: title,
+            body: bodyFor(r.minutesBefore),
+            scheduledDate: tz.TZDateTime.from(r.fireAt, tz.UTC),
+            notificationDetails: details,
+            androidScheduleMode: exact ? AndroidScheduleMode.exactAllowWhileIdle : AndroidScheduleMode.inexactAllowWhileIdle,
+          );
+        } finally {
+          // `cancelAll` kam während dieses Aufrufs: Das Löschen kann ihn im System überholt haben.
+          if (epoch != _epoch) await dismiss(r.id);
+        }
       }
     } catch (e) {
       AppLog.e('reminders', 'Erinnerungen konnten nicht geplant werden', e);
@@ -285,13 +310,17 @@ class LocalReminderScheduler implements ReminderScheduler {
     }
   }
 
+  /// Bricht auch eine laufende Übergabe ab (#802) und endet, wenn sie aufgeräumt ist.
   @override
   Future<void> cancelAll() async {
+    _epoch++;
+    final handover = _handover;
     _inApp.clear();
     try {
       await _plugin.cancelAll();
     } catch (e) {
       AppLog.e('reminders', 'Erinnerungen konnten nicht entfernt werden', e);
     }
+    await handover;
   }
 }
