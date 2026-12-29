@@ -18,7 +18,8 @@ abstract class FileAccess {
   /// die Datei größer als [maxBytes] ist.
   Future<PickedFile?> pickFile({int maxBytes = AttachmentPolicy.maxBytes});
 
-  /// Wählt ein Bild für das Avatar-Foto (#434): Fotobibliothek bzw. Bilddialog des Systems. `null` = abgebrochen. Wirft
+  /// Wählt ein Bild für das Avatar-Foto (#434) oder das Bon-Foto (#311): Fotobibliothek bzw. Bilddialog des Systems, auf dem
+  /// iPhone in gängiger Fassung (JPEG statt HEIC, #704). `null` = abgebrochen. Wirft
   /// [FileTooLargeException] vor dem Einlesen, wenn die Datei größer als [AvatarPhotoProcessing.maxInputBytes] ist. Das Format
   /// prüft erst die Bildaufbereitung.
   Future<PickedFile?> pickImage();
@@ -69,16 +70,16 @@ class SystemFileAccess implements FileAccess {
   Future<PickedFile?> pickFile({int maxBytes = AttachmentPolicy.maxBytes}) => _pick(FilePicker.pickFile, maxBytes);
 
   @override
-  Future<PickedFile?> pickImage() => _pick(() => FilePicker.pickFile(type: FileType.image), AvatarPhotoProcessing.maxInputBytes);
+  Future<PickedFile?> pickImage() => _pick(_pickCompatibleImage, AvatarPhotoProcessing.maxInputBytes);
 
   @override
-  Future<PickedFile?> pickPhoto() => _pick(
-        () => FilePicker.pickFile(
-          type: FileType.image,
-          // iPhone-Fotos sind meist HEIC, das der Chat nicht sendet: `compatible` fordert eine gängige Fassung an (JPEG).
-          darwinOptions: const DarwinOptions(assetRepresentationMode: DarwinAssetRepresentationMode.compatible),
-        ),
-        AttachmentPolicy.maxBytes,
+  Future<PickedFile?> pickPhoto() => _pick(_pickCompatibleImage, AttachmentPolicy.maxBytes);
+
+  /// iPhone-Fotos sind meist HEIC, das weder Chat noch Bildaufbereitung annehmen: `compatible` fordert eine gängige Fassung
+  /// an (JPEG). Wirkt nur auf iOS und nur ohne `compressionQuality`.
+  static Future<PlatformFile?> _pickCompatibleImage() => FilePicker.pickFile(
+        type: FileType.image,
+        darwinOptions: const DarwinOptions(assetRepresentationMode: DarwinAssetRepresentationMode.compatible),
       );
 
   @override

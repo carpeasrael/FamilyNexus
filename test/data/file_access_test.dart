@@ -253,14 +253,44 @@ void main() {
       expect(failed.clears, 1);
     });
 
-    test('die übrigen Auswahlen bleiben: Datei ohne Typ, Avatar-Bild mit eigener Grenze und ohne Umwandlung', () async {
-      final p = _Picker(pickResult: _File(size: AvatarPhotoProcessing.maxInputBytes + 1));
+    test('„Datei anhängen“ bleibt: ohne Typ und ohne Umwandlung', () async {
+      final p = _Picker(pickResult: _File(size: 3));
       FilePickerPlatform.instance = p;
       expect(await SystemFileAccess().pickFile(), isNotNull);
       expect(p.pickedType, FileType.any);
-      await expectLater(SystemFileAccess().pickImage(), throwsA(isA<FileTooLargeException>()));
-      expect(p.pickedType, FileType.image);
       expect(p.pickedDarwin!.assetRepresentationMode, DarwinAssetRepresentationMode.automatic);
+    });
+  });
+
+  group('#704: Avatar- und Bon-Foto', () {
+    Future<PickedFile?> pick() => SystemFileAccess().pickImage();
+
+    test('Foto-Auswahl des Systems in gängiger Fassung (kein HEIC), ohne Kompression, räumt auf', () async {
+      final p = _Picker(pickResult: _File(size: 3));
+      FilePickerPlatform.instance = p;
+      expect((await pick())!.bytes, hasLength(3));
+      expect(p.pickedType, FileType.image);
+      expect(p.pickedDarwin!.assetRepresentationMode, DarwinAssetRepresentationMode.compatible);
+      expect(p.pickedCompression, 0);
+      expect(p.clears, 1);
+    });
+
+    test('Grenze ist die der Aufbereitung und gilt vor dem Einlesen', () async {
+      var reads = 0;
+      final p = _Picker(pickResult: _File(size: AvatarPhotoProcessing.maxInputBytes + 1, onRead: () => reads++));
+      FilePickerPlatform.instance = p;
+      await expectLater(pick(), throwsA(isA<FileTooLargeException>()));
+      expect(reads, 0);
+      expect(p.clears, 1);
+      FilePickerPlatform.instance = _Picker(pickResult: _File(size: AvatarPhotoProcessing.maxInputBytes));
+      expect((await pick())!.bytes, hasLength(AvatarPhotoProcessing.maxInputBytes));
+    });
+
+    test('Abbruch: kein Bild, räumt auf', () async {
+      final p = _Picker();
+      FilePickerPlatform.instance = p;
+      expect(await pick(), isNull);
+      expect(p.clears, 1);
     });
   });
 
