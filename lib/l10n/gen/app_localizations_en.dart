@@ -906,7 +906,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get logoutBody =>
-      'Events, the shopping list, tasks, birthdays and memorial days, avatar photos, cash books and contacts are removed from this device when the session ends. Everything already sent stays encrypted in your family and comes back after you sign in again; changes not yet sent are lost.';
+      'Events, the shopping list, tasks, birthdays and memorial days, holidays and leave, avatar photos, cash books and contacts are removed from this device when the session ends. Everything already sent stays encrypted in your family and comes back after you sign in again; changes not yet sent are lost.';
 
   @override
   String get settingsAccount => 'Account';
@@ -1162,6 +1162,17 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String timeOffInvalid(int count, int days) {
+    return 'Please check the name (at most $count characters, required for holidays) and the period: end not before start, at most $days days.';
+  }
+
+  @override
+  String get timeOffLimit => 'No more entries are possible.';
+
+  @override
+  String get eventTypeTimeOff => 'Holidays and leave';
 
   @override
   String calendarYearText(int day, int total, int left, int percent) {

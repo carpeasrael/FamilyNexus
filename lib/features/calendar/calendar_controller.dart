@@ -10,6 +10,7 @@ import '../../data/sync/calendar_sync.dart';
 import '../../data/sync/cash_book_receipts.dart';
 import '../../data/sync/cash_book_sync.dart';
 import '../../data/sync/event_theme_sync.dart';
+import '../../data/sync/time_off_sync.dart';
 import '../../domain/anniversaries.dart';
 import '../../domain/anniversary_calc.dart';
 import '../../domain/anniversary_service.dart';
@@ -21,8 +22,12 @@ import '../../domain/cash_book_service.dart';
 import '../../domain/event_store.dart';
 import '../../domain/event_theme_service.dart';
 import '../../domain/event_themes.dart';
+import '../../domain/family.dart';
 import '../../domain/occurrence.dart';
 import '../../domain/recurrence.dart';
+import '../../domain/time_off.dart';
+import '../../domain/time_off_calc.dart';
+import '../../domain/time_off_service.dart';
 import '../../domain/time_zones.dart';
 import '../../ui/theme/tokens.dart';
 import '../cashbook/cash_book_controller.dart';
@@ -41,6 +46,8 @@ class CalendarController extends ChangeNotifier {
     this.themeSync,
     this.anniversaries,
     this.anniversarySync,
+    this.timeOff,
+    this.timeOffSync,
     this.avatarPhotos,
     this.avatarPhotoSync,
     this.avatarPhotoImages,
@@ -64,6 +71,11 @@ class CalendarController extends ChangeNotifier {
   /// Geburts- und Gedenktage (E-104); `null`, wenn die Verdrahtung sie nicht vorsieht.
   final AnniversaryService? anniversaries;
   final AnniversarySync? anniversarySync;
+
+  /// Ferien und Urlaub (#604, E-121); `null`, solange die Funktion nicht freigeschaltet ist (`TimeOffFlags.enabled`). Das ist die
+  /// einzige Bedingung: Oberfläche und Laden fragen nur sie.
+  final TimeOffService? timeOff;
+  final TimeOffSync? timeOffSync;
 
   /// Avatar-Fotos (#434, E-111); `null`, wenn die Verdrahtung sie nicht vorsieht. Die Sync-Klasse ist bis zur Freigabe
   /// (`AvatarPhotoFlags.enabled`) inaktiv.
@@ -95,6 +107,9 @@ class CalendarController extends ChangeNotifier {
   Map<String, List<int>> _reminders = const <String, List<int>>{};
   List<EventTheme> _themes = const <EventTheme>[];
   List<AnniversaryPerson> _people = const <AnniversaryPerson>[];
+
+  /// Nicht gelöschte Ferien und Urlaube samt der gespeicherten Entfernungen.
+  List<TimeOff> _timeOff = const <TimeOff>[];
   bool _started = false;
 
   String get me => service.myUserId;
@@ -127,6 +142,11 @@ class CalendarController extends ChangeNotifier {
       an.onChanged = () => load().ignore();
       an.start(familyRoom: familyRoom);
     }
+    final off = timeOffSync;
+    if (off != null) {
+      off.onChanged = () => load().ignore();
+      off.start(familyRoom: familyRoom);
+    }
     final photoSync = avatarPhotoSync;
     if (photoSync != null) {
       photoSync.onChanged = () => avatarPhotoImages?.invalidate();
@@ -152,6 +172,8 @@ class CalendarController extends ChangeNotifier {
       an.onChanged = null;
       an.dispose();
     }
+    timeOffSync?.onChanged = null;
+    timeOffSync?.dispose();
     avatarPhotoSync?.onChanged = null;
     avatarPhotoSync?.dispose();
     cashBookController?.dispose();
@@ -167,6 +189,7 @@ class CalendarController extends ChangeNotifier {
         sync.idle(),
         themeSync?.idle() ?? Future<void>.value(),
         anniversarySync?.idle() ?? Future<void>.value(),
+        timeOffSync?.idle() ?? Future<void>.value(),
         avatarPhotoSync?.idle() ?? Future<void>.value(),
         cashBookSync?.idle() ?? Future<void>.value(),
       ]);
@@ -205,6 +228,11 @@ class CalendarController extends ChangeNotifier {
           final byName = a.name.toLowerCase().compareTo(b.name.toLowerCase());
           return byName != 0 ? byName : a.id.compareTo(b.id);
         });
+    }
+    final timeOffStore = timeOff?.store;
+    if (timeOffStore != null) {
+      _timeOff = <TimeOff>[for (final t in await timeOffStore.all()) if (!t.deleted) t];
+      _timeOffCache.clear();
     }
     if (!_disposed) notifyListeners();
   }
@@ -447,6 +475,63 @@ class CalendarController extends ChangeNotifier {
   Future<void> _anniversariesChanged() async {
     await load();
     anniversarySync?.kick();
+  }
+
+  // ------------------------------------------------- Ferien und Urlaub (#604, E-121)
+
+  /// Zwischenspeicher von [timeOffBetween]; geleert mit jedem Laden. Der Schlüssel enthält die beigetretenen Mitglieder, weil
+  /// der Urlaub Ausgetretener ohne Neuladen verschwindet.
+  final Map<String, Map<DateTime, List<TimeOffHit>>> _timeOffCache = <String, Map<DateTime, List<TimeOffHit>>>{};
+  static const int _timeOffCacheSize = 6;
+
+  /// Treffer je Kalendertag in [from, to] (UTC-Mitternacht, beide einschließlich): Ferien immer, Urlaub nur von beigetretenen
+  /// Mitgliedern, ohne entfernten, bei nicht leerem [persons] nur von diesen. Nicht verändern, die Map wird wiederverwendet.
+  Map<DateTime, List<TimeOffHit>> timeOffBetween(DateTime from, DateTime to, {Set<String> persons = const <String>{}}) {
+    if (timeOff == null) return const <DateTime, List<TimeOffHit>>{};
+    final joined = <String>{for (final m in gateway.family?.joined ?? const <FamilyMember>[]) m.userId};
+    final shown = persons.isEmpty ? joined : joined.intersection(persons);
+    final key = '${from.microsecondsSinceEpoch}|${to.microsecondsSinceEpoch}|${(shown.toList()..sort()).join('\u0000')}';
+    final cached = _timeOffCache[key];
+    if (cached != null) return cached;
+    if (_timeOffCache.length >= _timeOffCacheSize) _timeOffCache.remove(_timeOffCache.keys.first);
+    return _timeOffCache[key] = TimeOffCalc.between(_timeOff, from, to, showsLeaveOf: shown.contains);
+  }
+
+  /// Eigene Urlaube, die ein Moderator entfernt hat und die noch nicht gelöscht sind, nach Beginn.
+  List<TimeOff> ownRemovedLeaves() {
+    final removed = TimeOffCalc.removedLeaves(_timeOff);
+    return <TimeOff>[
+      for (final t in _timeOff)
+        if (t.kind == TimeOffKind.leave && t.owner == me && removed.contains((t.owner, t.id))) t,
+    ]..sort(TimeOffCalc.compare);
+  }
+
+  /// Ferien: nur Moderatoren (der Dienst prüft das). Ohne die Funktion wirft jeder dieser Aufrufe.
+  Future<TimeOff> createHoliday({required String name, required DateTime from, required DateTime to}) =>
+      _timeOffChange((s) => s.createHoliday(name: name, from: from, to: to));
+
+  Future<TimeOff> updateHoliday(String id, {required String name, required DateTime from, required DateTime to}) =>
+      _timeOffChange((s) => s.updateHoliday(id, name: name, from: from, to: to));
+
+  Future<void> deleteHoliday(String id) => _timeOffChange((s) => s.deleteHoliday(id));
+
+  /// Urlaub: jedes Mitglied für sich selbst.
+  Future<TimeOff> createLeave({required DateTime from, required DateTime to, String name = ''}) =>
+      _timeOffChange((s) => s.createLeave(from: from, to: to, name: name));
+
+  Future<TimeOff> updateLeave(String id, {required DateTime from, required DateTime to, String name = ''}) =>
+      _timeOffChange((s) => s.updateLeave(id, from: from, to: to, name: name));
+
+  Future<void> deleteLeave(String id) => _timeOffChange((s) => s.deleteLeave(id));
+
+  /// Fremden Urlaub ausblenden: nur Moderatoren.
+  Future<void> removeLeave(String owner, String id) => _timeOffChange((s) => s.removeLeave(owner, id));
+
+  Future<T> _timeOffChange<T>(Future<T> Function(TimeOffService service) change) async {
+    final result = await change(timeOff!);
+    await load();
+    timeOffSync?.kick();
+    return result;
   }
 
   // ------------------------------------------------------------ Themen (E-99)

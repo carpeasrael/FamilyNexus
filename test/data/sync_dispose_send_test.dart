@@ -8,6 +8,7 @@ import 'package:family_nexus/data/sync/cash_book_sync.dart';
 import 'package:family_nexus/data/sync/event_theme_sync.dart';
 import 'package:family_nexus/data/sync/shopping_sync.dart';
 import 'package:family_nexus/data/sync/task_sync.dart';
+import 'package:family_nexus/data/sync/time_off_sync.dart';
 import 'package:family_nexus/domain/anniversaries.dart';
 import 'package:family_nexus/domain/anniversary_codec.dart';
 import 'package:family_nexus/domain/anniversary_service.dart';
@@ -27,6 +28,8 @@ import 'package:family_nexus/domain/family.dart';
 import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/domain/shopping.dart';
 import 'package:family_nexus/domain/tasks.dart';
+import 'package:family_nexus/domain/time_off_codec.dart';
+import 'package:family_nexus/domain/time_off_service.dart';
 import 'package:family_nexus/domain/time_zones.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -40,6 +43,7 @@ import '../support/memory_event_store.dart';
 import '../support/memory_event_theme_store.dart';
 import '../support/memory_shopping_store.dart';
 import '../support/memory_task_store.dart';
+import '../support/memory_time_off_store.dart';
 
 const String _me = '@anna:fake.test';
 const String _ben = '@ben:fake.test';
@@ -243,6 +247,36 @@ void main() {
       sync.start(familyRoom: room.id);
       await sync.publishPending();
       expect(sent(AnniversaryCodec.type), 2);
+    });
+  });
+
+  group('Ferien und Urlaub', () {
+    test('dispose während des Sendens: der zweite Eintrag wird nicht gesendet und nicht markiert', () async {
+      final store = MemoryTimeOffStore();
+      final service = TimeOffService(
+        store: store,
+        myUserId: _me,
+        roleOf: (_) => Role.moderator,
+        today: () => DateTime.utc(2026, 7),
+        clock: () => server.now(),
+        idGenerator: _id,
+      );
+      final sync = TimeOffSync(gateway: gateway, service: service, store: store, retryInterval: const Duration(hours: 1));
+      addTearDown(sync.dispose);
+      await service.createLeave(from: DateTime.utc(2026, 7, 10), to: DateTime.utc(2026, 7, 12));
+      await service.createHoliday(name: 'Sommer', from: DateTime.utc(2026, 7, 10), to: DateTime.utc(2026, 7, 12));
+      sync.start(familyRoom: room.id);
+
+      await disposeDuringFirstSend(sync.publishPending, sync.dispose);
+      expect(sent(TimeOffCodec.type), 1);
+      expect(gateway.publishAttempts, 1);
+      expect(await store.pending(), hasLength(1));
+
+      await expectClosed(kick: sync.kick, publish: sync.publishPending, calls: () => gateway.publishAttempts);
+
+      sync.start(familyRoom: room.id);
+      await sync.publishPending();
+      expect(sent(TimeOffCodec.type), 2);
     });
   });
 

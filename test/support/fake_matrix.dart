@@ -36,6 +36,8 @@ import 'package:family_nexus/domain/security.dart';
 import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/domain/shopping.dart';
 import 'package:family_nexus/domain/tasks.dart';
+import 'package:family_nexus/domain/time_off.dart';
+import 'package:family_nexus/domain/time_off_codec.dart';
 import 'package:family_nexus/domain/username_suggestion.dart';
 import 'package:family_nexus/domain/verification_policy.dart';
 import 'package:flutter/foundation.dart';
@@ -302,6 +304,7 @@ class FakeMatrixServer {
           TaskCodec.logType => TaskLogSignal(e.sender, e.time, e.content),
           EventThemeCodec.type => EventThemeSignal(e.sender, e.time, e.content),
           AnniversaryCodec.type => AnniversarySignal(e.sender, e.time, e.content),
+          TimeOffCodec.type => TimeOffSignal(e.sender, e.time, e.content),
           AvatarPhotoCodec.type => AvatarPhotoSignal(e.sender, e.time, e.content, eventId: e.id),
           AvatarResetCodec.type => AvatarResetSignal(e.sender, e.time, e.content),
           MemberPolicyCodec.type => MemberPolicySignal(e.sender, e.time, e.content, roomId: room.id),
@@ -2190,6 +2193,35 @@ class FakeMatrixGateway extends ChangeNotifier implements MatrixGateway {
       throw const GatewayException(GatewayError.invalidInput);
     }
     fake.post(room, _userId!, AnniversaryCodec.type, content);
+  }
+
+  // ------------------------------------------------- Ferien und Urlaub
+
+  @override
+  Future<void> publishTimeOff(TimeOff entry) async {
+    _requireSession();
+    _require();
+    publishAttempts++;
+    if (publishGate case final gate?) {
+      heldPublishes++;
+      await gate.future;
+    }
+    if (failPublishes) throw const GatewayException(GatewayError.serverUnreachable);
+    final room = familyRoom;
+    if (room == null) throw const GatewayException(GatewayError.notFound);
+    if (entry.by != _userId || (entry.kind == TimeOffKind.leave && entry.owner != _userId)) {
+      throw const GatewayException(GatewayError.invalidInput);
+    }
+    if (entry.kind != TimeOffKind.leave && !Permissions.isModeratorId(family, _userId!)) {
+      throw const GatewayException(GatewayError.notAllowed);
+    }
+    final Map<String, Object?> content;
+    try {
+      content = TimeOffCodec.encode(entry);
+    } on StateError {
+      throw const GatewayException(GatewayError.invalidInput);
+    }
+    fake.post(room, _userId!, TimeOffCodec.type, content);
   }
 
   /// Zuletzt gesetzte Kontaktrichtlinie und die Zahl der Änderungen (Tests).

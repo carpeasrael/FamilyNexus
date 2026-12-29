@@ -406,7 +406,7 @@
   "chatFormerMember": "Former member",
   "chatFormerMemberQuoted": "“Former member”",
   "logout": "Sign out",
-  "logoutBody": "Events, the shopping list, tasks, birthdays and memorial days, avatar photos, cash books and contacts are removed from this device when the session ends. Everything already sent stays encrypted in your family and comes back after you sign in again; changes not yet sent are lost.",
+  "logoutBody": "Events, the shopping list, tasks, birthdays and memorial days, holidays and leave, avatar photos, cash books and contacts are removed from this device when the session ends. Everything already sent stays encrypted in your family and comes back after you sign in again; changes not yet sent are lost.",
   "settingsAccount": "Account",
   "settingsServer": "Server",
   "serverContactUnknown": "Contact: not specified",
@@ -559,6 +559,19 @@
       }
     }
   },
+  "timeOffInvalid": "Please check the name (at most {count} characters, required for holidays) and the period: end not before start, at most {days} days.",
+  "@timeOffInvalid": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "timeOffLimit": "No more entries are possible.",
+  "eventTypeTimeOff": "Holidays and leave",
   "calendarYearText": "Day {day} of {total} · {left, plural, =0{0 days} =1{1 day} other{{left} days}} left · {percent}% of the year elapsed",
   "@calendarYearText": {
     "placeholders": {

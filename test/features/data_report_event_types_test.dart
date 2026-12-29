@@ -5,6 +5,7 @@ import 'package:family_nexus/domain/event_theme_codec.dart';
 import 'package:family_nexus/domain/member_avatars.dart';
 import 'package:family_nexus/domain/member_policy.dart';
 import 'package:family_nexus/domain/reaction_codec.dart';
+import 'package:family_nexus/domain/time_off_codec.dart';
 import 'package:family_nexus/features/settings/data_report.dart';
 import 'package:family_nexus/l10n/gen/app_localizations.dart';
 import 'package:flutter/widgets.dart' show Locale;
@@ -35,7 +36,7 @@ void main() {
               joinedMembers: 2,
               invitedMembers: 0,
               cachedEvents: 3,
-              eventTypes: <String, int>{ReactionCodec.type: 2, 'm.reaction': 1, EventThemeCodec.type: 3, AvatarPresets.type: 4, AnniversaryCodec.type: 5},
+              eventTypes: <String, int>{ReactionCodec.type: 2, 'm.reaction': 1, EventThemeCodec.type: 3, AvatarPresets.type: 4, AnniversaryCodec.type: 5, TimeOffCodec.type: 6},
               attachments: 0,
             ),
           ],
@@ -56,6 +57,11 @@ void main() {
   test('E-104: der Ereignistyp der Geburts- und Gedenktage hat ein eigenes Label (de und en)', () {
     expect(report('de'), contains('Geburts- und Gedenktage (${AnniversaryCodec.type}): 5'));
     expect(report('en'), contains('Birthdays and memorial days (${AnniversaryCodec.type}): 5'));
+  });
+
+  test('E-121: der Ereignistyp für Ferien und Urlaub hat ein eigenes Label (de und en)', () {
+    expect(report('de'), contains('Ferien und Urlaub (${TimeOffCodec.type}): 6'));
+    expect(report('en'), contains('Holidays and leave (${TimeOffCodec.type}): 6'));
   });
 
   test('E-101: der Zustandstyp der Avatar-Wahl hat ein eigenes Label (de und en)', () {

@@ -53,6 +53,12 @@ class AnniversarySignal extends CalendarSignal {
   final Map<String, Object?> content;
 }
 
+/// Ferien, Urlaub oder Entfernen eines Urlaubs (ein Datensatz je Eintrag) aus dem Familienraum (#604, E-121).
+class TimeOffSignal extends CalendarSignal {
+  const TimeOffSignal(super.sender, super.timestamp, this.content);
+  final Map<String, Object?> content;
+}
+
 /// Kontaktdatensatz aus dem **privaten** Raum des eigenen Kontos, nur vom eigenen Absender (#119, E-114).
 class ContactSignal extends CalendarSignal {
   const ContactSignal(super.sender, super.timestamp, this.content);

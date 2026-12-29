@@ -14,7 +14,7 @@ import 'package:family_nexus/domain/avatar_photo.dart' show AvatarPhotoCodec, Av
 import 'package:family_nexus/domain/book_policy.dart';
 import 'package:family_nexus/domain/book_room.dart';
 import 'package:family_nexus/domain/book_signal.dart';
-import 'package:family_nexus/domain/calendar_signal.dart' show CalendarSignal, ContactSignal, MemberPolicySignal, PrivateEventSignal;
+import 'package:family_nexus/domain/calendar_signal.dart' show CalendarSignal, ContactSignal, MemberPolicySignal, PrivateEventSignal, TimeOffSignal;
 import 'package:family_nexus/domain/cash_book.dart';
 import 'package:family_nexus/domain/chat.dart' show ChatThread, GroupSendLock, ThreadKind;
 import 'package:family_nexus/domain/contacts.dart';
@@ -28,6 +28,8 @@ import 'package:family_nexus/domain/moderation.dart' show ReportCategory, Report
 import 'package:family_nexus/domain/server.dart';
 import 'package:family_nexus/domain/shopping.dart' show ShoppingCodec;
 import 'package:family_nexus/domain/task_codec.dart' show TaskCodec;
+import 'package:family_nexus/domain/time_off.dart' show TimeOff;
+import 'package:family_nexus/domain/time_off_codec.dart' show TimeOffCodec;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -37,6 +39,7 @@ import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../support/fake_outbound_session_port.dart';
 import '../support/memory_stores.dart';
+import '../support/time_off_fixtures.dart' show holiday, leave, removal;
 
 const String _me = '@n2:hs.example';
 const String _cara = '@cara:hs.example';
@@ -2782,6 +2785,21 @@ void main() {
       inContact.events.insert(0, _arrived(g, ct, 'de.inneso.familynexus.contact', _me, <String, Object?>{'marker': 'kontakt-raum'}));
       await kick(g);
       expect(seen.map((s) => s.content['marker']), <Object?>['privat-eigen']);
+    });
+
+    test('4b (#604, E-121): Ferien und Urlaub im privaten Raum erzeugen kein Signal', () async {
+      final (_, g) = await noFamily();
+      await settle(g, privateRoom());
+      final timeline = g.debugPrivateTimeline!;
+      final seen = <CalendarSignal>[];
+      final sub = g.calendarSignals.listen(seen.add);
+      addTearDown(sub.cancel);
+      timeline.events
+        ..insert(0, _arrived(g, priv, TimeOffCodec.type, _me, TimeOffCodec.encode(leave(owner: _me))))
+        ..insert(0, _arrived(g, priv, 'de.inneso.familynexus.contact', _me, <String, Object?>{'marker': 'kontrolle'}));
+      await kick(g);
+      expect(seen.whereType<ContactSignal>(), hasLength(1), reason: 'Kontrolle: die Zeitleiste wurde gelesen');
+      expect(seen.whereType<TimeOffSignal>(), isEmpty);
     });
 
     group('5: Schlüsselwechsel ohne Familie (me aus dem Client)', () {
@@ -5676,6 +5694,7 @@ void main() {
         AvatarPhotoCodec.type,
         AvatarResetCodec.type,
         MemberPolicyCodec.type,
+        TimeOffCodec.type,
         ContactCodec.type,
       ];
 
@@ -5701,6 +5720,69 @@ void main() {
         family!.events.insert(0, _arrived(g, _familyRoom, EventCodec.sharedType, _cara, <String, Object?>{'k': 'familie'}));
         await nudgeSync(g);
         expect(seen, isNotEmpty, reason: 'Kontrolle: im Familienraum kommt das Signal an');
+      });
+
+      test('#604, E-121: Ferien und Urlaub kommen aus dem Familienraum als TimeOffSignal an, im Klartext nie', () async {
+        final (_, g) = await _signedIn(encryption: true);
+        final family = g.debugFamilyTimeline!;
+        final seen = <CalendarSignal>[];
+        final sub = g.calendarSignals.listen(seen.add);
+        addTearDown(sub.cancel);
+        final content = TimeOffCodec.encode(leave(owner: _cara));
+        family.events
+          ..insert(0, _plain(g, _familyRoom, TimeOffCodec.type, _cara, content))
+          ..insert(0, _arrived(g, _familyRoom, TimeOffCodec.type, _cara, content));
+        await nudgeSync(g);
+        final got = seen.whereType<TimeOffSignal>().toList();
+        expect(got, hasLength(1), reason: 'nur das verschlüsselt eingetroffene');
+        expect(TimeOffCodec.decode(got.single.content, sender: got.single.sender), leave(owner: _cara));
+      });
+
+      test('#604, E-121: publishTimeOff prüft Bearbeiter, Besitzer und Rolle vor dem Senden', () async {
+        final (hs, g) = await _signedIn(encryption: true);
+        final before = hs.sends.length;
+        await expectLater(g.publishTimeOff(leave(owner: _cara, by: _me)), _error(GatewayError.invalidInput));
+        await expectLater(g.publishTimeOff(leave(owner: _cara)), _error(GatewayError.invalidInput));
+        await expectLater(g.publishTimeOff(holiday(by: _cara)), _error(GatewayError.invalidInput));
+        // Als Moderator (100) passieren Ferien, Entfernen und eigener Urlaub die Regel; ohne vodozemac scheitert erst
+        // die Verschlüsselung.
+        final mine = <TimeOff>[holiday(by: _me), removal(owner: _cara, by: _me), leave(owner: _me)];
+        for (final t in mine) {
+          await expectLater(g.publishTimeOff(t), _error(GatewayError.encryptionUnavailable), reason: '$t');
+        }
+        // Herabgestuft: nur noch der eigene Urlaub passiert.
+        await _sync(g, <String, Object?>{
+          'rooms': <String, Object?>{
+            'join': <String, Object?>{
+              _familyRoom: <String, Object?>{
+                'timeline': <String, Object?>{
+                  'limited': false,
+                  'events': <Object?>[
+                    _state('m.room.power_levels', _cara, <String, Object?>{
+                      'users': <String, int>{_me: 0, _cara: 100},
+                      'users_default': 0,
+                      'state_default': 50,
+                    }),
+                  ],
+                },
+              },
+            },
+          },
+        });
+        await _settled();
+        await expectLater(g.publishTimeOff(mine[0]), _notAllowed());
+        await expectLater(g.publishTimeOff(mine[1]), _notAllowed());
+        await expectLater(g.publishTimeOff(mine[2]), _error(GatewayError.encryptionUnavailable));
+        expect(hs.sends.length, before, reason: 'nichts gesendet');
+        await g.logout();
+        await expectLater(g.publishTimeOff(mine[2]), _notAllowed());
+      });
+
+      test('#604, E-121: publishTimeOff ohne Verschlüsselung sendet nie', () async {
+        final (hs, g) = await _signedIn();
+        final before = hs.sends.length;
+        await expectLater(g.publishTimeOff(leave(owner: _me)), throwsA(isA<GatewayException>()));
+        expect(hs.sends.length, before);
       });
 
       test('Kontakt-Einzelraum und Gruppenraum: kein Anwendungstyp (auch von Kontakt oder vom eigenen Konto) erzeugt ein Signal', () async {

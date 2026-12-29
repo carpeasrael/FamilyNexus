@@ -14,6 +14,7 @@ import '../data/db/sql_event_theme_store.dart';
 import '../data/db/sql_member_policy_store.dart';
 import '../data/db/sql_shopping_store.dart';
 import '../data/db/sql_task_store.dart';
+import '../data/db/sql_time_off_store.dart';
 import '../data/matrix/matrix_gateway.dart';
 import '../data/platform/browser_launcher.dart';
 import '../data/platform/element_launcher.dart';
@@ -496,6 +497,7 @@ class AppServices {
     await SqlTaskStore(db).wipe();
     await SqlEventThemeStore(db).wipe();
     await SqlAnniversaryStore(db).wipe();
+    await SqlTimeOffStore(db).wipe();
     await SqlAvatarPhotoStore(db).wipe();
     await SqlCashBookStore(db).wipe();
     // Bestätigte Erinnerungen gehören zu den Familiendaten (E-87); der Besitzer fällt zuletzt bzw. zugleich.
@@ -530,6 +532,7 @@ class AppServices {
       await SqlTaskStore(db).wipe();
       await SqlEventThemeStore(db).wipe();
       await SqlAnniversaryStore(db).wipe();
+      await SqlTimeOffStore(db).wipe();
       await SqlAvatarPhotoStore(db).wipe();
       await SqlCashBookStore(db).wipe();
       await kv.apply(deletes: _ownerlessKeys);
@@ -540,6 +543,7 @@ class AppServices {
       await SqlTaskStore(db).wipe();
       await SqlEventThemeStore(db).wipe();
       await SqlAnniversaryStore(db).wipe();
+      await SqlTimeOffStore(db).wipe();
       await SqlAvatarPhotoStore(db).wipe();
       await SqlCashBookStore(db).wipe();
       // Kontakte gehören zum Konto, nicht zur Familie (#119, E-114): Ein Familienwechsel desselben Kontos lässt sie
@@ -561,7 +565,7 @@ class AppServices {
   /// Blockierliste (#450), gemerktes Gespräch (E-107).
   static const List<String> _ownerlessKeys = <String>[ReminderCoordinator.acknowledgedKey, AppSettings.blockedUsersKey, AppSettings.lastChatThreadKey];
 
-  /// Haupt- und Nebentabellen der sieben Familien-Ablagen, also alles, was deren `wipe()` leert (#671).
+  /// Haupt- und Nebentabellen der acht Familien-Ablagen, also alles, was deren `wipe()` leert (#671).
   static const List<String> _familyTables = <String>[
     'events',
     'event_history',
@@ -573,6 +577,7 @@ class AppServices {
     'task_log',
     'event_themes',
     'anniversaries',
+    'time_off',
     'avatar_photos',
     'avatar_resets',
     'cash_books',

@@ -11,7 +11,7 @@ void main() {
   late Database db;
   const annaA = '@anna:example.org|!a:example.org';
   const annaB = '@anna:example.org|!b:example.org';
-  const tables = <String>['events', 'event_history', 'rsvps', 'event_reminders', 'person_colors', 'shopping_items', 'task_lists', 'task_log', 'event_themes', 'anniversaries', 'avatar_photos', 'avatar_resets', 'cash_books', 'cash_entries', 'member_policies'];
+  const tables = <String>['events', 'event_history', 'rsvps', 'event_reminders', 'person_colors', 'shopping_items', 'task_lists', 'task_log', 'event_themes', 'anniversaries', 'time_off', 'avatar_photos', 'avatar_resets', 'cash_books', 'cash_entries', 'member_policies'];
 
   setUpAll(sqfliteFfiInit);
 
@@ -38,6 +38,7 @@ void main() {
     await db.insert('task_log', <String, Object?>{'id': 'l1', 'list_id': 't1', 'at_ms': 1, 'author': '@anna:example.org', 'data': '{}'});
     await db.insert('event_themes', <String, Object?>{'id': 'th1', 'version': 1, 'deleted': 0, 'author': '@anna:example.org', 'data': '{}'});
     await db.insert('anniversaries', <String, Object?>{'id': 'an1', 'version': 1, 'deleted': 0, 'author': '@anna:example.org', 'data': '{}'});
+    await db.insert('time_off', <String, Object?>{'kind': 'leave', 'owner': '@anna:example.org', 'id': 'to1', 'version': 1, 'deleted': 0, 'author': '@anna:example.org', 'data': '{}'});
     await db.insert('avatar_photos', <String, Object?>{'room_id': '!f:example.org', 'owner': '@anna:example.org', 'photo_id': '00000000-0000-4000-8000-000000000001', 'created_at': 1, 'cleared': 1});
     await db.insert('avatar_resets', <String, Object?>{'room_id': '!f:example.org', 'target': '@anna:example.org', 'photo_id': '00000000-0000-4000-8000-000000000002', 'photo_created_at': 1});
     await db.insert('cash_books', <String, Object?>{'room_id': '!b:example.org', 'title': 'Haushalt', 'currency': 'EUR', 'owner': '@anna:example.org', 'version': 1});
@@ -123,6 +124,7 @@ void main() {
       'task_log': <String, Object?>{'id': 'l1', 'list_id': 't1', 'at_ms': 1, 'author': '@anna:example.org', 'data': '{}'},
       'event_themes': <String, Object?>{'id': 'th1', 'version': 1, 'deleted': 0, 'author': '@anna:example.org', 'data': '{}'},
       'anniversaries': <String, Object?>{'id': 'an1', 'version': 1, 'deleted': 0, 'author': '@anna:example.org', 'data': '{}'},
+      'time_off': <String, Object?>{'kind': 'leave', 'owner': '@anna:example.org', 'id': 'to1', 'version': 1, 'deleted': 0, 'author': '@anna:example.org', 'data': '{}'},
       'avatar_photos': <String, Object?>{'room_id': '!f:example.org', 'owner': '@anna:example.org', 'photo_id': '00000000-0000-4000-8000-000000000001', 'created_at': 1, 'cleared': 1},
       'avatar_resets': <String, Object?>{'room_id': '!f:example.org', 'target': '@anna:example.org', 'photo_id': '00000000-0000-4000-8000-000000000002', 'photo_created_at': 1},
       'cash_books': <String, Object?>{'room_id': '!b:example.org', 'title': 'Haushalt', 'currency': 'EUR', 'owner': '@anna:example.org', 'version': 1},

@@ -14,6 +14,7 @@ import 'package:family_nexus/domain/security.dart';
 import 'package:family_nexus/domain/shopping.dart';
 import 'package:family_nexus/domain/task_period.dart';
 import 'package:family_nexus/domain/tasks.dart';
+import 'package:family_nexus/domain/time_off_codec.dart';
 import 'package:family_nexus/domain/time_zones.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:matrix/matrix.dart' hide Role;
@@ -429,7 +430,7 @@ void main() {
       for (final secret in <String>['GEHEIME-LISTE', 'GEHEIMER-PUNKT', 'GEHEIMER-KOMMENTAR']) {
         expect(dump, isNot(contains(secret)));
       }
-      expect(raw.chunk.where((e) => e.type == TaskCodec.listType || e.type == TaskCodec.logType || e.type == EventThemeCodec.type || e.type == AnniversaryCodec.type), isEmpty);
+      expect(raw.chunk.where((e) => e.type == TaskCodec.listType || e.type == TaskCodec.logType || e.type == EventThemeCodec.type || e.type == AnniversaryCodec.type || e.type == TimeOffCodec.type), isEmpty);
     });
   });
 }

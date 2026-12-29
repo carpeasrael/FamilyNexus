@@ -6,6 +6,7 @@ import '../data/sync/calendar_sync.dart';
 import '../data/sync/cash_book_receipts.dart';
 import '../data/sync/cash_book_sync.dart';
 import '../data/sync/event_theme_sync.dart';
+import '../data/sync/time_off_sync.dart';
 import '../domain/anniversary_service.dart';
 import '../domain/anniversary_store.dart';
 import '../domain/avatar_photo.dart';
@@ -19,6 +20,9 @@ import '../domain/event_store.dart';
 import '../domain/event_theme_service.dart';
 import '../domain/event_theme_store.dart';
 import '../domain/family.dart';
+import '../domain/time_off.dart';
+import '../domain/time_off_service.dart';
+import '../domain/time_off_store.dart';
 import '../features/calendar/calendar_controller.dart';
 import '../features/cashbook/cash_book_controller.dart';
 import '../features/family/avatar_photo_images.dart';
@@ -28,6 +32,8 @@ import '../features/family/avatar_photo_images.dart';
 /// Mit [themeStore] entstehen zusätzlich Dienst und Synchronisation der Kalender-Themen (E-99). [isModerator]
 /// liefert, ob eine Person aktuell Moderator der Familie ist; ohne Angabe ist niemand Moderator. Mit [anniversaryStore]
 /// entstehen Dienst und Synchronisation der Geburts- und Gedenktage (E-104); „heute“ kommt aus dem Controller.
+/// Mit [timeOffStore] **und** [timeOffEnabled] entstehen Dienst und Synchronisation von Ferien und Urlaub (#604, E-121); ohne
+/// Freigabe greift nichts auf die Ablage zu. Rechte kommen dort aus [roleOf]; ohne Angabe ist jede Rolle unbekannt.
 /// [avatarPhotoKickDelay] ist die Entprellzeit der Avatar-Fotos; Tests setzen sie hoch, damit nur der Test sendet.
 CalendarController buildCalendarController({
   required EventStore store,
@@ -38,6 +44,9 @@ CalendarController buildCalendarController({
   Duration retryInterval = const Duration(seconds: 60),
   EventThemeStore? themeStore,
   AnniversaryStore? anniversaryStore,
+  TimeOffStore? timeOffStore,
+  bool timeOffEnabled = TimeOffFlags.enabled,
+  Duration timeOffKickDelay = const Duration(milliseconds: 200),
   AvatarPhotoStore? avatarPhotoStore,
   String? familyRoom,
   bool Function(String userId)? isModerator,
@@ -92,6 +101,25 @@ CalendarController buildCalendarController({
       store: anniversaryStore,
       clock: clock,
       retryInterval: retryInterval,
+    );
+  }
+  TimeOffService? timeOff;
+  TimeOffSync? timeOffSync;
+  if (timeOffStore != null && timeOffEnabled) {
+    timeOff = TimeOffService(
+      store: timeOffStore,
+      myUserId: userId,
+      roleOf: roleOf ?? ((_) => null),
+      today: () => controller.today,
+      clock: clock,
+    );
+    timeOffSync = TimeOffSync(
+      gateway: gateway,
+      service: timeOff,
+      store: timeOffStore,
+      clock: clock,
+      retryInterval: retryInterval,
+      kickDelay: timeOffKickDelay,
     );
   }
   // Avatar-Fotos (#434, E-111): nur mit Ablage und bekannter Familie; die Sync-Klasse bleibt bis zur Freigabe inaktiv.
@@ -166,6 +194,8 @@ CalendarController buildCalendarController({
     themeSync: themeSync,
     anniversaries: anniversaries,
     anniversarySync: anniversarySync,
+    timeOff: timeOff,
+    timeOffSync: timeOffSync,
     avatarPhotos: avatarPhotos,
     avatarPhotoSync: avatarPhotoSync,
     avatarPhotoImages: avatarPhotoImages,

@@ -6,12 +6,14 @@ import 'package:family_nexus/domain/calendar_signal.dart';
 import 'package:family_nexus/domain/event_codec.dart';
 import 'package:family_nexus/domain/event_theme_codec.dart';
 import 'package:family_nexus/domain/event_themes.dart';
+import 'package:family_nexus/domain/time_off_codec.dart';
 import 'package:family_nexus/domain/time_zones.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/events.dart';
 import '../support/fake_matrix.dart';
 import '../support/peer.dart';
+import '../support/time_off_fixtures.dart' show holiday;
 
 void main() {
   setUpAll(TimeZones.ensureInitialized);
@@ -499,6 +501,15 @@ void main() {
     );
     anna.gateway.injectSignal(AnniversarySignal(anna.userId, DateTime.utc(2026), AnniversaryCodec.encode(person)));
     anna.gateway.injectSignal(AnniversarySignal(anna.userId, DateTime.utc(2026), const <String, Object?>{'müll': 1}));
+    await anna.sync.idle();
+    expect(anna.sync.rejected, before, reason: 'weder angenommen noch als ungültiger Termin gezählt');
+    expect(await anna.store.all(), isEmpty);
+  });
+
+  test('E-121: Ferien- und Urlaubs-Signale gehören TimeOffSync; die Kalender-Synchronisation ignoriert sie ohne Fehler', () async {
+    final before = anna.sync.rejected;
+    anna.gateway.injectSignal(TimeOffSignal(anna.userId, DateTime.utc(2026), TimeOffCodec.encode(holiday(by: anna.userId))));
+    anna.gateway.injectSignal(TimeOffSignal(anna.userId, DateTime.utc(2026), const <String, Object?>{'müll': 1}));
     await anna.sync.idle();
     expect(anna.sync.rejected, before, reason: 'weder angenommen noch als ungültiger Termin gezählt');
     expect(await anna.store.all(), isEmpty);
