@@ -1180,6 +1180,7 @@ class SdkMatrixGateway extends ChangeNotifier with _BookReceiptsModule, _BookSyn
       // Lücken nach längerer Offline-Zeit werden nachgeladen (sonst gingen Termine verloren).
       requestHistoryOnLimitedTimeline: true,
       // Vorschaubilder entstehen in reinem Dart; im UI-Isolate fröre die Oberfläche beim Senden ein (#129).
+      // Sie tragen keine Orts- und Kameradaten des Originals (#705).
       customImageResizer: resizeImageInBackground,
     );
     // Der Sync-Loop meldet das Konto nicht als online (#451): Ohne `set_presence` gälte es am Server als online,
