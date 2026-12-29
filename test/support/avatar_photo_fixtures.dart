@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:image/image.dart' as img;
@@ -34,6 +35,22 @@ int segmentAt(Uint8List b, int marker) {
   }
   return -1;
 }
+
+/// Kopf eines verlustfreien WebP mit den Maßen [width] × [height], die Bilddaten fehlen (#704). Bestehen die Maße die
+/// Prüfung, endet das Dekodieren mit „nicht lesbar“, sonst mit „zu viele Pixel“. So lässt sich die Grenze von 50 MP
+/// prüfen, ohne 50 MP zu dekodieren.
+Uint8List webpHeader(int width, int height) {
+  final b = Uint8List.fromList(base64Decode('UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==').sublist(0, 30));
+  // Hinter `VP8L`, Länge und Signatur 0x2F: 14 Bit Breite − 1, 14 Bit Höhe − 1.
+  ByteData.sublistView(b).setUint32(21, (width - 1) | (height - 1) << 14, Endian.little);
+  return b;
+}
+
+/// Maße an der Grenze von Avatar- und Bon-Foto (#704): Handyfotos mit 12, 24 und 48 MP, genau 50 000 000 Pixel, volle Seite.
+const List<(int, int)> sizesWithinLimit = <(int, int)>[(4032, 3024), (5712, 4284), (8064, 6048), (8160, 6120), (8000, 6250), (8192, 6103)];
+
+/// Zuerst der kleinste Wert über 50 000 000 mit erlaubten Seiten; 8160 × 6144 liefern manche Geräte mit „50 MP“.
+const List<(int, int)> sizesOverLimit = <(int, int)>[(6182, 8088), (8000, 6251), (8192, 6104), (8160, 6144), (8193, 8193)];
 
 /// Ein JPEG-Segment: Marker plus Länge plus Inhalt.
 Uint8List segment(int marker, List<int> payload) {

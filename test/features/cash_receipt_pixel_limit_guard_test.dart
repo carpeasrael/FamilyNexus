@@ -40,4 +40,19 @@ void main() {
       expect(offenders, isEmpty);
     });
   });
+
+  test('Avatar-Foto (#704): Vorschau und Foto nehmen im Browser die kleine Pixelgrenze, sonst die große', () {
+    final code = File('lib/features/family/avatar_photo_crop_screen.dart')
+        .readAsLinesSync()
+        .map((l) => l.replaceFirst(RegExp(r'\s*//.*$'), ''))
+        .join('\n');
+    const limit = 'int get _pixelLimit => kIsWeb ? AvatarPhotoProcessing.maxPixelsWeb : AvatarPhotoProcessing.maxPixels;';
+    expect(RegExp('^${RegExp.escape(limit)}\$', multiLine: true).allMatches(code), hasLength(1));
+    final calls = RegExp(r'AvatarPhotoProcessing\.(preview|prepare)\([^)]*\)').allMatches(code).toList();
+    expect(calls.map((m) => m.group(1)), unorderedEquals(<String>['preview', 'prepare']));
+    expect(calls.map((m) => m.group(0)), everyElement(contains('pixelLimit: _pixelLimit')));
+    // `compute` bekommt genau die beiden Funktionen mit der Grenze.
+    final targets = RegExp(r'\bcompute\(([^,]+),').allMatches(code).map((m) => m.group(1));
+    expect(targets, unorderedEquals(<String>['_previewIsolate', '_prepareIsolate']));
+  });
 }

@@ -83,6 +83,32 @@ void main() {
     });
   });
 
+  group('#704: Pixelgrenze 50 000 000, Seite 8192', () {
+    test('ein Handyfoto mit 12 MP (4032 × 3024) wird zum Bon-Foto; 48 MP ergeben dieselbe Größe', () {
+      final r = ReceiptPhotoProcessing.prepare(Uint8List.fromList(img.encodePng(img.Image(width: 4032, height: 3024))));
+      expect((r.width, r.height), (2309, 1732));
+      expect(ReceiptPhotoProcessing.baseSize(8064, 6048), (width: 2309, height: 1732));
+    });
+
+    test('genau 8192 Pixel je Seite gehen ganz durch, 8193 nicht', () {
+      ReceiptPhotoProcessingError? result(int w, int h) =>
+          _error(() => ReceiptPhotoProcessing.prepare(Uint8List.fromList(img.encodePng(img.Image(width: w, height: h)))));
+      expect(result(8192, 64), isNull);
+      expect(result(64, 8192), isNull);
+      expect(result(8193, 64), ReceiptPhotoProcessingError.tooManyPixels);
+      expect(result(64, 8193), ReceiptPhotoProcessingError.tooManyPixels);
+    });
+
+    test('bis genau 50 000 000 Pixel besteht ein Bild die Maßprüfung (12, 24 und 48 MP), der erste Wert darüber nicht', () {
+      for (final (w, h) in sizesWithinLimit) {
+        expect(_error(() => ReceiptPhotoProcessing.prepare(webpHeader(w, h))), ReceiptPhotoProcessingError.notDecodable, reason: '$w x $h');
+      }
+      for (final (w, h) in sizesOverLimit) {
+        expect(_error(() => ReceiptPhotoProcessing.prepare(webpHeader(w, h))), ReceiptPhotoProcessingError.tooManyPixels, reason: '$w x $h');
+      }
+    });
+  });
+
   group('Eingabe: Formate und Größen (wie bei den Avatar-Fotos, gemeinsame Dekodierung)', () {
     test('JPEG, PNG und WebP werden angenommen; GIF, BMP, HEIC und leer nicht', () {
       final base = img.Image(width: 40, height: 40);
@@ -105,28 +131,23 @@ void main() {
       expect(_error(() => ReceiptPhotoProcessing.prepare(over)), ReceiptPhotoProcessingError.tooLarge);
     });
 
-    test('Maße über 4096 je Seite und die Pixelgrenze (auch Web 4 MP, genau am Grenzwert) werden vor dem Dekodieren abgelehnt', () {
-      for (final (w, h) in <(int, int)>[(5000, 10), (10, 5000), (4097, 4097)]) {
-        final png = Uint8List.fromList(img.encodePng(img.Image(width: w, height: h)));
+    test('Maße über 8192 je Seite und die Pixelgrenze (auch Web 4 MP, genau am Grenzwert) werden vor dem Dekodieren abgelehnt', () {
+      for (final (w, h) in <(int, int)>[(8193, 10), (10, 8193), (8193, 8193)]) {
+        final png = w == h ? webpHeader(w, h) : Uint8List.fromList(img.encodePng(img.Image(width: w, height: h)));
         expect(_error(() => ReceiptPhotoProcessing.prepare(png)), ReceiptPhotoProcessingError.tooManyPixels, reason: '$w x $h');
       }
-      expect(_error(() => ReceiptPhotoProcessing.prepare(Uint8List.fromList(img.encodePng(img.Image(width: 4096, height: 20))))), isNull);
+      expect(_error(() => ReceiptPhotoProcessing.prepare(Uint8List.fromList(img.encodePng(img.Image(width: 8192, height: 20))))), isNull);
       final small = Uint8List.fromList(img.encodeJpg(img.Image(width: 64, height: 48)));
       expect(_error(() => ReceiptPhotoProcessing.prepare(small, pixelLimit: 3000)), ReceiptPhotoProcessingError.tooManyPixels);
       expect(_error(() => ReceiptPhotoProcessing.prepare(small, pixelLimit: 64 * 48)), isNull);
       expect(ReceiptPhotoProcessing.maxPixelsWeb, 4000000);
-      expect(ReceiptPhotoProcessing.maxPixels, 12000000);
-      expect(ReceiptPhotoProcessing.maxSide, 4096);
+      expect(ReceiptPhotoProcessing.maxPixels, 50000000);
+      expect(ReceiptPhotoProcessing.maxSide, 8192);
     });
 
     test('Kopf mit zu großen Maßen und unbrauchbaren Bilddaten: tooManyPixels (Maße werden vor dem Dekodieren geprüft)', () {
-      final webp = Uint8List.fromList(base64Decode('UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA=='));
-      final at = <int>[for (var i = 0; i + 4 < webp.length; i++) if (webp[i] == 0x56 && webp[i + 1] == 0x50 && webp[i + 2] == 0x38 && webp[i + 3] == 0x4C) i].single;
-      // VP8L: Signatur 0x2F, dann 14 Bit Breite-1, 14 Bit Höhe-1 (little endian): 5000 × 5000.
-      final bits = 4999 | (4999 << 14);
-      webp.setRange(at + 9, at + 13, <int>[bits & 255, (bits >> 8) & 255, (bits >> 16) & 255, (bits >> 24) & 255]);
       // Die Bilddaten sind abgeschnitten: Würde vor der Maßprüfung dekodiert, käme `notDecodable`.
-      final cut = Uint8List.fromList(webp.sublist(0, 30));
+      final cut = webpHeader(8000, 6251);
       expect(_error(() => ReceiptPhotoProcessing.prepare(cut)), ReceiptPhotoProcessingError.tooManyPixels);
       try {
         AvatarPhotoProcessing.prepare(cut);
@@ -141,8 +162,8 @@ void main() {
       expect(_error(() => ReceiptPhotoProcessing.prepare(Uint8List.fromList(webp.sublist(0, 30)))), ReceiptPhotoProcessingError.notDecodable);
     });
 
-    test('Avatar und Bon teilen die Seitengrenze 4096 (4097 × 10 und 10 × 4097 werden abgelehnt)', () {
-      for (final (w, h) in <(int, int)>[(4097, 10), (10, 4097)]) {
+    test('Avatar und Bon teilen die Seitengrenze 8192 (8193 × 10 und 10 × 8193 werden abgelehnt)', () {
+      for (final (w, h) in <(int, int)>[(8193, 10), (10, 8193)]) {
         final png = Uint8List.fromList(img.encodePng(img.Image(width: w, height: h)));
         expect(_error(() => ReceiptPhotoProcessing.prepare(png)), ReceiptPhotoProcessingError.tooManyPixels, reason: '$w x $h');
         try {
@@ -162,7 +183,7 @@ void main() {
     });
 
     test('Fehler der gemeinsamen Dekodierung bleiben für beide Aufrufer gleich (tooManyPixels wird nie zu notDecodable)', () {
-      final png = Uint8List.fromList(img.encodePng(img.Image(width: 5000, height: 10)));
+      final png = Uint8List.fromList(img.encodePng(img.Image(width: 8193, height: 10)));
       expect(_error(() => ReceiptPhotoProcessing.prepare(png)), ReceiptPhotoProcessingError.tooManyPixels);
       try {
         AvatarPhotoProcessing.prepare(png);

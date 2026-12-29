@@ -57,9 +57,9 @@ class ReceiptPhotoProcessing {
   /// Größe der gewählten Datei.
   static const int maxInputBytes = 15 * 1024 * 1024;
 
-  /// Eingabe: höchstens so viele Pixel je Seite und im Ganzen (Web: [maxPixelsWeb]).
-  static const int maxSide = 4096;
-  static const int maxPixels = 12 * 1000 * 1000;
+  /// Eingabe: höchstens so viele Pixel je Seite und im Ganzen (Web: [maxPixelsWeb]), wie beim Avatar-Foto (#704).
+  static const int maxSide = 8192;
+  static const int maxPixels = 50 * 1000 * 1000;
   static const int maxPixelsWeb = 4 * 1000 * 1000;
 
   /// Ausgabe.

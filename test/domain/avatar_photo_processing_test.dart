@@ -52,6 +52,39 @@ List<int> _appMarkers(Uint8List b) {
 }
 
 void main() {
+  group('#704: Pixelgrenze 50 000 000, Seite 8192', () {
+    test('ein Handyfoto mit 12 MP (4032 × 3024) wird zum Avatar und zur Vorschau', () {
+      final png = Uint8List.fromList(img.encodePng(img.Image(width: 4032, height: 3024)));
+      expect(JpegHeader.read(AvatarPhotoProcessing.prepare(png), maxSide: 192), isNotNull);
+      final preview = AvatarPhotoProcessing.preview(png);
+      expect((preview.width, preview.height), (768, 576));
+    });
+
+    test('genau 8192 Pixel je Seite gehen ganz durch, 8193 nicht', () {
+      Uint8List png(int w, int h) => Uint8List.fromList(img.encodePng(img.Image(width: w, height: h)));
+      for (final (w, h) in <(int, int)>[(8192, 64), (64, 8192)]) {
+        expect(_error(() => AvatarPhotoProcessing.prepare(png(w, h))), isNull, reason: '$w x $h');
+        expect(_error(() => AvatarPhotoProcessing.preview(png(w, h))), isNull, reason: '$w x $h');
+      }
+      for (final (w, h) in <(int, int)>[(8193, 64), (64, 8193)]) {
+        expect(_error(() => AvatarPhotoProcessing.prepare(png(w, h))), AvatarPhotoProcessingError.tooManyPixels, reason: '$w x $h');
+        expect(_error(() => AvatarPhotoProcessing.preview(png(w, h))), AvatarPhotoProcessingError.tooManyPixels, reason: '$w x $h');
+      }
+    });
+
+    test('bis genau 50 000 000 Pixel besteht ein Bild die Maßprüfung (12, 24 und 48 MP), der erste Wert darüber nicht', () {
+      for (final (sizes, error) in <(List<(int, int)>, AvatarPhotoProcessingError)>[
+        (sizesWithinLimit, AvatarPhotoProcessingError.notDecodable),
+        (sizesOverLimit, AvatarPhotoProcessingError.tooManyPixels),
+      ]) {
+        for (final (w, h) in sizes) {
+          expect(_error(() => AvatarPhotoProcessing.prepare(webpHeader(w, h))), error, reason: '$w x $h');
+          expect(_error(() => AvatarPhotoProcessing.preview(webpHeader(w, h))), error, reason: '$w x $h');
+        }
+      }
+    });
+  });
+
   group('Formate und Größen', () {
     test('JPEG, PNG und WebP werden angenommen; GIF, BMP und Unbekanntes (z. B. HEIC) nicht', () {
       final base = img.Image(width: 40, height: 40);
@@ -111,9 +144,9 @@ void main() {
       expect(_error(() => AvatarPhotoProcessing.preview(big)), AvatarPhotoProcessingError.tooLarge);
     });
 
-    test('Maße über 4096 px je Seite werden abgelehnt (Breite und Höhe), vor dem Dekodieren des Bildes', () {
-      for (final (w, h) in <(int, int)>[(5000, 10), (10, 5000), (4097, 4097)]) {
-        final png = Uint8List.fromList(img.encodePng(img.Image(width: w, height: h)));
+    test('Maße über 8192 px je Seite werden abgelehnt (Breite und Höhe), vor dem Dekodieren des Bildes', () {
+      for (final (w, h) in <(int, int)>[(8193, 10), (10, 8193), (8193, 8193)]) {
+        final png = w == h ? webpHeader(w, h) : Uint8List.fromList(img.encodePng(img.Image(width: w, height: h)));
         expect(
           _error(() => AvatarPhotoProcessing.prepare(png)),
           AvatarPhotoProcessingError.tooManyPixels,
@@ -125,8 +158,8 @@ void main() {
           reason: '$w x $h',
         );
       }
-      final ok = Uint8List.fromList(img.encodePng(img.Image(width: 4096, height: 20)));
-      expect(_error(() => AvatarPhotoProcessing.prepare(ok)), isNull, reason: '4096 ist erlaubt');
+      final ok = Uint8List.fromList(img.encodePng(img.Image(width: 8192, height: 20)));
+      expect(_error(() => AvatarPhotoProcessing.prepare(ok)), isNull, reason: '8192 ist erlaubt');
     });
 
     test('der Pixelgrenzwert gilt im Ganzen (Web 4 MP) und lässt sich je Plattform setzen', () {
@@ -141,8 +174,9 @@ void main() {
         reason: 'genau am Grenzwert',
       );
       expect(AvatarPhotoProcessing.maxPixelsWeb, lessThan(AvatarPhotoProcessing.maxPixels));
-      expect(AvatarPhotoProcessing.maxPixels, 12 * 1000 * 1000);
-      expect(AvatarPhotoProcessing.maxSide, 4096);
+      expect(AvatarPhotoProcessing.maxPixelsWeb, 4 * 1000 * 1000);
+      expect(AvatarPhotoProcessing.maxPixels, 50 * 1000 * 1000);
+      expect(AvatarPhotoProcessing.maxSide, 8192);
     });
 
     test('Bildkopf gültig, Bilddaten abgeschnitten oder Müll: nicht lesbar, kein Absturz', () {
