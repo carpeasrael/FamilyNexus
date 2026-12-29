@@ -58,6 +58,8 @@ Primary source of requirements: [`Concept.md`](Concept.md). Decisions and their 
   icon and text; the age is only shown if a year was entered. Stored and sent end-to-end encrypted in the family room;
   every member may change them. How many days ahead they show on "Today" is a local setting under *Settings →
   Appearance* (E-104).
+- **Holidays and leave:** school holidays maintained by the family’s moderators and each member’s own leave, shown as
+  tinted days in month and week view; they are not events (E-121).
 - **Local reminders** without the event name in the notification.
 - **Family and roles:** member/moderator; invite via link (share by email, QR code or copy; single-use, time-limited) or
   Matrix ID, confirm join requests (any moderator can check and confirm a link issued by another), promote, remove (key

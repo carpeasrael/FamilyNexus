@@ -283,6 +283,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Einstellungen'), findsWidgets);
       expect(find.text('Konto'), findsWidgets);
+      expect(find.text('Ferien und Urlaub'), findsNothing, reason: '#604: ohne Familie gibt es keinen Kalender');
       expect(tester.takeException(), isNull);
     });
   });
