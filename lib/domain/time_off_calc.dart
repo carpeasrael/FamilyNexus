@@ -48,6 +48,15 @@ class TimeOffCalc {
   static Set<(String, String)> removedLeaves(Iterable<TimeOff> entries) =>
       <(String, String)>{for (final t in entries) if (t.kind == TimeOffKind.removal) (t.owner, t.id)};
 
+  /// Lebende Ferien und alle nicht entfernten Urlaube, auch vergangene und die Ausgetretener, sortiert wie [compare] (Pflege).
+  static List<TimeOff> managed(Iterable<TimeOff> entries) {
+    final removed = removedLeaves(entries);
+    return <TimeOff>[
+      for (final t in entries)
+        if (!t.deleted && t.kind != TimeOffKind.removal && !(t.kind == TimeOffKind.leave && removed.contains((t.owner, t.id)))) t,
+    ]..sort(compare);
+  }
+
   static int compare(TimeOff a, TimeOff b) {
     final byKind = a.kind.index.compareTo(b.kind.index);
     if (byKind != 0) return byKind;

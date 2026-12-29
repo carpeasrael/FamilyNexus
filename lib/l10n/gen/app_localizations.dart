@@ -2042,6 +2042,246 @@ abstract class AppLocalizations {
   /// **'Ferien und Urlaub'**
   String get eventTypeTimeOff;
 
+  /// No description provided for @settingsSectionCalendar.
+  ///
+  /// In de, this message translates to:
+  /// **'Kalender'**
+  String get settingsSectionCalendar;
+
+  /// No description provided for @timeOffSettingsSubtitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Ferien der Familie und Urlaub der Mitglieder'**
+  String get timeOffSettingsSubtitle;
+
+  /// No description provided for @timeOffHolidays.
+  ///
+  /// In de, this message translates to:
+  /// **'Ferien'**
+  String get timeOffHolidays;
+
+  /// No description provided for @timeOffLeave.
+  ///
+  /// In de, this message translates to:
+  /// **'Urlaub'**
+  String get timeOffLeave;
+
+  /// No description provided for @timeOffHolidayLine.
+  ///
+  /// In de, this message translates to:
+  /// **'Ferien: {name}'**
+  String timeOffHolidayLine(String name);
+
+  /// No description provided for @timeOffLeaveLine.
+  ///
+  /// In de, this message translates to:
+  /// **'Urlaub: {person}'**
+  String timeOffLeaveLine(String person);
+
+  /// No description provided for @timeOffLeaveNamedLine.
+  ///
+  /// In de, this message translates to:
+  /// **'Urlaub: {person} · {name}'**
+  String timeOffLeaveNamedLine(String person, String name);
+
+  /// No description provided for @timeOffMore.
+  ///
+  /// In de, this message translates to:
+  /// **'{n, plural, =1{und 1 weitere} other{und {n} weitere}}'**
+  String timeOffMore(int n);
+
+  /// No description provided for @timeOffHolidaysHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Ferien gelten für die ganze Familie.'**
+  String get timeOffHolidaysHint;
+
+  /// No description provided for @timeOffHolidaysModeratorsOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Ferien pflegen die Moderatoren.'**
+  String get timeOffHolidaysModeratorsOnly;
+
+  /// No description provided for @timeOffHolidaysEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Ferien eingetragen.'**
+  String get timeOffHolidaysEmpty;
+
+  /// No description provided for @timeOffLeaveVisible.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Familienmitglieder sehen deinen Urlaub.'**
+  String get timeOffLeaveVisible;
+
+  /// No description provided for @timeOffLeaveEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Du hast noch keinen Urlaub eingetragen.'**
+  String get timeOffLeaveEmpty;
+
+  /// No description provided for @timeOffOthers.
+  ///
+  /// In de, this message translates to:
+  /// **'Urlaub der anderen'**
+  String get timeOffOthers;
+
+  /// No description provided for @timeOffFormer.
+  ///
+  /// In de, this message translates to:
+  /// **'{n, plural, =1{Ausgetretene (1 Eintrag)} other{Ausgetretene ({n} Einträge)}}'**
+  String timeOffFormer(int n);
+
+  /// No description provided for @timeOffPast.
+  ///
+  /// In de, this message translates to:
+  /// **'Vergangen ({n})'**
+  String timeOffPast(int n);
+
+  /// No description provided for @timeOffHidden.
+  ///
+  /// In de, this message translates to:
+  /// **'Von einem Moderator ausgeblendet'**
+  String get timeOffHidden;
+
+  /// No description provided for @timeOffHiddenCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{n, plural, =1{1 Eintrag} other{{n} Einträge}}'**
+  String timeOffHiddenCount(int n);
+
+  /// No description provided for @timeOffHiddenHint.
+  ///
+  /// In de, this message translates to:
+  /// **'In der Familie ausgeblendet. Löschen entfernt ihn auch auf Geräten, die ihn noch zeigen.'**
+  String get timeOffHiddenHint;
+
+  /// No description provided for @timeOffHolidayAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Ferien anlegen'**
+  String get timeOffHolidayAdd;
+
+  /// No description provided for @timeOffHolidayEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Ferien ändern'**
+  String get timeOffHolidayEdit;
+
+  /// No description provided for @timeOffHolidayDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Ferien löschen'**
+  String get timeOffHolidayDelete;
+
+  /// No description provided for @timeOffLeaveAdd.
+  ///
+  /// In de, this message translates to:
+  /// **'Urlaub anlegen'**
+  String get timeOffLeaveAdd;
+
+  /// No description provided for @timeOffLeaveEdit.
+  ///
+  /// In de, this message translates to:
+  /// **'Urlaub ändern'**
+  String get timeOffLeaveEdit;
+
+  /// No description provided for @timeOffLeaveDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Urlaub löschen'**
+  String get timeOffLeaveDelete;
+
+  /// No description provided for @timeOffLeaveRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Urlaub entfernen'**
+  String get timeOffLeaveRemove;
+
+  /// No description provided for @timeOffRemove.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get timeOffRemove;
+
+  /// No description provided for @timeOffDeleteBody.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ ({range}) für alle Familienmitglieder löschen?'**
+  String timeOffDeleteBody(String name, String range);
+
+  /// No description provided for @timeOffRemoveBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Urlaub von {person} ({range}) in der Familie ausblenden? Das lässt sich nicht rückgängig machen.'**
+  String timeOffRemoveBody(String person, String range);
+
+  /// No description provided for @timeOffSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Eintrag gespeichert.'**
+  String get timeOffSaved;
+
+  /// No description provided for @timeOffDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Eintrag gelöscht.'**
+  String get timeOffDeleted;
+
+  /// No description provided for @timeOffRemoved.
+  ///
+  /// In de, this message translates to:
+  /// **'Urlaub entfernt.'**
+  String get timeOffRemoved;
+
+  /// No description provided for @timeOffHolidayName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Ferien'**
+  String get timeOffHolidayName;
+
+  /// No description provided for @timeOffLeaveName.
+  ///
+  /// In de, this message translates to:
+  /// **'Name (optional)'**
+  String get timeOffLeaveName;
+
+  /// No description provided for @timeOffFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Von'**
+  String get timeOffFrom;
+
+  /// No description provided for @timeOffTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis'**
+  String get timeOffTo;
+
+  /// No description provided for @timeOffNameEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte einen Namen eingeben.'**
+  String get timeOffNameEmpty;
+
+  /// No description provided for @timeOffNameInvalid.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Name enthält unzulässige Zeichen.'**
+  String get timeOffNameInvalid;
+
+  /// No description provided for @timeOffOrder.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Ende darf nicht vor dem Anfang liegen.'**
+  String get timeOffOrder;
+
+  /// No description provided for @timeOffTooLong.
+  ///
+  /// In de, this message translates to:
+  /// **'Höchstens {days} Tage sind möglich.'**
+  String timeOffTooLong(int days);
+
   /// No description provided for @calendarYearText.
   ///
   /// In de, this message translates to:

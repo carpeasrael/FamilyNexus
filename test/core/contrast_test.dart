@@ -1,5 +1,6 @@
 import 'package:family_nexus/core/contrast.dart';
 import 'package:family_nexus/domain/app_settings.dart';
+import 'package:family_nexus/features/calendar/widgets/time_off_marks.dart';
 import 'package:family_nexus/ui/theme/app_theme.dart';
 import 'package:family_nexus/ui/theme/tokens.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -100,6 +101,33 @@ void main() {
             expect(contrastRatio(text, bg), greaterThanOrEqualTo(4.5), reason: 'Text auf Verlauf');
           }
           expect(contrastRatio(t.primary, bg), greaterThanOrEqualTo(3), reason: 'Akzent als Bedienelement auf Verlauf');
+        }
+      });
+    }
+  }
+
+  // #604 (E-121): Text und Symbole auf den Tönungen, auch unter der Auswahl. Die Zelle steht auf dem Verlauf, dem Grund oder
+  // einer Fläche; beide Schichten sind halbtransparent und liegen auf dem tatsächlichen Grund.
+  for (final base in <String, AuroraTokens>{'dunkel': AuroraTokens.dark, 'hell': AuroraTokens.light}.entries) {
+    for (final accent in AccentChoice.values) {
+      test('Ferien und Urlaub lesbar (${base.key}, ${accent.name}) – Issue #604', () {
+        final t = base.value.withAccent(accent);
+        final grounds = <Color>[
+          t.bgBody,
+          t.bgSurface,
+          composite(t.gradientA.withValues(alpha: 0.35), t.bgBody),
+          composite(t.gradientB.withValues(alpha: 0.4), t.bgBody),
+        ];
+        for (final holiday in <bool>[true, false]) {
+          final tint = timeOffTint(t, holiday: holiday, leave: !holiday)!;
+          for (final selected in <bool>[true, false]) {
+            final fill = monthCellColor(t, selected: selected, tint: tint)!;
+            for (final ground in grounds) {
+              final bg = composite(fill, ground);
+              expect(contrastRatio(t.textPrimary, bg), greaterThanOrEqualTo(4.5), reason: 'Zahl, Balken und Text der Zeile');
+              expect(contrastRatio(t.textSecondary, bg), greaterThanOrEqualTo(3), reason: 'Symbol');
+            }
+          }
         }
       });
     }

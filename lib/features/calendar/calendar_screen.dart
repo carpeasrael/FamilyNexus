@@ -7,6 +7,8 @@ import '../../app/app_services.dart';
 import '../../domain/anniversary_calc.dart';
 import '../../domain/calendar_view.dart';
 import '../../domain/occurrence.dart';
+import '../../domain/time_off.dart';
+import '../../domain/time_off_calc.dart';
 import '../../l10n/gen/app_localizations.dart';
 import '../../ui/theme/app_theme.dart';
 import '../../ui/theme/tokens.dart';
@@ -20,6 +22,7 @@ import 'event_tile.dart';
 import 'formatting.dart';
 import 'widgets/anniversary_day_marker.dart';
 import 'widgets/anniversary_tile.dart';
+import 'widgets/time_off_marks.dart';
 import 'year_progress_card.dart';
 
 enum CalendarMode { day, week, month, agenda }
@@ -242,7 +245,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
         final days = <DateTime>{...groups.keys, ...hits.keys}.toList()..sort();
         if (days.isEmpty) return Center(child: Text(l.calendarNoEvents));
         return ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 96), children: <Widget>[
-          for (final d in days) ..._daySection(c, l, fmt, d, groups[d] ?? const <Occurrence>[], hits[d] ?? const <AnniversaryHit>[], header: true),
+          for (final d in days) ..._daySection(c, l, fmt, d, groups[d] ?? const <Occurrence>[], hits[d] ?? const <AnniversaryHit>[], TimeOffLines.none, header: true),
         ]);
       case CalendarMode.month:
         return _month(c, l, fmt);
@@ -258,7 +261,11 @@ class _CalendarScreenState extends State<CalendarScreen> {
     return out;
   }
 
-  List<Widget> _daySection(CalendarController c, AppLocalizations l, Fmt fmt, DateTime day, List<Occurrence> list, List<AnniversaryHit> anniversaries, {required bool header}) {
+  /// Zeilen für Ferien und Urlaub eines Tages (#604).
+  TimeOffLines _timeOffLines(CalendarController c, List<TimeOffHit>? hits) => TimeOffLines.of(hits, (id) => c.displayNameOf(id) ?? id);
+
+  /// [banners]: Ferien und Urlaub des Tages; die Agenda übergibt keine (E-121).
+  List<Widget> _daySection(CalendarController c, AppLocalizations l, Fmt fmt, DateTime day, List<Occurrence> list, List<AnniversaryHit> anniversaries, TimeOffLines banners, {required bool header}) {
     final t = AuroraTokens.of(context);
     final isToday = _isToday(day);
     return <Widget>[
@@ -277,6 +284,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
             ]),
           ),
         ),
+      ...timeOffBanners(context, banners),
       for (final h in anniversaries) AnniversaryTile(hit: h),
       for (final o in list) EventTile(occurrence: o, controller: c, onTap: () => _open(o, c)),
     ];
@@ -292,12 +300,16 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final to = CalendarView.endOfDay(c.zone, days.last).toUtc();
     final occ = c.occurrences(from, to, persons: _activePersons);
     final hits = _hitsByDay(c.anniversariesOn(days.first, days.last));
-    final children = <Widget>[];
+    final timeOff = c.timeOffBetween(days.first, days.last, persons: _activePersons);
+    final children = <Widget>[if (showHeaders && timeOff.isNotEmpty) const TimeOffLegend()];
     for (final d in days) {
       final list = CalendarView.forDay(occ, c.zone, d);
       final dayHits = hits[d] ?? const <AnniversaryHit>[];
-      if (showHeaders || list.isNotEmpty || dayHits.isNotEmpty) children.addAll(_daySection(c, l, fmt, d, list, dayHits, header: showHeaders));
-      if (showHeaders && list.isEmpty && dayHits.isEmpty) {
+      final banners = _timeOffLines(c, timeOff[d]);
+      if (showHeaders || list.isNotEmpty || dayHits.isNotEmpty || banners.isNotEmpty) {
+        children.addAll(_daySection(c, l, fmt, d, list, dayHits, banners, header: showHeaders));
+      }
+      if (showHeaders && list.isEmpty && dayHits.isEmpty && banners.isEmpty) {
         children.add(Padding(
           padding: const EdgeInsets.only(left: 8, bottom: 4),
           child: Text(l.calendarNoEvents, style: Theme.of(context).textTheme.bodySmall),
@@ -317,6 +329,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
     final selected = CalendarView.forDay(occ, c.zone, _focus);
     final hits = _hitsByDay(c.anniversariesOn(grid.first, grid.last));
     final selectedHits = hits[_focus] ?? const <AnniversaryHit>[];
+    final timeOff = c.timeOffBetween(grid.first, grid.last, persons: _activePersons);
     final weekdays = CalendarView.weekDays(_focus);
     return ListView(padding: const EdgeInsets.fromLTRB(12, 12, 12, 96), children: <Widget>[
       Row(children: <Widget>[
@@ -332,31 +345,58 @@ class _CalendarScreenState extends State<CalendarScreen> {
         childAspectRatio: 0.95 / math.max(1.0, 1 + (MediaQuery.textScalerOf(context).scale(14) / 14 - 1) * 0.5),
         children: <Widget>[
           for (final d in grid)
-            _dayCell(c, l, fmt, t, d, CalendarView.forDay(occ, c.zone, d), hits[d] ?? const <AnniversaryHit>[], inMonth: d.month == _focus.month, selected: d == _focus),
+            _dayCell(c, l, fmt, t, d, CalendarView.forDay(occ, c.zone, d), hits[d] ?? const <AnniversaryHit>[], timeOff[d], inMonth: d.month == _focus.month, selected: d == _focus),
         ],
       ),
+      if (timeOff.isNotEmpty) const TimeOffLegend(),
       const SizedBox(height: 12),
       Semantics(
         header: true,
         child: Text('${fmt.dateLong(_focus)} · ${l.calendarEventsOnDay(selected.length)}', style: Theme.of(context).textTheme.titleSmall),
       ),
+      ...timeOffBanners(context, _timeOffLines(c, timeOff[_focus])),
       for (final h in selectedHits) AnniversaryTile(hit: h),
       for (final o in selected) EventTile(occurrence: o, controller: c, onTap: () => _open(o, c)),
       YearProgressCard(today: c.today),
     ]);
   }
 
-  Widget _dayCell(CalendarController c, AppLocalizations l, Fmt fmt, AuroraTokens t, DateTime d, List<Occurrence> list, List<AnniversaryHit> anniversaries, {required bool inMonth, required bool selected}) {
+  Widget _dayCell(CalendarController c, AppLocalizations l, Fmt fmt, AuroraTokens t, DateTime d, List<Occurrence> list, List<AnniversaryHit> anniversaries, List<TimeOffHit>? timeOff, {required bool inMonth, required bool selected}) {
     final today = _isToday(d);
     final anniversaryCount = anniversaries.length;
     final anniversarySuffix = anniversaryCount > 0 ? ', ${l.calendarAnniversariesOnDay(anniversaryCount)}' : '';
+    final timeOffSuffix = _timeOffLines(c, timeOff).semanticsSuffix(l);
+    final holiday = timeOff?.any((h) => h.entry.kind == TimeOffKind.holiday) ?? false;
+    final leave = timeOff?.any((h) => h.entry.kind == TimeOffKind.leave) ?? false;
+    // Tage des Nachbarmonats tragen nur das Symbol.
+    final tint = inMonth ? timeOffTint(t, holiday: holiday, leave: leave) : null;
     final todaySuffix = today ? ', ${l.calendarToday}' : '';
     final colors = list.map((o) => AuroraTokens.personColors[c.displayColor(o.event) % AuroraTokens.personColors.length]).toSet().take(3).toList();
+    // FittedBox: Reicht das Feld bei 200 % Schrift nicht, schrumpft der Inhalt, statt hinauszuragen (#274).
+    final content = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
+        Text(
+          '${d.day}',
+          style: monoStyle(context, size: 14, color: inMonth ? t.textPrimary : t.textMuted),
+        ),
+        const SizedBox(height: 3),
+        SizedBox(
+          height: 8,
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
+            for (final col in colors)
+              Container(margin: const EdgeInsets.symmetric(horizontal: 1.5), width: 6, height: 6, decoration: BoxDecoration(color: col, shape: BoxShape.circle)),
+            if (list.length > 3) Text('+', style: TextStyle(fontSize: 9, color: t.textSecondary)),
+            if (anniversaryCount > 0) AnniversaryDayMarker(kinds: <AnniversaryKind>{for (final h in anniversaries) h.kind}),
+          ]),
+        ),
+      ]),
+    );
     return Semantics(
       button: true,
       selected: selected,
       // Volles Datum über fmt.dateLong nach App-Sprache, nicht d.day: Monat und Nachbarmonat bleiben hörbar (#463).
-      label: '${fmt.dateLong(d)}, ${l.calendarEventsOnDay(list.length)}$anniversarySuffix$todaySuffix',
+      label: '${fmt.dateLong(d)}, ${l.calendarEventsOnDay(list.length)}$anniversarySuffix$timeOffSuffix$todaySuffix',
       excludeSemantics: true,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
@@ -365,33 +405,20 @@ class _CalendarScreenState extends State<CalendarScreen> {
           margin: const EdgeInsets.all(2),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            color: selected ? t.primary.withValues(alpha: 0.22) : null,
+            color: monthCellColor(t, selected: selected, tint: tint),
             border: Border.all(
               color: today ? t.primary : Colors.transparent,
               width: 2,
             ),
             boxShadow: today && !t.reduceEffects ? <BoxShadow>[BoxShadow(color: t.primary.withValues(alpha: 0.4), blurRadius: 8)] : null,
           ),
-          // FittedBox: Reicht das Feld bei 200 % Schrift nicht, schrumpft der Inhalt, statt hinauszuragen (#274).
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-              Text(
-                '${d.day}',
-                style: monoStyle(context, size: 14, color: inMonth ? t.textPrimary : t.textMuted),
-              ),
-              const SizedBox(height: 3),
-              SizedBox(
-                height: 8,
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-                  for (final col in colors)
-                    Container(margin: const EdgeInsets.symmetric(horizontal: 1.5), width: 6, height: 6, decoration: BoxDecoration(color: col, shape: BoxShape.circle)),
-                  if (list.length > 3) Text('+', style: TextStyle(fontSize: 9, color: t.textSecondary)),
-                  if (anniversaryCount > 0) AnniversaryDayMarker(kinds: <AnniversaryKind>{for (final h in anniversaries) h.kind}),
+          // Der Streifen ist mit der Funktion in jeder Zelle reserviert, damit Ferien und Urlaub die Zahl nicht verschieben (#604).
+          child: c.timeOff == null
+              ? content
+              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+                  TimeOffStrip(holiday: holiday, leave: leave, selected: selected),
+                  Expanded(child: content),
                 ]),
-              ),
-            ]),
-          ),
         ),
       ),
     );

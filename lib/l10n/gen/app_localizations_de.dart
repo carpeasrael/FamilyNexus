@@ -1190,6 +1190,167 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eventTypeTimeOff => 'Ferien und Urlaub';
 
   @override
+  String get settingsSectionCalendar => 'Kalender';
+
+  @override
+  String get timeOffSettingsSubtitle =>
+      'Ferien der Familie und Urlaub der Mitglieder';
+
+  @override
+  String get timeOffHolidays => 'Ferien';
+
+  @override
+  String get timeOffLeave => 'Urlaub';
+
+  @override
+  String timeOffHolidayLine(String name) {
+    return 'Ferien: $name';
+  }
+
+  @override
+  String timeOffLeaveLine(String person) {
+    return 'Urlaub: $person';
+  }
+
+  @override
+  String timeOffLeaveNamedLine(String person, String name) {
+    return 'Urlaub: $person · $name';
+  }
+
+  @override
+  String timeOffMore(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'und $n weitere',
+      one: 'und 1 weitere',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeOffHolidaysHint => 'Ferien gelten für die ganze Familie.';
+
+  @override
+  String get timeOffHolidaysModeratorsOnly => 'Ferien pflegen die Moderatoren.';
+
+  @override
+  String get timeOffHolidaysEmpty => 'Noch keine Ferien eingetragen.';
+
+  @override
+  String get timeOffLeaveVisible =>
+      'Alle Familienmitglieder sehen deinen Urlaub.';
+
+  @override
+  String get timeOffLeaveEmpty => 'Du hast noch keinen Urlaub eingetragen.';
+
+  @override
+  String get timeOffOthers => 'Urlaub der anderen';
+
+  @override
+  String timeOffFormer(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: 'Ausgetretene ($n Einträge)',
+      one: 'Ausgetretene (1 Eintrag)',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String timeOffPast(int n) {
+    return 'Vergangen ($n)';
+  }
+
+  @override
+  String get timeOffHidden => 'Von einem Moderator ausgeblendet';
+
+  @override
+  String timeOffHiddenCount(int n) {
+    String _temp0 = intl.Intl.pluralLogic(
+      n,
+      locale: localeName,
+      other: '$n Einträge',
+      one: '1 Eintrag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get timeOffHiddenHint =>
+      'In der Familie ausgeblendet. Löschen entfernt ihn auch auf Geräten, die ihn noch zeigen.';
+
+  @override
+  String get timeOffHolidayAdd => 'Ferien anlegen';
+
+  @override
+  String get timeOffHolidayEdit => 'Ferien ändern';
+
+  @override
+  String get timeOffHolidayDelete => 'Ferien löschen';
+
+  @override
+  String get timeOffLeaveAdd => 'Urlaub anlegen';
+
+  @override
+  String get timeOffLeaveEdit => 'Urlaub ändern';
+
+  @override
+  String get timeOffLeaveDelete => 'Urlaub löschen';
+
+  @override
+  String get timeOffLeaveRemove => 'Urlaub entfernen';
+
+  @override
+  String get timeOffRemove => 'Entfernen';
+
+  @override
+  String timeOffDeleteBody(String name, String range) {
+    return '„$name“ ($range) für alle Familienmitglieder löschen?';
+  }
+
+  @override
+  String timeOffRemoveBody(String person, String range) {
+    return 'Urlaub von $person ($range) in der Familie ausblenden? Das lässt sich nicht rückgängig machen.';
+  }
+
+  @override
+  String get timeOffSaved => 'Eintrag gespeichert.';
+
+  @override
+  String get timeOffDeleted => 'Eintrag gelöscht.';
+
+  @override
+  String get timeOffRemoved => 'Urlaub entfernt.';
+
+  @override
+  String get timeOffHolidayName => 'Name der Ferien';
+
+  @override
+  String get timeOffLeaveName => 'Name (optional)';
+
+  @override
+  String get timeOffFrom => 'Von';
+
+  @override
+  String get timeOffTo => 'Bis';
+
+  @override
+  String get timeOffNameEmpty => 'Bitte einen Namen eingeben.';
+
+  @override
+  String get timeOffNameInvalid => 'Der Name enthält unzulässige Zeichen.';
+
+  @override
+  String get timeOffOrder => 'Das Ende darf nicht vor dem Anfang liegen.';
+
+  @override
+  String timeOffTooLong(int days) {
+    return 'Höchstens $days Tage sind möglich.';
+  }
+
+  @override
   String calendarYearText(int day, int total, int left, int percent) {
     String _temp0 = intl.Intl.pluralLogic(
       left,
