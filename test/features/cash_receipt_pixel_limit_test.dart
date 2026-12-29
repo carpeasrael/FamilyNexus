@@ -46,7 +46,7 @@ void main() {
       expect(out.sublist(0, 2), <int>[0xFF, 0xD8]);
     });
 
-    test('T4: knapp über der Grenze scheitert, genau an der Grenze nicht (Web 4 MP, sonst 50 MP, Seite 8192)', () {
+    test('T4: knapp über der Grenze scheitert, genau an der Grenze besteht die Maßprüfung (Web 4 MP, sonst 50 MP, Seite 8192)', () {
       const tooMany = ReceiptPhotoProcessingError.tooManyPixels;
       expect(_error(() => prepareReceiptFor(_png(2001, 2000), web: true)), tooMany, reason: 'Web: 4 002 000 Pixel');
       expect(_error(() => prepareReceiptFor(_png(4000, 3000), web: false)), isNull, reason: 'nativ: 12 MP');

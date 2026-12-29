@@ -19,7 +19,7 @@ abstract class FileAccess {
   Future<PickedFile?> pickFile({int maxBytes = AttachmentPolicy.maxBytes});
 
   /// Wählt ein Bild für das Avatar-Foto (#434) oder das Bon-Foto (#311): Fotobibliothek bzw. Bilddialog des Systems, auf dem
-  /// iPhone in gängiger Fassung (JPEG statt HEIC, #704). `null` = abgebrochen. Wirft
+  /// iPhone in gängiger Fassung angefordert (JPEG statt HEIC, #704). `null` = abgebrochen. Wirft
   /// [FileTooLargeException] vor dem Einlesen, wenn die Datei größer als [AvatarPhotoProcessing.maxInputBytes] ist. Das Format
   /// prüft erst die Bildaufbereitung.
   Future<PickedFile?> pickImage();
