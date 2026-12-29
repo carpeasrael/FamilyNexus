@@ -1,0 +1,164 @@
+{
+  "agentId": "a86566965bab31192",
+  "agentType": "qg-rev-docs-b-medium",
+  "recordedAt": "2026-12-22T09:56:01.511Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "b",
+  "level": "medium",
+  "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "startStand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "User E2E Test/Codetestplan_Offene_Issues.md",
+      "line": 77,
+      "title": "Rot-Beschreibung ordnet Test 2 dem rohen StateError zu",
+      "detail": "Die Zeile #701 schreibt, Test 1 und Test 2 seien ohne die Änderung rot (roher TypeError bzw. roher StateError ohne Namen). Nach Lesart des Quelltexts schlägt auf main schon die erste Prüfung beider Tests mit einem rohen TypeError fehl: `_syncConditionThrows` bzw. `_asyncConditionThrows` wirft `_missing()!`. Ein roher StateError tritt erst in den Teilfällen W1c und W2d auf. Der Wortlaut ist durch die Anforderungen (AC-008) und den Entwurf vorgegeben. Ich habe die Rot-Gegenprobe nicht selbst gefahren, weil ich nichts im Arbeitsbaum verändern darf.",
+      "fix": "Der Tester gleicht die Beobachtung der Rot-Gegenprobe mit dem Text ab. Der Entwurf sagt ohnehin: weicht der Lauf ab, wird der Text angepasst, nicht der Lauf. Kein Eingriff vor dem Commit nötig."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "test/e2e/e2e_support.dart",
+      "line": 143,
+      "title": "Dartdoc von until und untilAsync nennt das Überschreiben der Frist nur implizit",
+      "detail": "Der Entwurf verlangt in jedem der drei Blöcke den Satz, dass ein einzelner Aufruf mit `timeout:` eine andere Frist setzt. Bei `waitTimeout` steht er ausdrücklich da (\"Ein einzelner Aufruf setzt mit `timeout:` eine andere Frist\"). Bei `until` und `untilAsync` steht nur: \"[timeout] ist die Frist dieses Aufrufs, Standard ist [waitTimeout] (30 s je Aufruf, nicht je Test)\". Das reicht für AC-005 (Standard-Frist je Aufruf), ist aber weniger ausdrücklich als im Entwurf.",
+      "fix": "Optional: ergänzen mit \"ein Aufruf kann sie mit `timeout:` verlängern\"."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "docs/ENTSCHEIDUNGEN.md",
+      "line": 219,
+      "title": "Zeilenangaben zu package:test_api 0.7.14 in Punkt (5) sind von keinem Agenten gelesen",
+      "detail": "Die Zeilen von `invoker.dart` (:333–338, :278, :289, :310) stammen laut Anforderungen (Q-02) aus der Mitteilung des Herausgebers. Mein Lesezugriff auf den Pub-Cache wurde verweigert, ich habe ihn nicht umgangen. Die Gegenprobe ist laut AC-010 optional.",
+      "fix": "Keine Änderung nötig. Der Tester prüft sie, wo der Pub-Cache zugänglich ist, und passt bei Abweichung nur die Zeilenangaben an."
+    }
+  ],
+  "summary": "Ich habe versucht, die Tests und Dokumente zu brechen, und keinen Verstoß gegen STD-TEST oder STD-DOC gefunden. Die vier Tests in e2e_support_test.dart laufen grün, `flutter analyze test/e2e` und die Dokumentwächter sind sauber. Dartdoc, Nachtrag zu E-36 und Codetestplan stimmen mit Entwurf, Anforderungen und Quelltext überein. Offen sind nur drei INFO-Punkte ohne Pflichtcharakter.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Ich habe versucht, die Tests und Dokumente zu brechen, und keinen Verstoß gegen STD-TEST oder STD-DOC gefunden. Die vier Tests in e2e_support_test.dart laufen grün, `flutter analyze test/e2e` und die Dokumentwächter sind sauber. Dartdoc, Nachtrag zu E-36 und Codetestplan stimmen mit Entwurf, Anforderungen und Quelltext überein. Offen sind nur drei INFO-Punkte ohne Pflichtcharakter.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "User E2E Test/Codetestplan_Offene_Issues.md",
+        "line": 77,
+        "title": "Rot-Beschreibung ordnet Test 2 dem rohen StateError zu",
+        "detail": "Die Zeile #701 schreibt, Test 1 und Test 2 seien ohne die Änderung rot (roher TypeError bzw. roher StateError ohne Namen). Nach Lesart des Quelltexts schlägt auf main schon die erste Prüfung beider Tests mit einem rohen TypeError fehl: `_syncConditionThrows` bzw. `_asyncConditionThrows` wirft `_missing()!`. Ein roher StateError tritt erst in den Teilfällen W1c und W2d auf. Der Wortlaut ist durch die Anforderungen (AC-008) und den Entwurf vorgegeben. Ich habe die Rot-Gegenprobe nicht selbst gefahren, weil ich nichts im Arbeitsbaum verändern darf.",
+        "fix": "Der Tester gleicht die Beobachtung der Rot-Gegenprobe mit dem Text ab. Der Entwurf sagt ohnehin: weicht der Lauf ab, wird der Text angepasst, nicht der Lauf. Kein Eingriff vor dem Commit nötig."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "test/e2e/e2e_support.dart",
+        "line": 143,
+        "title": "Dartdoc von until und untilAsync nennt das Überschreiben der Frist nur implizit",
+        "detail": "Der Entwurf verlangt in jedem der drei Blöcke den Satz, dass ein einzelner Aufruf mit `timeout:` eine andere Frist setzt. Bei `waitTimeout` steht er ausdrücklich da (\"Ein einzelner Aufruf setzt mit `timeout:` eine andere Frist\"). Bei `until` und `untilAsync` steht nur: \"[timeout] ist die Frist dieses Aufrufs, Standard ist [waitTimeout] (30 s je Aufruf, nicht je Test)\". Das reicht für AC-005 (Standard-Frist je Aufruf), ist aber weniger ausdrücklich als im Entwurf.",
+        "fix": "Optional: ergänzen mit \"ein Aufruf kann sie mit `timeout:` verlängern\"."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "docs/ENTSCHEIDUNGEN.md",
+        "line": 219,
+        "title": "Zeilenangaben zu package:test_api 0.7.14 in Punkt (5) sind von keinem Agenten gelesen",
+        "detail": "Die Zeilen von `invoker.dart` (:333–338, :278, :289, :310) stammen laut Anforderungen (Q-02) aus der Mitteilung des Herausgebers. Mein Lesezugriff auf den Pub-Cache wurde verweigert, ich habe ihn nicht umgangen. Die Gegenprobe ist laut AC-010 optional.",
+        "fix": "Keine Änderung nötig. Der Tester prüft sie, wo der Pub-Cache zugänglich ist, und passt bei Abweichung nur die Zeilenangaben an."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: genau fünf Dateien (Codetestplan, ENTSCHEIDUNGEN.md, e2e_support.dart, e2e_support_test.dart neu, gateway_invite_e2e_test.dart). Arbeitsbaum und Staging sind für diese Dateien identisch (git status --short: nur 'M '/'A ', keine zweite Spalte). Nichts unter lib/, tool/, .github/, pen-Test/.",
+      "flutter analyze test/e2e: No issues found.",
+      "flutter test test/e2e/e2e_support_test.dart: vier Tests (#701 AC-001 bis AC-004) bestanden, keiner übersprungen, Gesamtdauer etwa 2 s.",
+      "flutter test test/e2e/gateway_invite_e2e_test.dart ohne FN_E2E: kein Fehler, alle 9 übersprungen. Der neue #701-Test trägt den Skip-Text 'Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)', die übrigen den Gruppentext.",
+      "flutter test test/docs/storage_domain_docs_test.dart, test/docs/storage_format_docs_test.dart, test/tool/removed_paths_test.dart, test/tool/removed_paths_state_test.dart, test/architecture_contacts_test.dart, test/docs/testplan_1_56_test.dart: All tests passed (101).",
+      "git grep 'skip:' in den drei Dart-Dateien: nur gateway_invite_e2e_test.dart, Zeile 31 (Gruppe, bestehend) und Zeile 65 (neu). e2e_support.dart und e2e_support_test.dart enthalten keins.",
+      "git grep 'E2e.until(.*family!' in gateway_invite_e2e_test.dart: kein Treffer. Der Diff zeigt genau sieben geänderte Bedingungen (`!` zu `?.`) plus den neuen Test, keine expect-Zeile geändert.",
+      "e2e_support.dart: `Duration(seconds: 30)` nur an waitTimeout (Zeile 139). Kein Minuten/minutes/@Timeout im Diff und im gelesenen Kopf der Datei. Implementierung entspricht der Form im Entwurf (catch (e, st) ohne on-Klausel, Error.throwWithStackTrace, await im try).",
+      "git grep nach `seconds: 60`: drei Treffer in gateway_contacts_e2e_test.dart, zwei in gateway_avatar_photo_e2e_test.dart; passt zur Aussage im Nachtrag (1). Die Fundstellen `idle`, 'Weggang sichtbar, Senden frei', 'geschwärzte Datei gilt als fehlend', 'Link M gültig', `_byBody` und `mod.family!.member` aus Punkt (4) sind im Quelltext vorhanden.",
+      "git grep nach `on StateError|on TypeError|on Error|catchError` und `expect(E2e.until` in test/e2e, pen-Test, test: kein Aufrufer wertet den Fehlertyp von E2e.until aus (nur ein fremdes catchError in pt_network_test.dart).",
+      "Codetestplan-Diff: Stand-Zeile beginnt weiter mit 'Stand: 2026-12-15 (Eintrag #715, PR 2a)', enthält '2026-12-21 (Eintrag #701)' einmal. Die Zeile '| #701' steht zwischen '| #744' und '| #715', hat vier Spalten, kein '|' im Text, Plattform-Pflichtschritt 'keiner'. Die Wächter sind grün.",
+      "Nachtrag zu E-36: Punkte (1) bis (6) je einmal in Reihenfolge, kein Minuten/@Timeout/Q-02/MARKE:, steht vor '## E-37'. Wortlaut deckt sich mit dem Entwurf.",
+      "Coverage: nach Lesart sind alle Zweige der neuen Zeilen in e2e_support.dart durch Test 1 bis 4 erreicht (Wurf sync und im Future, mit und ohne what, Zeitüberschreitung mit und ohne what, Rückkehr). Keine Messung gefahren (--coverage schriebe in den Arbeitsbaum).",
+      "Nicht ausgeführt, nur gelesen: Rot-Gegenprobe mit e2e_support.dart aus main (verändert den Arbeitsbaum, Aufgabe des Testers), tool/e2e.sh (Docker), dart format (Befehl für Prüfer nicht freigegeben). Das Gate sperrte außerdem grep/awk, Verkettungen und den Pub-Cache."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-001' grün. Teilfälle: Präfix, ohne what, dritter Aufruf (calls == 3), StateError, FormatException, Stack-Rahmen der benannten Funktion, unter 2 s. Ein Mutant mit neuem Stack, on-Klausel oder Weiterwarten würde mindestens einen Teilfall rot machen."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-002' grün. Zusätzlich synchroner Wurf ohne async (W2c, mit Vorbedingung per expect), StateError (W2d) und FormatException (W2e) im Future."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-003' grün: 'Zeitüberschreitung: W3' und 'Zeitüberschreitung' exakt, Untergrenzen 250/90 ms, Obergrenze 5 s, beide Methoden."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-004' grün: kein Fehler, mindestens drei Aufrufe, unter 5 s, beide Methoden."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "waitTimeout als einzige Stelle mit dem Literal, Defaults umgestellt, Signaturen und Rückgabetyp unverändert, flutter analyze test/e2e ohne Befund, Dartdoc an allen drei Symbolen (INFO F-2 zu einem ausdrücklichen Satz)."
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "Genau sieben Bedingungen auf `?.` umgestellt, kein Treffer für 'E2e.until(.*family!', keine expect-Zeile, kein what und kein Wert geändert."
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "Test mit wörtlichem Namen, Skip-Text mit '#701' und 'Deaktiviert auf Anweisung des Herausgebers', genau ein neues skip:, Aufbau wie im Entwurf (syncPaused-Merker, Teardown, null-sichere Bedingungen, kein Future.delayed/timeout/@Timeout). Nicht ausgeführt, kein Beleg für sein Verhalten, wie gefordert."
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "flutter test test/e2e/e2e_support_test.dart ohne Umgebungsvariablen: vier bestanden, keiner übersprungen. Rot-Gegenprobe (Tester) steht noch aus, siehe F-1."
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "Zeile '| #701' und Stand-Eintrag nach Wortlaut, Wächter zu #715 grün."
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "Nachtrag mit Punkten (1) bis (6) einmalig, Dokumenttests grün, test_api-Zeilen ungeprüft (INFO F-3)."
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "Diff gegen HEAD (= 862f20ed): fünf Dateien, kein bestehender Test geändert oder abgeschwächt, Wächter aus #709 und #715 grün."
+      }
+    ]
+  }
+}

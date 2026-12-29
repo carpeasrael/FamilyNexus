@@ -1,0 +1,32 @@
+{
+  "phase": "code",
+  "pass": true,
+  "complete": true,
+  "reasons": [],
+  "domains": {
+    "standards": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "security": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "performance": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "docs": {
+      "a": "PASS",
+      "b": "PASS"
+    },
+    "acceptance": {
+      "a": "PASS",
+      "b": "PASS"
+    }
+  },
+  "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "level": "medium",
+  "evaluatedAt": "2026-12-22T10:02:03.255Z",
+  "runId": "20261221-192408-701-stufe-1-e2euntil-nennt-werfende-wart"
+}

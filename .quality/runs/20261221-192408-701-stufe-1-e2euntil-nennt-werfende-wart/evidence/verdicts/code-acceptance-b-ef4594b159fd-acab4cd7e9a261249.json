@@ -1,0 +1,161 @@
+{
+  "agentId": "acab4cd7e9a261249",
+  "agentType": "qg-rev-acceptance-b-medium",
+  "recordedAt": "2026-12-22T09:56:37.471Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "acceptance",
+  "slot": "b",
+  "level": "medium",
+  "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "startStand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-02",
+      "file": "test/e2e/e2e_support_test.dart",
+      "line": 115,
+      "title": "Rot-Gegenprobe zu AC-008 von mir nicht ausgeführt",
+      "detail": "Die Sitzung ist schreibgeschützt. Dass Test 1 und Test 2 gegen e2e_support.dart aus main rot sind, habe ich nur aus dem Code abgeleitet. Das alte until/untilAsync ruft cond() ungeschützt auf (im Diff: `-    while (!cond()) {`), der rohe TypeError besteht die Prüfung `isA<StateError>` mit Präfix `Wartebedingung wirft (…)` nicht. Test 3 und Test 4 prüfen unverändertes Verhalten. Der Befehl mit Ergebniszeile für die Rot-Gegenprobe gehört dem Tester-Agenten.",
+      "fix": "Keine Änderung am Code. Der Tester führt die Rot-Gegenprobe in einer Kopie aus und belegt sie mit Befehl und Ergebniszeile."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "test/e2e/e2e_support.dart",
+      "line": 144,
+      "title": "Dartdoc von until/untilAsync nennt die Frist je Aufruf, den Override per timeout: nur implizit",
+      "detail": "waitTimeout sagt ausdrücklich, dass ein einzelner Aufruf mit `timeout:` eine andere Frist setzt. In until und untilAsync steht nur '[timeout] ist die Frist dieses Aufrufs, Standard ist [waitTimeout] (30 s je Aufruf, nicht je Test)'. Inhaltlich deckt das AC-005 ab, die Formulierung ist weniger wörtlich als im Entwurf.",
+      "fix": "Optional: In until und untilAsync den Halbsatz 'ein Aufruf kann mit `timeout:` eine andere Frist setzen' ergänzen. Kein Gate-Kriterium."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-04",
+      "file": "docs/ENTSCHEIDUNGEN.md",
+      "line": 219,
+      "title": "Zeilen aus package:test_api 0.7.14 in Punkt (5) nicht gegengeprüft",
+      "detail": "Der Zugriff auf ~/.pub-cache war in dieser Sitzung verweigert. Version 0.7.14 ist in pubspec.lock belegt (Eintrag test_api); die Zeilen :333–338, :278, :289 und :310 sind Mitteilung des Herausgebers. Die Gegenprobe ist laut AC-010 optional.",
+      "fix": "Keine. Der Tester kann die Zeilen am Pub-Cache prüfen, falls er Zugriff hat."
+    }
+  ],
+  "summary": "Alle elf Abnahmekriterien sind am gestagten Stand erfüllt. Die vier Tests in e2e_support_test.dart laufen ohne Docker grün (+4), flutter analyze meldet keinen Befund, und die Dokument-Wächter sowie test/e2e sind grün (+160, ~127 übersprungen). Ich habe keinen Befund. Offen bleiben nur Lücken in meiner Prüfung, die der Rahmen der Sitzung vorgibt: Die Rot-Gegenprobe mit dem alten e2e_support.dart und die Gegenprobe der test_api-Zeilen habe ich nicht ausgeführt.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Alle elf Abnahmekriterien sind am gestagten Stand erfüllt. Die vier Tests in e2e_support_test.dart laufen ohne Docker grün (+4), flutter analyze meldet keinen Befund, und die Dokument-Wächter sowie test/e2e sind grün (+160, ~127 übersprungen). Ich habe keinen Befund. Offen bleiben nur Lücken in meiner Prüfung, die der Rahmen der Sitzung vorgibt: Die Rot-Gegenprobe mit dem alten e2e_support.dart und die Gegenprobe der test_api-Zeilen habe ich nicht ausgeführt.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-02",
+        "file": "test/e2e/e2e_support_test.dart",
+        "line": 115,
+        "title": "Rot-Gegenprobe zu AC-008 von mir nicht ausgeführt",
+        "detail": "Die Sitzung ist schreibgeschützt. Dass Test 1 und Test 2 gegen e2e_support.dart aus main rot sind, habe ich nur aus dem Code abgeleitet. Das alte until/untilAsync ruft cond() ungeschützt auf (im Diff: `-    while (!cond()) {`), der rohe TypeError besteht die Prüfung `isA<StateError>` mit Präfix `Wartebedingung wirft (…)` nicht. Test 3 und Test 4 prüfen unverändertes Verhalten. Der Befehl mit Ergebniszeile für die Rot-Gegenprobe gehört dem Tester-Agenten.",
+        "fix": "Keine Änderung am Code. Der Tester führt die Rot-Gegenprobe in einer Kopie aus und belegt sie mit Befehl und Ergebniszeile."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "test/e2e/e2e_support.dart",
+        "line": 144,
+        "title": "Dartdoc von until/untilAsync nennt die Frist je Aufruf, den Override per timeout: nur implizit",
+        "detail": "waitTimeout sagt ausdrücklich, dass ein einzelner Aufruf mit `timeout:` eine andere Frist setzt. In until und untilAsync steht nur '[timeout] ist die Frist dieses Aufrufs, Standard ist [waitTimeout] (30 s je Aufruf, nicht je Test)'. Inhaltlich deckt das AC-005 ab, die Formulierung ist weniger wörtlich als im Entwurf.",
+        "fix": "Optional: In until und untilAsync den Halbsatz 'ein Aufruf kann mit `timeout:` eine andere Frist setzen' ergänzen. Kein Gate-Kriterium."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-04",
+        "file": "docs/ENTSCHEIDUNGEN.md",
+        "line": 219,
+        "title": "Zeilen aus package:test_api 0.7.14 in Punkt (5) nicht gegengeprüft",
+        "detail": "Der Zugriff auf ~/.pub-cache war in dieser Sitzung verweigert. Version 0.7.14 ist in pubspec.lock belegt (Eintrag test_api); die Zeilen :333–338, :278, :289 und :310 sind Mitteilung des Herausgebers. Die Gegenprobe ist laut AC-010 optional.",
+        "fix": "Keine. Der Tester kann die Zeilen am Pub-Cache prüfen, falls er Zugriff hat."
+      }
+    ],
+    "evidence": [
+      "flutter test test/e2e/e2e_support_test.dart (ohne Umgebungsvariablen): '+4: All tests passed!', kein Test übersprungen, etwa 2 s gesamt.",
+      "flutter analyze: 'No issues found!'. Alle 516 Aufrufer übersetzen, auch pen-Test/.",
+      "flutter test test/e2e/gateway_invite_e2e_test.dart --reporter expanded (ohne FN_E2E): alle 10 Tests übersprungen. T3 zeigt den eigenen Text 'Skip: Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)', die übrigen den Gruppentext. Dieser Lauf belegt nur das skip:, nicht das Verhalten von T3.",
+      "flutter test test/architecture_contacts_test.dart test/architecture_storage_test.dart test/docs/storage_domain_docs_test.dart test/docs/storage_format_docs_test.dart test/docs/testplan_1_56_test.dart test/l10n/read_receipts_claim_test.dart test/l10n/restore_chat_claim_test.dart test/store/docs_consistency_test.dart test/tool/removed_paths_state_test.dart test/tool/removed_paths_test.dart test/e2e: '+160 ~127: All tests passed!'. Darin sind die Wächter zu #709 und #715 grün. Alle E2E-Dateien übersetzen und sind wie bisher übersprungen, dazu T3.",
+      "Die ganze Suite (flutter test ohne Pfad) habe ich nach Vorgabe der Sitzung nicht gestartet, tool/e2e.sh (Docker) auch nicht.",
+      "git diff --cached --stat: genau fünf Dateien (Codetestplan, ENTSCHEIDUNGEN.md, e2e_support.dart, e2e_support_test.dart neu, gateway_invite_e2e_test.dart). Der Arbeitsbaum hat in test, docs, 'User E2E Test', lib, tool, pen-Test und pubspec.* keine ungestagten Änderungen und keine untracked-Dateien.",
+      "git diff --cached der gateway_invite-Datei: genau sieben Bedingungszeilen von `x.family!.member(y)!.request` auf `x.family?.member(y)?.request`, `what` und Wert unverändert, dazu der neue Test T3. git grep 'family!' findet nur expect-Zeilen (53, 107, 127, 136, 163), Aufrufe von a.family!.roomId (153, 156, 239, 255) und keine E2e.until-Bedingung.",
+      "In test/e2e/gateway_invite_e2e_test.dart steht Pen-Test F-01 (Zeilen 206 bis 210) mit demselben Muster backgroundSync=false / abortSync() / backgroundSync=true wie T3. sdk_matrix_gateway.dart:1172-1173 nutzt abortSync() und backgroundSync=true ebenfalls.",
+      "Codetestplan: git grep findet genau eine Zeile `| #701` (Zeile 77, direkt nach `| #744` in Zeile 76) mit genau fünf `|`. Es gibt genau eine Zeile `Stand:` (Zeile 3), die mit `Stand: 2026-12-15 (Eintrag #715, PR 2a), 2026-12-21 (Eintrag #701), ` beginnt und `2026-12-13` und `#715` weiter enthält.",
+      "ENTSCHEIDUNGEN.md: der Nachtrag steht in Zeile 219, direkt hinter dem tool/e2e.sh-Punkt und vor ## E-37. Die Klammerzahlen (1) bis (6) kommen darin je genau einmal vor. Kein 'Minuten', 'minutes', '@Timeout' und keine Freigabemarke. Die Datei-Angaben in Punkt (4) und die 60-s-Aufrufe in Punkt (1) habe ich mit git grep am Code bestätigt.",
+      "e2e_support.dart: Das Literal Duration(seconds: 30) steht nur an waitTimeout. Die Datei enthält weder 'Minuten' noch 'minutes' noch '@Timeout' noch 'skip:'. Die Helfer folgen dem Entwurf (_checked, _checkedAsync, _conditionError, Error.throwWithStackTrace, catch ohne on-Klausel, cond() und await beide im try)."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-001: E2e.until meldet eine werfende Bedingung sofort mit Namen' grün (+1 im Lauf der Datei). Er prüft W1 (mit what), den Fall ohne what, W1b (dritter Aufruf, calls==3), W1c (StateError) und W1d (FormatException, kein Error). Dazu das Präfix `Wartebedingung wirft (…): ` ohne Doppelleerzeichen, den Originalfehlertext dahinter, den Rahmen der benannten Top-Level-Funktion im Stack und einen Abbruch unter 2 s. Code: `_checked` mit `catch (e, st)` und Error.throwWithStackTrace."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-002: E2e.untilAsync meldet eine werfende Bedingung sofort mit Namen' grün. Er prüft W2, ohne what, W2b (calls==3), W2c (Bedingung ohne async, wirft vor dem Future; Vorbedingung per throwsA(isA<TypeError>())), W2d (StateError im Future) und W2e (FormatException im Future). Code: `_checkedAsync` hat `return await cond()` im try."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-003: eine nie wahre Bedingung endet unverändert mit der Zeitüberschreitung' grün. until und untilAsync liefern `Zeitüberschreitung: W3` (300 ms, Wartezeit ab 250 ms, unter 5 s) und ohne what genau `Zeitüberschreitung` (100 ms, ab 90 ms). Die Zeitüberschreitung steht im Code außerhalb der Helfer."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-004: wird die Bedingung wahr, kehrt der Aufruf ohne Fehler zurück' grün. Bei beiden Methoden error==null, mindestens drei Aufrufe, unter 5 s."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "Diff e2e_support.dart: `static const Duration waitTimeout = Duration(seconds: 30)`, Default von timeout in until und untilAsync. Parameter und Future<void> unverändert, flutter analyze ohne Befund (alle Aufrufer übersetzen). Dartdoc an waitTimeout, until und untilAsync nennt Zweck, Frist je Aufruf und beide Fehlerfälle. Die Datei enthält kein 'Minuten', 'minutes' oder '@Timeout' und das Literal Duration(seconds: 30) genau einmal. Der Override per timeout: steht an until und untilAsync nur implizit (INFO F-2)."
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "git diff --cached der Datei: genau sieben Bedingungszeilen von `x.family!.member(y)!.request` auf `x.family?.member(y)?.request` (erster Test B/valid, B/unknown, A/unknown; E-78 A/unknown; expired; Link verbraucht; code). `what` und Werte unverändert, keine expect-Zeile geändert. git grep 'family!' findet keine E2e.until-Bedingung. Die sieben Zeilen schützt weiter nur der Review."
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "T3 steht in der Gruppe 'Einladungen gegen echten Synapse' zwischen dem Test 'Link eines Moderators…' und 'E-78: Anfrage mit gültigem Link…', mit dem wörtlichen Namen samt (AC-007). Die Zeile `skip: 'Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)'` ist das einzige neue skip: im Dart-Quelltext unter test/. Das Gruppen-skip steht unverändert in Zeile 31. Der Aufbau folgt dem Entwurf: Sync von A vor requestToJoin angehalten (backgroundSync=false, abortSync), Merker syncPaused mit addTearDown, expect(a.family!.member(d.userId!), isNull), Wiedereinschalten ohne Warten, danach eine null-sichere E2e.until-Bedingung. Kein Future.delayed, kein timeout:, kein @Timeout. flutter analyze ohne Befund, der Lauf der Datei ohne FN_E2E ohne Fehler. T3 selbst wurde nicht ausgeführt und gilt als nicht getestet, kein Beleg."
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "Datei hat genau vier test()-Aufrufe, kein skip:, importiert nur flutter_test und e2e_support.dart, nutzt kein waitTimeout und kein E2e.enabled. `flutter test test/e2e/e2e_support_test.dart` ohne Umgebungsvariablen: '+4: All tests passed!', keiner übersprungen. Der Lauf von test/e2e mit den Wächtern ist grün (+160 ~127). Der Rot-Zustand ohne T1 (Test 1 und 2 rot, 3 und 4 grün) ist von mir nur aus dem Code abgeleitet, nicht ausgeführt (INFO F-1). tool/e2e.sh startet test/e2e mit --concurrency=1, die Datei läuft dort ohne Besonderheit."
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "Codetestplan: genau eine Zeile `| #701` (Zeile 77) direkt nach `| #744`, vier Spalten, fünf `|`. Sie nennt vier Tests, 'deaktiviert, nicht getestet, kein Beleg' mit Grund, 'wäre auch gegen main grün', 'schützt die sieben … nicht', den Pflichtteil, tool/e2e.sh nicht ausgeführt, die Ausnahmen von STD-TEST-01 und STD-TEST-04, Stufe 2 und `Refs #701`. Plattform-Pflichtschritt 'keiner'. Die Zeile Stand beginnt weiter mit `Stand: 2026-12-15 (Eintrag #715, PR 2a)`, enthält `2026-12-21 (Eintrag #701)` einmal sowie `2026-12-13` und `#715`. Die Wächter storage_domain_docs_test und storage_format_docs_test sind grün."
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "ENTSCHEIDUNGEN.md Zeile 219: ein Listenpunkt `- **Nachtrag (2026-12-21, Issue #701):** …` in einer Zeile, vor `## E-37`. Darin (1) bis (6) je genau einmal (git grep -o), Querverweis 'siehe Punkt 6'. Kein 'Minuten', 'minutes', '@Timeout', keine Freigabemarke. architecture_contacts_test, testplan_1_56_test, removed_paths_state_test und docs_consistency_test sind grün. Die test_api-Zeilen sind nicht gegengeprüft (INFO F-3, optional)."
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "git diff --cached --stat: genau die fünf genannten Dateien, nichts unter lib/, tool/, .github/, pen-Test/, pubspec.* oder dart_test.yaml. Kein Scratch-Ordner unter test/. In gateway_invite_e2e_test.dart ist nichts entfernt oder abgeschwächt, nur sieben Zeilen mit ?. und der neue Test T3. Das einzige neue skip: ist das an T3. removed_paths_test und die Wächter zu #715 sind grün. Der Vorlauf-Commit 862f20ed ist nach Entwurf L-12 nicht Teil dieser Messung."
+      }
+    ]
+  }
+}

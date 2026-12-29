@@ -1,0 +1,78 @@
+{
+  "agentId": "adb13d44a9fe755f4",
+  "agentType": "qg-rev-performance-a-medium",
+  "recordedAt": "2026-12-21T21:10:44.729Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "medium",
+  "stand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "startStand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-07",
+      "file": "design.md",
+      "line": 51,
+      "title": "STD-TEST-07 fehlt in der Liste der begründeten Ausnahmen",
+      "detail": "Die Anforderungen enthalten eine Performance-Angabe mit Datenmenge und Zeitgrenzen: 516 Aufrufer, 150 ms, 30 s, höchstens etwa 201 Abfragen, jeder Test unter 2 s, die ganze Datei unter 5 s. Sie sagen ausdrücklich „Kein Lasttest“. Der Abschnitt „Ausnahmen von Standards“ im Entwurf führt STD-TEST-01, -02, -04 und -05 auf, aber nicht STD-TEST-07. Ein Benchmark wäre hier nicht sinnvoll, weil das Abfrageintervall die Kosten je Abfrage klar überwiegt und sich an Intervall und Frist nichts ändert. Die Begründung steht nur nicht im Entwurf. Die Budgetgrenze „ganze Datei unter 5 s“ hat außerdem keinen Nachweisschritt in den Nachweisen der Anforderungen. Sie wird auch von keinem Test geprüft; die Tests prüfen nur die Dauer je Aufruf.",
+      "fix": "Im Entwurf einen Satz ergänzen: STD-TEST-07 ist nicht einschlägig (Test-Helfer ohne Durchsatz- oder Datenmengenbudget; Intervall und Frist unverändert; Dauer je Aufruf wird in den Tests geprüft). Zusätzlich im Testplan des Testers die vom Test-Runner ausgegebene Laufzeit der Datei `e2e_support_test.dart` festhalten, damit die Grenze „unter 5 s“ einen Beleg hat."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": 269,
+      "title": "Eine hängende Bedingung wird nicht abgebrochen",
+      "detail": "Die Frist wird nur zwischen den Abfragen geprüft. Hängt die Bedingung selbst, greift zuerst die Testuhr des Test-Runners. Das ist unverändert und im Dartdoc und im Nachtrag Punkt 1 benannt. Die Zeilenangaben zu `package:test_api` 0.7.14 in Punkt 5 konnte ich nicht am Pub-Cache prüfen, weil dort kein Zugriff möglich war. Der Entwurf kennzeichnet sie selbst als vom Herausgeber geprüft. Das ist kein Mangel des Entwurfs.",
+      "fix": "Keine Änderung nötig. Die optionale Gegenprobe des Testers am Pub-Cache bleibt bestehen."
+    }
+  ],
+  "summary": "Aus Performance-Sicht trägt der Entwurf. Hot Path, Frist (30 s) und Abfrageintervall (150 ms) bleiben unverändert. Je Abfrage kommt nur ein try/catch dazu, bei untilAsync ein zusätzliches Future. Ein Budget mit Datenmenge steht in den Anforderungen. Die vorab geschriebenen Tests erkennen Weiterwarten, Verschlucken und eine nicht eingehaltene Frist (eigene 5-s-Frist je Aufruf, Abbruch unter 2 s, Ober- und Untergrenzen bei der Zeitüberschreitung). Offen sind nur zwei INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Aus Performance-Sicht trägt der Entwurf. Hot Path, Frist (30 s) und Abfrageintervall (150 ms) bleiben unverändert. Je Abfrage kommt nur ein try/catch dazu, bei untilAsync ein zusätzliches Future. Ein Budget mit Datenmenge steht in den Anforderungen. Die vorab geschriebenen Tests erkennen Weiterwarten, Verschlucken und eine nicht eingehaltene Frist (eigene 5-s-Frist je Aufruf, Abbruch unter 2 s, Ober- und Untergrenzen bei der Zeitüberschreitung). Offen sind nur zwei INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-07",
+        "file": "design.md",
+        "line": 51,
+        "title": "STD-TEST-07 fehlt in der Liste der begründeten Ausnahmen",
+        "detail": "Die Anforderungen enthalten eine Performance-Angabe mit Datenmenge und Zeitgrenzen: 516 Aufrufer, 150 ms, 30 s, höchstens etwa 201 Abfragen, jeder Test unter 2 s, die ganze Datei unter 5 s. Sie sagen ausdrücklich „Kein Lasttest“. Der Abschnitt „Ausnahmen von Standards“ im Entwurf führt STD-TEST-01, -02, -04 und -05 auf, aber nicht STD-TEST-07. Ein Benchmark wäre hier nicht sinnvoll, weil das Abfrageintervall die Kosten je Abfrage klar überwiegt und sich an Intervall und Frist nichts ändert. Die Begründung steht nur nicht im Entwurf. Die Budgetgrenze „ganze Datei unter 5 s“ hat außerdem keinen Nachweisschritt in den Nachweisen der Anforderungen. Sie wird auch von keinem Test geprüft; die Tests prüfen nur die Dauer je Aufruf.",
+        "fix": "Im Entwurf einen Satz ergänzen: STD-TEST-07 ist nicht einschlägig (Test-Helfer ohne Durchsatz- oder Datenmengenbudget; Intervall und Frist unverändert; Dauer je Aufruf wird in den Tests geprüft). Zusätzlich im Testplan des Testers die vom Test-Runner ausgegebene Laufzeit der Datei `e2e_support_test.dart` festhalten, damit die Grenze „unter 5 s“ einen Beleg hat."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": 269,
+        "title": "Eine hängende Bedingung wird nicht abgebrochen",
+        "detail": "Die Frist wird nur zwischen den Abfragen geprüft. Hängt die Bedingung selbst, greift zuerst die Testuhr des Test-Runners. Das ist unverändert und im Dartdoc und im Nachtrag Punkt 1 benannt. Die Zeilenangaben zu `package:test_api` 0.7.14 in Punkt 5 konnte ich nicht am Pub-Cache prüfen, weil dort kein Zugriff möglich war. Der Entwurf kennzeichnet sie selbst als vom Herausgeber geprüft. Das ist kein Mangel des Entwurfs.",
+        "fix": "Keine Änderung nötig. Die optionale Gegenprobe des Testers am Pub-Cache bleibt bestehen."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md (Abschnitt „Nicht-funktionale Anforderungen“, AC-001 bis AC-011, Teststrategie), design.md (Abschnitt „Algorithmen, Datenmengen und Ressourcen“, Komponenten 1 bis 3, Risiken), test/e2e/e2e_support_test.dart (gestaged, 241 Zeilen), test/e2e/e2e_support.dart (Zeilen 110 bis 147, aktuelle Fassung von until und untilAsync), .quality/standards/STANDARDS.md (STD-PERF-01 bis -08, STD-TEST-07).",
+      "git diff --cached --stat: nur test/e2e/e2e_support_test.dart (+241). Die vier Tests tragen die AC-ID im Namen und verwenden E2e.waitTimeout nicht. Jeder Aufruf hat eine eigene Frist von 5 s, der Abbruch wird unter 2 s geprüft, die Zeitüberschreitung zwischen 250 ms und 5 s.",
+      "Komplexität nach Lesart: je Aufruf O(Abfragen), höchstens etwa 201 bei 30 s und 150 ms. Je Abfrage kommt nur ein try/catch dazu, ohne zusätzlichen Wartepunkt. Erwartete Dauer der Testdatei etwa 2 bis 3 s.",
+      "Nicht ausgeführt: Ein Bash-Aufruf mit grep wurde vom Prüfer-Guard abgelehnt, der Zugriff auf den Pub-Cache war nicht erlaubt. flutter analyze, flutter test und Benchmarks laufen im Modus DESIGN nicht, und die Aussagen dazu sind Lesart."
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,62 @@
+{
+  "agentId": "a73f4d0f0a2ca23b1",
+  "agentType": "qg-rev-docs-a-medium",
+  "recordedAt": "2026-12-22T08:58:36.974Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "a",
+  "level": "medium",
+  "stand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "startStand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 36,
+      "title": "Aussagen zum Arbeitsbaum sind veraltet: Codetestplan und ENTSCHEIDUNGEN.md liegen nicht im Baum",
+      "detail": "design.md behauptet an mehreren Stellen, die beiden Dokumente lägen ungestaged im Arbeitsbaum. Das steht in der Tabelle der Phasen, im Abschnitt „Vorgefundener Stand“ (Z. 36), in Komponenten 4 und 5 (Z. 242, 262), in der AC-Tabelle (AC-009/AC-010, Z. 325), in Schritt 7 (Z. 342) und in den Risiken (Z. 368). Tatsächlich zeigt `git status` für beide Dateien keine Änderung. In docs/ENTSCHEIDUNGEN.md steht E-37 in Zeile 220 und kein Nachtrag unter E-36. Der Codetestplan hat keinen #701-Eintrag in der Stand-Zeile und keine Zeile `| #701`. Zudem steht dort „T3 fehlt noch“, obwohl T3 inzwischen gestaged ist. Die verbindlichen Wortlaute in Komponenten 4 und 5 tragen den Entwurf trotzdem: „Abweichungen auf den Wortlaut korrigieren“ deckt das Neuanlegen ab. Der Entwurf selbst nennt den Abschnitt einen nicht maßgeblichen Schnappschuss. Deshalb nur INFO.",
+      "fix": "Optional: In Komponenten 4 und 5, Schritt 7 und der AC-Tabelle „legt der Implementierer nach dem Wortlaut an“ statt „abgleichen, stimmt es, nichts neu schreiben“. Den Schnappschuss um den aktuellen Stand erneuern."
+    }
+  ],
+  "summary": "Der Entwurf bildet AC-001 bis AC-011 lückenlos ab. Die Dokumentationsplanung ist vollständig (Dartdoc, Nachtrag zu E-36, Codetestplan). Die vier Tests in e2e_support_test.dart sind inhaltlich trennscharf und belegt rot ohne T1 (Test 1 und 2 rot, Test 3 und 4 grün). Es bleibt nur ein INFO-Hinweis auf veraltete Aussagen zum Arbeitsbaum.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf bildet AC-001 bis AC-011 lückenlos ab. Die Dokumentationsplanung ist vollständig (Dartdoc, Nachtrag zu E-36, Codetestplan). Die vier Tests in e2e_support_test.dart sind inhaltlich trennscharf und belegt rot ohne T1 (Test 1 und 2 rot, Test 3 und 4 grün). Es bleibt nur ein INFO-Hinweis auf veraltete Aussagen zum Arbeitsbaum.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 36,
+        "title": "Aussagen zum Arbeitsbaum sind veraltet: Codetestplan und ENTSCHEIDUNGEN.md liegen nicht im Baum",
+        "detail": "design.md behauptet an mehreren Stellen, die beiden Dokumente lägen ungestaged im Arbeitsbaum. Das steht in der Tabelle der Phasen, im Abschnitt „Vorgefundener Stand“ (Z. 36), in Komponenten 4 und 5 (Z. 242, 262), in der AC-Tabelle (AC-009/AC-010, Z. 325), in Schritt 7 (Z. 342) und in den Risiken (Z. 368). Tatsächlich zeigt `git status` für beide Dateien keine Änderung. In docs/ENTSCHEIDUNGEN.md steht E-37 in Zeile 220 und kein Nachtrag unter E-36. Der Codetestplan hat keinen #701-Eintrag in der Stand-Zeile und keine Zeile `| #701`. Zudem steht dort „T3 fehlt noch“, obwohl T3 inzwischen gestaged ist. Die verbindlichen Wortlaute in Komponenten 4 und 5 tragen den Entwurf trotzdem: „Abweichungen auf den Wortlaut korrigieren“ deckt das Neuanlegen ab. Der Entwurf selbst nennt den Abschnitt einen nicht maßgeblichen Schnappschuss. Deshalb nur INFO.",
+        "fix": "Optional: In Komponenten 4 und 5, Schritt 7 und der AC-Tabelle „legt der Implementierer nach dem Wortlaut an“ statt „abgleichen, stimmt es, nichts neu schreiben“. Den Schnappschuss um den aktuellen Stand erneuern."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: nur test/e2e/e2e_support_test.dart (neu, 241 Zeilen) und test/e2e/gateway_invite_e2e_test.dart (+60/-7); e2e_support.dart, Codetestplan und ENTSCHEIDUNGEN.md ungeändert",
+      "flutter test test/e2e/e2e_support_test.dart: Test AC-001 und AC-002 rot (Actual: _TypeError 'Null check operator used on a null value', not an instance of StateError), AC-003 und AC-004 grün (+2 -2). Das belegt den Rot-Nachweis und die Charakterisierung von Test 3 und 4.",
+      "flutter test test/e2e/gateway_invite_e2e_test.dart ohne FN_E2E: kein Fehler, alle Tests übersprungen. T3 trägt das eigene Skip 'Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)'.",
+      "flutter analyze test/e2e/e2e_support_test.dart test/e2e/gateway_invite_e2e_test.dart test/e2e/e2e_support.dart: No issues found",
+      "Diff gegen den Entwurf: T2 ändert genau sieben Zeilen (`!` zu `?.`, what unverändert). T3 stimmt mit dem Codeblock aus Komponenten 2 überein (Name, Skip-Text, Merker syncPaused, kein Future.delayed, kein timeout, kein @Timeout). Neu hinzugefügt ist im Dart-Quelltext genau eine Zeile mit `skip:`. Keine `E2e.until(...family!`-Zeile mehr in der Datei.",
+      "Test-Vertrag geprüft: genau vier test(), Namen '#701 AC-00x', benannte Top-Level-Bedingungen für das Stack-Kriterium, Null-Wert über `_missing()`, Präfixprüfung inklusive Doppel-Leerzeichen und leerer Klammer, Teilfälle W1b/W1c/W1d und W2b/W2c/W2d/W2e (Exception statt Error trennt `on Error catch`), Fristen und Grenzen gemäß AC-003 und AC-004.",
+      "Entwurfscode T1 (`_checked`, `_checkedAsync`, `_conditionError`, `Error.throwWithStackTrace` als Never im catch) nach Lesart auf Übersetzbarkeit, Stack-Erhalt und Abdeckung durch die Tests geprüft. Faktenangaben zu den Fremddateien (registration Z.109, cashbook Z.175/176, pt_invite_race Z.108, contacts Z.155/190, read_receipts Z.52) am Quelltext bestätigt.",
+      "Nicht geprüft: grep ist für Prüfer nicht freigegeben. Pub-Cache-Zeilen aus test_api, `fake_async` in pubspec.yaml und die Gesamtsuite wurden nicht von mir gelesen oder ausgeführt."
+    ],
+    "ac_results": []
+  }
+}

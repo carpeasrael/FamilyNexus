@@ -1,0 +1,61 @@
+{
+  "agentId": "a79a3b5f2f4641561",
+  "agentType": "qg-rev-security-b-medium",
+  "recordedAt": "2026-12-22T09:53:37.554Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "security",
+  "slot": "b",
+  "level": "medium",
+  "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "startStand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-04",
+      "file": "test/e2e/e2e_support.dart",
+      "line": 207,
+      "title": "Fehlertext der Bedingung steht jetzt in der StateError-Meldung",
+      "detail": "_conditionError übernimmt `$error` in die Meldung. Der Text erscheint nur in der Ausgabe des Test-Runners, wo der rohe Fehler vorher ebenfalls stand. Es entsteht keine neue Offenlegung. Die Konten sind künstlich und lokal (Synapse in Docker). Der Passwortgenerator `pw-$user-12345` in registerUser ist schon vorhanden und nicht Teil des Diffs.",
+      "fix": "Keine Änderung nötig. Neue Wartebedingungen sollen weiter keine Tokens oder Passwörter in ihre Ausnahmetexte aufnehmen."
+    }
+  ],
+  "summary": "Der Diff betrifft nur Testcode (test/e2e/*) und zwei Dokumente. Er enthält weder lib/ noch neue Abhängigkeiten, Vertrauensgrenzen, Geheimnisse oder Krypto. Die Wartehelfer brechen bei einer werfenden Bedingung sofort ab, verschlucken den Fehler nicht und erhalten den ursprünglichen Stack (fail-closed). Ich habe keinen belegbaren Sicherheitsbefund gefunden. Semgrep war lokal nicht installiert, die Prüfung ist als Lesart ersetzt.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Diff betrifft nur Testcode (test/e2e/*) und zwei Dokumente. Er enthält weder lib/ noch neue Abhängigkeiten, Vertrauensgrenzen, Geheimnisse oder Krypto. Die Wartehelfer brechen bei einer werfenden Bedingung sofort ab, verschlucken den Fehler nicht und erhalten den ursprünglichen Stack (fail-closed). Ich habe keinen belegbaren Sicherheitsbefund gefunden. Semgrep war lokal nicht installiert, die Prüfung ist als Lesart ersetzt.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-04",
+        "file": "test/e2e/e2e_support.dart",
+        "line": 207,
+        "title": "Fehlertext der Bedingung steht jetzt in der StateError-Meldung",
+        "detail": "_conditionError übernimmt `$error` in die Meldung. Der Text erscheint nur in der Ausgabe des Test-Runners, wo der rohe Fehler vorher ebenfalls stand. Es entsteht keine neue Offenlegung. Die Konten sind künstlich und lokal (Synapse in Docker). Der Passwortgenerator `pw-$user-12345` in registerUser ist schon vorhanden und nicht Teil des Diffs.",
+        "fix": "Keine Änderung nötig. Neue Wartebedingungen sollen weiter keine Tokens oder Passwörter in ihre Ausnahmetexte aufnehmen."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: '0 commits scanned', 'no leaks found' (~30 KB gescannt)",
+      "semgrep scan --config p/owasp-top-ten --config p/typescript: 'command not found' (exit 127), nicht ausführbar. Ersatz: manuelle Durchsicht der drei Dart-Dateien. Es gibt kein eval, keinen Process-Aufruf, keine Regex, kein Math.random/Random, kein innerHTML und keine Deserialisierung, und es kommt keine Eingabe aus einer Vertrauensgrenze vor. Semgrep-Regeln für Dart gibt es in diesen Rulesets kaum, der Befund wäre mit dem Werkzeug vermutlich leer geblieben.",
+      "git diff --cached --stat: 5 Dateien (e2e_support.dart, e2e_support_test.dart neu, gateway_invite_e2e_test.dart, Codetestplan, ENTSCHEIDUNGEN.md). Kein lib/, tool/, pubspec.*, keine neue Abhängigkeit, daher entfällt npm audit.",
+      "e2e_support.dart: `catch (e, st)` ohne on-Klausel mit Error.throwWithStackTrace. Der Fehler wird benannt weitergereicht und nicht verschluckt (STD-CODE-06/STD-SEC-10). `cond()` und `await` stehen in _checkedAsync beide im try, ein synchroner Wurf entkommt nicht. Die Zeitüberschreitung steht außerhalb der Helfer, die Frist von 30 s und das Intervall von 150 ms sind unverändert (kein neuer Ressourcenpfad, DoS-Wirkung unverändert).",
+      "gateway_invite_e2e_test.dart: sieben Bedingungen nur von `!` auf `?.` geändert, passend zur Tabelle im Entwurf. Test T3 unbedingt per skip deaktiviert, kein Netzwerk- oder Secret-Zugriff außerhalb der bestehenden E2e-Helfer. Das Teardown mit Merker syncPaused schaltet den Sync von A höchstens einmal wieder ein (kein Zustandsrest nach Abbruch).",
+      "e2e_support_test.dart: reine Unit-Tests ohne Docker und Netzwerk; Importe nur flutter_test und e2e_support.dart. Keine Zugangsdaten, keine Umgebungsabhängigkeit.",
+      "Dokumente (Codetestplan, ENTSCHEIDUNGEN.md): nur Text, kein Geheimnis (gitleaks sauber)."
+    ],
+    "ac_results": []
+  }
+}

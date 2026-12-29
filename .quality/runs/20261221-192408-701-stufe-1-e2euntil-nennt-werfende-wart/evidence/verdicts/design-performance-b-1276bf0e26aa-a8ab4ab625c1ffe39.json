@@ -1,0 +1,59 @@
+{
+  "agentId": "a8ab4ab625c1ffe39",
+  "agentType": "qg-rev-performance-b-medium",
+  "recordedAt": "2026-12-21T21:10:54.495Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "b",
+  "level": "medium",
+  "stand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "startStand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 270,
+      "title": "Rechenweg zur Dauer von Test 3 nennt falsche Zahl der Aufrufe",
+      "detail": "Der Entwurf schreibt für Test 3 '3 × 300 ms bis 450 ms sowie 2 × rund 150 ms'. Die Datei hat aber nur zwei Aufrufe mit 300 ms (until und untilAsync mit what) und zwei mit 100 ms. Gemeint sind etwa 2 × (300 bis 450 ms) + 2 × 150 ms, also rund 1 s. Das Ergebnis 'rund 1 s' und die Gesamtdauer der Datei (etwa 2 bis 3 s) stimmen trotzdem.",
+      "fix": "Optional den Rechenweg im Entwurf auf '2 × 300 ms (bis 450 ms) + 2 × rund 150 ms' korrigieren; am Code und an den Schranken ändert sich nichts."
+    }
+  ],
+  "summary": "Der Entwurf hält das Performance-Budget ein: Er hat einen tragfähigen Hot Path (je Abfrage nur ein try/catch), Fristen und Zeitschranken in den Tests. Die Tests erkennen die relevanten Regressionen (Weiterwarten, Verschlucken, Weiterfragen nach dem Fehler). Es gibt keine Befunde, die eine Nacharbeit nötig machen.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf hält das Performance-Budget ein: Er hat einen tragfähigen Hot Path (je Abfrage nur ein try/catch), Fristen und Zeitschranken in den Tests. Die Tests erkennen die relevanten Regressionen (Weiterwarten, Verschlucken, Weiterfragen nach dem Fehler). Es gibt keine Befunde, die eine Nacharbeit nötig machen.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 270,
+        "title": "Rechenweg zur Dauer von Test 3 nennt falsche Zahl der Aufrufe",
+        "detail": "Der Entwurf schreibt für Test 3 '3 × 300 ms bis 450 ms sowie 2 × rund 150 ms'. Die Datei hat aber nur zwei Aufrufe mit 300 ms (until und untilAsync mit what) und zwei mit 100 ms. Gemeint sind etwa 2 × (300 bis 450 ms) + 2 × 150 ms, also rund 1 s. Das Ergebnis 'rund 1 s' und die Gesamtdauer der Datei (etwa 2 bis 3 s) stimmen trotzdem.",
+        "fix": "Optional den Rechenweg im Entwurf auf '2 × 300 ms (bis 450 ms) + 2 × rund 150 ms' korrigieren; am Code und an den Schranken ändert sich nichts."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md, design.md, test/e2e/e2e_support.dart (Zeilen 1 bis 147), test/e2e/e2e_support_test.dart (241 Zeilen, vier test-Aufrufe), test/e2e/gateway_invite_e2e_test.dart (Zeilen 1 bis 80 und 140 bis 200)",
+      "git diff --cached --stat: nur test/e2e/e2e_support_test.dart gestaged (241 Zeilen); git diff --cached ohne --stat und grep sind im Prüfer-Modus gesperrt (QG-GUARD)",
+      "Nachrechnung der Testdauer: Test 1 etwa 0,35 s, Test 2 etwa 0,35 s, Test 3 etwa 0,9 bis 1,2 s, Test 4 etwa 0,6 s; Summe etwa 2,3 bis 2,5 s, unter den 5 s der Anforderung",
+      "In gateway_invite_e2e_test.dart gibt es kein addTearDown für Gateways; das Teardown von T3 läuft nicht gegen ein schon freigegebenes Gateway",
+      "Nichts ausgeführt (kein flutter analyze, kein flutter test, kein Benchmark); die Zeitangaben sind Nachrechnung am Quelltext"
+    ],
+    "ac_results": []
+  }
+}

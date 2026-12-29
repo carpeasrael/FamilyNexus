@@ -1,0 +1,160 @@
+{
+  "agentId": "ac556d8084742a613",
+  "agentType": "qg-rev-docs-a-medium",
+  "recordedAt": "2026-12-22T09:55:07.607Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "docs",
+  "slot": "a",
+  "level": "medium",
+  "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "startStand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/e2e/gateway_invite_e2e_test.dart",
+      "line": 65,
+      "title": "Bekannte, im Design-Gate abgenommene Ausnahmen von STD-TEST-04",
+      "detail": "Das `skip:` an T3 (Zeile 65) und die echte Zeit in e2e_support_test.dart verstoßen formal gegen STD-TEST-04. Beides ist durch AC-007 und AC-008, Annahme A-02 und den Abschnitt 'Ausnahmen von Standards' im Entwurf gedeckt. Die Schranken sind großzügig (Abbruch unter 2 s, Fristen 250 ms bis 5 s). Es gibt genau ein neues `skip:` im Dart-Quelltext, und die Kommentare enthalten das Wort `skip:` nicht.",
+      "fix": "Keine Änderung nötig. Beim Reaktivieren von T3 die zurückgestellten Belege nachholen (Lauf gegen Synapse, Rot-Gegenprobe, Laufzeit unter der 30-s-Testuhr)."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "test/e2e/e2e_support.dart",
+      "line": 143,
+      "title": "Dartdoc von until/untilAsync nennt den Aufruf-eigenen timeout nur indirekt",
+      "detail": "Der Entwurf verlangt, dass jeder der drei Dartdoc-Blöcke 'ein einzelner Aufruf setzt mit timeout: eine andere Frist' nennt. waitTimeout sagt das ausdrücklich. until und untilAsync sagen '[timeout] ist die Frist dieses Aufrufs, Standard ist [waitTimeout] (30 s je Aufruf, nicht je Test)'. Das ist inhaltlich gleichwertig, nur sinngemäß statt wörtlich.",
+      "fix": "Optional: In until und untilAsync ergänzen 'ein längeres timeout: gilt nur für diesen Aufruf'."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "User E2E Test/Codetestplan_Offene_Issues.md",
+      "line": 77,
+      "title": "Codetestplan-Zeile nennt die Exception-Teilfälle W1d und W2e nicht",
+      "detail": "Die Zeile zählt die Teilfälle von Test 1 und 2 auf (dritter Aufruf, StateError statt TypeError, synchroner Wurf ohne async). Die beiden Exception-Teilfälle (FormatException, kein Error) aus dem Design-Gate fehlen. Der Wortlaut der Zeile ist im Entwurf verbindlich vorgegeben, und es entsteht kein Widerspruch zu Tests oder Code.",
+      "fix": "Optional bei einer späteren Überarbeitung ergänzen: 'und wenn sie eine Exception statt eines Error wirft'."
+    }
+  ],
+  "summary": "Der gestagte Stand setzt den freigegebenen Entwurf für die Domäne docs ohne Abweichung um. Dartdoc, Tests, Codetestplan-Zeile und E-36-Nachtrag sind vollständig und widerspruchsfrei. Die vier Helfertests, `flutter analyze` und die Dokumentwächter laufen grün. Es gibt nur INFO-Hinweise.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der gestagte Stand setzt den freigegebenen Entwurf für die Domäne docs ohne Abweichung um. Dartdoc, Tests, Codetestplan-Zeile und E-36-Nachtrag sind vollständig und widerspruchsfrei. Die vier Helfertests, `flutter analyze` und die Dokumentwächter laufen grün. Es gibt nur INFO-Hinweise.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/e2e/gateway_invite_e2e_test.dart",
+        "line": 65,
+        "title": "Bekannte, im Design-Gate abgenommene Ausnahmen von STD-TEST-04",
+        "detail": "Das `skip:` an T3 (Zeile 65) und die echte Zeit in e2e_support_test.dart verstoßen formal gegen STD-TEST-04. Beides ist durch AC-007 und AC-008, Annahme A-02 und den Abschnitt 'Ausnahmen von Standards' im Entwurf gedeckt. Die Schranken sind großzügig (Abbruch unter 2 s, Fristen 250 ms bis 5 s). Es gibt genau ein neues `skip:` im Dart-Quelltext, und die Kommentare enthalten das Wort `skip:` nicht.",
+        "fix": "Keine Änderung nötig. Beim Reaktivieren von T3 die zurückgestellten Belege nachholen (Lauf gegen Synapse, Rot-Gegenprobe, Laufzeit unter der 30-s-Testuhr)."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "test/e2e/e2e_support.dart",
+        "line": 143,
+        "title": "Dartdoc von until/untilAsync nennt den Aufruf-eigenen timeout nur indirekt",
+        "detail": "Der Entwurf verlangt, dass jeder der drei Dartdoc-Blöcke 'ein einzelner Aufruf setzt mit timeout: eine andere Frist' nennt. waitTimeout sagt das ausdrücklich. until und untilAsync sagen '[timeout] ist die Frist dieses Aufrufs, Standard ist [waitTimeout] (30 s je Aufruf, nicht je Test)'. Das ist inhaltlich gleichwertig, nur sinngemäß statt wörtlich.",
+        "fix": "Optional: In until und untilAsync ergänzen 'ein längeres timeout: gilt nur für diesen Aufruf'."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "User E2E Test/Codetestplan_Offene_Issues.md",
+        "line": 77,
+        "title": "Codetestplan-Zeile nennt die Exception-Teilfälle W1d und W2e nicht",
+        "detail": "Die Zeile zählt die Teilfälle von Test 1 und 2 auf (dritter Aufruf, StateError statt TypeError, synchroner Wurf ohne async). Die beiden Exception-Teilfälle (FormatException, kein Error) aus dem Design-Gate fehlen. Der Wortlaut der Zeile ist im Entwurf verbindlich vorgegeben, und es entsteht kein Widerspruch zu Tests oder Code.",
+        "fix": "Optional bei einer späteren Überarbeitung ergänzen: 'und wenn sie eine Exception statt eines Error wirft'."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: genau fünf Dateien (e2e_support.dart, e2e_support_test.dart, gateway_invite_e2e_test.dart, Codetestplan, ENTSCHEIDUNGEN.md), 374 Einfügungen, 14 Löschungen; git diff (ungestaged) leer, geprüft wurde also der gestagte Stand",
+      "flutter test test/e2e/e2e_support_test.dart: +4, All tests passed (AC-001 bis AC-004, keiner übersprungen)",
+      "flutter analyze: No issues found",
+      "flutter test test/e2e/gateway_invite_e2e_test.dart ohne FN_E2E: kein Fehler. T3 zeigt 'Skip: Deaktiviert auf Anweisung des Herausgebers (#701, 2026-12-21)', die übrigen Tests der Datei den Gruppentext.",
+      "flutter test mit den Wächtern (storage_domain_docs, storage_format_docs, removed_paths, removed_paths_state, architecture_contacts, testplan_1_56): All tests passed",
+      "Quelltextprüfung per Read und Diff: Duration(seconds: 30) steht genau einmal (waitTimeout). Minuten, minutes, @Timeout und skip: kommen in e2e_support.dart und e2e_support_test.dart nicht vor. Die sieben Bedingungen in gateway_invite_e2e_test.dart tragen ?., und keine E2e.until-Zeile mit family! ist übrig (Datei gelesen).",
+      "Codetestplan: Stand-Zeile beginnt mit 'Stand: 2026-12-15 (Eintrag #715, PR 2a), 2026-12-21 (Eintrag #701), ...'. Die Zeile '| #701' steht zwischen '| #744' und '| #715' und hat vier Zellen.",
+      "ENTSCHEIDUNGEN.md: genau ein Nachtrag-Listenpunkt in E-36 vor '## E-37'. Die Klammerzahlen (1) bis (6) kommen je einmal vor; Minuten, @Timeout, Q-02 und MARKE: fehlen.",
+      "flutter test --coverage zeigt nur lib/ (Testhelfer unter test/ werden nicht erfasst). Die Zweigabdeckung der geänderten Zeilen in e2e_support.dart folgt aus der Lesart: Wurf synchron und im Future, mit und ohne what, Zeitüberschreitung und Rückkehr sind getestet.",
+      "grep und dart format waren für Prüfer nicht freigegeben (reviewerBashAllow); die Suchen wurden stattdessen mit Read und Diff ausgeführt."
+    ],
+    "ac_results": [
+      {
+        "ac": "AC-001",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-001' grün: Präfix, Stack-Rahmen, unter 2 s, dritter Aufruf, StateError und FormatException."
+      },
+      {
+        "ac": "AC-002",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-002' grün, einschließlich synchronem Wurf ohne async (W2c) und async-Exception (W2e)."
+      },
+      {
+        "ac": "AC-003",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-003' grün: 'Zeitüberschreitung: W3' bzw. 'Zeitüberschreitung', Untergrenzen 250 ms und 90 ms, Obergrenze 5 s."
+      },
+      {
+        "ac": "AC-004",
+        "status": "PASS",
+        "evidence": "Test '#701 AC-004' grün: Rückkehr ohne Fehler ab dem dritten Aufruf, beide Methoden."
+      },
+      {
+        "ac": "AC-005",
+        "status": "PASS",
+        "evidence": "waitTimeout als Default in beiden Methoden, Literal einmal, Dartdoc vollständig; flutter analyze ohne Befund; keine verbotenen Wörter."
+      },
+      {
+        "ac": "AC-006",
+        "status": "PASS",
+        "evidence": "Diff zeigt genau die sieben Zeilen mit ?. (Zeilen 48, 59, 60, 89, 130, 175, 188 am Stand main); what und Werte unverändert; keine Treffer für 'E2e.until(.*family!'."
+      },
+      {
+        "ac": "AC-007",
+        "status": "PASS",
+        "evidence": "T3 mit wörtlichem Namen, skip:-Text, Merker-Teardown und ohne Future.delayed vorhanden; Lauf ohne FN_E2E zeigt den eigenen Skip-Text; als nicht getestet geführt."
+      },
+      {
+        "ac": "AC-008",
+        "status": "PASS",
+        "evidence": "flutter test test/e2e/e2e_support_test.dart: vier bestanden, keiner übersprungen. Die Rot-Gegenprobe wurde hier nicht wiederholt; sie ist Sache des Testers und folgt logisch (main reicht den rohen Fehler ohne Präfix durch)."
+      },
+      {
+        "ac": "AC-009",
+        "status": "PASS",
+        "evidence": "Stand-Eintrag und Zeile '| #701' im verbindlichen Wortlaut, Wächter zu #715 grün."
+      },
+      {
+        "ac": "AC-010",
+        "status": "PASS",
+        "evidence": "Nachtrag zu E-36 im verbindlichen Wortlaut, Klammerzahlen (1) bis (6) je einmal, Dokumenttests grün."
+      },
+      {
+        "ac": "AC-011",
+        "status": "PASS",
+        "evidence": "Nur fünf Dateien im Diff, kein bestehender Test abgeschwächt, genau ein neues skip: im Dart-Quelltext, Wächter #709 und #715 grün."
+      }
+    ]
+  }
+}

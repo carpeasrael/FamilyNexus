@@ -1,0 +1,100 @@
+{
+  "agentId": "ac39dff55ec6a42f4",
+  "agentType": "qg-rev-standards-a-medium",
+  "recordedAt": "2026-12-21T20:49:46.029Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "standards",
+  "slot": "a",
+  "level": "medium",
+  "stand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "startStand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-TEST-03",
+      "file": "test/e2e/e2e_support_test.dart",
+      "line": 72,
+      "title": "Der Text des ursprünglichen Fehlers wird nur per contains geprüft, nicht unmittelbar hinter dem Präfix",
+      "detail": "AC-001 verlangt, dass der Text des ursprünglichen Fehlers unmittelbar auf das Präfix folgt. Der Test prüft startsWith(prefix), isNot(startsWith('$prefix ')) und contains(original). Das fängt das zweite Leerzeichen, aber keinen anderen Einschub zwischen Präfix und Fehlertext. Ein solcher Fehler ist unwahrscheinlich, weil der Meldungstext im Entwurf fest vorgegeben ist.",
+      "fix": "Optional für den TypeError-Fall: startsWith('$prefix$original') statt contains(original). Beim StateError-Fall wäre es startsWith('${prefix}Bad state: Keine Daten'). Das ist keine Voraussetzung für die Freigabe."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "design.md",
+      "line": 52,
+      "title": "Ausnahmen von STD-TEST-04 (echte Zeit, skip:) sind begründet; sie beruhen auf Vorgaben des Herausgebers",
+      "detail": "Die echte Zeit in e2e_support_test.dart ist in den Anforderungen (A-02) vorgegeben und im Entwurf begründet: Die Wartefunktion misst die Frist mit DateTime.now(), fake_async ersetzt diese Uhr nicht, und die Schranken (250 ms bis 5 s) liegen weit über den erwarteten Werten. Das skip: an T3 ist eine Anweisung des Herausgebers und im Entwurf als Ausnahme geführt. Es betrifft nur einen neuen Test, der Inhalt bleibt im Baum, und die Reaktivierung ist beschrieben. Die Ausnahme von STD-TEST-02 für T3 und für Test 3 und 4 ist ebenfalls benannt. Ich prüfe das als Ausnahme und nicht als Verstoß.",
+      "fix": "Keine Änderung nötig. Die Ausnahmen müssen wie im Entwurf im Codetestplan (Zeile #701) stehen. Das ist dort vorgesehen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 242,
+      "title": "Zeilenangaben zu test_api 0.7.14 in Punkt (5) des Nachtrags sind von keinem Agenten geprüft",
+      "detail": "Die Version 0.7.14 stimmt mit pubspec.lock (Zeilen 948 bis 955) überein. Die Zeilen in invoker.dart (:278, :289, :310, :333–338) stammen aus der Mitteilung des Herausgebers. Ich konnte sie nicht gegenlesen, weil der Zugriff auf ~/.pub-cache in dieser Sitzung verweigert wurde. Der Entwurf weist die Herkunft offen aus und lässt eine Gegenprobe des Testers zu.",
+      "fix": "Der Tester prüft die Zeilen am Pub-Cache, wo zugänglich. Bei Abweichung die Zeilenangaben anpassen, nicht den Sinn von Punkt (5)."
+    }
+  ],
+  "summary": "Der Entwurf passt zu Architektur und Mustern (reiner Testcode, vorhandener Helfer E2e wiederverwendet). Die Signaturen bleiben für alle 516 Aufrufer kompatibel, und der Fehlerpfad ist als Konzept beschrieben: Der Helfer fängt jeden Fehler, erhält Text und ursprünglichen Stack, wiederholt nicht und verschluckt nicht. Die vorab gestagte Testdatei folgt den Projektkonventionen und ist analyzer-sauber. Gegen den unveränderten Helfer sind Test 1 und Test 2 rot und Test 3 und Test 4 grün, wie entworfen. Es gibt keinen Befund oberhalb INFO.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf passt zu Architektur und Mustern (reiner Testcode, vorhandener Helfer E2e wiederverwendet). Die Signaturen bleiben für alle 516 Aufrufer kompatibel, und der Fehlerpfad ist als Konzept beschrieben: Der Helfer fängt jeden Fehler, erhält Text und ursprünglichen Stack, wiederholt nicht und verschluckt nicht. Die vorab gestagte Testdatei folgt den Projektkonventionen und ist analyzer-sauber. Gegen den unveränderten Helfer sind Test 1 und Test 2 rot und Test 3 und Test 4 grün, wie entworfen. Es gibt keinen Befund oberhalb INFO.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-TEST-03",
+        "file": "test/e2e/e2e_support_test.dart",
+        "line": 72,
+        "title": "Der Text des ursprünglichen Fehlers wird nur per contains geprüft, nicht unmittelbar hinter dem Präfix",
+        "detail": "AC-001 verlangt, dass der Text des ursprünglichen Fehlers unmittelbar auf das Präfix folgt. Der Test prüft startsWith(prefix), isNot(startsWith('$prefix ')) und contains(original). Das fängt das zweite Leerzeichen, aber keinen anderen Einschub zwischen Präfix und Fehlertext. Ein solcher Fehler ist unwahrscheinlich, weil der Meldungstext im Entwurf fest vorgegeben ist.",
+        "fix": "Optional für den TypeError-Fall: startsWith('$prefix$original') statt contains(original). Beim StateError-Fall wäre es startsWith('${prefix}Bad state: Keine Daten'). Das ist keine Voraussetzung für die Freigabe."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "design.md",
+        "line": 52,
+        "title": "Ausnahmen von STD-TEST-04 (echte Zeit, skip:) sind begründet; sie beruhen auf Vorgaben des Herausgebers",
+        "detail": "Die echte Zeit in e2e_support_test.dart ist in den Anforderungen (A-02) vorgegeben und im Entwurf begründet: Die Wartefunktion misst die Frist mit DateTime.now(), fake_async ersetzt diese Uhr nicht, und die Schranken (250 ms bis 5 s) liegen weit über den erwarteten Werten. Das skip: an T3 ist eine Anweisung des Herausgebers und im Entwurf als Ausnahme geführt. Es betrifft nur einen neuen Test, der Inhalt bleibt im Baum, und die Reaktivierung ist beschrieben. Die Ausnahme von STD-TEST-02 für T3 und für Test 3 und 4 ist ebenfalls benannt. Ich prüfe das als Ausnahme und nicht als Verstoß.",
+        "fix": "Keine Änderung nötig. Die Ausnahmen müssen wie im Entwurf im Codetestplan (Zeile #701) stehen. Das ist dort vorgesehen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 242,
+        "title": "Zeilenangaben zu test_api 0.7.14 in Punkt (5) des Nachtrags sind von keinem Agenten geprüft",
+        "detail": "Die Version 0.7.14 stimmt mit pubspec.lock (Zeilen 948 bis 955) überein. Die Zeilen in invoker.dart (:278, :289, :310, :333–338) stammen aus der Mitteilung des Herausgebers. Ich konnte sie nicht gegenlesen, weil der Zugriff auf ~/.pub-cache in dieser Sitzung verweigert wurde. Der Entwurf weist die Herkunft offen aus und lässt eine Gegenprobe des Testers zu.",
+        "fix": "Der Tester prüft die Zeilen am Pub-Cache, wo zugänglich. Bei Abweichung die Zeilenangaben anpassen, nicht den Sinn von Punkt (5)."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: genau eine Datei gestagt, test/e2e/e2e_support_test.dart (207 Zeilen neu).",
+      "flutter analyze test/e2e/e2e_support_test.dart: No issues found.",
+      "flutter test test/e2e/e2e_support_test.dart gegen den unveränderten e2e_support.dart: AC-001 und AC-002 rot (roher _TypeError, kein StateError mit Präfix), AC-003 und AC-004 grün. Das entspricht dem Testvertrag (Rot-Gegenprobe, STD-TEST-02).",
+      "Lesen von e2e_support.dart (Zeilen 130 bis 146), gateway_invite_e2e_test.dart (Zeilen 32 bis 63, 48, 59, 60, 89, 130, 175, 188), Codetestplan (Zeilen 3 und 76) und ENTSCHEIDUNGEN.md (E-36, Zeile 218): Alle Ankerzeilen im Entwurf stimmen mit dem Stand überein. Die Stand-Zeile beginnt wie von den Wächtern verlangt mit 'Stand: 2026-12-15 (Eintrag #715, PR 2a)'.",
+      "Lesart des Entwurfs: _checked und _checkedAsync enden im catch mit Error.throwWithStackTrace (Typ Never), sodass ohne return keine body_might_complete_normally-Meldung entsteht. waitTimeout ist const und als Default-Wert zulässig, und das Literal Duration(seconds: 30) steht nach der Änderung genau einmal in der Datei.",
+      "Nicht ausgeführt: dart format und das Lesen des Pub-Caches (vom Gate-Hook bzw. von der Berechtigung blockiert). Das Projekt erzwingt dart format weder in analysis_options.yaml noch in der CI (dart.yml); bestehende Dateien haben Zeilen über 120 Zeichen."
+    ],
+    "ac_results": []
+  }
+}

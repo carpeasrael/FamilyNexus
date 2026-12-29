@@ -1,0 +1,63 @@
+{
+  "agentId": "ada8e9b394a6243a5",
+  "agentType": "qg-rev-security-a-medium",
+  "recordedAt": "2026-12-22T09:26:30.469Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "security",
+  "slot": "a",
+  "level": "medium",
+  "stand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "startStand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-SEC-10",
+      "file": "design.md",
+      "line": 308,
+      "title": "Fehlertext wird ungefiltert in die Meldung übernommen",
+      "detail": "_conditionError setzt $error (toString des ursprünglichen Fehlers) in den StateError. Das ist keine neue Offenlegung: Derselbe Text erschien bisher roh in der Testausgabe. Die E2E-Konten sind synthetisch und lokal (Synapse in Docker), und in der CI laufen die E2E-Tests übersprungen. Der Entwurf benennt das unter 'Datenfluss und Vertrauensgrenzen'. Anregung ohne Pflichtcharakter: Käme in einer Bedingung je ein Fehler mit Zugangsdaten vor (etwa ein SDK-Fehler mit Token), stünde er jetzt zusätzlich im Meldungstext.",
+      "fix": "Keine Änderung nötig. Optional: Neue Bedingungen lesen nur Zustand im Speicher (kein Netzwerk-Fehlertext mit Token)."
+    }
+  ],
+  "summary": "Der Entwurf betrifft nur Test-Hilfscode, Testdateien und zwei Dokumente. Es gibt keine Vertrauensgrenze der App, keine neue Abhängigkeit, kein Geheimnis und keine neue Offenlegung. Die Fehlerpfade sind fail-closed, und die gestagten Tests decken die Fehlerfälle ab (werfende Bedingung mit und ohne Namen, anderer Fehlertyp, Exception, Zeitüberschreitung).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Entwurf betrifft nur Test-Hilfscode, Testdateien und zwei Dokumente. Es gibt keine Vertrauensgrenze der App, keine neue Abhängigkeit, kein Geheimnis und keine neue Offenlegung. Die Fehlerpfade sind fail-closed, und die gestagten Tests decken die Fehlerfälle ab (werfende Bedingung mit und ohne Namen, anderer Fehlertyp, Exception, Zeitüberschreitung).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-SEC-10",
+        "file": "design.md",
+        "line": 308,
+        "title": "Fehlertext wird ungefiltert in die Meldung übernommen",
+        "detail": "_conditionError setzt $error (toString des ursprünglichen Fehlers) in den StateError. Das ist keine neue Offenlegung: Derselbe Text erschien bisher roh in der Testausgabe. Die E2E-Konten sind synthetisch und lokal (Synapse in Docker), und in der CI laufen die E2E-Tests übersprungen. Der Entwurf benennt das unter 'Datenfluss und Vertrauensgrenzen'. Anregung ohne Pflichtcharakter: Käme in einer Bedingung je ein Fehler mit Zugangsdaten vor (etwa ein SDK-Fehler mit Token), stünde er jetzt zusätzlich im Meldungstext.",
+        "fix": "Keine Änderung nötig. Optional: Neue Bedingungen lesen nur Zustand im Speicher (kein Netzwerk-Fehlertext mit Token)."
+      }
+    ],
+    "evidence": [
+      "gitleaks protect --staged --redact --no-banner: 'no leaks found' (~18,95 KB gescannt)",
+      "semgrep: nicht installiert (command not found); die Regelpakete p/owasp-top-ten und p/typescript decken Dart ohnehin nicht ab. Ersatz: manuelle Durchsicht der gestagten Dart-Dateien. Kein eval, keine Prozess- oder Shell-Aufrufe, keine Zeichenketten-Konstruktion aus fremden Eingaben, keine Zufalls- oder Krypto-Nutzung, keine Anmeldedaten in den neuen Zeilen.",
+      "npm audit: nicht anwendbar. Der Entwurf ändert pubspec.* nicht und führt keine neue Abhängigkeit ein (Abschnitt 'Abhängigkeiten'; fake_async bleibt transitiv und wird nicht verwendet).",
+      "git diff --cached --stat: nur test/e2e/e2e_support_test.dart (neu, 241 Zeilen) und test/e2e/gateway_invite_e2e_test.dart (+60/-7).",
+      "gateway_invite_e2e_test.dart: Genau sieben Zeilen wechseln von x.family!.member(y)!.request zu x.family?.member(y)?.request. Der verlangte Zustand bleibt gleich (null == Wert ist false, die Bedingung wartet weiter). Die Absicherungen zu Einmal-Link und Ablauf bleiben unverändert, nämlich expectLater(a.approveRequest(...), throwsA(isA<GatewayException>())) und expect(c.invitations, isEmpty). Es wird keine sicherheitsrelevante Prüfung abgeschwächt.",
+      "T3 (deaktivierter Test): nur der neue Test trägt ein skip:. Es wird kein bestehender sicherheitsrelevanter Test deaktiviert. addTearDown mit Merker gibt den angehaltenen Sync wieder frei (kein hängender Hintergrunddienst).",
+      "e2e_support_test.dart: Die Fehlerfälle sind testbar abgedeckt (Fail-closed): werfende Bedingung (TypeError, StateError, FormatException, synchroner Wurf vor dem Future, Wurf erst beim dritten Aufruf), Zeitüberschreitung mit und ohne Namen, Erfolgsfall. Jeder Aufruf hat eine Frist von 5 s oder weniger (_guard), sodass ein Weiterwarten nicht unbegrenzt hängt (STD-SEC-06 für Test-Zeitlimits).",
+      "design.md: Vertrauensgrenzen, Autorisierung, Geheimnisse, Kryptografie, Lieferkette, Logging und Fehlerverhalten sind unter 'Datenfluss und Vertrauensgrenzen', 'Fehlerbehandlung' und 'Abhängigkeiten' behandelt. Die Aussage 'keine Vertrauensgrenze der App' stimmt mit dem Umfang überein (kein lib/, tool/, .github/). Ein STRIDE-Modell ist bei Stufe medium nicht Pflicht.",
+      "Vorbestehend und nicht Teil des Diffs: E2e.lenientClient akzeptiert ein selbstsigniertes Zertifikat nur für host == 'localhost'. E2e.registerUser erzeugt synthetische Passwörter für Testkonten. Beides ist unverändert und im Entwurf nicht berührt."
+    ],
+    "ac_results": []
+  }
+}

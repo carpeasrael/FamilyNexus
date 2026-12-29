@@ -1,0 +1,81 @@
+{
+  "agentId": "a6dc111caab3db375",
+  "agentType": "qg-rev-performance-a-medium",
+  "recordedAt": "2026-12-22T08:56:21.705Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "medium",
+  "stand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "startStand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": 293,
+      "title": "Hängende Bedingung bei untilAsync wird weiterhin nicht abgebrochen",
+      "detail": "Die Frist wird nur zwischen den Abfragen geprüft. Ein await cond(), das selbst hängt (z. B. Serveranfrage), hält den Aufruf bis zur Testuhr des Test-Runners fest. Das ist unverändert und im Entwurf (Dartdoc, Nachtrag Punkt 1, Abschnitt Zeitgrenzen) ausdrücklich festgehalten. Es ist kein Mangel dieser Änderung.",
+      "fix": "Keine Änderung nötig. Optional in Stufe 2 prüfen, ob untilAsync die Abfrage selbst mit .timeout(...) begrenzen soll."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": 360,
+      "title": "T3 läuft nach Reaktivierung ohne eigene Zeitgrenze unter der 30-s-Testuhr",
+      "detail": "Die Vorlage brauchte laut Lösung unter Last 18 bis 19 s. Der Entwurf benennt das als Risiko und verschiebt die Messung auf den Zeitpunkt der Reaktivierung (Q-01). T3 ist per skip: deaktiviert und läuft in diesem Run nicht. Daraus ergibt sich keine Auswirkung auf dieses Gate.",
+      "fix": "Beim Entfernen des skip: Laufzeit unter Last messen und im Codetestplan festhalten, wie im Entwurf vorgesehen."
+    }
+  ],
+  "summary": "Performance-Prüfung des Entwurfs: Die Änderung betrifft nur Test-Hilfscode ohne datenintensiven Pfad. Der Hot Path (516 Aufrufer, 150 ms Intervall, 30 s Frist, höchstens etwa 201 Abfragen je Aufruf) bleibt in O-Komplexität, Intervall und Frist unverändert. Hinzu kommen nur ein try/catch je Abfrage und bei untilAsync ein zusätzliches Future. Das Zeitbudget der neuen Testdatei ist explizit mit großzügigen Schranken angegeben und nach Lesart tragfähig. Es gibt keinen Befund oberhalb von INFO.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Performance-Prüfung des Entwurfs: Die Änderung betrifft nur Test-Hilfscode ohne datenintensiven Pfad. Der Hot Path (516 Aufrufer, 150 ms Intervall, 30 s Frist, höchstens etwa 201 Abfragen je Aufruf) bleibt in O-Komplexität, Intervall und Frist unverändert. Hinzu kommen nur ein try/catch je Abfrage und bei untilAsync ein zusätzliches Future. Das Zeitbudget der neuen Testdatei ist explizit mit großzügigen Schranken angegeben und nach Lesart tragfähig. Es gibt keinen Befund oberhalb von INFO.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": 293,
+        "title": "Hängende Bedingung bei untilAsync wird weiterhin nicht abgebrochen",
+        "detail": "Die Frist wird nur zwischen den Abfragen geprüft. Ein await cond(), das selbst hängt (z. B. Serveranfrage), hält den Aufruf bis zur Testuhr des Test-Runners fest. Das ist unverändert und im Entwurf (Dartdoc, Nachtrag Punkt 1, Abschnitt Zeitgrenzen) ausdrücklich festgehalten. Es ist kein Mangel dieser Änderung.",
+        "fix": "Keine Änderung nötig. Optional in Stufe 2 prüfen, ob untilAsync die Abfrage selbst mit .timeout(...) begrenzen soll."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": 360,
+        "title": "T3 läuft nach Reaktivierung ohne eigene Zeitgrenze unter der 30-s-Testuhr",
+        "detail": "Die Vorlage brauchte laut Lösung unter Last 18 bis 19 s. Der Entwurf benennt das als Risiko und verschiebt die Messung auf den Zeitpunkt der Reaktivierung (Q-01). T3 ist per skip: deaktiviert und läuft in diesem Run nicht. Daraus ergibt sich keine Auswirkung auf dieses Gate.",
+        "fix": "Beim Entfernen des skip: Laufzeit unter Last messen und im Codetestplan festhalten, wie im Entwurf vorgesehen."
+      }
+    ],
+    "evidence": [
+      "Gelesen: requirements.md (AC-001 bis AC-011, NFR Performance: 516 Aufrufer, Intervall 150 ms, Frist 30 s, Datei unter 5 s, kein Lasttest nötig) und design.md (Komponenten 1 bis 6, Abschnitt Algorithmen, Datenmengen und Ressourcen).",
+      "git diff --cached --stat: test/e2e/e2e_support_test.dart (+241, neu) und test/e2e/gateway_invite_e2e_test.dart (+60/-7). Die sieben Zeilen sind auf ?. umgestellt, T3 ist mit skip: eingefügt, kein Eingriff in e2e_support.dart (T1 steht noch aus).",
+      "Gelesen: test/e2e/e2e_support.dart Zeilen 130 bis 146 (Ist-Stand: Schleife mit 150 ms Intervall, Literal Duration(seconds: 30) doppelt). Der Zielentwurf mit _checked, _checkedAsync und waitTimeout ändert weder Schleifenstruktur noch Intervall noch Frist.",
+      "Zeitbilanz der Tests in e2e_support_test.dart nach Lesart: Test 1 etwa 0,3 s, Test 2 etwa 0,3 s, Test 3 etwa 0,9 bis 1,2 s, Test 4 etwa 0,6 s. Die Datei liegt bei etwa 2 bis 2,5 s und damit unter 5 s. Jeder Aufruf der Tests 1 und 2 hat eine 5-s-Frist (_guard), damit ein Weiterwarten nicht erst an der 30-s-Testuhr auffällt. Die Untergrenzen (250 ms, 90 ms) und Obergrenzen (2 s, 5 s) lassen Taktgranularität und CI-Last zu.",
+      "Ressourcen: until und untilAsync legen keine Timer, Listener oder Streams an, die offen bleiben. In T3 gibt das addTearDown mit Merker syncPaused den Sync von A wieder frei (STD-PERF-07), ohne doppeltes Setzen.",
+      "analysis_options.yaml gelesen: avoid_catches_without_on_clauses ist nicht aktiviert. Das catch (e, st) ohne on-Klausel erzeugt daher keinen Lint-Befund.",
+      "Nicht ausgeführt (Prüfermodus ohne freigegebene flutter-Befehle, Phase DESIGN): flutter analyze, flutter test, npm run bench (existiert nicht, Flutter-Projekt). Die Aussagen zu Laufzeiten sind Lesart."
+    ],
+    "ac_results": []
+  }
+}

@@ -1,0 +1,118 @@
+{
+  "agentId": "a197200c80f31b0c5",
+  "agentType": "qg-reqcheck-medium",
+  "recordedAt": "2026-12-21T19:43:50.958Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "req",
+  "domain": "req",
+  "slot": "a",
+  "level": "medium",
+  "stand": "0bda1624702be0f547fc8ddfe46937c84d601339650cd99b680c2b7386c4adda",
+  "startStand": "0bda1624702be0f547fc8ddfe46937c84d601339650cd99b680c2b7386c4adda",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "Zählung 'genau eine neue skip:-Angabe' kann an Kommentaren scheitern",
+      "detail": "AC-007 und AC-011 verlangen im Diff genau eine neue skip:-Angabe im Dart-Quelltext unter test/. Die NFR Dokumentation verlangt zugleich Kommentare, die erklären, warum das skip: steht. Schreibt ein Kommentar in T3 oder in e2e_support_test.dart die Zeichenfolge skip: aus, liefert eine reine Textsuche mehr als einen Treffer, und AC-008 verlangt für die neue Datei 'ohne skip:'.",
+      "fix": "In AC-007, AC-008 und AC-011 festhalten, dass Kommentare die Zeichenfolge skip: nicht enthalten oder dass die Suche nur Code außerhalb von Kommentaren zählt."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "REQ-TESTABLE",
+      "file": "requirements.md",
+      "title": "Eigenes skip: von T3 ist ohne FN_E2E nicht beobachtbar",
+      "detail": "Der Nachweis 'flutter test test/e2e ohne FN_E2E' nennt die E2E-Tests als durch das Gruppen-skip übersprungen, dazu T3 durch sein eigenes skip:. Ohne FN_E2E ist die Gruppe ohnehin übersprungen. Die Zahl +1 stimmt, weil T3 ein weiterer Test in der übersprungenen Gruppe ist, nicht wegen des eigenen skip:. Die Wirkung des eigenen skip: ließe sich nur mit FN_E2E=1 zeigen, und das verlangt Docker. Der Satz ist also keine Prüfung des eigenen skip:.",
+      "fix": "Den Halbsatz streichen oder klarstellen, dass das eigene skip: nur per Review am Quelltext belegt wird und die Zählung +1 nur die Existenz von T3 prüft."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "REQ-CONSISTENT",
+      "file": "requirements.md",
+      "title": "AC-010 Punkt 5 trägt den Zusatz '(Entscheidung Q-02)' aus dem Run",
+      "detail": "Der Zusatz ist eine Nummer aus diesen Anforderungen und gehört nicht in die dauerhafte Entscheidungsdatei. Die Klammerregel (jede Klammerzahl (1) bis (6) genau einmal) trifft ihn nicht, aber der Leser kann ihn als Pflichttext lesen.",
+      "fix": "In AC-010 ergänzen: Der Hinweis auf Q-02 beschreibt nur die Herkunft und steht nicht im Nachtrag."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "REQ-ASSUMPTION",
+      "file": "requirements.md",
+      "title": "Zeilenangaben aus test_api 0.7.14 sind von keinem Agenten gelesen",
+      "detail": "Q-02 benennt das offen: Die Zeilen in invoker.dart (:333 bis :338, :278, :289, :310) stammen vom Herausgeber, und die Gegenprobe ist 'optional, wo zugänglich'. Auch ich konnte den Pub-Cache nicht lesen. Die Version 0.7.14 und die Zeilen 948 bis 955 in pubspec.lock habe ich bestätigt. Ein falscher Zeilenverweis käme in ein dauerhaftes Dokument; AC-010 fängt das durch die Anpassungsregel ab.",
+      "fix": "Optional: dem Tester die Gegenprobe am Pub-Cache ausdrücklich auftragen, sofern der Lesezugriff freigegeben wird."
+    }
+  ],
+  "summary": "Die Anforderungen decken Stufe 1 (T1, T2, T3, T6 Tests 1 bis 4, T7 nur Zeile #701, T8 ohne den Satz zur Testgrenze) und alle vier Anweisungen des Herausgebers ab. Zeilenangaben, Test- und Dateinamen, Wächter aus #715 und #709 und die Stelle des Nachtrags in E-36 stimmen mit dem Code überein. Die Kriterien sind einzeln prüfbar. Die Ausnahmen von STD-TEST-01, -02 und -04 sind benannt und dem Entwurf zur Begründung aufgetragen. Keine blockierenden Befunde; vier INFO-Hinweise zur Schärfung.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Anforderungen decken Stufe 1 (T1, T2, T3, T6 Tests 1 bis 4, T7 nur Zeile #701, T8 ohne den Satz zur Testgrenze) und alle vier Anweisungen des Herausgebers ab. Zeilenangaben, Test- und Dateinamen, Wächter aus #715 und #709 und die Stelle des Nachtrags in E-36 stimmen mit dem Code überein. Die Kriterien sind einzeln prüfbar. Die Ausnahmen von STD-TEST-01, -02 und -04 sind benannt und dem Entwurf zur Begründung aufgetragen. Keine blockierenden Befunde; vier INFO-Hinweise zur Schärfung.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "Zählung 'genau eine neue skip:-Angabe' kann an Kommentaren scheitern",
+        "detail": "AC-007 und AC-011 verlangen im Diff genau eine neue skip:-Angabe im Dart-Quelltext unter test/. Die NFR Dokumentation verlangt zugleich Kommentare, die erklären, warum das skip: steht. Schreibt ein Kommentar in T3 oder in e2e_support_test.dart die Zeichenfolge skip: aus, liefert eine reine Textsuche mehr als einen Treffer, und AC-008 verlangt für die neue Datei 'ohne skip:'.",
+        "fix": "In AC-007, AC-008 und AC-011 festhalten, dass Kommentare die Zeichenfolge skip: nicht enthalten oder dass die Suche nur Code außerhalb von Kommentaren zählt."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "REQ-TESTABLE",
+        "file": "requirements.md",
+        "title": "Eigenes skip: von T3 ist ohne FN_E2E nicht beobachtbar",
+        "detail": "Der Nachweis 'flutter test test/e2e ohne FN_E2E' nennt die E2E-Tests als durch das Gruppen-skip übersprungen, dazu T3 durch sein eigenes skip:. Ohne FN_E2E ist die Gruppe ohnehin übersprungen. Die Zahl +1 stimmt, weil T3 ein weiterer Test in der übersprungenen Gruppe ist, nicht wegen des eigenen skip:. Die Wirkung des eigenen skip: ließe sich nur mit FN_E2E=1 zeigen, und das verlangt Docker. Der Satz ist also keine Prüfung des eigenen skip:.",
+        "fix": "Den Halbsatz streichen oder klarstellen, dass das eigene skip: nur per Review am Quelltext belegt wird und die Zählung +1 nur die Existenz von T3 prüft."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "REQ-CONSISTENT",
+        "file": "requirements.md",
+        "title": "AC-010 Punkt 5 trägt den Zusatz '(Entscheidung Q-02)' aus dem Run",
+        "detail": "Der Zusatz ist eine Nummer aus diesen Anforderungen und gehört nicht in die dauerhafte Entscheidungsdatei. Die Klammerregel (jede Klammerzahl (1) bis (6) genau einmal) trifft ihn nicht, aber der Leser kann ihn als Pflichttext lesen.",
+        "fix": "In AC-010 ergänzen: Der Hinweis auf Q-02 beschreibt nur die Herkunft und steht nicht im Nachtrag."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "REQ-ASSUMPTION",
+        "file": "requirements.md",
+        "title": "Zeilenangaben aus test_api 0.7.14 sind von keinem Agenten gelesen",
+        "detail": "Q-02 benennt das offen: Die Zeilen in invoker.dart (:333 bis :338, :278, :289, :310) stammen vom Herausgeber, und die Gegenprobe ist 'optional, wo zugänglich'. Auch ich konnte den Pub-Cache nicht lesen. Die Version 0.7.14 und die Zeilen 948 bis 955 in pubspec.lock habe ich bestätigt. Ein falscher Zeilenverweis käme in ein dauerhaftes Dokument; AC-010 fängt das durch die Anpassungsregel ab.",
+        "fix": "Optional: dem Tester die Gegenprobe am Pub-Cache ausdrücklich auftragen, sofern der Lesezugriff freigegeben wird."
+      }
+    ],
+    "evidence": [
+      ".quality/runs/20261221-192408-701-stufe-1-e2euntil-nennt-werfende-wart/requirements.md",
+      "build/qg-input/issue-701.txt",
+      "build/qg-input/701-stand-2026-12-21.patch (nur Vorlage)",
+      "test/e2e/e2e_support.dart",
+      "test/e2e/gateway_invite_e2e_test.dart",
+      "User E2E Test/Codetestplan_Offene_Issues.md (Zeilen 1 bis 20, 60 bis 84)",
+      "docs/ENTSCHEIDUNGEN.md (E-36 bis E-37, Zeilen 205 bis 233)",
+      "test/docs/storage_format_docs_test.dart",
+      "test/docs/storage_domain_docs_test.dart",
+      "test/support/release_markers.dart",
+      "pubspec.lock (test_api)",
+      "analysis_options.yaml",
+      ".quality/standards/STANDARDS.md"
+    ]
+  }
+}

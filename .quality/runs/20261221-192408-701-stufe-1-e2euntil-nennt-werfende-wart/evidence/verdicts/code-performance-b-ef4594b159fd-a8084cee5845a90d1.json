@@ -1,0 +1,63 @@
+{
+  "agentId": "a8084cee5845a90d1",
+  "agentType": "qg-rev-performance-b-medium",
+  "recordedAt": "2026-12-22T09:54:15.111Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "code",
+  "domain": "performance",
+  "slot": "b",
+  "level": "medium",
+  "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "startStand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "test/e2e/e2e_support.dart",
+      "line": 187,
+      "title": "Hängende asynchrone Bedingung wird nicht abgebrochen (unverändert, dokumentiert)",
+      "detail": "`await cond()` in `_checkedAsync` hat keine eigene Frist. Liefert eine Bedingung für `untilAsync` nie ein Ergebnis (zum Beispiel ein SDK-Aufruf gegen einen toten Synapse), prüft die Schleife die Frist nicht mehr. Es greift dann zuerst die 30-s-Testuhr des Test-Runners, und die Meldung nennt `what` nicht. Das war schon vorher so. Dartdoc und Nachtrag Punkt 1 und 5 halten es fest, und die Anforderungen schließen es für Stufe 1 aus. Kein Befund dieser Änderung.",
+      "fix": "In Stufe 2 (nach #710) prüfen, ob `cond()` mit der Restfrist über `.timeout(...)` begrenzt wird und das Zeitüberschreitungsergebnis `what` nennt. Für diesen Run keine Änderung."
+    }
+  ],
+  "summary": "Der Helfer in `test/e2e/e2e_support.dart` ändert Frist (30 s) und Abfrageintervall (150 ms) nicht. Je Abfrage kommt nur ein try/catch hinzu, bei `untilAsync` zusätzlich ein Future, das gegenüber 150 ms Wartezeit vernachlässigbar ist. Die Zeitschranken in `e2e_support_test.dart` liegen im Budget (etwa 1,2 s für Test 3, Obergrenzen 2 s und 5 s mit großem Abstand); es gibt keinen Fund in meiner Domäne.",
+  "raw": {
+    "result": "PASS",
+    "summary": "Der Helfer in `test/e2e/e2e_support.dart` ändert Frist (30 s) und Abfrageintervall (150 ms) nicht. Je Abfrage kommt nur ein try/catch hinzu, bei `untilAsync` zusätzlich ein Future, das gegenüber 150 ms Wartezeit vernachlässigbar ist. Die Zeitschranken in `e2e_support_test.dart` liegen im Budget (etwa 1,2 s für Test 3, Obergrenzen 2 s und 5 s mit großem Abstand); es gibt keinen Fund in meiner Domäne.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "test/e2e/e2e_support.dart",
+        "line": 187,
+        "title": "Hängende asynchrone Bedingung wird nicht abgebrochen (unverändert, dokumentiert)",
+        "detail": "`await cond()` in `_checkedAsync` hat keine eigene Frist. Liefert eine Bedingung für `untilAsync` nie ein Ergebnis (zum Beispiel ein SDK-Aufruf gegen einen toten Synapse), prüft die Schleife die Frist nicht mehr. Es greift dann zuerst die 30-s-Testuhr des Test-Runners, und die Meldung nennt `what` nicht. Das war schon vorher so. Dartdoc und Nachtrag Punkt 1 und 5 halten es fest, und die Anforderungen schließen es für Stufe 1 aus. Kein Befund dieser Änderung.",
+        "fix": "In Stufe 2 (nach #710) prüfen, ob `cond()` mit der Restfrist über `.timeout(...)` begrenzt wird und das Zeitüberschreitungsergebnis `what` nennt. Für diesen Run keine Änderung."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: 5 Dateien (Codetestplan, ENTSCHEIDUNGEN.md, e2e_support.dart, e2e_support_test.dart, gateway_invite_e2e_test.dart), 374 Einfügungen, 14 Löschungen.",
+      "git diff --cached für e2e_support.dart gelesen: `waitTimeout` ist die einzige Stelle mit `Duration(seconds: 30)`. Der Abfrageschritt bleibt `Duration(milliseconds: 150)`. `_checked` und `_checkedAsync` fügen je Abfrage nur try/catch hinzu, `_checkedAsync` zusätzlich ein Future. Die Schleife bleibt O(Abfragen), höchstens etwa 201 je Aufruf.",
+      "Ressourcen: kein neuer Timer, Listener oder Stream, kein Cache, keine Warteschlange. Das addTearDown in T3 schaltet A's Sync über den Merker `syncPaused` höchstens einmal wieder ein.",
+      "git grep nach `Duration(seconds: 30)`, `waitTimeout`, `Minuten`, `minutes`, `@Timeout`, `skip:` in e2e_support.dart und e2e_support_test.dart: `waitTimeout` steht in Zeile 139 und als Default in `until` (157) und `untilAsync` (181); das Literal steht nur in Zeile 139; sonst kein Treffer.",
+      "git grep nach `throwsA` und `catchError` in test/e2e und pen-Test sowie nach `try {`-Blöcken um `E2e.until` (Letzteres ohne Treffer): kein Aufrufer wertet Typ oder Text eines Fehlers von `E2e.until` aus. Der neue `StateError` kann keinen bisher grünen Test rot machen.",
+      "Zeitlesart zu e2e_support_test.dart: Test 1 und 2 je etwa 0,3 s (zwei Wartezeiten von 150 ms). Test 3 etwa 0,9 bis 1,2 s (2 mal 300 bis 450 ms plus 2 mal etwa 150 ms). Test 4 etwa 0,6 s. Die Datei liegt bei etwa 2 bis 3 s, das Budget ist 5 s.",
+      "Die 100-ms-Frist ohne `what` greift erst im zweiten Poll nach etwa 150 ms; die Untergrenze 90 ms hat damit keinen Flackerrisiko-Rand.",
+      "e2e_support.dart: `E2e.enabled`, `E2e.server` und `E2e._run` sind `static final` und werden erst beim Zugriff belegt. Der Import in `e2e_support_test.dart` startet weder Synapse noch vodozemac.",
+      "Nicht ausgeführt, in dieser Rolle nicht möglich: flutter test, flutter analyze, tool/e2e.sh."
+    ],
+    "ac_results": []
+  }
+}

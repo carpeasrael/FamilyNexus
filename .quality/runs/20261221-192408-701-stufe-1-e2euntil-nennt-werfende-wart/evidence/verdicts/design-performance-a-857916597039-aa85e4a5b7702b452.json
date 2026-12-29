@@ -1,0 +1,60 @@
+{
+  "agentId": "aa85e4a5b7702b452",
+  "agentType": "qg-rev-performance-a-medium",
+  "recordedAt": "2026-12-21T20:48:10.919Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "performance",
+  "slot": "a",
+  "level": "medium",
+  "stand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "startStand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "valid": true,
+  "invalidReason": null,
+  "result": "PASS",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "INFO",
+      "rule": "STD-PERF-06",
+      "file": "design.md",
+      "line": 271,
+      "title": "Hängende Bedingung wird weiterhin nicht abgebrochen",
+      "detail": "Die Frist von 30 s wird nur zwischen den Abfragen geprüft. Eine Bedingung, die selbst hängt, trifft deshalb zuerst die Testuhr des Test-Runners. Das ist unverändert gegenüber main, bewusst nicht Teil von Stufe 1 und im Nachtrag zu E-36 (Punkte 1 und 5) sowie in der Dartdoc vorgesehen. Die Testgrenze je Datei folgt in Stufe 2.",
+      "fix": "Keine Änderung nötig. Stufe 2 (@Timeout, nach #710) schließt die Lücke."
+    }
+  ],
+  "summary": "Die Änderung betrifft nur Test-Hilfscode ohne Sammlungen, Datenbank oder Request-Pfad. Das Performance-Budget in den Anforderungen und die Komplexität je Hot Path im Entwurf stimmen überein und sind tragfähig. Frist, Intervall und Aufruferzahl bleiben unverändert, je Abfrage kommt nur ein try/catch hinzu. Die Zeitbudgets der vier Tests sind großzügig und decken sich mit der Lesart (etwa 2 bis 3 s für die ganze Datei).",
+  "raw": {
+    "result": "PASS",
+    "summary": "Die Änderung betrifft nur Test-Hilfscode ohne Sammlungen, Datenbank oder Request-Pfad. Das Performance-Budget in den Anforderungen und die Komplexität je Hot Path im Entwurf stimmen überein und sind tragfähig. Frist, Intervall und Aufruferzahl bleiben unverändert, je Abfrage kommt nur ein try/catch hinzu. Die Zeitbudgets der vier Tests sind großzügig und decken sich mit der Lesart (etwa 2 bis 3 s für die ganze Datei).",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "INFO",
+        "rule": "STD-PERF-06",
+        "file": "design.md",
+        "line": 271,
+        "title": "Hängende Bedingung wird weiterhin nicht abgebrochen",
+        "detail": "Die Frist von 30 s wird nur zwischen den Abfragen geprüft. Eine Bedingung, die selbst hängt, trifft deshalb zuerst die Testuhr des Test-Runners. Das ist unverändert gegenüber main, bewusst nicht Teil von Stufe 1 und im Nachtrag zu E-36 (Punkte 1 und 5) sowie in der Dartdoc vorgesehen. Die Testgrenze je Datei folgt in Stufe 2.",
+        "fix": "Keine Änderung nötig. Stufe 2 (@Timeout, nach #710) schließt die Lücke."
+      }
+    ],
+    "evidence": [
+      "Anforderungen gelesen: Abschnitt Nicht-funktionale Anforderungen/Performance nennt 516 Aufrufer, 150 ms Intervall, 30 s Frist, höchstens etwa 201 Abfragen je Aufruf und Tests unter 2 s (Datei unter 5 s). Das Budget ist vorhanden. Eine Last- oder Paginierungswirkung gibt es nicht.",
+      "Entwurf gelesen: Abschnitt 'Algorithmen, Datenmengen und Ressourcen' benennt O(Abfragen) je Aufruf, unverändert. Je Abfrage kommt ein try/catch hinzu, bei untilAsync ein Future der Hilfsfunktion. Das ist gegenüber 150 ms Wartezeit je Abfrage vernachlässigbar. Es gibt keine Sammlungen, keine Datenbank und keinen Event-Loop-Request-Pfad, daher sind STD-PERF-02 bis -05 nicht einschlägig.",
+      "Gestagte Testdatei e2e_support_test.dart gelesen (git diff --cached --stat: 207 Zeilen). Rechnung der Wartezeiten gegen die Schranken. Test 1 und 2 brauchen je rund 0,3 s (zwei Wartezeiten bis zum dritten Aufruf, Schranke 2 s). Test 3 braucht rund 0,9 bis 1,2 s (2 mal 300 bis 450 ms plus 2 mal 150 ms, Schranken 250 ms bis 5 s). Test 4 braucht rund 0,6 s (Schranke 5 s). Die Datei insgesamt braucht etwa 2 bis 3 s (Budget 5 s). Jeder Aufruf trägt die Frist _guard von 5 s, damit ein Weiterwarten nicht erst an der 30-s-Testuhr auffällt.",
+      "Ressourcen (STD-PERF-07): Der Entwurf von T3 trägt das Teardown mit Merker ein, bevor backgroundSync = false gesetzt wird. Es schaltet den Sync von A bei Abbruch genau einmal wieder ein, ohne doppelt zu setzen. Die Tests in e2e_support_test.dart hinterlassen keine Timer oder Streams. T3 ist per skip deaktiviert und läuft in diesem Run nicht.",
+      "package.json existiert nicht (Flutter-Projekt), daher gibt es kein npm run bench. Ein Benchmark für den try/catch-Overhead wäre gegenüber dem 150-ms-Intervall unverhältnismäßig und ist in den Anforderungen ausdrücklich ausgeschlossen (Kein Lasttest). STD-TEST-07 ist nicht einschlägig.",
+      "Nicht ausführbar im Prüfer-Hook: flutter test, flutter analyze, git diff (außer --cached --stat). Alle Laufzeitangaben sind Lesart, belegt erst durch den Tester."
+    ],
+    "ac_results": []
+  }
+}

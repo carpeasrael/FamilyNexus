@@ -1,0 +1,138 @@
+{
+  "id": "20261221-192408-701-stufe-1-e2euntil-nennt-werfende-wart",
+  "title": "#701 Stufe 1: E2e.until nennt werfende Wartebedingungen (Neuaufsetzung)",
+  "createdAt": "2026-12-21T19:24:08.158Z",
+  "kitVersion": "2.0.0",
+  "phase": "code",
+  "tier": "medium",
+  "level": "medium",
+  "tierHistory": [
+    {
+      "at": "2026-12-21T19:26:01.642Z",
+      "from": null,
+      "to": "medium",
+      "reason": "5 Dateien in drei Bereichen (Testhelfer, E2E-Test, Doku); gemeinsame Test-Schnittstelle E2e.until/untilAsync mit rund 500 Aufrufern, Ausnahmetyp ändert sich; E2E-Zustandslogik (Sync anhalten); kein lib/, keine Sicherheits-/Datenwirkung, unter 600 Zeilen. Eigene Bewertung und Gegenprüfung: medium.",
+      "floor": "low",
+      "tierCheck": "medium"
+    }
+  ],
+  "levelHistory": [
+    {
+      "at": "2026-12-21T19:26:01.647Z",
+      "from": null,
+      "to": "medium",
+      "cause": "Komplexität"
+    }
+  ],
+  "tierCheck": {
+    "tier": "medium",
+    "reasons": [
+      "Mehrere Module: Testhelfer test/e2e/e2e_support.dart, E2E-Test test/e2e/gateway_invite_e2e_test.dart, neue Unit-Testdatei test/e2e/e2e_support_test.dart, docs/ENTSCHEIDUNGEN.md (E-36), User E2E Test/Codetestplan_Offene_Issues.md = 5 Dateien (Untergrenze medium)",
+      "Öffentliche/gemeinsame Schnittstelle: E2e.until/untilAsync (e2e_support.dart:131-146) mit 503 Aufrufen in 15 E2E-Dateien; T1 ändert den Ausnahmetyp werfender Bedingungen (StateError statt TypeError) und führt die Konstante E2e.waitTimeout ein",
+      "Zustandslogik im E2E-Matrix-Ablauf: T3 hält A's Sync an (backgroundSync/abortSync) und setzt ihn per addTearDown zurück; per skip: deaktiviert, Rot/Grün-Beleg aber gegen lokalen Synapse nötig",
+      "Umfang voraussichtlich 150-250 Zeilen (neue Testdatei mit 4 Tests, neuer E2E-Test, 7 Bedingungen, Helfer, Doku-Nachträge)",
+      "Kein high-Kriterium: kein lib/-Code, keine Sicherheit/Krypto/Datenmodell/App-Nebenläufigkeit, keine Test-/Build-Konfiguration, kein tool/, unter 15 Dateien und 600 Zeilen"
+    ],
+    "at": "2026-12-21T19:24:39.603Z",
+    "agentId": "a6e37d5826faa221b"
+  },
+  "reqLock": {
+    "hash": "0bda1624702be0f547fc8ddfe46937c84d601339650cd99b680c2b7386c4adda",
+    "acs": [
+      "AC-001",
+      "AC-002",
+      "AC-003",
+      "AC-004",
+      "AC-005",
+      "AC-006",
+      "AC-007",
+      "AC-008",
+      "AC-009",
+      "AC-010",
+      "AC-011"
+    ],
+    "approvedBy": "<Name>",
+    "at": "2026-12-21T20:17:57.434Z",
+    "version": 1,
+    "level": "medium"
+  },
+  "designGate": {
+    "stand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+    "stagedHash": "407a21d6ad8c290a6a22c7038f00324df29860bdb5ea9b69358999b9c9cf02d3",
+    "testsHash": "a3a294545bf569a6652e228f3be3a95191b7f9752779f702ffece281482069e7",
+    "designHash": "9264755384f175440cff07c2202e25d2d9a1a65a753b7030a487f3eea63b7a16",
+    "level": "medium",
+    "at": "2026-12-22T09:33:53.594Z"
+  },
+  "codeGate": {
+    "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+    "level": "medium",
+    "at": "2026-12-22T10:02:03.255Z"
+  },
+  "iterations": {
+    "req": [
+      {
+        "n": 1,
+        "stand": "ea79dbc16109bbd50a2d5ed14207fbd0101ffdd343a70404825541480210d546",
+        "level": "medium",
+        "result": "FAIL",
+        "at": "2026-12-21T19:36:28.525Z"
+      },
+      {
+        "n": 2,
+        "stand": "0bda1624702be0f547fc8ddfe46937c84d601339650cd99b680c2b7386c4adda",
+        "level": "medium",
+        "result": "PASS",
+        "at": "2026-12-21T19:43:54.726Z"
+      }
+    ],
+    "design": [
+      {
+        "n": 1,
+        "stand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+        "level": "medium",
+        "result": "FAIL",
+        "at": "2026-12-21T20:52:20.013Z"
+      },
+      {
+        "n": 2,
+        "stand": "1276bf0e26aa6fe4908500910ce641737e2fd2d61d4c75bed5424d724508050e",
+        "level": "medium",
+        "result": "PASS",
+        "at": "2026-12-21T21:17:26.433Z"
+      },
+      {
+        "n": 3,
+        "stand": "7463d3764aa8a117edb8fc6dddade003abd8b4a270a11cf219207039a7df5ec4",
+        "level": "medium",
+        "result": "FAIL",
+        "at": "2026-12-22T09:05:18.518Z"
+      },
+      {
+        "n": 4,
+        "stand": "d4bfc60e0b2897cf5cac77acd57092ae0ceabefefcaaa3f479e4411717e19ca3",
+        "level": "medium",
+        "result": "PASS",
+        "at": "2026-12-22T09:33:53.564Z"
+      }
+    ],
+    "code": [
+      {
+        "n": 1,
+        "stand": "ef4594b159fd4a7c546da2cee67bbb150afacf38fba4354a0100669045d89644",
+        "level": "medium",
+        "result": "PASS",
+        "at": "2026-12-22T10:02:03.254Z"
+      }
+    ]
+  },
+  "escalations": [],
+  "closedAt": "2026-12-22T17:03:31.621Z",
+  "reopened": [
+    {
+      "at": "2026-12-21T23:09:43.105Z",
+      "reason": "T2 und T3 gehören in die Test-Phase; e2e_support.dart ist kein Test mehr"
+    }
+  ],
+  "aborted": "PR 755 gemergt (8d1a8d0d); Nachweis-Commit nicht möglich (gitleaks, Gate-Hash). Run beendet, damit ein neuer Run starten kann."
+}

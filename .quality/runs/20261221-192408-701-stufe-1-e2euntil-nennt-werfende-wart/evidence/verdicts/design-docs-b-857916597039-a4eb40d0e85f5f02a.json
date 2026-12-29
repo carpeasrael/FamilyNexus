@@ -1,0 +1,144 @@
+{
+  "agentId": "a4eb40d0e85f5f02a",
+  "agentType": "qg-rev-docs-b-medium",
+  "recordedAt": "2026-12-21T20:52:16.084Z",
+  "source": "SubagentStop",
+  "transcriptModels": [
+    "claude-sonnet-5-5"
+  ],
+  "effortObserved": {
+    "level": "xhigh"
+  },
+  "phase": "design",
+  "domain": "docs",
+  "slot": "b",
+  "level": "medium",
+  "stand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "startStand": "857916597039a601612e57ee4f3bd28554f378780aaf754cc0a2e97d8c987230",
+  "valid": true,
+  "invalidReason": null,
+  "result": "FAIL",
+  "notes": [],
+  "findings": [
+    {
+      "id": "F-1",
+      "severity": "MINOR",
+      "rule": "STD-TEST-03",
+      "file": "test/e2e/e2e_support_test.dart",
+      "line": 126,
+      "title": "Kein Fehlerfall mit einer `Exception` (kein `Error`): `on Error catch` bliebe unentdeckt",
+      "detail": "Die Tests 1 und 2 werfen nur `TypeError` (Zeilen 25, 28, 32) und `StateError` (Zeilen 36, 39). Beides sind `Error`-Unterklassen. Der Entwurf (L-01) und AC-001 verlangen, dass der Helfer \"jeden Fehler\" fängt, \"keine `on`-Klausel\". Szenario: Der Implementierer schreibt `on Error catch (e, st)` in `_checked` und `_checkedAsync`. Alle vier Tests bleiben grün. Bedingungen, die eine `Exception` werfen, kämen weiter roh und ohne `what` durch. Betroffen sind etwa `GatewayException`, `FormatException` und `TimeoutException`, zum Beispiel aus den `untilAsync`-Bedingungen gegen Gateway und Ablage in `gateway_cashbook_e2e_test.dart`. Genau das ist M0 aus dem Issue. Die Tabelle \"Was er von welchem Fehler trennt\" im Entwurf nennt nur `on TypeError catch` als abgefangene Mutation.",
+      "fix": "In Test 1 und Test 2 je einen weiteren Teilfall ergänzen. Er braucht eine benannte Top-Level-Funktion, die eine `Exception` wirft, etwa `throw const FormatException('Keine Daten')`, und für `untilAsync` eine `async`-Fassung. Dazu kommt eine Assertion auf das Präfix `Wartebedingung wirft (<what>): ` und auf den Fehlertext mit dem Funktionsnamen im Stack. Die Zeile \"trennt\" im Entwurf um `on Error catch` ergänzen. Die Änderung geht durch das Gate, weil die Datei schon gestagt ist."
+    },
+    {
+      "id": "F-2",
+      "severity": "INFO",
+      "rule": "STD-TEST-01",
+      "file": "design.md",
+      "line": 169,
+      "title": "AC-006 ließe sich billig per Quelltext-Wächter belegen",
+      "detail": "Die sieben Bedingungen aus T2 schützt nur der Review. Der Entwurf und die Anforderungen begründen die Ausnahme von STD-TEST-01 ausdrücklich. Im Projekt gibt es aber Vorbilder für Quelltext-Wächter, etwa `test/tool/removed_paths_test.dart`. Ein deterministischer Test, der `gateway_invite_e2e_test.dart` liest und prüft, dass `E2e.until(.*family!` fehlt, wäre ohne T2 rot. Die Anforderungen fixieren genau vier Tests und fünf Dateien, daher nur Anregung.",
+      "fix": "Keine Pflicht. Bei der Stufe-2-Planung einen solchen Wächter erwägen."
+    },
+    {
+      "id": "F-3",
+      "severity": "INFO",
+      "rule": "STD-DOC-01",
+      "file": "design.md",
+      "line": 104,
+      "title": "Dartdoc-Plan nennt die Bedeutung von `cond`, `what` und des Rückgabewerts nicht",
+      "detail": "Der Plan verlangt Zweck, Frist je Aufruf und beide Fehlerfälle, in der Dart-Form von AC-005. Er nennt nicht, was `what` bedeutet (Name der Wartebedingung in der Fehlermeldung) und wann der Aufruf zurückkehrt. Das Feature lebt aber von `what`.",
+      "fix": "In den Dartdoc von `until` und `untilAsync` je einen Satz zu `[cond]`, `[timeout]` und `[what]` aufnehmen. Er ist mit den Verboten aus AC-005 vereinbar."
+    },
+    {
+      "id": "F-4",
+      "severity": "INFO",
+      "rule": "STD-DOC-05",
+      "file": "design.md",
+      "line": 242,
+      "title": "Zeilenangaben zu `package:test_api` 0.7.14 sind von keinem Agenten belegt",
+      "detail": "Der Entwurf legt die Herkunft offen: Der Herausgeber hat die Zeilen geprüft, kein Agent hat sie gelesen. Auch ich konnte den Pub-Cache nicht lesen, der Zugriff wurde verweigert. Die Version 0.7.14 steht in `pubspec.lock`, Zeile 955, und stimmt. Der Nachtrag führt die Zeilen als \"Beleg\".",
+      "fix": "Der Tester führt die optionale Gegenprobe am Pub-Cache aus. Bei Abweichung die Zeilen anpassen, nicht den Sinn von Punkt (5)."
+    },
+    {
+      "id": "F-5",
+      "severity": "INFO",
+      "rule": "STD-TEST-04",
+      "file": "test/e2e/e2e_support_test.dart",
+      "line": 186,
+      "title": "Schmale Untergrenze 90 ms bei 100 ms Frist (Wanduhr gegen Stopwatch)",
+      "detail": "Die Frist misst `DateTime.now()` (Wanduhr) im Helfer, der Test misst mit `Stopwatch`. Springt die Wanduhr einer CI-VM während des Laufs vor (NTP-Sprung), kehrt der Helfer früh zurück. Dann unterschreitet `elapsed` die 90 ms. Das ist selten, und die Ausnahme von STD-TEST-04 ist begründet.",
+      "fix": "Kein Handlungsbedarf. Sollte der Test je flackern, die Untergrenze senken oder den Fall streichen."
+    }
+  ],
+  "summary": "Der Entwurf bildet alle AC auf Umsetzung und Tests ab, und der Rot-Nachweis stimmt: Test 1 und 2 sind ohne T1 rot, Test 3 und 4 grün. Es gibt einen kleinen Testlücken-Befund. Die vier Tests trennen kein `on Error catch` von einem `catch` ohne `on`-Klausel, obwohl AC-001 \"gleich welchen Fehler\" verlangt und der Entwurf (L-01) das ausdrücklich festlegt. Dokumentationsplan, Wortlaute und Wächter-Verträglichkeit habe ich gegen den Bestand geprüft und für konsistent befunden.",
+  "raw": {
+    "result": "FAIL",
+    "summary": "Der Entwurf bildet alle AC auf Umsetzung und Tests ab, und der Rot-Nachweis stimmt: Test 1 und 2 sind ohne T1 rot, Test 3 und 4 grün. Es gibt einen kleinen Testlücken-Befund. Die vier Tests trennen kein `on Error catch` von einem `catch` ohne `on`-Klausel, obwohl AC-001 \"gleich welchen Fehler\" verlangt und der Entwurf (L-01) das ausdrücklich festlegt. Dokumentationsplan, Wortlaute und Wächter-Verträglichkeit habe ich gegen den Bestand geprüft und für konsistent befunden.",
+    "findings": [
+      {
+        "id": "F-1",
+        "severity": "MINOR",
+        "rule": "STD-TEST-03",
+        "file": "test/e2e/e2e_support_test.dart",
+        "line": 126,
+        "title": "Kein Fehlerfall mit einer `Exception` (kein `Error`): `on Error catch` bliebe unentdeckt",
+        "detail": "Die Tests 1 und 2 werfen nur `TypeError` (Zeilen 25, 28, 32) und `StateError` (Zeilen 36, 39). Beides sind `Error`-Unterklassen. Der Entwurf (L-01) und AC-001 verlangen, dass der Helfer \"jeden Fehler\" fängt, \"keine `on`-Klausel\". Szenario: Der Implementierer schreibt `on Error catch (e, st)` in `_checked` und `_checkedAsync`. Alle vier Tests bleiben grün. Bedingungen, die eine `Exception` werfen, kämen weiter roh und ohne `what` durch. Betroffen sind etwa `GatewayException`, `FormatException` und `TimeoutException`, zum Beispiel aus den `untilAsync`-Bedingungen gegen Gateway und Ablage in `gateway_cashbook_e2e_test.dart`. Genau das ist M0 aus dem Issue. Die Tabelle \"Was er von welchem Fehler trennt\" im Entwurf nennt nur `on TypeError catch` als abgefangene Mutation.",
+        "fix": "In Test 1 und Test 2 je einen weiteren Teilfall ergänzen. Er braucht eine benannte Top-Level-Funktion, die eine `Exception` wirft, etwa `throw const FormatException('Keine Daten')`, und für `untilAsync` eine `async`-Fassung. Dazu kommt eine Assertion auf das Präfix `Wartebedingung wirft (<what>): ` und auf den Fehlertext mit dem Funktionsnamen im Stack. Die Zeile \"trennt\" im Entwurf um `on Error catch` ergänzen. Die Änderung geht durch das Gate, weil die Datei schon gestagt ist."
+      },
+      {
+        "id": "F-2",
+        "severity": "INFO",
+        "rule": "STD-TEST-01",
+        "file": "design.md",
+        "line": 169,
+        "title": "AC-006 ließe sich billig per Quelltext-Wächter belegen",
+        "detail": "Die sieben Bedingungen aus T2 schützt nur der Review. Der Entwurf und die Anforderungen begründen die Ausnahme von STD-TEST-01 ausdrücklich. Im Projekt gibt es aber Vorbilder für Quelltext-Wächter, etwa `test/tool/removed_paths_test.dart`. Ein deterministischer Test, der `gateway_invite_e2e_test.dart` liest und prüft, dass `E2e.until(.*family!` fehlt, wäre ohne T2 rot. Die Anforderungen fixieren genau vier Tests und fünf Dateien, daher nur Anregung.",
+        "fix": "Keine Pflicht. Bei der Stufe-2-Planung einen solchen Wächter erwägen."
+      },
+      {
+        "id": "F-3",
+        "severity": "INFO",
+        "rule": "STD-DOC-01",
+        "file": "design.md",
+        "line": 104,
+        "title": "Dartdoc-Plan nennt die Bedeutung von `cond`, `what` und des Rückgabewerts nicht",
+        "detail": "Der Plan verlangt Zweck, Frist je Aufruf und beide Fehlerfälle, in der Dart-Form von AC-005. Er nennt nicht, was `what` bedeutet (Name der Wartebedingung in der Fehlermeldung) und wann der Aufruf zurückkehrt. Das Feature lebt aber von `what`.",
+        "fix": "In den Dartdoc von `until` und `untilAsync` je einen Satz zu `[cond]`, `[timeout]` und `[what]` aufnehmen. Er ist mit den Verboten aus AC-005 vereinbar."
+      },
+      {
+        "id": "F-4",
+        "severity": "INFO",
+        "rule": "STD-DOC-05",
+        "file": "design.md",
+        "line": 242,
+        "title": "Zeilenangaben zu `package:test_api` 0.7.14 sind von keinem Agenten belegt",
+        "detail": "Der Entwurf legt die Herkunft offen: Der Herausgeber hat die Zeilen geprüft, kein Agent hat sie gelesen. Auch ich konnte den Pub-Cache nicht lesen, der Zugriff wurde verweigert. Die Version 0.7.14 steht in `pubspec.lock`, Zeile 955, und stimmt. Der Nachtrag führt die Zeilen als \"Beleg\".",
+        "fix": "Der Tester führt die optionale Gegenprobe am Pub-Cache aus. Bei Abweichung die Zeilen anpassen, nicht den Sinn von Punkt (5)."
+      },
+      {
+        "id": "F-5",
+        "severity": "INFO",
+        "rule": "STD-TEST-04",
+        "file": "test/e2e/e2e_support_test.dart",
+        "line": 186,
+        "title": "Schmale Untergrenze 90 ms bei 100 ms Frist (Wanduhr gegen Stopwatch)",
+        "detail": "Die Frist misst `DateTime.now()` (Wanduhr) im Helfer, der Test misst mit `Stopwatch`. Springt die Wanduhr einer CI-VM während des Laufs vor (NTP-Sprung), kehrt der Helfer früh zurück. Dann unterschreitet `elapsed` die 90 ms. Das ist selten, und die Ausnahme von STD-TEST-04 ist begründet.",
+        "fix": "Kein Handlungsbedarf. Sollte der Test je flackern, die Untergrenze senken oder den Fall streichen."
+      }
+    ],
+    "evidence": [
+      "git diff --cached --stat: nur test/e2e/e2e_support_test.dart (207 Zeilen) ist gestagt (Status A), also Test-first-Stand",
+      "flutter test test/e2e/e2e_support_test.dart (e2e_support.dart unverändert wie main): AC-001 und AC-002 rot (Actual: _TypeError, not an instance of StateError), AC-003 und AC-004 grün, Ergebnis +2 -2. Rot-Nachweis und Charakterisierung bestätigt",
+      "flutter analyze test/e2e/e2e_support_test.dart test/e2e/e2e_support.dart: No issues found",
+      "Zeilenabgleich gateway_invite_e2e_test.dart: die sieben Bedingungen stehen in den Zeilen 48, 59, 60, 89, 130, 175 und 188 mit den Fragmenten laut Entwurf. Einfügestelle: Zeile 62 leer, Zeile 63 E-78-Test",
+      "git grep E2e.until(.*family! über test/e2e und pen-Test: genau 7 Treffer in gateway_invite plus pt_invite_race (Zeile 108) und gateway_registration (Zeile 109), wie im Nachtrag Punkt 4 genannt",
+      "Punkt-4-Muster am Bestand bestätigt: idle (Zeile 155) und 'Weggang sichtbar, Senden frei' (Zeile 190) in gateway_contacts, getEntry(...)! (Zeilen 175 und 176) in gateway_cashbook, _byBody (Zeile 40, 52) in read_receipts",
+      "Codetestplan: Stand-Zeile 3, Zeile #744 bei 76, Zeile #715 bei 77. Nur storage_domain_docs_test und storage_format_docs_test lesen den Plan, beide vom Entwurf berücksichtigt. ENTSCHEIDUNGEN.md: E-36 Punkt in Zeile 218, danach Leerzeile und ## E-37. Die weiteren Leser (read_receipts_claim, restore_chat_claim, docs_consistency, architecture_storage) prüfen andere Abschnitte und werden nicht berührt",
+      "docs/ADR, CHANGELOG: nicht vorhanden (ls docs und Repo-Root); keine weitere Doku nennt E2e.until oder Wartebedingung (git grep)",
+      ".github/workflows/dart.yml: `flutter analyze` und `flutter test` laufen auf ubuntu, die neue Datei läuft dort mit; tool/e2e.sh ruft `flutter test test/e2e --concurrency=1`",
+      "pubspec.lock: test_api 0.7.14 (Zeile 955), fake_async nur transitiv (Zeile 180); pubspec.yaml enthält es nicht"
+    ],
+    "ac_results": []
+  }
+}
